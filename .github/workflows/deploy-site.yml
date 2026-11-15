@@ -1,0 +1,49 @@
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'site-src/**'
+      - 'scripts/build-site.mjs'
+      - 'scripts/check-site.mjs'
+      - 'scripts/lang-offer.test.mjs'
+      - 'scripts/required-checks.test.mjs'
+      - 'scripts/deploy-workflow.test.mjs'
+      - 'scripts/check-evidence.test.mjs'
+      - 'scripts/check-evidence.mjs'
+      - 'docs/research/evidence/**'
+      - 'Apps/Spike/StoreKit/**'
+      - 'Apps/Spike/Sources/TranslationCenter.swift'
+      - '.github/workflows/deploy-site.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: .github/run-check.sh site
+      - run: SITE_PREVIEW_PUBLISH=he node scripts/build-site.mjs --out site/preview/he-review
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

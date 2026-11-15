@@ -70,17 +70,24 @@
       "name": "Website checks (site/)",
       "cwd": ".",
       "paths": [
-        "site/*",
-        "site-src/*",
-        "scripts/*",
-        "docs/research/evidence/*",
-        "Apps/Spike/StoreKit/*",
-        "Apps/Spike/Sources/TranslationCenter.swift"
+        "site/**",
+        "site-src/**",
+        "scripts/build-site.mjs",
+        "scripts/check-site.mjs",
+        "scripts/lang-offer.test.mjs",
+        "scripts/required-checks.test.mjs",
+        "scripts/deploy-workflow.test.mjs",
+        "scripts/check-evidence.test.mjs",
+        "scripts/check-evidence.mjs",
+        "docs/research/evidence/**",
+        "Apps/Spike/StoreKit/**",
+        "Apps/Spike/Sources/TranslationCenter.swift",
+        ".github/workflows/deploy-site.yml"
       ],
       "command": [
         "bash",
         "-c",
-        "node --test scripts/build-site.test.mjs scripts/lang-offer.test.mjs scripts/required-checks.test.mjs && node scripts/build-site.mjs --check && node scripts/check-site.mjs && node --test scripts/check-evidence.test.mjs && node scripts/check-evidence.mjs"
+        "node --test scripts/build-site.test.mjs scripts/lang-offer.test.mjs scripts/required-checks.test.mjs scripts/deploy-workflow.test.mjs && node scripts/build-site.mjs --check && node scripts/check-site.mjs && node --test scripts/check-evidence.test.mjs && node scripts/check-evidence.mjs"
       ],
       "requires": [
         "node"

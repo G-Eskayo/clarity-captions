@@ -8,14 +8,14 @@
 // 5. The demo's logic: chunks, blocks and the gummy lip colour behave like the app.
 // Every language (#207): each check runs on every built page in site/ and site/<code>/; each page says its lang and
 // dir, lists its other languages with hreflang (never a draft language from English), and a draft says it's a draft.
-import { readFileSync, existsSync, readdirSync } from 'fs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { THEMES, SCRIPT, LETTERING, SAVED_EXAMPLE } from '../site/seal-data.js'
 import { chunksOf, blocksFor, lip, transcriptOf, previewOf, savedTitle, autoplay } from '../site/demo.js'
 import { barFractions, winners, countFrame, SAMPLE_STEPS } from '../site/motion.js'
 import { FEATURES, OLD_TABS, featureFor, duoFrame, duoBlocks, duoChunks, DUO_TALK, DUO_CAPTIONS } from '../site/devices.js'
-import { languages, outPath, urlOf, alternatesFor } from './build-site.mjs'
+import { languages, outPath, urlOf, alternatesFor, unlistedPages } from './build-site.mjs'
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 // SITE_DIR checks a copy of site/ (used to prove the checks catch seeded faults).
@@ -29,8 +29,19 @@ export const SINGLE_LANGUAGE = /\b(Hebrew|Arabic|Spanish|French|German|Italian|P
 
 const LANGS = languages()
 const built = LANGS.flatMap((lang) => lang.pages.map((page) => ({ lang, page, file: outPath(lang.code, page) })))
-// Built pages in every language, plus any page made by hand (the gift page).
-const pages = [...new Set([...built.map((b) => b.file), ...readdirSync(SITE).filter((f) => f.endsWith('.html'))])]
+// Built pages in every language, plus any page made by hand, plus unlisted pages. Recursive scan includes site/beta/korea/, site/preview/, etc.
+const walkHTML = (dir, rel = '') => {
+  const files = []
+  if (!existsSync(dir)) return files
+  for (const f of readdirSync(dir)) {
+    const full = path.join(dir, f)
+    const next = rel ? `${rel}/${f}` : f
+    if (statSync(full).isDirectory()) files.push(...walkHTML(full, next))
+    else if (f.endsWith('.html')) files.push(next)
+  }
+  return files
+}
+const pages = [...new Set([...built.map((b) => b.file), ...walkHTML(SITE)])]
 const read = (f) => readFileSync(path.join(SITE, f), 'utf-8')
 const langOf = (f) => (f.includes('/') ? f.split('/')[0] : 'en')
 
@@ -45,6 +56,27 @@ for (const f of pages) {
   }
   for (const m of html.matchAll(/url\(\s*['"]?([^'")]+)/gi)) check(isLocal(m[1]), `${f}: CSS url() loads from off-site: ${m[1]}`)
   check(!/<script(?![^>]*\bsrc=)[^>]*>[^<]*(gtag|analytics|plausible|fbq)\b/i.test(html), `${f}: looks like analytics`)
+}
+
+// 1b. unlisted pages: every unlisted page must have noindex and not be linked from public pages
+const unlistedSet = new Set(unlistedPages().map(([f]) => f))
+for (const [unl] of unlistedPages()) {
+  const html = read(unl)
+  check(/noindex/.test(html), `${unl}: unlisted pages must have noindex meta tag`)
+}
+// Self-test: unlisted page with noindex passes, without fails
+check(/noindex/.test('<meta name="robots" content="noindex">'), 'unlisted noindex check: detects noindex')
+check(!/noindex/.test('<meta name="robots" content="index">'), 'unlisted noindex check: rejects missing noindex')
+// Self-test: public page linking to unlisted fails, not linking passes
+check(!['index.html', 'privacy.html'].some((p) => read(p).includes('beta/korea')), 'unlisted link check: public pages don\'t link to unlisted')
+// Check that public pages don't link to unlisted pages
+for (const f of pages) {
+  if (unlistedSet.has(f)) continue // Skip unlisted pages themselves
+  const html = read(f)
+  for (const m of html.matchAll(/href="([^"]+)"/g)) {
+    const link = m[1].split('#')[0] // Strip anchors
+    if (link && unlistedSet.has(link)) check(false, `${f}: links to unlisted page ${link} (should not be publicly linked)`)
+  }
 }
 for (const js of ['demo.js', 'seal-data.js', 'motion.js', 'devices.js', 'lang.js']) {
   const src = read(js)

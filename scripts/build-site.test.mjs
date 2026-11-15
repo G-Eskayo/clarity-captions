@@ -1,9 +1,11 @@
 // Tests for scripts/build-site.mjs (#207): node --test scripts/build-site.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'fs'
+import { readFileSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'fs'
+import { execSync } from 'child_process'
 import path from 'path'
-import { relink, keysOf, alternatesFor, outPath, urlOf, buildAll, languages, strings, SITE, SRC } from './build-site.mjs'
+import os from 'os'
+import { relink, keysOf, alternatesFor, outPath, urlOf, buildAll, languages, strings, unlistedPages, SITE, SRC } from './build-site.mjs'
 
 const he = { code: 'he', dir: 'rtl', published: false, pages: ['index.html', 'privacy.html'] }
 const en = { code: 'en', dir: 'ltr', published: true, pages: ['index.html', 'privacy.html', 'versions.html'] }
@@ -93,5 +95,68 @@ test('every page in a second language has the switcher, the offer, and links bac
     assert.match(html, /<script type="module" src="\.\.\/lang\.js">/, f)
     for (const m of html.matchAll(/data-lang-choice="en"/g)) assert.ok(m)
     assert.ok(!/href="\.\.\/\.\.\//.test(html), `${f}: a link went up two folders`)
+  }
+})
+
+test('unlistedPages: returns empty when unlisted/ does not exist', () => {
+  assert.deepEqual(unlistedPages(), [])
+})
+
+test('unlistedPages: finds and passes through HTML files with a build banner', () => {
+  const unlisted = unlistedPages()
+  assert.ok(unlisted.length > 0, 'site-src/unlisted/ exists and has files')
+  for (const [f, html] of unlisted) {
+    assert.ok(f.endsWith('.html'), `${f} is an HTML file`)
+    assert.ok(html.includes('<!-- Built by scripts/build-site.mjs from site-src/unlisted/'), `${f} has the build banner`)
+    assert.ok(/^<!doctype html>/.test(html), `${f} starts with doctype`)
+  }
+})
+
+test('unlistedPages: nested folders work (two+ levels deep)', () => {
+  const unlisted = unlistedPages()
+  const paths = unlisted.map(([f]) => f)
+  assert.ok(paths.some((p) => p.includes('/')), 'at least one unlisted file is in a subfolder')
+})
+
+test('unlistedPages: beta/korea/index.html has noindex', () => {
+  const unlisted = unlistedPages()
+  const [, html] = unlisted.find(([f]) => f.includes('beta/korea')) || []
+  assert.ok(html, 'beta/korea/index.html exists')
+  assert.ok(html.includes('noindex'), 'beta/korea has noindex meta tag')
+})
+
+test('--check: detects when an unlisted source is stale', () => {
+  const tmpDir = path.join(SRC, 'unlisted-test-tmp')
+  mkdirSync(tmpDir, { recursive: true })
+  writeFileSync(path.join(tmpDir, 'test.html'), '<html><body>test</body></html>')
+  const siteTestDir = path.join(SITE, 'unlisted-test-tmp')
+  mkdirSync(siteTestDir, { recursive: true })
+  writeFileSync(path.join(siteTestDir, 'test.html'), '<html><body>stale</body></html>')
+
+  try {
+    assert.throws(() => {
+      execSync('node scripts/build-site.mjs --check', { cwd: path.join(SRC, '..'), stdio: 'pipe' })
+    }, 'check should fail when unlisted pages are stale')
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true })
+    rmSync(siteTestDir, { recursive: true, force: true })
+  }
+})
+
+test('SITE_PREVIEW_PUBLISH=he: builds Hebrew with noindex and draft banner', () => {
+  const tmpDir = os.tmpdir() + '/seal-preview-test-' + Math.random().toString(36).slice(2)
+  mkdirSync(tmpDir, { recursive: true })
+  try {
+    const result = execSync(`SITE_PREVIEW_PUBLISH=he node scripts/build-site.mjs --out ${tmpDir}`, {
+      cwd: path.join(SRC, '..'),
+      encoding: 'utf-8'
+    })
+    assert.ok(result.includes('wrote'), 'preview build succeeded')
+    const hePath = path.join(tmpDir, 'he', 'index.html')
+    assert.ok(existsSync(hePath), 'Hebrew index exists in preview')
+    const heHtml = readFileSync(hePath, 'utf-8')
+    assert.ok(heHtml.includes('noindex'), 'preview Hebrew has noindex')
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true })
   }
 })

@@ -7,7 +7,7 @@
 //   node scripts/build-site.mjs --accept he   record that he.json matches today's English (after a translator's check)
 //   SITE_PREVIEW_PUBLISH=he node scripts/build-site.mjs --out /tmp/preview   (copy site/ there first) see it published
 // No dependencies. The output is plain static HTML, so the site is published the same way as before.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs'
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'fs'
 import { createHash } from 'crypto'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -126,6 +126,28 @@ export function buildAll() {
   return { out, problems }
 }
 
+export function unlistedPages() {
+  const out = []
+  const unlistedDir = path.join(SRC, 'unlisted')
+  if (!existsSync(unlistedDir)) return out
+  const walk = (dir) => {
+    if (!existsSync(dir)) return
+    for (const f of readdirSync(dir)) {
+      const fullPath = path.join(dir, f)
+      const rel = path.relative(unlistedDir, fullPath)
+      const stat = statSync(fullPath)
+      if (stat.isDirectory()) walk(fullPath)
+      else if (f.endsWith('.html')) {
+        const html = readFileSync(fullPath, 'utf-8')
+        const withBanner = html.replace(/^<!doctype html>\n/i, (d) => `${d}<!-- Built by scripts/build-site.mjs from site-src/unlisted/${rel}: edit the source, not this. -->\n`)
+        out.push([rel, withBanner])
+      }
+    }
+  }
+  walk(unlistedDir)
+  return out
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   if (args[0] === '--accept') {
@@ -137,14 +159,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const { out, problems } = buildAll()
   if (problems.length) { console.error(problems.join('\n')); process.exit(1) }
+  const allPages = [...out, ...unlistedPages()]
   if (args[0] === '--check') {
-    const stale = out.filter(([f, html]) => !existsSync(path.join(SITE, f)) || readFileSync(path.join(SITE, f), 'utf-8') !== html).map(([f]) => f)
+    const stale = allPages.filter(([f, html]) => !existsSync(path.join(SITE, f)) || readFileSync(path.join(SITE, f), 'utf-8') !== html).map(([f]) => f)
     if (stale.length) { console.error(`site build: out of date, run node scripts/build-site.mjs: ${stale.join(', ')}`); process.exit(1) }
     console.log(`site build: ok (${out.length} pages)`)
   } else {
     const i = args.indexOf('--out'), dest = i >= 0 ? path.resolve(args[i + 1]) : SITE
     if (PREVIEW.length && dest === SITE) { console.error('site build: a preview needs --out <dir>, not site/'); process.exit(1) }
-    for (const [f, html] of out) { mkdirSync(path.dirname(path.join(dest, f)), { recursive: true }); writeFileSync(path.join(dest, f), html) }
+    for (const [f, html] of allPages) { mkdirSync(path.dirname(path.join(dest, f)), { recursive: true }); writeFileSync(path.join(dest, f), html) }
     console.log(`site build: wrote ${out.length} pages`)
   }
 }

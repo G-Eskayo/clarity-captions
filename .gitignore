@@ -19,3 +19,6 @@ edacc/
 Apps/Mac/Resources/Models/
 scripts/system-replay/**/__pycache__/
 .pytest_cache/
+
+# Site preview: ephemeral Hebrew-preview build output, never committed
+site/preview/
