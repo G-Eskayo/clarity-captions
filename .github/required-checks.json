@@ -33,7 +33,7 @@
       "command": [
         "bash",
         "-c",
-        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; xcodegen generate && xcodebuild -project CaptionSpike.xcodeproj -scheme CaptionSpike -destination 'generic/platform=iOS Simulator' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build"
+        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; xcodegen generate && xcodebuild -project CaptionSpike.xcodeproj -scheme CaptionSpike -destination 'generic/platform=iOS Simulator' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build && node ../../scripts/check-fluidaudio-resolution.mjs \"$D/SourcePackages/workspace-state.json\" ../../Packages/CaptionCore/Package.swift"
       ],
       "parser": "xcodebuild",
       "requires": [
@@ -56,7 +56,7 @@
       "command": [
         "bash",
         "-c",
-        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-mac-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; M=Resources/Models/Sortformer_v2.1.mlmodelc; if [ ! -d \"$M\" ]; then sh ../../scripts/fetch-diarizer-models.sh && mkdir -p Resources/Models && cp -cR ../Spike/Resources/Models/Sortformer_v2.1.mlmodelc Resources/Models/; fi; xcodegen generate && xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration Debug -destination 'platform=macOS' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build"
+        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-mac-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; M=Resources/Models/Sortformer_v2.1.mlmodelc; if [ ! -d \"$M\" ]; then sh ../../scripts/fetch-diarizer-models.sh && mkdir -p Resources/Models && cp -cR ../Spike/Resources/Models/Sortformer_v2.1.mlmodelc Resources/Models/; fi; xcodegen generate && xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration Debug -destination 'platform=macOS' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build && node ../../scripts/check-fluidaudio-resolution.mjs \"$D/SourcePackages/workspace-state.json\" ../../Packages/CaptionCore/Package.swift"
       ],
       "parser": "xcodebuild",
       "requires": [
@@ -64,6 +64,25 @@
         "xcode"
       ],
       "timeout_s": 2400
+    },
+    {
+      "id": "fluidaudio-pin",
+      "name": "FluidAudio pin consistency",
+      "cwd": ".",
+      "paths": [
+        "Packages/*/Package.swift",
+        "Packages/*/Package.resolved",
+        "scripts/check-fluidaudio-pin*"
+      ],
+      "command": [
+        "bash",
+        "-c",
+        "node --test scripts/check-fluidaudio-pin.test.mjs && node scripts/check-fluidaudio-pin.mjs"
+      ],
+      "requires": [
+        "node"
+      ],
+      "timeout_s": 60
     },
     {
       "id": "site",

@@ -139,6 +139,8 @@ Version Release Date: October 24, 2025
 
 **Source:** [FluidAudio GitHub](https://github.com/fluidinference/fluidaudio)
 
+**Version:** The shipped version is pinned in `Packages/CaptionCore/Package.swift` with `exact:` version.
+
 **Note:** This library includes bundled components licensed under compatible open-source licenses (see subsections below).
 
 ### Apache License 2.0 Text
