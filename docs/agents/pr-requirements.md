@@ -54,3 +54,7 @@ Link PR images by commit, not by branch: `https://raw.githubusercontent.com/G-Es
 ## Screens that need a tap
 
 `simctl` can't tap, but an XCUITest can. For a screenshot behind a tap (a share sheet, for example), generate a throwaway project from a copy of `project.yml` with a `bundle.ui-testing` target, launch with the demo flags, `tap()` the element by its accessibility label, and save `XCUIScreen.main.screenshot()`. Delete the throwaway project afterwards. This is how #140's share sheet was captured.
+
+## Accessibility audits in throwaway targets
+
+The same throwaway XCUITest target can be used to run automated accessibility audits before deleting the project. After capturing a screenshot with `XCUIScreen.main.screenshot()`, call `app.performAccessibilityAudit()` in the same test to gather accessibility issues reported by the system (contrast, Dynamic Type, hit-region size, accessibility labels). Record any issues found rather than asserting zero issues blind, since the audit can flag already-documented intentional non-issues that require human judgment — refer to the ticket or the existing `docs/accessibility-audit.md` notes for which issues are intentional design choices. This approach lets you audit specific screen states (at particular text sizes, with motion disabled, in dark themes, or behind user interactions) that may be difficult to reach in pure headless tests.
