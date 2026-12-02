@@ -56,8 +56,11 @@ final class OneScreenSourceRulesTests: XCTestCase {
 
     func testOnlyApplesOwnSheetsRemain() throws {
         let sheets = occurrences(of: ".sheet(", in: try appSources())
-        XCTAssertEqual(sheets.count, 2, "only the Messages compose sheet and the share sheet: \(sheets)")
-        XCTAssertTrue(sheets.allSatisfy { $0.hasPrefix("BetaFeedbackViews.swift") }, "\(sheets)")
+        XCTAssertEqual(sheets.count, 3, "Messages compose, beta feedback share, and speech locale share (developer panel): \(sheets)")
+        let betaFeedbackSheets = sheets.filter { $0.hasPrefix("BetaFeedbackViews.swift") }
+        let contentViewSheets = sheets.filter { $0.hasPrefix("ContentView.swift") }
+        XCTAssertEqual(betaFeedbackSheets.count, 2)
+        XCTAssertEqual(contentViewSheets.count, 1, "speech locale report share in developer panel: \(contentViewSheets)")
     }
 
     func testNoSystemNavigationThatSlidesScreensIn() throws {

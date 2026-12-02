@@ -1816,6 +1816,17 @@
         }
       }
     },
+    "Speech locales…" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech locales…"
+          }
+        }
+      }
+    },
     "Speech to text, on this phone." : {
       "extractionState": "manual",
       "localizations": {

@@ -76,6 +76,10 @@ Notes: [`languages-batch/apple-27.md`](languages-batch/apple-27.md).
   supported iPhone lists the same locales as the Mac is **Unknown**, which is why the app reads the list on the
   device (E27).
 
+### iPhone (iOS), pending the owner's run
+
+The developer panel in Clarity Captions now includes a "Speech locales…" button that captures the current device's speech engine support on iOS. Once the owner shares the probe's JSON output from their iPhone, save it as `docs/research/apple-speech-locales-ios-<version>.json` (matching the macOS naming) and the `speechDifferences` helper will emit the per-locale diff for this section. See [`evidence/2026-11-13-iphone-speech-locale-probe.md`](evidence/2026-11-13-iphone-speech-locale-probe.md) for setup and next steps.
+
 **To close this:** run the probe on the macOS 27 laptop to commit the real 45-locale list
 (`swift scripts/speech-locales/probe.swift > docs/research/apple-speech-locales-macos-27.0.1.json`). An iPhone on 27
 needs a debug-build log of the same two lists. Neither needs a microphone.

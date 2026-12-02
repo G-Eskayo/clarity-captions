@@ -255,6 +255,10 @@ Macfixit, June 2026].
   [Inferred pattern, consistent with every report found].
 - Speaker labels on tier 2 are conditional because there are no A12/A13 numbers anywhere.
 
+### 6. iPhone speech locale probe (pending the owner's measurement)
+
+A developer panel feature in Clarity Captions allows direct measurement of the device's speech engine locale support at runtime. The `SpeechLocaleProbe.current()` API reads from `SpeechTranscriber`, `DictationTranscriber`, `SFSpeechRecognizer`, and `AssetInventory.maximumReservedLocales`, and exports the full snapshot as JSON. Once the owner runs the probe on an actual iPhone, the output will show whether the supported locale counts differ from macOS, and confirm the device's model-storage limit for language expansion (ticket #36 / `languages-batch.md` §2.3). See [`evidence/2026-11-13-iphone-speech-locale-probe.md`](evidence/2026-11-13-iphone-speech-locale-probe.md) for setup and methodology.
+
 ---
 
 ## Evidence entries (to merge into docs/research/evidence-log.md)

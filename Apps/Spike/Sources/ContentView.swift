@@ -30,6 +30,8 @@ final class CaptionModel: ObservableObject {
         didSet { CaptionStyleStore().save(style) }
     }
     @Published var latencyReport: String?
+    @Published var speechLocaleReport: SpeechLocaleReport?
+    @Published var showingLocaleShare = false
     @Published var speakerNames = SpeakerNames()
     @Published var activity: ListeningActivity?
     @Published var roomLevelDBFS: Double?
@@ -724,6 +726,18 @@ struct ContentView: View {
             UIAccessibility.post(notification: .announcement, argument: StatusWords.announcement(for: newState))
             handleStateChange(newState)
             if model.tour.step == .captions { scheduleExampleOffer() }
+        }
+        .sheet(isPresented: $model.showingLocaleShare) {
+            if let report = model.speechLocaleReport {
+                let fileURL = URL(fileURLWithPath: NSTemporaryDirectory())
+                    .appending(component: SpeechLocaleReportExport.fileName(for: report))
+                if let data = try? SpeechLocaleReportExport.data(report) {
+                    try? data.write(to: fileURL)
+                    ShareSheet(items: [fileURL]) { _ in
+                        model.showingLocaleShare = false
+                    }
+                }
+            }
         }
     }
 
@@ -1756,6 +1770,13 @@ struct ContentView: View {
             Button("Measure latency") { model.measureLatency() }
                 .font(.footnote)
                 .disabled(model.state == .listening || model.state == .preparing)
+            Button("Speech locales…") {
+                Task {
+                    model.speechLocaleReport = await SpeechLocaleProbe.current()
+                    model.showingLocaleShare = true
+                }
+            }
+            .font(.footnote)
             if let lag = model.lag { Text("lag \(String(format: "%.1f", lag))s").font(.caption2) }
             if !model.startup.isEmpty { Text("startup: \(model.startup)").font(.caption2) }
             if let report = model.latencyReport { Text("LATENCY \(report)").font(.caption2) }
