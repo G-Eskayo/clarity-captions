@@ -24,6 +24,7 @@ let args = Array(CommandLine.arguments.dropFirst())
 if args.first == "latency" { runLatency(args) }
 if args.first == "memory" { runMemory(args) }
 if args.first == "speakers" { runSpeakers(args) }
+if args.first == "sounds" { runSounds(args) }
 guard args.first == "run" else {
     fail("usage: engine-eval run --shard-dir DIR --results FILE [--engines a,b] [--repeats N] [--models-dir DIR] [--status FILE]")
 }
@@ -190,6 +191,29 @@ func runSpeakers(_ args: [String]) -> Never {
                                       recording: recording, fluidAudio: fluid, out: URL(fileURLWithPath: out))
         } catch {
             print("SPEAKER-EVAL-ERROR \(recording): \(error)"); code = 1
+        }
+        sem.signal()
+    }
+    sem.wait()
+    exit(code)
+}
+
+// engine-eval sounds --manifest FILE.jsonl --out FILE.jsonl
+// Runs Apple's SoundAnalysis classifier over manifest clips, writing JSONL classification events.
+// See scripts/engine-eval/sound_labels/README.md (#259).
+func runSounds(_ args: [String]) -> Never {
+    guard let manifest = arg("--manifest", args), let out = arg("--out", args) else {
+        fail("sounds needs --manifest and --out")
+    }
+    let manifestURL = URL(fileURLWithPath: manifest)
+    let outURL = URL(fileURLWithPath: out)
+    let sem = DispatchSemaphore(value: 0)
+    var code: Int32 = 0
+    Task {
+        do {
+            try await SoundEval.run(manifest: manifestURL, out: outURL)
+        } catch {
+            print("SOUND-EVAL-ERROR: \(error)"); code = 1
         }
         sem.signal()
     }

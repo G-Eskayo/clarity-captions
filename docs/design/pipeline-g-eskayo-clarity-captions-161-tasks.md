@@ -1,0 +1,11 @@
+1. Research and record YAMNet's model licence (TF Hub / LiteRT model card) before downloading anything; write that finding into the evidence entry as a go/no-go gate.
+2. Build the clip set in `scripts/engine-eval/sound_labels/` (`README.md`, `build.py`): Freesound CC0/CC-BY clips per label (≥10 each, URL + licence recorded) plus ≥1 hour of EdAcc audio with its `<laugh>` tag timings carried into `manifest.jsonl`. Cache under `~/Library/Caches/seal-sound-labels/set`; never commit audio.
+3. Add the Apple-engine runner: `Sounds.swift` in `Packages/EngineEval/Sources/EngineEvalEngines` (reuses `SoundLabelKind.init(classifierIdentifier:)` from `CaptionCore`, the same `SNClassifySoundRequest(.version1)` wiring as `SoundLabeler.swift`) and a `sounds` subcommand in `engine-eval`'s `main.swift`, emitting one JSONL event per classification window.
+4. Add the YAMNet runner: `scripts/engine-eval/sound_labels/yamnet.py`, running the licence-confirmed `.tflite` model via the LiteRT task library over the same manifest, emitting the same event JSON shape.
+5. Add the scorer: `scripts/engine-eval/sound_labels/score.py` — per-label hit counts/rates, false-alarm rate per hour of conversation (with the laughter-in-speech rule), 95% CIs, markdown + JSON output, a stated recommendation rule.
+6. Write the tests listed above, before any real run.
+7. Run `scripts/engine-eval/sound_labels/run.sh`; produce `docs/perf/sound-labels-yamnet-vs-apple.md` plus raw `.json` result files.
+8. Write the AudioSet-to-Seal mapping explicitly into the report, naming any Seal label YAMNet's 521 classes can't produce.
+9. Write `docs/research/evidence/2026-12-02-sound-labels-yamnet-vs-apple.md` (licence, headline finding, which classifier an Android build should use); verify with `node scripts/check-evidence.mjs`.
+10. Delete the cached clip set (`rm -rf ~/Library/Caches/seal-sound-labels`) once results are saved.
+11. Run `swift test --package-path Packages/EngineEval` and `python -m pytest scripts/engine-eval/tests/test_sound_labels.py`; `swift test --package-path Packages/CaptionCore` is unaffected since no `CaptionCore` file changes (confirms the "research only" scope holds).
