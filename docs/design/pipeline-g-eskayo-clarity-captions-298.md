@@ -1,0 +1,39 @@
+## North-star fit
+
+**Reuses:** `scripts/fetch-asr-models.sh`'s existing `VARIANT`/`NAME` dispatch, its `check()` manifest-verification function, its `mktemp -d … trap cleanup` idiom, and its `ensure_local` sourcing of `scripts/ensure-local.sh` (`ensure-local.sh:7-11`) — the same cold-store-recall path the `local` fetch source already uses. It also reuses `scripts/release-mac.sh`'s `--publish` convention (`release-mac.sh:79-86`: verify-then-`gh release create`, gated `GH="$HOME/.agents/bin/gh"`, pre-release check) and the credit fields already written out in `NOTICE.md`'s "Hebrew speech model (ivrit.ai zipformer)" section (`NOTICE.md:31-46`, CC BY 4.0 — redistribution is explicitly permitted, so the licence check the ticket asks for is already satisfied by existing research: `docs/research/evidence/2026-10-30-hebrew-zipformer-on-core-ml.md`).
+
+**Simplest sufficient approach:** add one `--publish` mode to the existing `fetch-asr-models.sh` rather than a new script — the variant dispatch, manifest check and ensure_local plumbing it needs already live there, and `models-ultra-pal6` never got a committed publishing script at all (`git log`: `c442d7d` only added the *fetch* side and manifest; `11d91b6`'s commit message says "Hosting waits on Gil" — the actual `gh release create` for Parakeet was done by hand, outside the repo). One flag on one script is the minimum that also benefits the next model variant.
+
+**Token/resource cost:** no new files, no new dependency, no Swift/UI touched — this stays a shell + Python-test change, the cheapest place to do it.
+
+**Phone-OS direction:** indirect — a model that only lives in the cold store and one Mac is a single point of failure (north star 5); publishing it as a release closes that gap the same way Parakeet Ultra's already is.
+
+**More capable or more passive:** neutral for the end user (they already get the model bundled); it makes *Gil* less exposed to data loss, which is the ticket's actual purpose.
+
+**Where this can't finish in this worktree:** the sandbox's `gh` here refuses even read-only `gh release view/list` (tested: both denied under "don't ask mode"), and this worktree has no access to the actual model bytes (gitignored, parked in the cold store) or to `~/.agents/bin/gh`'s write credentials. So I can write and unit-test the `--publish` logic with a fake `marvin-cold` and a fake `gh` (exactly how `test_ensure_local.py` already fakes `marvin-cold`), but **the actual `models-he-zipformer-pal4` GitHub Release — the real zip, the real asset upload — cannot be created or verified by this agent.** That step has to be run by Gil (or an agent with cold-store + `gh` write access) with `scripts/fetch-asr-models.sh --publish`, same as `release-mac.sh` already is a Gil-run, not pipeline-run, script. I'm saying this plainly rather than guessing I can fake my way to a real release — it also explains why the two earlier attempts failed (one hit a code-review "must-fix", one crashed trying to do an iOS Simulator app build that this ticket has nothing to do with; this ticket touches no app UI path at all).
+
+**No Decisions needed:** the ticket already states the release-notes shape and the licence is already confirmed open (CC BY 4.0, redistribution allowed) in existing research, so there's nothing for the owner to choose between.
+
+## Tests first
+
+All in `scripts/engine-eval/tests/`, extending `test_ensure_local.py`'s style (real `sh`, a fake `marvin-cold`, now also a fake `gh`):
+
+1. **Cold store asleep → nothing published half-done.** Fake `marvin-cold` exits nonzero; `fetch-asr-models.sh --publish` must exit nonzero, and the fake `gh` must never be invoked (assert no `gh calls` log written).
+2. **Corrupted/mismatched local copy → sha256 check fails, nothing installed/published.** Fake `marvin-cold` "succeeds" but populates a folder whose bytes don't match `scripts/models/he-zipformer-pal4.sha256`; `--publish` exits nonzero before zipping or calling `gh`.
+3. **Empty or missing manifest (malformed input).** Point `--publish` at a variant whose `.sha256` file is empty; must exit nonzero with "manifest is empty" and never call `gh` (exercises `check()`'s existing guard through the new path).
+4. **`gh release create` fails (dependency failure, e.g. network, or tag already exists — the "run it twice" misuse case).** Fake `gh` exits nonzero; script exits nonzero and does not claim success. This also covers "person's mistake: re-running publish" and the concurrent-run case, since `gh`'s own existing-tag error already serializes a second run.
+5. **Zip shape is right.** With a fake `marvin-cold` that populates a valid folder, run `--publish` with a fake `gh` that just records its args; assert the asset path passed to `gh release create` is a zip whose top-level entry is `$NAME/` (so unzipping it reproduces exactly what the `github` fetch path already expects at `fetch-asr-models.sh`'s `unzipped/$NAME`), and that re-running `check()` against the unzipped zip passes.
+6. **No stale temp state.** After both a failing run (#1) and a successful fake run (#5), assert the staging dir created by `mktemp -d` no longer exists (the existing `trap … EXIT` idiom, reused, cleans up either way).
+7. **Existing behaviour untouched.** Re-run `test_fetch_asr_models_local_source_brings_the_model_back_first_and_stops_if_it_cannot` and `test_fetch_asr_models_names_no_host_and_the_default_source_never_calls_the_cold_store` unmodified — `--publish` must not change the default fetch path for either variant.
+8. `swift test --package-path Packages/CaptionCore` stays green, unchanged (no Swift touched — confirms this ticket doesn't need the app-build/Look-proof stage at all).
+
+**Time/space complexity:** `check()` is already O(total bytes) hashing, unchanged. `--publish` adds one more O(bytes) pass to verify the rezipped copy — same order, done once, on a ~39 MB model (per `docs/research/evidence/2026-10-30-hebrew-zipformer-on-core-ml.md`'s 4-bit figure), negligible.
+
+## Task List
+
+1. Write the test file additions in `scripts/engine-eval/tests/test_ensure_local.py` (or a sibling `test_publish_model_release.py`) for cases 1–7 above, against a `--publish` flag that doesn't exist yet (red).
+2. Add `REPO="G-Eskayo/clarity-captions"` and `GH="${GH:-$HOME/.agents/bin/gh}"` to `scripts/fetch-asr-models.sh`, matching `release-mac.sh`'s pattern.
+3. Add the `--publish` branch to `scripts/fetch-asr-models.sh`: resolve `SRC` via the same `ensure_local "$HOME/$MODEL_PATH/$NAME"` + local-source logic the `local` fetch case already uses, `check()` it, zip it to a fresh `mktemp -d` staging dir with `$NAME/` as the top-level entry, `check()` the rezipped contents again, then `"$GH" release create "models-$VARIANT" "$ZIP" -R "$REPO" --prerelease --title … --notes …` with per-variant notes (what it is / size, computed from the zip at publish time / credit and licence, taken from `NOTICE.md`'s matching section / changes made, taken from the same section).
+4. Update the script's header comment to document `--publish` alongside the existing usage lines.
+5. Run the new tests to green, then the full existing `scripts/engine-eval/tests/` suite and `swift test --package-path Packages/CaptionCore` to confirm nothing else moved.
+6. In the PR, state plainly that `--publish` has not been run for real in this worktree (no cold-store or `gh`-write access here), so none of the three acceptance criteria can be checked off by this agent — they require Gil (or a privileged run) to execute `scripts/fetch-asr-models.sh --publish` with `SEAL_ASR_MODEL=hebrew` once, after which the acceptance criteria become checkable by normal use of the fetch script.

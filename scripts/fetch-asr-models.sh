@@ -13,9 +13,13 @@
 #       (scripts/ensure-local.sh). SEAL_MODEL_HOST=<ssh host> reads that machine's copy instead. `mini` = old name.
 #   scripts/fetch-asr-models.sh --write-manifest DIR  # maintainers: write the manifest from a reviewed folder
 #   SEAL_ASR_MODEL=hebrew SEAL_MODEL_SOURCE=local scripts/fetch-asr-models.sh   # the Hebrew engine (#220)
+#   scripts/fetch-asr-models.sh --publish            # maintainers: publish the model to GitHub Releases
+#       SEAL_MODEL_SOURCE=local required (fetches from eval bench's release copy, zips, and creates release)
 #
 # Switching to the 4-bit fallback build is this one line (plus its manifest and asset).
 set -eu
+REPO="G-Eskayo/clarity-captions"
+GH="${GH:-$HOME/.agents/bin/gh}"
 case "${SEAL_ASR_MODEL:-parakeet}" in
     parakeet) VARIANT="ultra-pal6"; NAME="ParakeetUltra" ;;
     # Built by scripts/engine-eval/zipformer_coreml (docs/perf/hebrew-coreml-design.md), compiled with coremlcompiler.
@@ -89,6 +93,134 @@ for rel, digest, size in sorted(rows):
     print("%s  %d  %s" % (digest, size, rel))
 PY
     echo "wrote $MANIFEST"
+    exit 0
+fi
+
+if [ "${1:-}" = "--publish" ]; then
+    [ -n "${SEAL_MODEL_SOURCE:-}" ] || { echo "fetch-asr-models.sh --publish requires SEAL_MODEL_SOURCE (typically local)" >&2; exit 2; }
+    STAGING="$(mktemp -d "${TMPDIR:-/tmp}/seal-publish.XXXXXX")"
+    trap 'rm -rf "$STAGING"' EXIT
+
+    case "${SEAL_MODEL_SOURCE}" in
+        local|mini)
+            if [ -n "${SEAL_MODEL_HOST:-}" ]; then
+                SRC="$SEAL_MODEL_HOST:$MODEL_PATH/"
+            else
+                . "$ROOT/scripts/ensure-local.sh"
+                ensure_local "$HOME/$MODEL_PATH" || exit 1
+                SRC="$HOME/$MODEL_PATH/"
+            fi
+            echo "copying from $SRC for release"
+            mkdir -p "$STAGING/$NAME"
+            rsync -a --checksum --exclude .DS_Store "$SRC" "$STAGING/$NAME/"
+            FETCHED="$STAGING/$NAME"
+            ;;
+        *)
+            echo "fetch-asr-models.sh --publish: SEAL_MODEL_SOURCE must be local (got: ${SEAL_MODEL_SOURCE})" >&2
+            exit 2
+            ;;
+    esac
+
+    check "$FETCHED"
+
+    ZIP="$STAGING/$NAME-$VARIANT.zip"
+    (cd "$STAGING" && zip -qr "$ZIP" "$NAME")
+
+    # Verify the zip contents, not the source directory again
+    VERIFY_DIR="$STAGING/verify-$NAME"
+    mkdir -p "$VERIFY_DIR"
+    unzip -q "$ZIP" -d "$VERIFY_DIR"
+    check "$VERIFY_DIR/$NAME"
+    rm -rf "$VERIFY_DIR"
+
+    SIZE=$(du -h "$ZIP" | cut -f1)
+    TAG="models-$VARIANT"
+
+    NOTES=$(python3 -I - "$ROOT/NOTICE.md" "$NAME" <<'PYNOTES'
+import sys, re
+notice_file, model_name = sys.argv[1:3]
+notice = open(notice_file).read()
+
+# Map model name to section header
+sections = {
+    "ParakeetUltra": "Parakeet Ultra",
+    "HebrewZipformer": "Hebrew speech model",
+}
+section_name = sections.get(model_name)
+if not section_name:
+    print(f"Unknown model: {model_name}", file=sys.stderr)
+    sys.exit(1)
+
+# Find the section and extract through the next ## (at start of line) or EOF
+start = notice.find(f"## {section_name}")
+if start == -1:
+    print(f"Section not found: {section_name}", file=sys.stderr)
+    sys.exit(1)
+
+# Find the next line starting with ## (not ###)
+end = len(notice)
+search_pos = start + 1
+while True:
+    pos = notice.find("\n##", search_pos)
+    if pos == -1:
+        break
+    # Check if it's ### (not a new section)
+    if pos + 3 < len(notice) and notice[pos + 3] != "#":
+        end = pos + 1  # +1 to include the newline
+        break
+    search_pos = pos + 1
+
+section = notice[start:end].strip()
+
+# Extract Creator, Title, Changes, and License
+creator = ""
+title = ""
+changes = ""
+license_text = ""
+
+lines = section.split("\n")
+for i, line in enumerate(lines):
+    if line.startswith("**Creator:**"):
+        creator = line.replace("**Creator:**", "").strip()
+    elif line.startswith("**Title:**"):
+        title = line.replace("**Title:**", "").strip()
+    elif line.startswith("**License:**"):
+        # License field is typically a link like [CC BY 4.0](url)
+        license_text = line.replace("**License:**", "").strip()
+    elif line.startswith("**Changes:**"):
+        # Collect the Changes line and all continuation lines (non-bold lines)
+        changes = line.replace("**Changes:**", "").strip()
+        for j in range(i + 1, len(lines)):
+            next_line = lines[j]
+            if next_line.startswith("**"):
+                break
+            if next_line.strip():
+                changes += " " + next_line.strip()
+
+print(f"{title}")
+print()
+print(f"**Creator:** {creator}")
+print()
+print("**Changes made for Seal Speak:**")
+print(changes)
+print()
+print(f"**License:** {license_text}")
+PYNOTES
+    )
+
+    "$GH" release create "$TAG" "$ZIP" -R "$REPO" --prerelease \
+        --title "Speech model: $NAME ($VARIANT)" \
+        --notes-file - <<EOF
+$NOTES
+
+**Size:** $SIZE
+**Model:** $NAME
+**Variant:** $VARIANT (compressed for iOS and Mac)
+
+This is a pre-release asset. Use \`SEAL_MODEL_SOURCE=github scripts/fetch-asr-models.sh\` to fetch it.
+EOF
+
+    echo "published: https://github.com/$REPO/releases/tag/$TAG"
     exit 0
 fi
 
