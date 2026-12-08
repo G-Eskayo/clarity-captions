@@ -72,3 +72,41 @@ Automated pass on the app's own UI (ContentView, FirstRunView, SettingsSheet, Sp
 - All four screen transitions and interactive elements under real VoiceOver.
 
 See `docs/app-store-compliance.md` for the full on-device testing setup.
+
+## 1.1 screens: accessibility audit before submitting (#293)
+
+Three new screens added in version 1.1 must be audited for accessibility before submission. Each screen is reachable with a debug-only launch argument; each is tested under three isolated accessibility conditions to ensure they remain usable at extreme settings.
+
+### Screens and launch arguments
+
+- **Live Translation** (`TranslatedCaptionView`): `-ClarityDemoTranslate es-ES`
+- **Face-to-Face split** (both languages picked): `-ClarityDemoFaceToFaceUntil both`
+- **Ear translation** (deterministic, no live speech playback): `-ClarityDemoEar mark`
+
+### Audit procedure
+
+Use the throwaway XCUITest target approach documented in `docs/agents/pr-requirements.md` ("Accessibility audits in throwaway targets"): generate a throwaway project from a copy of `project.yml` with a `bundle.ui-testing` target, launch the app with one of the above demo flags, adjust the accessibility setting for the given row, call `app.performAccessibilityAudit()` to collect reported issues, and record them in the results table below. Each audit is independent; delete the throwaway project after completing all audits for that run.
+
+### Accessibility conditions
+
+Each condition is tested in isolation against the default appearance to match ticket #293's literal testing specification ("largest text size, Reduce Motion, a dark look"). Before each audit, set the condition via simulator commands or Settings:
+
+| Condition | Method |
+|-----------|--------|
+| Largest text size (AX5) | `xcrun simctl ui <udid> content_size accessibility-extra-extra-extra-large` (run `xcrun simctl help ui` first to confirm the subcommand exists; if not available in your Xcode version, toggle it manually in Simulator > Settings > Accessibility > Display & Text Size) |
+| Reduce Motion enabled | `xcrun simctl ui <udid> reduce_motion enabled` (if available; otherwise toggle manually in Simulator > Settings > Accessibility > Motion) |
+| Dark appearance | Launch app with `-ClarityDemoTheme night` (the app's own look system, not the iOS system Dark Mode switch — this ensures the audit tests the app's chosen theme, not the system setting) |
+
+### Results
+
+| Screen | AX5 (largest text) | Reduce Motion | Dark theme |
+|--------|------------------|---------------|-----------|
+| Live Translation | Not yet run | Not yet run | Not yet run |
+| Face-to-Face split | Not yet run | Not yet run | Not yet run |
+| Ear translation | Not yet run | Not yet run | Not yet run |
+
+**Status:** All nine audit runs remain pending and require simulator and `xcodebuild` access to execute.
+
+### On-device testing
+
+The owner's separate on-device VoiceOver and Voice Control pass (noted in ticket #293's checklist as a second verification step) is unrelated to these automated audits and remains a manual, device-only step that cannot be performed headlessly or via simulator emulation.
