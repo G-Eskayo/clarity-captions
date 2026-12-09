@@ -137,21 +137,57 @@ final class EarRouteTests: XCTestCase {
 
 final class EarStateTests: XCTestCase {
     func testOffIsOff() {
-        XCTAssertEqual(EarState(on: false, hasVoice: false, headphones: false), .off)
+        XCTAssertEqual(EarState(on: false, hasVoice: false, headphones: false, shipsInThisBuild: true), .off)
     }
 
     func testNoVoiceMeansCaptionsOnlyWhateverIsConnected() {
-        XCTAssertEqual(EarState(on: true, hasVoice: false, headphones: true), .noVoice)
+        XCTAssertEqual(EarState(on: true, hasVoice: false, headphones: true, shipsInThisBuild: true), .noVoice)
     }
 
     func testOnWithoutHeadphonesWaitsForThem() {
-        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: false), .noHeadphones)
+        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: false, shipsInThisBuild: true), .noHeadphones)
         XCTAssertFalse(EarState.noHeadphones.speaks)
     }
 
     func testOnWithAVoiceAndHeadphonesSpeaks() {
-        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: true), .speaking)
+        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: true, shipsInThisBuild: true), .speaking)
         XCTAssertTrue(EarState.speaking.speaks)
+    }
+}
+
+final class EarFeatureHoldTests: XCTestCase {
+    func testFeatureHoldShipsInThisBuildIsDefinedAndFalse() {
+        // #308/#233: on hold for 1.2, so this gate is in place
+        XCTAssertFalse(EarFeatureHold.shipsInThisBuild)
+    }
+}
+
+final class EarAvailabilityTests: XCTestCase {
+    func testOfferedWhenNotMacAppAndFeatureShips() {
+        XCTAssertTrue(EarAvailability.offered(isiOSAppOnMac: false, shipsInThisBuild: true))
+    }
+
+    func testNotOfferedWhenItIsTheMacApp() {
+        XCTAssertFalse(EarAvailability.offered(isiOSAppOnMac: true, shipsInThisBuild: true), "Mac app never gets it")
+    }
+
+    func testNotOfferedWhenFeatureIsHeld() {
+        XCTAssertFalse(EarAvailability.offered(isiOSAppOnMac: false, shipsInThisBuild: false), "feature hold gates it")
+    }
+
+    func testDefaultsToTheHold() {
+        // Uses EarFeatureHold.shipsInThisBuild by default, which is false in 1.1
+        XCTAssertFalse(EarAvailability.offered(isiOSAppOnMac: false), "defaults to held")
+        XCTAssertFalse(EarAvailability.offered(isiOSAppOnMac: true), "held even when not Mac")
+    }
+
+    func testEarStateRespectsTheHold() {
+        // When held, all states collapse to off
+        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: true, shipsInThisBuild: false), .off,
+                       "held feature forces off")
+        // When shipped, the normal logic applies
+        XCTAssertEqual(EarState(on: true, hasVoice: true, headphones: true, shipsInThisBuild: true), .speaking,
+                       "shipped feature uses normal logic")
     }
 }
 

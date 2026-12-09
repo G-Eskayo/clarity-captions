@@ -356,18 +356,6 @@ table.data tr:not(.cap) > * { border-bottom: 0; }
 .duo-open-still img { position: absolute; inset-inline-start: calc(18.5 * var(--s)); top: calc(14 * var(--s)); width: calc(669 * var(--s)); height: calc(951 * var(--s));
   border-radius: calc(55 * var(--s)); object-fit: cover; display: block; }
 
-/* ── translation in your ear: speech in, the translation spoken into any headphones ── */
-.ear { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
-.ear-in, .ear-out { margin: 0; background: #FBF6EA; color: #141419; border-radius: 16px; padding: .55rem .9rem; font-weight: 600; }
-.ear-seal { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--card); }
-.ear-phones { position: relative; display: grid; place-items: center; width: 84px; height: 84px; color: var(--accent); }
-.ear-phones .wave { position: absolute; inset: 6px; border-radius: 50%; border: 2px solid var(--teal); opacity: 0; }
-html.motion .ear.in .ear-phones .wave { animation: ear-wave 2.4s ease-out infinite; }
-html.motion .ear.in .ear-phones .wave + .wave { animation-delay: 1.2s; }
-@keyframes ear-wave { 0% { opacity: .7; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.25); } }
-html.motion .ear .ear-out { opacity: 0; transform: translateY(6px); transition: opacity .5s 1s, transform .5s 1s; }
-html.motion .ear.in .ear-out { opacity: 1; transform: none; }
-
 /* Three feature names don't fit one line on a phone: smaller pills, and they may wrap (the pill follows offsetTop). */
 @media (max-width: 34rem) {
   .devices { flex-wrap: wrap; gap: .4rem; }

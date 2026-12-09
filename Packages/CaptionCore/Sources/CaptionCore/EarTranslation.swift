@@ -1,5 +1,18 @@
 import Foundation
 
+/// #308/#233: in-ear translation on hold for 1.2, gated by this switch. When false, all ear translation is disabled.
+public enum EarFeatureHold {
+	public static let shipsInThisBuild = false
+}
+
+/// #308/#233: availability of in-ear translation, checking both the device (not Mac) and the feature hold.
+public enum EarAvailability {
+	/// Whether in-ear translation is offered on this device and build.
+	public static func offered(isiOSAppOnMac: Bool, shipsInThisBuild: Bool = EarFeatureHold.shipsInThisBuild) -> Bool {
+		!isiOSAppOnMac && shipsInThisBuild
+	}
+}
+
 /// Live Translation in your ear (#233): which words of the captions get spoken, and when. The owner's answer on #238
 /// ("timing" B): the first phrase of what someone is saying goes sooner, once its words stop changing; the rest goes
 /// when the engine finishes those words. Pure bookkeeping; the app translates each phrase and speaks it.
@@ -143,8 +156,8 @@ public enum EarState: Equatable, Sendable {
     case noHeadphones
     case speaking
 
-    public init(on: Bool, hasVoice: Bool, headphones: Bool) {
-        self = !on ? .off : !hasVoice ? .noVoice : !headphones ? .noHeadphones : .speaking
+    public init(on: Bool, hasVoice: Bool, headphones: Bool, shipsInThisBuild: Bool = EarFeatureHold.shipsInThisBuild) {
+        self = !shipsInThisBuild ? .off : !on ? .off : !hasVoice ? .noVoice : !headphones ? .noHeadphones : .speaking
     }
 
     public var speaks: Bool { self == .speaking }

@@ -75,7 +75,8 @@ final class EarCenter: NSObject, ObservableObject {
     }
 
     /// On iPhone, iPad and Duo; not the iPhone app running on a Mac (the Mac app stays without it, #233).
-    static var offered: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+    /// Gated by #308: held for 1.2.
+    static var offered: Bool { EarAvailability.offered(isiOSAppOnMac: ProcessInfo.processInfo.isiOSAppOnMac) }
 
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
@@ -119,7 +120,7 @@ final class EarCenter: NSObject, ObservableObject {
         matchVoices = voice.map(Self.calibratedVoices(like:)) ?? []
         resetChooser()
         stopAll()
-        if isOn { warmUp() }
+        if isOn, Self.offered { warmUp() }
     }
 
     /// The best installed voice that speaks `locale`'s language (VoiceCoverage, #237), premium before enhanced before
