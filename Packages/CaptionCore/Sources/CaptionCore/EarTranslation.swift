@@ -1,5 +1,16 @@
 import Foundation
 
+/// #308: in-ear translation is off for 1.1.0 and comes back in 1.2 (#233). This gate controls whether the feature ships.
+public enum EarShipping {
+    /// Set to false to disable in-ear translation in this build (1.1.0); switch to true for 1.2.
+    public static let inThisBuild = false
+
+    /// Whether to honor the user's in-ear translation setting, gated by `inThisBuild`.
+    public static func on(_ userTurnedOn: Bool) -> Bool {
+        userTurnedOn && inThisBuild
+    }
+}
+
 /// Live Translation in your ear (#233): which words of the captions get spoken, and when. The owner's answer on #238
 /// ("timing" B): the first phrase of what someone is saying goes sooner, once its words stop changing; the rest goes
 /// when the engine finishes those words. Pure bookkeeping; the app translates each phrase and speaks it.

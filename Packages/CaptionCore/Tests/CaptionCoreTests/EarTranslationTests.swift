@@ -172,6 +172,23 @@ final class EarProgressTests: XCTestCase {
     }
 }
 
+/// #308: in-ear translation is off for 1.1.0 and comes back in 1.2 (#233). Gate it for shipping.
+final class EarShippingTests: XCTestCase {
+    func testEarShippingIsOffByDefault() {
+        XCTAssertFalse(EarShipping.inThisBuild)
+    }
+
+    func testOnReturnsFalseWhenEarShippingIsOff() {
+        let userWantsOn = true
+        XCTAssertFalse(EarShipping.on(userWantsOn), "user setting is overridden when inThisBuild is false")
+    }
+
+    func testOnReturnsFalseWhenUserTurnsItOff() {
+        let userWantsOff = false
+        XCTAssertFalse(EarShipping.on(userWantsOff))
+    }
+}
+
 /// ADR 0021 and the owner's mic answer (C): the iPhone's own mic listens, the headphones only play. A2DP, never the
 /// Bluetooth call profile, never the iPhone's speaker. With the ear off, nothing changes from before.
 final class MicSessionSetupTests: XCTestCase {

@@ -75,20 +75,21 @@ final class EarCenter: NSObject, ObservableObject {
     }
 
     /// On iPhone, iPad and Duo; not the iPhone app running on a Mac (the Mac app stays without it, #233).
-    static var offered: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+    /// Off for 1.1.0 (#308), coming back in 1.2 (#233).
+    static var offered: Bool { EarShipping.inThisBuild && !ProcessInfo.processInfo.isiOSAppOnMac }
 
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
     /// For Settings' note and for whether anything is spoken.
-    var state: EarState { EarState(on: isOn, hasVoice: voice != nil, headphones: headphones) }
+    var state: EarState { EarState(on: EarShipping.on(isOn), hasVoice: voice != nil, headphones: headphones) }
 
     /// For the note under Sound like the speaker.
     var matchState: EarMatchState {
         #if DEBUG
-        if DemoMode.earMatch == "one" { return EarMatchState(on: matchOn, voices: 0) }
-        if DemoMode.earMatch != nil { return EarMatchState(on: matchOn, voices: max(1, matchVoices.count)) }
+        if DemoMode.earMatch == "one" { return EarMatchState(on: EarShipping.on(matchOn), voices: 0) }
+        if DemoMode.earMatch != nil { return EarMatchState(on: EarShipping.on(matchOn), voices: max(1, matchVoices.count)) }
         #endif
-        return EarMatchState(on: matchOn, voices: matchVoices.count)
+        return EarMatchState(on: EarShipping.on(matchOn), voices: matchVoices.count)
     }
 
     // MARK: settings
