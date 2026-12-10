@@ -1,0 +1,34 @@
+## North-star fit
+
+- **Reuses:** the evidence-log pattern already built for this exact purpose — `docs/research/evidence/evidence-log.md` + `scripts/check-evidence.mjs` (dated-entry format, five required fields, checked by `node scripts/check-evidence.mjs`) — and the ADR pattern in `docs/adr/0031-translation-languages-the-user-keeps.md` (Status/Context/Decision/Consequences). For the "grep test," it reuses the pytest-under-`scripts/engine-eval/tests/` convention (`pytest.ini`, e.g. `test_lowbit.py`), not the JS `check-evidence.mjs` style, since the target is `scripts/engine-eval/`. No new abstraction, no new module needed in `edacc_eval/` — the scanner is small enough to live directly in its own test file.
+- **Simplicity:** three small additions (one evidence file, one ADR file, one guard test) plus one GitHub issue as the dated reminder — no new scheduling infrastructure. The repo has no cron/project-board automation (`docs/agents/issue-tracker.md`: "no project-board automation exists on this repo yet"), so a dated follow-up issue *is* the reminder mechanism already native to this project.
+- **Spends tokens on:** actually trying to open Google Patents and WIPO Patentscope for WO2026230914A1 / KR20260160163A during implementation, rather than copying the 2026-12-09 research note's unverified claim text as fact — the ticket's own break-test requires this ("no guessed claims").
+- **Capability:** protects a future contributor (human or agent) from accidentally shipping a patent-encumbered compression method in a paid app; it's a guardrail, not something the user does by hand, so it's a case where automating the check is the right call — no judgment/learning is lost by MARVIN maintaining a legal tripwire.
+- **Machine:** none — pure docs/test work in the existing worktree, no device or GPU needed.
+
+No Decisions section: every action the ticket asks for (record claims or say they didn't resolve, file a dated follow-up issue, add the ADR, add the grep test) is fully specified. The one judgment call — *how* to implement "set a dated reminder," since no scheduler exists in this repo — I'm resolving as a new `gh issue create` dated in its title/body, labeled `needs-info` + `priority:p3` + `feature:engine`, per the repo's own issue-tracker convention.
+
+## Tests first
+
+All in `scripts/engine-eval/tests/test_patent_watch.py` (new file), run via `pytest` from `scripts/engine-eval/`. These are the guard-detector's own tests, written before the detector:
+
+1. `test_detector_flags_sign_binarization_with_row_and_column_scale` — synthetic file (`tmp_path`) containing `sign_binar` + `row_scale` + `column_scale` → must flag. (Proves the test has teeth.)
+2. `test_detector_flags_the_method_name_alone` — a file containing just `LittleBit` (mixed case) → must flag even with no scale/binarization tokens present.
+3. `test_detector_ignores_unrelated_scale_usage` — a file with only one scale token (e.g. `row_scale`) and no binarization or method-name marker → must **not** flag. (Breaks the naive "any scale word" version; avoids false-flagging today's real `pal4`/`pal6`/`mixed_plan` code.)
+4. `test_detector_is_case_insensitive` — `LITTLEBIT`, `Row_Scale`, `DUAL_SVID` variants all caught.
+5. `test_detector_skips_unreadable_or_binary_files_without_crashing` — a non-UTF-8/binary file dropped into the scanned tree doesn't raise. (Malformed-input misuse case.)
+6. `test_detector_handles_an_empty_directory` — scanning an empty dir returns no findings, no error. (Empty-input misuse case.)
+7. `test_scripts_engine_eval_has_no_littlebit_markers` — the actual guard: runs the detector over the real `scripts/engine-eval/` tree and asserts zero findings today. This is the one that fails if a future PR adds the method, per the ticket's break-test.
+
+No Swift/CaptionCore tests apply — this ticket touches no app code.
+
+## Task List
+
+1. Attempt to open `https://patents.google.com/patent/WO2026230914A1/en` and the WIPO Patentscope record for KR20260160163A directly (via `WebFetch`/`web-fetch`, the URLs already cited in the 2026-12-09 research report, not guessed). Record the outcome plainly either way: full claim text if it resolves, or "could not resolve, here's exactly what I tried" if it doesn't — never restate the research note's claim list as confirmed fact without having opened the record myself.
+2. Write `docs/research/evidence/2026-12-10-littlebit-patent-claims.md`, following the exact five-field format in `evidence-log.md` (`**Source:**`/`**Sources:**`, `**What we took:**`, `**Confidence:**`, `**Drives:**`, `**Public use:**`): the filing numbers, applicant/inventors, priority dates, and claim text as actually found in step 1 (or the documented failure), distinguishing "confirmed by direct read" from "reported by the 2026-12-09 research note, unverified." Drives → ADR 0032. Public use likely **Internal** (legal/process detail) unless the record turns out to be openly citable.
+3. Verify the new entry with `node scripts/check-evidence.mjs` (must report `0 problem(s)` growth beyond the expected count).
+4. Add `docs/adr/0032-no-low-rank-binary-quantization-without-fto-review.md`: Status Accepted (2026-12-10, #312); Context citing the evidence entry and summarizing why (paid app, CC BY-NC code with no patent grant, a pending Samsung filing claiming the method); Decision — no low-rank binary factorization (LittleBit/DBF-style: binarized low-rank factors plus row/latent/column scales) ships in any Seal Speak model without a freedom-to-operate review; Consequences — plain palettization/groupwise QAT (the route #272 already uses) is unaffected; enforced by the new guard test, not just this doc.
+5. Write `scripts/engine-eval/tests/test_patent_watch.py` per the tests-first list above, then add the small pure scanner function it tests (co-located in the same file — no new production module, since this is lint/guard logic with one caller).
+6. Run `pytest` from `scripts/engine-eval/` and confirm all new tests pass, plus the full existing suite still passes (no unrelated regressions).
+7. File the dated reminder: `gh issue create --repo G-Eskayo/clarity-captions --title "[Seal] Patent watch: check US/EP national-phase filings for Samsung LittleBit before 2027-10-29" --label needs-info,priority:p3,feature:engine` with a body linking ADR 0032 and the new evidence file, and the exact PCT/priority dates from step 1/2.
+8. PR description: name ticket #312 ("Closes #312"), link the evidence file, ADR 0032, the new issue number from step 7, and state plainly that nothing in this change touches the app's UI or runtime behavior (no screenshots needed, no owner gate triggered beyond the ADR itself being a process decision already specified by the ticket).
