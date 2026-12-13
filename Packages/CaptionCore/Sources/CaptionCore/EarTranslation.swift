@@ -1,5 +1,15 @@
 import Foundation
 
+/// #308: whether to offer the in-your-ear translation feature in this build. Dropped for 1.1, available in 1.2+.
+public enum EarAvailability {
+    public static let shipsInThisBuild = false
+
+    /// Whether Ear Translation is offered on this device. `isOniOSAppOnMac` = ProcessInfo.processInfo.isiOSAppOnMac; `shipsInThisBuild` defaults to `Self.shipsInThisBuild`.
+    public static func offered(isOniOSAppOnMac: Bool, shipsInThisBuild: Bool = Self.shipsInThisBuild) -> Bool {
+        shipsInThisBuild && !isOniOSAppOnMac
+    }
+}
+
 /// Live Translation in your ear (#233): which words of the captions get spoken, and when. The owner's answer on #238
 /// ("timing" B): the first phrase of what someone is saying goes sooner, once its words stop changing; the rest goes
 /// when the engine finishes those words. Pure bookkeeping; the app translates each phrase and speaks it.

@@ -74,13 +74,13 @@ final class EarCenter: NSObject, ObservableObject {
         refreshRoute()
     }
 
-    /// On iPhone, iPad and Duo; not the iPhone app running on a Mac (the Mac app stays without it, #233).
-    static var offered: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+    /// On iPhone, iPad and Duo; not the iPhone app running on a Mac (the Mac app stays without it, #233). Dropped for 1.1, available in 1.2+ (#308).
+    static var offered: Bool { EarAvailability.offered(isOniOSAppOnMac: ProcessInfo.processInfo.isiOSAppOnMac) }
 
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 
     /// For Settings' note and for whether anything is spoken.
-    var state: EarState { EarState(on: isOn, hasVoice: voice != nil, headphones: headphones) }
+    var state: EarState { EarState(on: isOn && Self.offered, hasVoice: voice != nil, headphones: headphones) }
 
     /// For the note under Sound like the speaker.
     var matchState: EarMatchState {
@@ -147,6 +147,7 @@ final class EarCenter: NSObject, ObservableObject {
     /// Renders a short sentence to nowhere so the voice is loaded before anyone talks. Nothing plays. With Sound
     /// like the speaker on, the speakers' voices too, so a new speaker's first phrase isn't late.
     private func warmUp() {
+        guard Self.offered else { return }
         guard let voice else { return }
         let text = LanguageSettingsState.sample(target ?? Locale(identifier: voice.language)) ?? "OK"
         var ids = [voice.identifier]

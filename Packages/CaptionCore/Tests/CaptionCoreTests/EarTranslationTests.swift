@@ -1,6 +1,41 @@
 import CaptionCore
 import XCTest
 
+/// #308 EarAvailability: whether Ear Translation ships in this build. It's dropped for 1.1 and returns in 1.2+.
+final class EarAvailabilityTests: XCTestCase {
+    func testShipsInThisBuildDefaultsToFalse() {
+        XCTAssertFalse(EarAvailability.shipsInThisBuild)
+    }
+
+    func testOfferedReturnsFalseWhenShipsInThisBuildIsFalse() {
+        XCTAssertFalse(EarAvailability.offered(isOniOSAppOnMac: false, shipsInThisBuild: false))
+    }
+
+    func testOfferedReturnsFalseWhenOniOSAppOnMac() {
+        XCTAssertFalse(EarAvailability.offered(isOniOSAppOnMac: true, shipsInThisBuild: true))
+    }
+
+    func testOfferedReturnsTrueWhenShipsAndNotOnMac() {
+        XCTAssertTrue(EarAvailability.offered(isOniOSAppOnMac: false, shipsInThisBuild: true))
+    }
+
+    func testOfferedDefaultsToSelfShipsInThisBuild() {
+        // Since Self.shipsInThisBuild is false, this should be false when not on Mac.
+        XCTAssertFalse(EarAvailability.offered(isOniOSAppOnMac: false))
+    }
+
+    func testOfferedDefaultsToSelfShipsInThisBuildOnMac() {
+        // On Mac, it's always false regardless of the default.
+        XCTAssertFalse(EarAvailability.offered(isOniOSAppOnMac: true))
+    }
+
+    func testOfferedCanBeOverriddenPerCall() {
+        // With shipsInThisBuild: true, should return true only when not on Mac.
+        XCTAssertTrue(EarAvailability.offered(isOniOSAppOnMac: false, shipsInThisBuild: true))
+        XCTAssertFalse(EarAvailability.offered(isOniOSAppOnMac: true, shipsInThisBuild: true))
+    }
+}
+
 /// #233 Live Translation in your ear, the owner's answers on #238: what gets spoken and when (the first phrase sooner,
 /// once its words stop changing, the rest when finished), speaking a little faster to catch up and never skipping,
 /// any headphones but never the iPhone's speaker, "captions only" when the language has no voice, and the iPhone's
