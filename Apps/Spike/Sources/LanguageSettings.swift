@@ -40,6 +40,8 @@ struct LanguageSettingsState: Equatable {
     var earMatch: EarMatchState = .off
     /// A plain line from the purchase (Ask to Buy, nothing to restore, didn't go through), or nil.
     var purchaseMessage: String?
+    /// Whether the swap button can be tapped (#252): caption and translation languages are set and swappable.
+    var canSwap: Bool = false
 
     #if os(iOS)
     /// The saved choices, with the device's language filling in what hasn't been picked. The Mac has its own (#209).
@@ -60,6 +62,7 @@ struct LanguageSettingsState: Equatable {
         state.earOffered = EarCenter.offered
         state.ear = ear.state
         state.earMatch = ear.matchState
+        state.canSwap = CaptionLanguage.canSwap(from: captions, into: translation.target, supported: languages.supported)
         #if DEBUG
         if let id = DemoMode.language { state.followsDevice = id == preferred.first }
         if let p = DemoMode.translateProgress { state.downloadProgress = p }

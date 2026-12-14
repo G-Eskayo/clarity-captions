@@ -139,4 +139,38 @@ final class CaptionLanguageTests: XCTestCase {
         XCTAssertEqual(CaptionLanguage.defaultChoice(preferred: ["he-IL", "en-US"], supported: list), .use(Locale(identifier: "he-IL")))
         XCTAssertEqual(CaptionLanguage.defaultChoice(preferred: ["he", "en-US"], supported: list), .use(Locale(identifier: "he-IL")))
     }
+
+    // MARK: swap eligibility (#252)
+
+    func testNoIntoCannotSwap() {
+        XCTAssertFalse(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: nil, supported: locales("en-US", "fr-FR")))
+    }
+
+    func testSameExactLanguageCannotSwap() {
+        XCTAssertFalse(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "en-US"), supported: locales("en-US", "fr-FR")))
+    }
+
+    func testSameLanguageDifferentRegionCannotSwap() {
+        XCTAssertFalse(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "en-GB"), supported: locales("en-GB", "fr-FR")))
+    }
+
+    func testDifferentSupportedLanguageCanSwap() {
+        XCTAssertTrue(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "fr-FR"), supported: locales("en-US", "fr-FR")))
+    }
+
+    func testIntoNotInSupportedCannotSwap() {
+        XCTAssertFalse(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "fr-FR"), supported: locales("en-US", "es-ES")))
+    }
+
+    func testEmptySupportedListCannotSwap() {
+        XCTAssertFalse(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "fr-FR"), supported: []))
+    }
+
+    func testSameLanguageDifferentScriptCanSwap() {
+        XCTAssertTrue(CaptionLanguage.canSwap(from: Locale(identifier: "zh-Hans-CN"), into: Locale(identifier: "zh-Hant-TW"), supported: locales("zh-Hans-CN", "zh-Hant-TW")))
+    }
+
+    func testSupportedRegionMismatchStillMatches() {
+        XCTAssertTrue(CaptionLanguage.canSwap(from: Locale(identifier: "en-US"), into: Locale(identifier: "es-ES"), supported: locales("es-MX")))
+    }
 }

@@ -794,6 +794,12 @@ struct ContentView: View {
                          onChooseTranslationTarget: { go { $0.open(.translationTarget) } },
                          onEar: { ear.setOn($0) },
                          onEarMatch: { ear.setMatch($0) },
+                         onSwap: {
+                             let oldFrom = languages.current
+                             guard let oldInto = translation.target else { return }
+                             translation.setTarget(oldFrom)
+                             Task { await languages.choose(oldInto) }
+                         },
                          onBuyTranslation: { Task { await translation.unlock() } },
                          onRestorePurchases: { Task { await translation.restore() } })
         case .translationTarget:

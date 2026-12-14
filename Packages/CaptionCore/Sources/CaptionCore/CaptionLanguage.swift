@@ -59,6 +59,15 @@ public enum CaptionLanguage {
 
     public static func bcp47(_ l: Locale) -> String { l.identifier(.bcp47) }
 
+    /// Whether swapping the caption language with the translation target is valid (#252): both are set, they're
+    /// different languages, and the target is supported as a caption language.
+    public static func canSwap(from: Locale, into: Locale?, supported: [Locale]) -> Bool {
+        guard let into else { return false }
+        guard !sameLanguage(from, into) else { return false }
+        guard !supported.isEmpty else { return false }
+        return supported.contains { sameLanguage($0, into) }
+    }
+
     /// The speech engine's list plus the languages Seal captions with its own bundled model (#220: Hebrew, which
     /// Apple's SpeechTranscriber doesn't have). A language already listed keeps its place and isn't repeated.
     public static func adding(_ seal: [Locale], to speech: [Locale]) -> [Locale] {

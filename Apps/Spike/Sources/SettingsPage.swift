@@ -23,6 +23,8 @@ struct SettingsPage: View {
     var onChooseCaptionLanguage: (() -> Void)?
     var onTranslation: ((Bool) -> Void)?
     var onChooseTranslationTarget: (() -> Void)?
+    /// #252: Swap the caption and translation languages.
+    var onSwap: (() -> Void)?
     /// #233: Speak it in my ear, on or off.
     var onEar: ((Bool) -> Void)?
     /// #247 (PR #254): Sound like the speaker, on or off.
@@ -263,6 +265,21 @@ struct SettingsPage: View {
             } else {
                 languagePairRow(String(localized: "From"), LanguageSettingsState.name(language.captions),
                                 label: String(localized: "Translate from, ")) { onChooseCaptionLanguage?() }
+                let downloading = { () -> Bool in
+                    if case .downloading = language.captionDownload { return true }
+                    return false
+                }()
+                Button(action: { onSwap?() }) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(scaled(18, .heavy))
+                        .foregroundStyle(muted)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!language.canSwap || downloading)
+                .opacity((language.canSwap && !downloading) ? 1 : 0.6)
+                .accessibilityLabel(String(localized: "Swap From and Into"))
             }
             languagePairRow(String(localized: "Into"), language.target.map(LanguageSettingsState.name) ?? String(localized: "Choose a language"),
                             label: String(localized: "Translate into, ")) { onChooseTranslationTarget?() }
