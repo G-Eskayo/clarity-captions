@@ -442,6 +442,23 @@ final class CaptionModel: ObservableObject {
         speakerLanguages.heard(speaker: speaker, lane: lane, words: timed, isFinal: isFinal, classify: pair.probabilities)
     }
 
+    /// #252: swap From and Into. Into changes at once; From may need its download first.
+    func swapLanguages() {
+        guard let plan = LanguageSwap.plan(from: languages.current, into: translation.target,
+                                           speech: languages.supported, preferred: Locale.preferredLanguages) else { return }
+        translation.setTarget(plan.into)
+        Task {
+            if let toDownload = await languages.choose(plan.from) {
+                // plan.from needs download; revert Into if the download fails.
+                await languages.refresh()
+                let newInto = plan.into(after: languages.change)
+                if newInto != plan.into {
+                    translation.setTarget(newInto)
+                }
+            }
+        }
+    }
+
     func measureLatency() {
         guard let modelURL = Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc"),
               let fixtureURL = Bundle.main.url(forResource: "latency-fixture", withExtension: "wav") else {
@@ -792,6 +809,7 @@ struct ContentView: View {
                          onChooseCaptionLanguage: { go { $0.open(.captionLanguage) } },
                          onTranslation: { translation.setOn($0) },
                          onChooseTranslationTarget: { go { $0.open(.translationTarget) } },
+                         onSwap: { swapLanguages() },
                          onEar: { ear.setOn($0) },
                          onEarMatch: { ear.setMatch($0) },
                          onBuyTranslation: { Task { await translation.unlock() } },

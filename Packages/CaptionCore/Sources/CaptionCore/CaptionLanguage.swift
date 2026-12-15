@@ -159,6 +159,10 @@ public struct CaptionLanguageSwitch: Equatable, Sendable {
         case ready
         case downloading(Locale, progress: Double)
         case failed(Locale, DownloadProblem)
+
+        public var isDownloading: Bool {
+            if case .downloading = self { true } else { false }
+        }
     }
 
     public private(set) var current: Locale
@@ -226,6 +230,39 @@ public enum TranslationTargetList {
             rows = [first] + rows.map { Row(locale: $0.locale, isCurrent: false) }
         }
         return rows
+    }
+}
+
+/// Swapping translation's From and Into (#252). From is captioned, so it must be a language the speech engine has; Into
+/// may be any language Translation has. Into becomes From in the speech engine's own name for it (its region if the
+/// engine has it, else the one she uses, else the first in a fixed order; scripts never cross), and From becomes Into
+/// as it is. Into changes at once; From may need its download first, and if that fails, Into goes back.
+public struct LanguageSwap: Equatable, Sendable {
+    /// The new From (the caption language) and Into.
+    public let from: Locale
+    public let into: Locale
+    /// Into before the swap, for a From download that fails.
+    public let previousInto: Locale
+
+    /// Nil when there's nothing to swap: Into isn't chosen, the engine's list hasn't come back, or the engine can't
+    /// caption the Into language.
+    public static func plan(from: Locale, into: Locale?, speech: [Locale], preferred: [String]) -> LanguageSwap? {
+        guard let into else { return nil }
+        let key = CaptionLanguage.bcp47
+        let candidates = speech.filter { CaptionLanguage.sameLanguage($0, into) }.sorted { key($0) < key($1) }
+        let hinted = preferred.map(Locale.init(identifier:)).filter { CaptionLanguage.sameLanguage($0, into) }.compactMap(\.region)
+        let regions = (into.region.map { [$0] } ?? []) + hinted
+        let pick = regions.lazy.compactMap { r in candidates.first { $0.region == r } }.first ?? candidates.first
+        guard let pick else { return nil }
+        return LanguageSwap(from: pick, into: from, previousInto: into)
+    }
+
+    /// Into once the caption language has moved on: the swap's, unless the swap's own download failed and captions
+    /// are still in the old language. A newer pick of From keeps the swapped Into.
+    public func into(after change: CaptionLanguageSwitch) -> Locale {
+        let key = CaptionLanguage.bcp47
+        if case .failed(let l, _) = change.phase, key(l) == key(from), key(change.current) != key(from) { return previousInto }
+        return into
     }
 }
 

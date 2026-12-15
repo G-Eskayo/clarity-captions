@@ -23,6 +23,8 @@ struct SettingsPage: View {
     var onChooseCaptionLanguage: (() -> Void)?
     var onTranslation: ((Bool) -> Void)?
     var onChooseTranslationTarget: (() -> Void)?
+    /// #252: swap From and Into.
+    var onSwap: (() -> Void)?
     /// #233: Speak it in my ear, on or off.
     var onEar: ((Bool) -> Void)?
     /// #247 (PR #254): Sound like the speaker, on or off.
@@ -37,6 +39,10 @@ struct SettingsPage: View {
     @ObservedObject private var beta = BetaFeedbackCenter.shared
 
     private var showsTourReplay: Bool { onShowTour != nil }
+
+    private var canSwap: Bool {
+        language.target != nil && !language.captionDownload.isDownloading && !language.intoSpeech.isDownloading
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -266,6 +272,19 @@ struct SettingsPage: View {
             }
             languagePairRow(String(localized: "Into"), language.target.map(LanguageSettingsState.name) ?? String(localized: "Choose a language"),
                             label: String(localized: "Translate into, ")) { onChooseTranslationTarget?() }
+                .overlay(alignment: .topTrailing) {
+                    Button { onSwap?() } label: {
+                        Image(systemName: "arrow.left.arrow.right")
+                            .font(.body)
+                            .foregroundStyle(style.gear.color)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableIconStyle(tint: style.gear.color))
+                    .disabled(!canSwap)
+                    .opacity(canSwap ? 1 : 0.4)
+                    .accessibilityLabel(String(localized: "Swap From and Into"))
+                }
             // #245: Into's speech model, set up here so the split never downloads.
             CaptionLanguageDownloadLine(style: style, phase: language.intoSpeech)
             // #233's ear rows are iPhone and iPad only: the Mac target has no EarViews.swift, and hides this section (#209).
