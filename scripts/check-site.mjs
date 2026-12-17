@@ -127,10 +127,10 @@ export const BANNED_BY_LANG = {
 export const MUST_SAY = {
   en: [[/can (contain|get|make) mistakes|can mix (people|up)/i, 'must say captions can be wrong']],
   he: [[/עלול(ות|ה)? (להכיל |ל)?(טעויות|לטעות)|יכול(ות|ה)? לטעות|לבלבל בין אנשים/, 'must say captions can be wrong'],
-       [/האפליקציה והכתוביות באנגלית/, 'must say the app and its captions are in English (no Hebrew captions or screens yet)']]
+       [/(האפליקציה|היישום) והכתוביות באנגלית/, 'must say the app and its captions are in English (no Hebrew captions or screens yet)']]
 }
 // Hebrew captions or a Hebrew app may only be mentioned as not there yet.
-export const NOT_YET = { he: /(?<!(אין|עדיין אין|עוד אין|לא|בלי) .{0,8})(כתוביות בעברית|אפליקציה בעברית|ממשק בעברית|תומכת בעברית)/ }
+export const NOT_YET = { he: /(?<!(אין|עדיין אין|עוד אין|לא|בלי) .{0,8})(כתוביות בעברית|אפליקציה בעברית|יישום בעברית|ממשק בעברית|תומכת בעברית|תומך בעברית)/ }
 const homes = LANGS.filter((l) => l.pages.includes('index.html'))
 for (const lang of homes) {
   const f = outPath(lang.code, 'index.html')
