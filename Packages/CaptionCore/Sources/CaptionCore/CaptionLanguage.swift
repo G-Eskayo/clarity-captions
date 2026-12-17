@@ -152,6 +152,37 @@ public struct CaptionLanguageStore {
     }
 }
 
+/// Swapping the caption language (From) and translation target (Into) in one move (#252). Builds a plan from the
+/// current pair and what she picked, checking whether a swap is possible (From stays on the device or is bundled).
+public struct LanguageSwap: Equatable, Sendable {
+    /// The new From (the caption language) and Into.
+    public let from: Locale
+    public let into: Locale
+    /// Into before the swap, for a From download that fails.
+    public let previousInto: Locale
+
+    /// Nil when there's nothing to swap: Into isn't chosen, the engine's list hasn't come back, or the engine can't
+    /// caption the Into language.
+    public static func plan(from: Locale, into: Locale?, speech: [Locale], preferred: [String]) -> LanguageSwap? {
+        guard let into else { return nil }
+        let key = CaptionLanguage.bcp47
+        let candidates = speech.filter { CaptionLanguage.sameLanguage($0, into) }.sorted { key($0) < key($1) }
+        let hinted = preferred.map(Locale.init(identifier:)).filter { CaptionLanguage.sameLanguage($0, into) }.compactMap(\.region)
+        let regions = (into.region.map { [$0] } ?? []) + hinted
+        let pick = regions.lazy.compactMap { r in candidates.first { $0.region == r } }.first ?? candidates.first
+        guard let pick else { return nil }
+        return LanguageSwap(from: pick, into: from, previousInto: into)
+    }
+
+    /// Into once the caption language has moved on: the swap's, unless the swap's own download failed and captions
+    /// are still in the old language. A newer pick of From keeps the swapped Into.
+    public func into(after change: CaptionLanguageSwitch) -> Locale {
+        let key = CaptionLanguage.bcp47
+        if case .failed(let l, _) = change.phase, key(l) == key(from), key(change.current) != key(from) { return previousInto }
+        return into
+    }
+}
+
 /// Switching the caption language (#37). Captions keep the old language until the new one's speech files are on the
 /// device; a failed download changes nothing and says why; only the newest choice counts.
 public struct CaptionLanguageSwitch: Equatable, Sendable {
@@ -159,6 +190,20 @@ public struct CaptionLanguageSwitch: Equatable, Sendable {
         case ready
         case downloading(Locale, progress: Double)
         case failed(Locale, DownloadProblem)
+    }
+
+    /// What translation's From row names (#252): the language just picked, with its download's progress, from the
+    /// moment it's picked; else the one captions are really in. A failed pick shows the language still in use.
+    public struct Shown: Equatable, Sendable {
+        public let locale: Locale
+        /// 0...1 while it downloads; nil when it's on the device.
+        public let downloading: Double?
+        public init(locale: Locale, downloading: Double?) { self.locale = locale; self.downloading = downloading }
+
+        public init(current: Locale, phase: Phase) {
+            if case .downloading(let l, let p) = phase { self.init(locale: l, downloading: p) }
+            else { self.init(locale: current, downloading: nil) }
+        }
     }
 
     public private(set) var current: Locale
@@ -172,6 +217,8 @@ public struct CaptionLanguageSwitch: Equatable, Sendable {
         case .downloading(let l, _), .failed(let l, _): l
         }
     }
+
+    public var shown: Shown { Shown(current: current, phase: phase) }
 
     private static func same(_ a: Locale, _ b: Locale) -> Bool { CaptionLanguage.bcp47(a) == CaptionLanguage.bcp47(b) }
 

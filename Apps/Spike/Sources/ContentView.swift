@@ -792,6 +792,7 @@ struct ContentView: View {
                          onChooseCaptionLanguage: { go { $0.open(.captionLanguage) } },
                          onTranslation: { translation.setOn($0) },
                          onChooseTranslationTarget: { go { $0.open(.translationTarget) } },
+                         onSwap: { Task { await languages.swap(into: language.target ?? language.captions) } },
                          onEar: { ear.setOn($0) },
                          onEarMatch: { ear.setMatch($0) },
                          onBuyTranslation: { Task { await translation.unlock() } },

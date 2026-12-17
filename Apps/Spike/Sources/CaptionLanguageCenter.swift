@@ -75,6 +75,19 @@ final class CaptionLanguageCenter: ObservableObject {
         set(locale, chosen: true)
     }
 
+    /// Swap the caption language and translation target (#252): From becomes Into, and Into becomes From. The Into
+    /// language is set immediately; a download for the new From follows. If the download fails and the new From reverts
+    /// to the old one, Into is corrected to what it would have been if the swap had not started.
+    func swap(into target: Locale) async {
+        guard let plan = LanguageSwap.plan(from: current, into: target, speech: supported, preferred: preferred) else { return }
+        TranslationCenter.shared.setTarget(plan.into)
+        await choose(plan.from)
+        let corrected = plan.into(after: change)
+        if CaptionLanguage.bcp47(corrected) != CaptionLanguage.bcp47(TranslationCenter.shared.target ?? plan.into) {
+            TranslationCenter.shared.setTarget(corrected)
+        }
+    }
+
     private func set(_ locale: Locale, chosen: Bool) {
         if chosen {
             store.captionLanguage = locale

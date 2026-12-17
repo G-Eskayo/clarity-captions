@@ -90,9 +90,10 @@ final class CaptionLanguageListTests: XCTestCase {
         XCTAssertEqual(rows().last?.translation, .yourLanguage)
     }
 
-    // MARK: Into (#53): the languages captions can be translated into
+    // MARK: Into (#53): the languages captions can be translated into; swap uses this list to find valid targets (#252)
 
     func testIntoListsEveryTranslationLanguageExceptTheOneBeingCaptioned() {
+        // #252 (owner): the same language on both sides is allowed, so English → French can be swapped.
         let r = TranslationTargetList.rows(supported: translation.map(Locale.Language.init(identifier:)), from: l("es-ES"), current: l("en-US"))
         XCTAssertFalse(r.contains { $0.locale.language.languageCode?.identifier == "es" })
         XCTAssertEqual(r.count, translation.count - 1)

@@ -23,6 +23,8 @@ struct SettingsPage: View {
     var onChooseCaptionLanguage: (() -> Void)?
     var onTranslation: ((Bool) -> Void)?
     var onChooseTranslationTarget: (() -> Void)?
+    /// #252: Swap From and Into.
+    var onSwap: (() -> Void)?
     /// #233: Speak it in my ear, on or off.
     var onEar: ((Bool) -> Void)?
     /// #247 (PR #254): Sound like the speaker, on or off.
@@ -264,8 +266,22 @@ struct SettingsPage: View {
                 languagePairRow(String(localized: "From"), LanguageSettingsState.name(language.captions),
                                 label: String(localized: "Translate from, ")) { onChooseCaptionLanguage?() }
             }
-            languagePairRow(String(localized: "Into"), language.target.map(LanguageSettingsState.name) ?? String(localized: "Choose a language"),
-                            label: String(localized: "Translate into, ")) { onChooseTranslationTarget?() }
+            HStack(spacing: 0) {
+                languagePairRow(String(localized: "Into"), language.target.map(LanguageSettingsState.name) ?? String(localized: "Choose a language"),
+                                label: String(localized: "Translate into, ")) { onChooseTranslationTarget?() }
+                #if !os(macOS)
+                .overlay(alignment: .trailing) {
+                    Button { onSwap?() } label: {
+                        Image(systemName: "arrow.up.arrow.down")
+                            .font(.body.weight(.semibold))
+                            .padding(.trailing, 6)
+                    }
+                    .disabled(!language.canSwap)
+                    .accessibilityLabel(String(localized: "Swap From and Into"))
+                    .accessibilityHint(language.canSwap ? nil : (language.target == nil ? String(localized: "No language chosen for Into yet") : String(localized: "No matching speech engine")))
+                }
+                #endif
+            }
             // #245: Into's speech model, set up here so the split never downloads.
             CaptionLanguageDownloadLine(style: style, phase: language.intoSpeech)
             // #233's ear rows are iPhone and iPad only: the Mac target has no EarViews.swift, and hides this section (#209).

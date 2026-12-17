@@ -31,6 +31,8 @@ struct LanguageSettingsState: Equatable {
     var translationOwned = false
     /// The App Store's price for it, as StoreKit shows it; nil until the store answers.
     var translationPrice: String?
+    /// Whether swapping From and Into is possible: a plan can be built and Into has been chosen (#252).
+    var canSwap: Bool = false
     /// A purchase or restore is open: the buttons don't take a second tap.
     var purchaseBusy = false
     /// Live Translation in your ear (#233): offered on this device, and what it's doing.
@@ -60,6 +62,7 @@ struct LanguageSettingsState: Equatable {
         state.earOffered = EarCenter.offered
         state.ear = ear.state
         state.earMatch = ear.matchState
+        state.canSwap = LanguageSwap.plan(from: captions, into: translation.target, speech: languages.supported, preferred: preferred) != nil
         #if DEBUG
         if let id = DemoMode.language { state.followsDevice = id == preferred.first }
         if let p = DemoMode.translateProgress { state.downloadProgress = p }
