@@ -30,6 +30,10 @@ domain understanding only.
   like "[Doorbell]" or "[Laughter]" — added to the stream independently of speech captions and
   never replacing or hiding spoken text. Distinct from speaker-turn labeling (which identifies
   *who* is speaking) and not a safety alert or notification. See [[0016]].
+- **Folded translated caption**: how every translated caption looks (owner, PR #255, #246): just
+  the translation, with a small mark after its last word (the translate mark, or the speaker mark
+  while the voice says it in her ear). What was said, in its own language, is hidden until she taps
+  the line; another tap hides it again. Same on the iPhone, in the face-to-face split and on the Mac.
 
 ## Transcription engine
 
@@ -41,7 +45,7 @@ domain understanding only.
   speaker diarization — identifying distinct speakers and their turns in live audio — which
   speaker-turn labeling is built on directly ([[0008]]). No enrollment or reference-embedding
   matching involved (that was the superseded own-voice-filtering design, [[0002]]).
-- **Sortformer**: the bundled speaker-diarization model (v2.1, fp16, 241 MB, CC BY 4.0 license).
+- **Sortformer**: the bundled speaker-diarization model (v2.1, fp16, 241 MB, NVIDIA Open Model License).
   Handles 2–4 distinct speakers reliably; maxes out at 4 due to architecture. Higher-capacity
   alternatives (LS-EEND) are available but not bundled pending real-world measurements on resource
   budgets and latency — see [[0017]].

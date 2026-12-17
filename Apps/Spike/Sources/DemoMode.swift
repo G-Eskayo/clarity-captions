@@ -31,6 +31,7 @@ import Foundation
 ///   -ClarityDemoBetaCard  paused, with the rating card up (mock-up 01); -ClarityDemoBetaNote with a note open (02)
 ///   -ClarityDemoBetaNotice  the one-time test-version notice (06), even if it was seen
 ///   -ClarityDemoBetaPreview opens Settings' "What will be sent" (04)
+///   -ClarityDemoBetaCutOff  adds a conversation she left mid-captioning 2 hours ago and never came back to (#287)
 ///   -ClarityDemoFlow rate|feedback   pause, [ New ], tap 8 and the card fades; or Settings → preview → Messages
 ///   -ClarityDemoShow <id>  one state for the UI audit (2026-10-10; simctl can't tap): savedfromcaptions (#137), banner, preparing, confirmnew,
 ///                         namespeaker, jump, canthear, listening, failed, quiet, tour4save, savebeta
@@ -43,6 +44,10 @@ import Foundation
 ///                     headphones taken as connected (the simulator's only output is its speaker) except `noheadphones`.
 ///                     `mark` holds the newest spoken line part-way said; `speak` really speaks it. With
 ///                     -ClarityDemoTranslate sr: a language with no voice (Serbian).
+///   -ClarityDemoSaidOpen   #246: with -ClarityDemoTranslate (one-way) or -ClarityDemoFaceToFace (the split), the newest
+///                     translated line but one starts opened, showing what was said (screenshots of both states)
+///   -ClarityDemoEarMatch on|one   with -ClarityDemoEar: Sound like the speaker on (#247, PR #254), matching, or `one`:
+///                     the language has no measured voice, so everyone gets the same one.
 ///   -ClarityDemoFaceToFaceStopAfter <step>   the same flow, then Stop tapped at that moment (#245: it always leaves)
 ///   -ClarityDemoFaceToFaceHung   the split's engines never finish starting or stopping (#245, the owner's iPad)
 ///   -ClarityDemoFaceToFaceReady one   only one language is ready: Face to face opens Settings' setup (#245)
@@ -108,6 +113,10 @@ enum DemoMode {
     static var translationOwned: Bool { flag("-ClarityDemoTranslationOwned") }
     /// `-ClarityDemoEar <variant>`: Live Translation in your ear (#233), on, in one of its states.
     static var ear: String? { value(after: "-ClarityDemoEar") }
+    /// `-ClarityDemoSaidOpen`: #246, one translated line starts opened (screenshots).
+    static var saidOpen: Bool { flag("-ClarityDemoSaidOpen") }
+    /// `-ClarityDemoEarMatch on|one`: Sound like the speaker (#247, PR #254) on, matching or with one voice for everyone.
+    static var earMatch: String? { value(after: "-ClarityDemoEarMatch") }
     /// `-ClarityDemoIntoSpeechProgress 0.4` (#245): Into's speech model mid-download in Settings.
     static var intoSpeechProgress: Double? { value(after: "-ClarityDemoIntoSpeechProgress").flatMap(Double.init) }
     /// `-ClarityDemoFaceToFace` (#208): opens the split and taps through it the way two people would, through the real
@@ -150,6 +159,7 @@ enum DemoMode {
     static var betaNote: Bool { flag("-ClarityDemoBetaNote") }
     static var betaNotice: Bool { flag("-ClarityDemoBetaNotice") }
     static var betaPreview: Bool { flag("-ClarityDemoBetaPreview") }
+    static var betaCutOff: Bool { flag("-ClarityDemoBetaCutOff") }
     /// Caption-screen demos and the gummy screen go straight in, so their screenshots stay repeatable.
     static var skipsLaunchAnimation: Bool { launch == nil && (isOn || gummyDemo || aliveDemo) }
 

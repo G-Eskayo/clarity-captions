@@ -11,6 +11,9 @@ struct LanguageSettingsState: Equatable {
     var followsDevice: Bool
     var translationOn: Bool
     var target: Locale?
+    /// #213, the Mac only: what the other people on calls speak. Set, translation has two From rows, the room's (the
+    /// caption language) and the calls'; nil on the iPhone, which has one.
+    var callCaptions: Locale?
     /// The caption language's own download (#37), while one runs or after one failed.
     var captionDownload: CaptionLanguageSwitch.Phase = .ready
     /// #245: Into's own speech model, downloading or failed (it's set up here, never when a feature starts).
@@ -33,6 +36,8 @@ struct LanguageSettingsState: Equatable {
     /// Live Translation in your ear (#233): offered on this device, and what it's doing.
     var earOffered = false
     var ear: EarState = .off
+    /// Sound like the speaker (#247, PR #254), under it.
+    var earMatch: EarMatchState = .off
     /// A plain line from the purchase (Ask to Buy, nothing to restore, didn't go through), or nil.
     var purchaseMessage: String?
 
@@ -43,7 +48,7 @@ struct LanguageSettingsState: Equatable {
                         ear: EarCenter = .shared, preferred: [String] = Locale.preferredLanguages) -> LanguageSettingsState {
         let captions = languages.current
         var state = LanguageSettingsState(captions: captions, followsDevice: languages.followsDevice,
-                                          translationOn: translation.isOn, target: translation.target)
+                                          translationOn: translation.isOn, target: translation.target, callCaptions: nil)
         state.captionDownload = languages.change.phase
         state.translationOwned = translation.purchase.isOwned
         state.translationPrice = translation.price
@@ -54,6 +59,7 @@ struct LanguageSettingsState: Equatable {
         state.purchaseMessage = translation.purchase.message
         state.earOffered = EarCenter.offered
         state.ear = ear.state
+        state.earMatch = ear.matchState
         #if DEBUG
         if let id = DemoMode.language { state.followsDevice = id == preferred.first }
         if let p = DemoMode.translateProgress { state.downloadProgress = p }
