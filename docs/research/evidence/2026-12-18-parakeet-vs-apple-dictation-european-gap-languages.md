@@ -14,4 +14,4 @@
   a language (about 200 sentences).
 - **Drives:** routing the 12 won languages to Parakeet (#318 step 3), a Greek beat-Apple ticket (restore `ς`, then the
   Greek fine-tune of the same model), and putting Ultra's weights on Android (ADR 0032, #317).
-- **Public use:** Yes, as "on read speech (FLEURS)", with the aggregate numbers only.
+- **Public use:** Careful: cite as "on read speech (FLEURS)", aggregate numbers only.
