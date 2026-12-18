@@ -152,6 +152,18 @@ def _np_gather_elements(x, idx, axis):
     return np.take_along_axis(np.asarray(x), idx, axis=axis)
 
 
+def _np_scatter_nd(data, indices, updates, reduction="none"):
+    """ONNX ScatterND (no reduction): a copy of data with data[indices[k]] = updates[k]. O(updates)."""
+    if reduction != "none":
+        raise Unsupported(f"ScatterND reduction {reduction}")
+    out = np.array(data, copy=True)
+    idx = np.asarray(indices)
+    upd = np.asarray(updates)
+    for k in np.ndindex(*idx.shape[:-1]):
+        out[tuple(idx[k])] = upd[k]
+    return out
+
+
 def _reduce_axes(node, ins, a, ndim):
     axes = a.get("axes")
     if axes is None and len(ins) > 1 and ins[1] is not None:
@@ -175,6 +187,11 @@ NUMPY: dict[str, Callable] = {
                           + (a.get("beta", 1.0) * i[2] if len(i) > 2 else 0)).astype(np.float32),
     "Neg": lambda i, a: np.negative(i[0]),
     "Abs": lambda i, a: np.abs(i[0]),
+    "Sign": lambda i, a: np.sign(i[0]),
+    "Atan": lambda i, a: np.arctan(i[0]),
+    "Sin": lambda i, a: np.sin(i[0]),
+    "Cos": lambda i, a: np.cos(i[0]),
+    "ScatterND": lambda i, a: _np_scatter_nd(i[0], i[1], i[2], a.get("reduction", "none")),
     "Exp": lambda i, a: np.exp(i[0]),
     "Log": lambda i, a: np.log(i[0]),
     "Tanh": lambda i, a: np.tanh(i[0]),
@@ -333,6 +350,11 @@ def _norm_axes(axes, ndim):
 def _m_gather(node, i, a):
     from coremltools.converters.mil import Builder as mb
     x, idx = i
+    if _dtype(x) == np.bool_:  # MIL gathers no bool: via int32 and back (a padding mask)
+        as_int = (_live(mb.cast(x=x.var, dtype="int32"), x.shape, np.int32) if isinstance(x, Live)
+                  else np.asarray(x).astype(np.int32))
+        g = _m_gather(node, [as_int, idx], a)
+        return _live(mb.cast(x=g.var, dtype="bool"), g.shape, np.bool_)
     axis = a.get("axis", 0) % len(_shape(x))
     xs = _shape(x)
     if isinstance(idx, Live):
@@ -356,7 +378,39 @@ def _m_gather_elements(node, i, a):
     else:
         ind = np.asarray(idx)
         ind = np.where(ind < 0, ind + _shape(x)[axis], ind).astype(np.int32)
+        ind = _stepped_index(ind, x)
     return _live(mb.gather_along_axis(x=_mil(x), indices=ind, axis=axis), _shape(idx), _dtype(x))
+
+
+STEPPED_MIN = 64  # below this many columns a stored index is as small as its offsets
+
+
+def _stepped_index(ind: np.ndarray, live: Live):
+    """A constant index whose rows step by a fixed amount along the last axis (the zipformer's relative-position
+    shift: row r is (t - 1 - r % t) + 0, 1, 2, ...) is rebuilt at run time from its first column plus a range, so
+    the build stores O(rows) values, not O(rows × columns): about 25 MB less in each gipformer build (#319).
+    Any other index is returned unchanged, to be stored.
+
+    coremltools folds any op whose inputs are all constant back into a constant (its const_elimination pass, which
+    the fp16 weights need), so the range gets a run-time zero: one element of `live` cast to int32 and times 0.
+    An integer times 0 is 0 whatever the element holds (even a NaN cast), so the result is exact."""
+    from coremltools.converters.mil import Builder as mb
+    if ind.ndim < 2 or ind.shape[-1] < STEPPED_MIN:
+        return ind
+    d = np.diff(ind, axis=-1)
+    step = int(d.flat[0])
+    if not np.all(d == step):
+        return ind
+    width = ind.shape[-1]
+    cols = mb.range_1d(start=np.int32(0), end=np.int32(width * step if step else width), step=np.int32(step or 1))
+    if step == 0:
+        cols = mb.mul(x=cols, y=np.int32(0))
+    one = mb.slice_by_size(x=live.var, begin=np.zeros(len(live.shape), np.int32),
+                           size=np.ones(len(live.shape), np.int32))
+    zero = mb.mul(x=mb.reshape(x=mb.cast(x=one, dtype="int32"), shape=np.array([1], np.int32)), y=np.int32(0))
+    cols = mb.add(x=cols, y=zero)
+    cols = mb.reshape(x=cols, shape=np.array([1] * (ind.ndim - 1) + [width], np.int32))
+    return mb.add(x=_const(ind[..., :1]), y=cols)
 
 
 def _m_unsqueeze(node, i, a):
@@ -409,9 +463,14 @@ def _m_slice(node, i, a):
     out = [e - b for b, e in zip(begin, end)]
     if out != shape:
         v = mb.slice_by_index(x=v, begin=begin, end=end, stride=stride)
+    flip_bool = bool(gathers) and x.dtype == np.bool_  # MIL gathers no bool: via int32 and back
+    if flip_bool:
+        v = mb.cast(x=v, dtype="int32")
     for ax, ind in gathers:
         v = mb.gather(x=v, indices=ind, axis=ax)
         out[ax] = len(ind)
+    if flip_bool:
+        v = mb.cast(x=v, dtype="bool")
     return _live(v, out, x.dtype)
 
 
@@ -443,7 +502,10 @@ def _m_tile_to(x: Live, target) -> Live:
 
 def _m_expand(node, i, a):
     x = i[0]
-    return _m_tile_to(x, _broadcast(x.shape, np.asarray(i[1]).ravel()))
+    target = _broadcast(x.shape, np.asarray(i[1]).ravel())
+    if 0 in target:  # an empty tensor has no values to compute: a constant (Concat drops it)
+        return np.zeros(target, x.dtype)
+    return _m_tile_to(x, target)
 
 
 def _m_tile(node, i, a):
@@ -495,7 +557,8 @@ MIL: dict[str, Callable] = {
     "Add": _mil_binary("add"), "Sub": _mil_binary("sub"), "Mul": _mil_binary("mul"), "Div": _mil_binary("real_div"),
     "Equal": _mil_binary("equal"), "LessOrEqual": _mil_binary("less_equal"),
     "GreaterOrEqual": _mil_binary("greater_equal"),
-    "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"),
+    "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"), "Sign": _mil_unary("sign"), "Atan": _mil_unary("atan"),
+    "Sin": _mil_unary("sin"), "Cos": _mil_unary("cos"),
     "Exp": _mil_unary("exp"), "Log": _mil_unary("log"), "Tanh": _mil_unary("tanh"), "Sigmoid": _mil_unary("sigmoid"),
     "Relu": _mil_unary("relu"), "Max": _m_max, "Clip": _m_clip, "Where": _m_where, "Cast": _m_cast,
     "Gather": _m_gather, "GatherElements": _m_gather_elements, "Unsqueeze": _m_unsqueeze, "Squeeze": _m_squeeze,
@@ -515,9 +578,25 @@ def initial_values(model) -> dict:
 def walk(model, values: dict) -> dict:
     """Evaluates the graph over `values` (name → numpy array or Live). Nodes whose inputs are all numpy are computed
     in numpy; the rest become MIL ops (which must run inside a MIL Function context). Returns every value."""
+    _walk_nodes(model.graph.node, values)
+    return values
+
+
+def _walk_nodes(nodes, values: dict) -> None:
     from onnx import numpy_helper
-    for node in model.graph.node:
+    for node in nodes:
         a = _attrs(node)
+        if node.op_type == "If":
+            # With every shape fixed, an If on shape arithmetic has a known condition: inline only the branch taken.
+            # Its nodes read outer values by name, so they walk in the same scope. O(nodes of that branch).
+            cond = values[node.input[0]]
+            if isinstance(cond, Live):
+                raise Unsupported(f"If on a run-time condition ({node.name})")
+            branch = a["then_branch"] if bool(np.asarray(cond).ravel()[0]) else a["else_branch"]
+            _walk_nodes(branch.node, values)
+            for out, b_out in zip(node.output, branch.output):
+                values[out] = values[b_out.name]
+            continue
         if node.op_type == "Constant":
             values[node.output[0]] = numpy_helper.to_array(a["value"])
             continue
@@ -536,7 +615,6 @@ def walk(model, values: dict) -> dict:
                 raise Unsupported(f"{node.op_type} on a run-time tensor ({node.name})")
             out = fn(node, ins, a)
         values[node.output[0]] = out
-    return values
 
 
 def evaluate(model, feeds: dict) -> dict:

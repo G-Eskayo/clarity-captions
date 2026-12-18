@@ -90,3 +90,49 @@ def fbank(samples: np.ndarray) -> np.ndarray:
 def pad_for_streaming(samples: np.ndarray) -> np.ndarray:
     """Two chunks and half a second of trailing silence, the #217 harness's padding, so the last words are emitted."""
     return np.concatenate([samples, np.zeros(int(2 * SHIFT / 100 * SR) + SR // 2, dtype=np.float32)])
+
+
+# --- offline (non-streaming) exports, e.g. gipformer (#319) -----------------------------------------------------------
+# The encoder takes one fixed window of fbank frames plus the true length (x_lens) and masks the padding itself, so
+# a clip is padded up to the window; a clip longer than the window is cut into windows, decoded one after another
+# with the decoder context carried over.
+
+OFFLINE_FRAMES = 3000  # 30 s of fbank at 100 Hz: the encoder window the offline builds are converted with
+
+
+def initial_context() -> np.ndarray:
+    return np.array([[-1] * (CONTEXT_SIZE - 1) + [BLANK]], dtype=np.int32)
+
+
+def offline_windows(num_frames: int, window: int = OFFLINE_FRAMES) -> list[tuple[int, int]]:
+    """(start, end) windows of at most `window` frames covering every frame; the last may be short. O(windows)."""
+    return [(s, min(s + window, num_frames)) for s in range(0, num_frames, window)]
+
+
+def pad_window(frames: np.ndarray, window: int = OFFLINE_FRAMES) -> tuple[np.ndarray, np.ndarray]:
+    """frames (n, 80), n <= window → (x (1, window, 80) zero-padded, x_lens [n] int32)."""
+    n = len(frames)
+    if n > window:
+        raise ValueError(f"{n} frames do not fit a {window}-frame window")
+    x = np.zeros((1, window, frames.shape[1]), np.float32)
+    x[0, :n] = frames
+    return x, np.array([n], np.int32)
+
+
+def greedy_offline(encoded, decode: Callable, join: Callable, context: np.ndarray | None = None,
+                   return_context: bool = False):
+    """encoded = (encoder_out (1, T', D), encoder_out_lens [n]) → token ids from the first n frames, at most one
+    token per frame (sherpa-onnx's offline greedy search). O(n) joiner calls plus one decoder call per token."""
+    out, lens = encoded
+    out = np.asarray(out)
+    n = int(np.asarray(lens).ravel()[0])
+    context = initial_context() if context is None else np.asarray(context, np.int32)
+    dec = decode(context)
+    tokens: list[int] = []
+    for t in range(min(n, out.shape[1])):
+        k = int(np.argmax(np.asarray(join(out[:, t, :], dec))[0]))
+        if k != BLANK:
+            tokens.append(k)
+            context = np.array([[*context[0, 1:], k]], dtype=np.int32)
+            dec = decode(context)
+    return (tokens, context) if return_context else tokens

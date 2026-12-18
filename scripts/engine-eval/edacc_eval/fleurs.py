@@ -29,6 +29,7 @@ LANGUAGES = {
     "it": Language("it_it", ("it-IT", "it-CH")),  # #234
     "pt": Language("pt_br", ("pt-BR", "pt-PT")),  # #234; FLEURS Portuguese is Brazilian
     "he": Language("he_il", ("he-IL",)),  # #201; Apple's Hebrew is DictationTranscriber, SpeechTranscriber has none
+    "vi": Language("vi_vn", ("vi-VN",)),  # #319; as Hebrew, Apple has Vietnamese in DictationTranscriber only
 }
 
 

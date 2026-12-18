@@ -72,8 +72,9 @@ def _rate(by_group: dict[str, list[Counts]]) -> Rate:
     return Rate(pooled_wer(flat), lo, hi)
 
 
-def score_hebrew(manifest_rows: list[dict], result_rows: list[dict]) -> dict[str, SetScore]:
-    """Per test set (manifest `set`, else `accent`, which FLEURS shards fill with the config name). O(result rows +
+def score_hebrew(manifest_rows: list[dict], result_rows: list[dict], normalizer=normalize_he,
+                 lenient=lenient_hebrew) -> dict[str, SetScore]:
+    """normalizer and lenient default to Hebrew's (#202); Vietnamese (#319) passes its own. Per test set (manifest `set`, else `accent`, which FLEURS shards fill with the config name). O(result rows +
     words^2 + chars^2 per clip) plus O(1,000 x groups) per bootstrap."""
     clips = {m["clip_id"]: m for m in manifest_rows}
     set_of = {c: m.get("set") or m.get("accent") or "unknown" for c, m in clips.items()}
@@ -94,18 +95,18 @@ def score_hebrew(manifest_rows: list[dict], result_rows: list[dict]) -> dict[str
         labels = [lab for lab in sorted(hyps) if any(c in hyps[lab] for c in members)]
         compared = [c for c in members if labels and all(c in hyps[lab] for lab in labels)]
         score = SetScore(clips_total=len(members), clips_compared=len(compared))
-        refs = {c: normalize_he(clips[c]["reference"]) for c in compared}
+        refs = {c: normalizer(clips[c]["reference"]) for c in compared}
         for lab in labels:
             w, ch, lw, lc = (defaultdict(list) for _ in range(4))
             audio = proc = 0.0
             for c in compared:
                 row = hyps[lab][c]
-                hyp, ref = normalize_he(row["hypothesis"]), refs[c]
+                hyp, ref = normalizer(row["hypothesis"]), refs[c]
                 g = clips[c].get("group") or clips[c].get("speaker") or c
                 w[g].append(align_counts(ref, hyp))
                 ch[g].append(char_counts(ref, hyp))
-                lw[g].append(align_counts(lenient_hebrew(ref), lenient_hebrew(hyp)))
-                lc[g].append(char_counts(lenient_hebrew(ref), lenient_hebrew(hyp)))
+                lw[g].append(align_counts(lenient(ref), lenient(hyp)))
+                lc[g].append(char_counts(lenient(ref), lenient(hyp)))
                 audio += float(row["audio_seconds"])
                 proc += float(row["processing_seconds"])
             words = [c for cs in w.values() for c in cs]
