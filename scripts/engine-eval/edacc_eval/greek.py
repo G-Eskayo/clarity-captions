@@ -106,6 +106,7 @@ LABELS = {
     ("parakeet-tdt-onnx", "myned-greek-onnx-fp32"): "Greek fine-tune, ONNX Runtime fp32",
     ("parakeet-tdt-coreml", "myned-greek-coreml-fp32"): "Greek fine-tune, our Core ML fp32",
     ("parakeet-tdt-coreml", "myned-greek-coreml-fp16"): "Greek fine-tune, our Core ML fp16",
+    ("parakeet-tdt-coreml", "myned-greek-coreml-pal6"): "Greek fine-tune, our Core ML 6-bit (pal6)",
     ("parakeet-tdt-coreml", "myned-greek-coreml-pal4"): "Greek fine-tune, our Core ML 4-bit (pal4)",
     APPLE: "Apple DictationTranscriber el-GR",
 }
