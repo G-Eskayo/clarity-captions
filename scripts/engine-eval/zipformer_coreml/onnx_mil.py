@@ -207,7 +207,78 @@ NUMPY: dict[str, Callable] = {
     "Conv": lambda i, a: _np_conv(i[0], i[1], i[2] if len(i) > 2 else None, a),
     "ReduceMean": lambda i, a: _np_reduce(np.mean, i, a),
     "ReduceSum": lambda i, a: _np_reduce(np.sum, i, a),
+    # FastConformer (#320)
+    "Less": lambda i, a: np.less(i[0], i[1]),
+    "And": lambda i, a: np.logical_and(i[0], i[1]),
+    "Not": lambda i, a: np.logical_not(i[0]),
+    "LogSoftmax": lambda i, a: _np_log_softmax(np.asarray(i[0]), a.get("axis", -1)),
+    "LayerNormalization": lambda i, a: _np_layer_norm(i, a),
+    "Pad": lambda i, a: _np_pad(i, a),
+    "Split": lambda i, a: _np_split(i, a),
 }
+
+# Ops with more than one output: their functions return one value per output.
+MULTI_OUTPUT = {"Split"}
+
+
+def _np_log_softmax(x, axis):
+    z = x - np.max(x, axis=axis, keepdims=True)
+    return (z - np.log(np.sum(np.exp(z), axis=axis, keepdims=True))).astype(x.dtype)
+
+
+def _ln_axes(ndim, a) -> list:
+    return list(range(a.get("axis", -1) % ndim, ndim))
+
+
+def _np_layer_norm(i, a):
+    x = np.asarray(i[0], np.float64)
+    axes = tuple(_ln_axes(x.ndim, a))
+    mean = x.mean(axis=axes, keepdims=True)
+    var = ((x - mean) ** 2).mean(axis=axes, keepdims=True)
+    y = (x - mean) / np.sqrt(var + a.get("epsilon", 1e-5)) * np.asarray(i[1])
+    if len(i) > 2 and i[2] is not None:
+        y = y + np.asarray(i[2])
+    return y.astype(np.float32)
+
+
+def _pad_spec(i, a, ndim) -> tuple[list, list, Any]:
+    """Begin and end pads for every axis, and the fill value; only constant mode is translated."""
+    if a.get("mode", b"constant") not in (b"constant", "constant"):
+        raise Unsupported(f"Pad mode {a.get('mode')!r}")
+    pads = [int(v) for v in np.asarray(i[1]).ravel()]
+    axes = list(range(ndim))
+    if len(i) > 3 and i[3] is not None:
+        axes = [int(v) % ndim for v in np.asarray(i[3]).ravel()]
+    begin, end = [0] * ndim, [0] * ndim
+    for k, ax in enumerate(axes):
+        begin[ax], end[ax] = pads[k], pads[k + len(axes)]
+    value = np.asarray(i[2]).ravel()[0] if len(i) > 2 and i[2] is not None and np.size(i[2]) else 0
+    return begin, end, value
+
+
+def _np_pad(i, a):
+    x = np.asarray(i[0])
+    begin, end, value = _pad_spec(i, a, x.ndim)
+    crop = tuple(slice(max(0, -b), x.shape[k] - max(0, -e)) for k, (b, e) in enumerate(zip(begin, end)))
+    x = x[crop]
+    return np.pad(x, [(max(0, b), max(0, e)) for b, e in zip(begin, end)], constant_values=value)
+
+
+def _split_sizes(i, a, dim, n_out) -> list:
+    if len(i) > 1 and i[1] is not None:
+        return [int(v) for v in np.asarray(i[1]).ravel()]
+    if a.get("split") is not None:
+        return [int(v) for v in a["split"]]
+    if dim % n_out:
+        raise Unsupported(f"Split of {dim} into {n_out} unequal parts")
+    return [dim // n_out] * n_out
+
+
+def _np_split(i, a, n_out=None):
+    x = np.asarray(i[0])
+    axis = a.get("axis", 0) % x.ndim
+    sizes = _split_sizes(i, a, x.shape[axis], n_out or a["_n_out"])
+    return np.split(x, np.cumsum(sizes)[:-1], axis=axis)
 
 
 def _np_reduce(fn, i, a):
@@ -237,7 +308,7 @@ def _mil_binary(op: str):
             op_ = "floor_div"  # ONNX truncates; every integer divided here is non-negative
         else:
             op_ = op
-        out_dt = np.bool_ if op in ("equal", "less_equal", "greater_equal") else dt
+        out_dt = np.bool_ if op in ("equal", "less", "less_equal", "greater_equal", "logical_and") else dt
         return _live(getattr(mb, op_)(x=_mil(x, like), y=_mil(y, like)), out_shape, out_dt)
     return f
 
@@ -491,6 +562,67 @@ def _m_conv(node, i, a):
     return _live(mb.conv(**kw), (x.shape[0], w.shape[0], *out_sp), np.float32)
 
 
+def _m_layer_norm(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    if any(isinstance(v, Live) for v in i[1:]):
+        raise Unsupported("LayerNormalization with a run-time scale or bias")
+    axes = _ln_axes(len(x.shape), a)
+    norm_shape = [x.shape[k] for k in axes]
+    gamma = np.broadcast_to(np.asarray(i[1], np.float32), norm_shape).copy()
+    beta = np.broadcast_to(np.asarray(i[2], np.float32), norm_shape).copy() if len(i) > 2 and i[2] is not None \
+        else np.zeros(norm_shape, np.float32)
+    v = mb.layer_norm(x=x.var, axes=axes, gamma=gamma, beta=beta, epsilon=float(a.get("epsilon", 1e-5)))
+    return _live(v, x.shape, x.dtype)
+
+
+def _m_pad(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    if any(isinstance(v, Live) for v in i[1:]):
+        raise Unsupported("Pad with run-time pads or value")
+    begin, end, value = _pad_spec(i, a, len(x.shape))
+    v, shape = x.var, list(x.shape)
+    if any(b < 0 or e < 0 for b, e in zip(begin, end)):  # negative pads crop
+        lo = [max(0, -b) for b in begin]
+        hi = [d - max(0, -e) for d, e in zip(shape, end)]
+        v = mb.slice_by_index(x=v, begin=lo, end=hi)
+        shape = [h - l for l, h in zip(lo, hi)]
+    pb, pe = [max(0, b) for b in begin], [max(0, e) for e in end]
+    if any(pb) or any(pe):
+        v = mb.pad(x=v, pad=np.array([p for k in range(len(shape)) for p in (pb[k], pe[k])], np.int32),
+                   mode="constant", constant_val=float(value))
+        shape = [d + b + e for d, b, e in zip(shape, pb, pe)]
+    return _live(v, shape, x.dtype)
+
+
+def _m_split(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    axis = a.get("axis", 0) % len(x.shape)
+    sizes = _split_sizes(i, a, x.shape[axis], len(node.output))
+    parts = mb.split(x=x.var, split_sizes=np.array(sizes, np.int32), axis=axis)
+    outs = []
+    for v, n in zip(parts, sizes):
+        shape = list(x.shape)
+        shape[axis] = n
+        outs.append(_live(v, shape, x.dtype))
+    return outs
+
+
+def _m_log_softmax(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    axis = a.get("axis", -1) % len(x.shape)
+    lse = mb.reduce_log_sum_exp(x=x.var, axes=[axis], keep_dims=True)
+    return _live(mb.sub(x=x.var, y=lse), x.shape, x.dtype)
+
+
+def _m_not(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    return _live(mb.logical_not(x=i[0].var), i[0].shape, np.bool_)
+
+
 MIL: dict[str, Callable] = {
     "Add": _mil_binary("add"), "Sub": _mil_binary("sub"), "Mul": _mil_binary("mul"), "Div": _mil_binary("real_div"),
     "Equal": _mil_binary("equal"), "LessOrEqual": _mil_binary("less_equal"),
@@ -502,6 +634,8 @@ MIL: dict[str, Callable] = {
     "Concat": _m_concat, "Slice": _m_slice, "Reshape": _m_reshape, "Transpose": _m_transpose, "Expand": _m_expand,
     "Tile": _m_tile, "Softmax": _m_softmax, "ReduceMean": _m_reduce("reduce_mean"),
     "ReduceSum": _m_reduce("reduce_sum"), "Conv": _m_conv,
+    "Less": _mil_binary("less"), "And": _mil_binary("logical_and"), "Not": _m_not, "LogSoftmax": _m_log_softmax,
+    "LayerNormalization": _m_layer_norm, "Pad": _m_pad, "Split": _m_split,
 }
 
 
@@ -529,12 +663,17 @@ def walk(model, values: dict) -> dict:
             fn = NUMPY.get(node.op_type)
             if fn is None:
                 raise Unsupported(node.op_type)
-            out = fn(ins, a)
+            out = fn(ins, {**a, "_n_out": len(node.output)}) if node.op_type in MULTI_OUTPUT else fn(ins, a)
         else:
             fn = MIL.get(node.op_type)
             if fn is None:
                 raise Unsupported(f"{node.op_type} on a run-time tensor ({node.name})")
             out = fn(node, ins, a)
+        if node.op_type in MULTI_OUTPUT:
+            for name, v in zip(node.output, out):
+                if name:
+                    values[name] = v
+            continue
         values[node.output[0]] = out
     return values
 
@@ -546,9 +685,11 @@ def evaluate(model, feeds: dict) -> dict:
     return {o.name: values[o.name] for o in model.graph.output}
 
 
-def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s):
+def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s,
+               constants: dict | None = None):
     """A MIL Program with fixed input shapes ({name: (shape, numpy dtype)}). Integer inputs become int32 and boolean
-    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers)."""
+    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers). Graph inputs
+    in `constants` ({name: array}) are fixed values, folded in numpy, and are not inputs of the Core ML model."""
     import coremltools as ct
     from coremltools.converters.mil import Builder as mb
     from coremltools.converters.mil.mil import Function, Program
@@ -560,7 +701,7 @@ def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], st
         mt = mtypes.int32 if np.dtype(dt).kind in "iu" else mtypes.fp32
         placeholders[rename(name)] = mb.placeholder(shape=list(shape), dtype=mt)
     with Function(placeholders, opset_version=opset) as fn:
-        values = initial_values(model)
+        values = {**initial_values(model), **{k: np.asarray(v) for k, v in (constants or {}).items()}}
         for name, (shape, dt) in input_shapes.items():
             values[name] = _live(fn.inputs[rename(name)], shape, _np_dtype_for_mil(dt))
         walk(model, values)
