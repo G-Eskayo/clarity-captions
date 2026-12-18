@@ -93,4 +93,9 @@ struct LanguageSettingsState: Equatable {
         default: nil
         }
     }
+
+    /// Warning when the caption language doesn't match the device's preferred language (#289).
+    func languageLineWarning(devicePreferred: [String] = Locale.preferredLanguages) -> String? {
+        CaptionLanguageMatch.check(captions: captions, devicePreferred: devicePreferred).warning(deviceWord: Self.deviceWord)
+    }
 }

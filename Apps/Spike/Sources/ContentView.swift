@@ -886,6 +886,9 @@ struct ContentView: View {
             if let detail = statusDetail {
                 Text(detail).font(.footnote).opacity(0.7).multilineTextAlignment(.center)
             }
+            if case .listening = model.state {
+                languageLine
+            }
         }
         .onChange(of: model.activity) { _, newActivity in
             if let activity = newActivity {
@@ -896,6 +899,29 @@ struct ContentView: View {
 
     /// Each theme's own gear color (design #96, image 6); colors from an older build fall back to the text color.
     private var gearColor: Color { style.gear.color }
+
+    /// #289: the caption language name with a warning icon when it doesn't match the device's language.
+    private var languageLine: some View {
+        let name = LanguageSettingsState.name(language.captions)
+        let warning = language.languageLineWarning()
+        return Button {
+            go { $0.gearTapped(); $0.open(.captionLanguage) }
+        } label: {
+            HStack(spacing: 4) {
+                Text(name)
+                if let warning {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(gearColor)
+                        .accessibilityHidden(true)
+                        .font(.system(size: 11))
+                    Text(warning)
+                }
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(gearColor)
+        }
+        .accessibilityElement(children: .combine)
+    }
 
     private var settingsButton: some View {
         Button {
