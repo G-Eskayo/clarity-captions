@@ -14,11 +14,11 @@ public struct TimedWord: Sendable, Equatable {
 }
 
 /// Parakeet's sub-word tokens to words, using FluidAudio's own merger (`▁` starts a word), shifted from window time
-/// to session time.
+/// to session time. Greek final sigma is written back here (`GreekFinalSigma`, #331).
 public enum ParakeetWords {
     public static func words(from tokens: [TokenTiming], windowStart: Double) -> [TimedWord] {
         buildWordTimings(from: tokens).map {
-            TimedWord(text: $0.word, start: windowStart + $0.startTime, end: windowStart + $0.endTime)
+            TimedWord(text: GreekFinalSigma.restore($0.word), start: windowStart + $0.startTime, end: windowStart + $0.endTime)
         }
     }
 }
