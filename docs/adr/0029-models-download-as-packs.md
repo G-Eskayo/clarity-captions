@@ -9,6 +9,8 @@ and [[0025]] decisions 3 and 7 (models bundled, GitHub-hosted) for App Store and
 "Parakeet for English only". It amends [[0001]]'s "on-device only" wording. Design:
 `docs/design/smallest-install-and-language-packs.md` §3, §4 and §6.
 
+Amended by [[0032]] (2026-12-18): Seal's own engine is the permanent target in every language; Apple is interim fallback only until Seal's wins.
+
 ## Context
 
 - The 1.1 Release build is **765 MB**: Parakeet Ultra 498 MB, Sortformer 241 MB, and everything else 26 MB
