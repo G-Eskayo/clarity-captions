@@ -65,6 +65,12 @@ def main(argv: list[str] | None = None) -> int:
     eu.add_argument("--out", type=Path, required=True)
     eu.add_argument("--json-out", type=Path)
 
+    gr = sub.add_parser("report-greek", help="every Greek build against Apple on #318's 300 FLEURS clips (#331)")
+    gr.add_argument("--shard-dir", type=Path, required=True)
+    gr.add_argument("--results", type=Path, nargs="+", required=True)
+    gr.add_argument("--out", type=Path, required=True)
+    gr.add_argument("--json-out", type=Path)
+
     hr = sub.add_parser("hebrew-run", help="one open Hebrew engine over one shard (#201)")
     hr.add_argument("--engine", required=True, help="zipformer, nemotron, parakeet-he or whisper-ivrit")
     hr.add_argument("--shard-dir", type=Path, required=True)
@@ -138,6 +144,10 @@ def main(argv: list[str] | None = None) -> int:
         from .europe import write_report as write_europe
         for lang, res in write_europe(a.shards, a.results, a.out, a.json_out).items():
             print(f"{lang}: {res.verdict.winner} ({res.clips_compared} clips compared)")
+    elif a.cmd == "report-greek":
+        from .greek import write as write_greek
+        for r in write_greek(a.shard_dir, a.results, a.out, a.json_out):
+            print(f"{r.key}: WER {100 * r.wer:.1f}% ({r.winner})")
     elif a.cmd == "hebrew-run":
         from .hebrew_run import run_engine
         r = run_engine(a.engine, a.shard_dir, a.results, a.models_dir, a.threads, a.status)
