@@ -185,6 +185,8 @@ class GapResult:
     accent_blind: dict = field(default_factory=dict)  # "parakeet" / "apple" -> WER
     speed: dict = field(default_factory=dict)         # "parakeet" / "apple" -> x real time
     onnx: dict = field(default_factory=dict)          # model -> Cell, scored on its own finished clips
+    onnx_diff: dict = field(default_factory=dict)     # model -> (ONNX minus Apple, lo, hi), paired, ADR 0032
+    onnx_verdict: dict = field(default_factory=dict)  # model -> Verdict against Apple
     apple_locales: dict = field(default_factory=dict) # Apple model -> Cell
     index: dict = field(default_factory=dict)
     versions: dict = field(default_factory=dict)      # model -> engine version
@@ -199,6 +201,8 @@ class GapResult:
                 "clips_compared": self.clips_compared, "audio_seconds": self.audio_seconds,
                 "accent_blind": self.accent_blind, "speed": self.speed,
                 "onnx": {k: c(v) for k, v in self.onnx.items()},
+                "onnx_diff": {k: list(v) for k, v in self.onnx_diff.items()},
+                "onnx_winner": {k: v.winner for k, v in self.onnx_verdict.items()},
                 "apple_locales": {k: c(v) for k, v in self.apple_locales.items()}, "versions": self.versions}
 
 
@@ -264,8 +268,17 @@ def score_gap_language(lang: str, manifest_rows: list[dict], result_rows: list[d
         res.accent_blind["apple"] = s.accent_blind.get(al, math.nan)
         res.speed["apple"] = s.speed[al].x_realtime
     for model in sorted({r["model"] for r in rows if r["engine"] == ONNX_ENGINE}):
-        so = score(manifest_rows, [r for r in rows if r["engine"] == ONNX_ENGINE and r["model"] == model], dropped={})
+        mine = [r for r in rows if r["engine"] == ONNX_ENGINE and r["model"] == model]
+        so = score(manifest_rows, mine, dropped={})
         res.onnx[model] = so.overall[so.labels[0]]
+        if best:  # the Android build against Apple's best locale, on the clips both finished
+            sa = score(manifest_rows, mine + [r for r in apple if r["model"] == best], dropped={})
+            ol = next(l for l in sa.labels if sa.models[l]["engine"] == ONNX_ENGINE)
+            al2 = next(l for l in sa.labels if sa.models[l]["engine"] == APPLE_ENGINE)
+            d = paired_difference(_sums(_groups(manifest, sa.hypotheses[ol], lang, align_counts)),
+                                  _sums(_groups(manifest, sa.hypotheses[al2], lang, align_counts)))
+            res.onnx_diff[model] = d
+            res.onnx_verdict[model] = verdict(*d, has_apple=True)
     return res
 
 
@@ -320,6 +333,19 @@ def render_report(results: dict, meta: dict) -> str:
                f"**{r.verdict.winner}** |")
         row += "".join(f" {_ci(r.onnx.get(m))} |" for m in onnx_models)
         out.append(row)
+    if onnx_models:
+        out += ["", "### Android vs Apple", "",
+                "The Android build (ADR 0032: every model must run on Android, scored the same way) against Apple's "
+                "best locale, paired the same way.", "",
+                "| Language | " + " | ".join(f"{m}: gap (95% CI) | winner" for m in onnx_models) + " |",
+                "|---|" + "---|---|" * len(onnx_models)]
+        for lang, r in results.items():
+            cells = []
+            for m in onnx_models:
+                v = r.onnx_verdict.get(m)
+                cells.append(f"{_gap(r.onnx_diff[m])} | **{v.winner}**" if v else
+                             ("– | Apple has no model" if not r.apple_label else "– | –"))
+            out.append(f"| {GAP_LANGUAGES[lang].name} | " + " | ".join(cells) + " |")
     wins = sum(r.verdict.winner == "Parakeet" for r in results.values())
     losses = [l for l, r in results.items() if r.verdict.winner == "Apple"]
     ties = [l for l, r in results.items() if r.verdict.winner == "tie"]

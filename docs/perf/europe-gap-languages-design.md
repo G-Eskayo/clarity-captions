@@ -102,13 +102,59 @@ swift build -c release --package-path Packages/EngineEval --scratch-path $E/buil
 EVAL_REPO=$PWD scripts/engine-eval/europe-driver.sh      # Apple, shipped Parakeet, ONNX; rewrites the report
 ```
 
+## Findings (2026-12-18)
+
+Full table: [`europe-gap-languages-comparison.md`](europe-gap-languages-comparison.md).
+
+- **The shipped Parakeet beats Apple in 12 of the 13 languages Apple has**, by 2.6 (Danish) to 9.8 (Dutch) WER points,
+  every interval clear of 0. Russian 3.9% vs 11.0%, Ukrainian 5.4% vs 10.9%. It loses one: **Greek**, 31.1% vs 12.8%.
+- **Greek is mostly one missing letter.** Parakeet v3's 8,192-token vocabulary has no final sigma `ς` (checked in both
+  `parakeet_vocab.json` and sherpa-onnx's `tokens.txt`): the Core ML path writes `<unk>` where `ς` belongs (854 times
+  in 300 clips; `της` → `τη<unk>`), and sherpa-onnx drops it. Mapping a word-final `<unk>` to `ς` in Greek text
+  (re-scoring the same result lines, `re.sub(r"<unk>(?=\W|$)", "ς", text)`) takes Parakeet to **20.8%** (CER 6.5%):
+  still 8.0 points behind Apple (95% CI +6.4 to +9.7). The rest is real recognition error, so Greek needs a model
+  change, not only the text fix.
+- **Apple's Dictation drops words.** Its errors are deletion-heavy and spread through the sentence, not cut-off endings
+  (Romanian 698 deletions vs Parakeet's 86; Croatian 531 vs 76): it leaves out names and words it is unsure of. That is
+  why its CER is far closer to Parakeet's than its WER.
+- **Apple failed on 10 clips** (`RecogFailed`, twice in a row): 2 Danish, 8 Finnish. They are left out of both engines'
+  scores, which can only flatter Apple.
+- **Android (Parakeet v3 int8, sherpa-onnx) is 1 to 11 points worse than the shipped Ultra** in every language. It still
+  beats Apple in 9 of the 13, ties Swedish, Slovak and Danish, and loses Greek (35.6%). Under ADR 0032 the ties are not
+  wins: the Android build needs Ultra's weights (the shipped build's own ONNX export, or #158's community Ultra export,
+  which was 0.4 to 1.7 points behind Core ML on Spanish, French, German).
+- **Apple-less languages**: Parakeet is the only on-device option; Bulgarian 10.5% and Estonian 14.1% clear the test
+  plan's 15% "good" line, Lithuanian 16.3%, Latvian 16.9%, Maltese 18.0% and Slovenian 18.6% don't.
+- **Every row is read speech** (FLEURS). The ranking is the useful part; conversation will be worse for both engines.
+
+## What it would take to beat Apple, per language it doesn't
+
+ADR 0032: each item becomes a follow-up ticket. Ranked by expected gain per cost.
+
+**Greek** (Parakeet 31.1%, Apple 12.8%):
+
+1. **Write `ς` back** (text only, hours). In CaptionCore's Parakeet text path, a word-final `<unk>` in Greek becomes
+   `ς`. Measured above: 31.1% → 20.8%. Doesn't help Android as is: sherpa-onnx drops the unknown token, so the Android
+   build needs the same rule on the token stream (keep `<unk>`, then map). Not enough alone.
+2. **Score the existing Greek fine-tune of the same model**: `myned-ai/parakeet-tdt-0.6b-v3-greek` (CC BY 4.0, 600M,
+   offline). Same size and architecture as ours, so the Core ML conversion (`compress_parakeet.py`) and an ONNX export
+   follow the routes we already have. Days, no training. If it beats 12.8% it is the Greek pack.
+3. **Fine-tune ours on Greek** if (2) falls short: Common Voice `el` (CC0) and FLEURS `el_gr` train (CC BY 4.0) are
+   clean; a fine-tune would also add `ς` to the vocabulary. Weeks; needs the box's GPU, not the Mini.
+4. Bigger models are not phone-sized: BuzzASR/greek reports 11.0% FLEURS WER at 1.55B (MIT); Canary-1b-v2 is 978M.
+
+**Ties on Android** (Swedish, Slovak, Danish): put Ultra's weights on Android (ONNX export of the shipped `ultra-pal6`
+or the community Ultra export) and re-score the same 300 clips here; on Core ML, Ultra wins all three by 2.6 to 3.7
+points.
+
 ## Not in this run
 
 - **VoxPopuli and Common Voice Spontaneous** (the ticket's second sets). VoxPopuli is parliament speech (CC0) and would
   be the better test for 11 of these languages; CV Spontaneous Russian (CC0 + Mozilla terms) sits behind a Mozilla
   Data Collective sign-in since 2025. Left for the beat-Apple tickets, which need conversational sets anyway.
-- **Routing** (ticket step 3) and the follow-up tickets: this PR measures; the routing change and the tickets follow
-  from the table.
+- **Routing** (ticket step 3) and the follow-up tickets: this PR measures; the routing change (add the 12 won
+  languages to `CaptionEngineRouting.parakeetLanguages`, tests first) and the follow-up tickets follow from the table.
+- **Parakeet on the app's live path** for these languages (above: blocked on routing).
 
 ## Complexity
 

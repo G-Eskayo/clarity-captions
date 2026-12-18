@@ -191,6 +191,18 @@ def test_score_gap_language_without_apple():
     assert g.apple is None and g.verdict.winner.startswith("Parakeet") and g.clips_compared == 5
 
 
+def test_android_build_gets_its_own_verdict_against_apple():
+    # ADR 0032: every model must also run on Android, scored the same way, so the ONNX build is judged against Apple too.
+    m, rows = two_engines(60, p_wrong=2, a_wrong=10)
+    rows += [res(f"c{i}", "sherpa-onnx", "v3-int8", "один два три пять" if i < 30 else "один два три четыре")
+             for i in range(60)]
+    g = score_gap_language("ru", m, rows)
+    assert g.verdict.winner == "Parakeet"
+    assert g.onnx_verdict["v3-int8"].winner == "Apple" and g.onnx_diff["v3-int8"][0] == pytest.approx(20 / 240)
+    md = render_report({"ru": g}, meta={"generated_at": "x"})
+    assert "Android vs Apple" in md
+
+
 def test_report_has_a_row_per_language_and_the_beat_apple_section():
     m, rows = two_engines(40, p_wrong=20, a_wrong=2)
     lose = score_gap_language("ru", m, rows)
