@@ -24,6 +24,7 @@ let args = Array(CommandLine.arguments.dropFirst())
 if args.first == "latency" { runLatency(args) }
 if args.first == "memory" { runMemory(args) }
 if args.first == "speakers" { runSpeakers(args) }
+if args.first == "greek-sigma" { runGreekSigma(args) }
 guard args.first == "run" else {
     fail("usage: engine-eval run --shard-dir DIR --results FILE [--engines a,b] [--repeats N] [--models-dir DIR] [--status FILE]")
 }
@@ -195,4 +196,17 @@ func runSpeakers(_ args: [String]) -> Never {
     }
     sem.wait()
     exit(code)
+}
+
+// engine-eval greek-sigma --in RESULTS.jsonl --out FILE.jsonl
+// The shipped Parakeet's lines again, through the app's final-sigma rule (#331). See docs/perf/greek-vs-apple-design.md.
+func runGreekSigma(_ args: [String]) -> Never {
+    guard let input = arg("--in", args), let out = arg("--out", args) else { fail("greek-sigma needs --in and --out") }
+    do {
+        let lines = try String(contentsOfFile: input, encoding: .utf8).components(separatedBy: "\n")
+        let rewritten = try GreekSigmaRewrite.rewrite(lines: lines)
+        try (rewritten.joined(separator: "\n") + "\n").write(toFile: out, atomically: true, encoding: .utf8)
+        print("GREEK-SIGMA \(rewritten.count) lines -> \(out)")
+        exit(0)
+    } catch { fail("\(error)") }
 }

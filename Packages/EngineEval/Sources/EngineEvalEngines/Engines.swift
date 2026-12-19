@@ -183,6 +183,15 @@ public final class AppleDictationFileTranscriber: FileTranscriber {
             throw NSError(domain: "EngineEval", code: 4,
                           userInfo: [NSLocalizedDescriptionKey: "DictationTranscriber has no \(locale.identifier)"])
         }
+        // Speech keeps at most maximumReservedLocales per process (#318: "Too many allocated locales, 5 maximum."
+        // on the sixth language); release this tool's oldest reservations first. Only this process's are touched.
+        let reserved = await AssetInventory.reservedLocales
+        let release = Set(AppleLocale.reservationsToRelease(reserved: reserved.map { $0.identifier(.bcp47) },
+                                                            wanted: locale.identifier(.bcp47),
+                                                            maximum: AssetInventory.maximumReservedLocales))
+        for old in reserved where release.contains(old.identifier(.bcp47)) {
+            _ = await AssetInventory.release(reservedLocale: old)
+        }
         if !(await installed()),
            let request = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber()]) {
             try await request.downloadAndInstall()

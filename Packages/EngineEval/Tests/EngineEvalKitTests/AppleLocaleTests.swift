@@ -27,4 +27,16 @@ final class AppleLocaleTests: XCTestCase {
         XCTAssertEqual(AppleLocale.parse("he-IL"), "he-IL")
         XCTAssertEqual(AppleLocale.dictationModelName("he-IL"), "DictationTranscriber he-IL")
     }
+
+    /// #318: Speech keeps at most `maximum` reserved locales per process ("Too many allocated locales, 5 maximum."), so
+    /// running 13 dictation languages in a row has to release earlier ones first. Never the wanted one; oldest first.
+    func testReservationsToReleaseMakeRoomForTheWantedLocale() {
+        let five = ["he-IL", "ru-RU", "uk-UA", "pl-PL", "nl-NL"]
+        XCTAssertEqual(AppleLocale.reservationsToRelease(reserved: five, wanted: "nl-BE", maximum: 5), ["he-IL"])
+        XCTAssertEqual(AppleLocale.reservationsToRelease(reserved: five, wanted: "ru-RU", maximum: 5), [])
+        XCTAssertEqual(AppleLocale.reservationsToRelease(reserved: ["a-AA"], wanted: "b-BB", maximum: 5), [])
+        XCTAssertEqual(AppleLocale.reservationsToRelease(reserved: five + ["x-XX"], wanted: "nl-BE", maximum: 5),
+                       ["he-IL", "ru-RU"])
+        XCTAssertEqual(AppleLocale.reservationsToRelease(reserved: five, wanted: "nl-BE", maximum: 0), five)
+    }
 }

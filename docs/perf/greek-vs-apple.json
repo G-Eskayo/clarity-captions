@@ -1,0 +1,135 @@
+[
+ {
+  "engine": "parakeet-fluidaudio",
+  "model": "ultra-pal6",
+  "label": "Shipped Parakeet Ultra (`ultra-pal6`, Core ML)",
+  "wer": 0.31090276727657645,
+  "wer_ci": [
+   0.29227623092653765,
+   0.32856006364359586
+  ],
+  "cer": 0.08409999070718335,
+  "minus_apple": [
+   0.18312414940269167,
+   0.1624670377966598,
+   0.20542082738944367
+  ],
+  "verdict": "Apple",
+  "clips": 300,
+  "x_realtime": 52.51844392122914
+ },
+ {
+  "engine": "parakeet-fluidaudio+sigma",
+  "model": "ultra-pal6",
+  "label": "Shipped Ultra + final-sigma rule (`GreekFinalSigma`, Swift)",
+  "wer": 0.20747013458339633,
+  "wer_ci": [
+   0.1929697671054535,
+   0.22246022031823745
+  ],
+  "cer": 0.06516587677725119,
+  "minus_apple": [
+   0.07969151670951155,
+   0.06359712230215828,
+   0.09662203286670723
+  ],
+  "verdict": "Apple",
+  "clips": 300,
+  "x_realtime": 52.51844392122914
+ },
+ {
+  "engine": "parakeet-tdt-onnx",
+  "model": "myned-greek-onnx-fp32",
+  "label": "Greek fine-tune, ONNX Runtime fp32",
+  "wer": 0.10691063057613791,
+  "wer_ci": [
+   0.09607112130771436,
+   0.11803326524657134
+  ],
+  "cer": 0.03264101849270514,
+  "minus_apple": [
+   -0.020867987297746873,
+   -0.034811985898942424,
+   -0.007920506912442407
+  ],
+  "verdict": "ours",
+  "clips": 300,
+  "x_realtime": 19.623259195977575
+ },
+ {
+  "engine": "parakeet-tdt-coreml",
+  "model": "myned-greek-coreml-fp16",
+  "label": "Greek fine-tune, our Core ML fp16",
+  "wer": 0.10736428247391501,
+  "wer_ci": [
+   0.09656744053553624,
+   0.11823493234932349
+  ],
+  "cer": 0.03240869807638695,
+  "minus_apple": [
+   -0.02041433539996977,
+   -0.03454256395432867,
+   -0.007507507507507519
+  ],
+  "verdict": "ours",
+  "clips": 300,
+  "x_realtime": 66.11604023571908
+ },
+ {
+  "engine": "parakeet-tdt-coreml",
+  "model": "myned-greek-coreml-pal6",
+  "label": "Greek fine-tune, our Core ML 6-bit (pal6)",
+  "wer": 0.10751549977317405,
+  "wer_ci": [
+   0.09659462999345121,
+   0.11843876177658143
+  ],
+  "cer": 0.032989499117182415,
+  "minus_apple": [
+   -0.020263118100710728,
+   -0.034250501576382916,
+   -0.00790452572845629
+  ],
+  "verdict": "ours",
+  "clips": 300,
+  "x_realtime": 37.80454097734536
+ },
+ {
+  "engine": "parakeet-tdt-coreml",
+  "model": "myned-greek-coreml-pal4",
+  "label": "Greek fine-tune, our Core ML 4-bit (pal4)",
+  "wer": 0.11764705882352941,
+  "wer_ci": [
+   0.10576479631053036,
+   0.12944832944832946
+  ],
+  "cer": 0.0365904655701143,
+  "minus_apple": [
+   -0.010131559050355371,
+   -0.02322738386308068,
+   0.0017014694508893924
+  ],
+  "verdict": "tie",
+  "clips": 300,
+  "x_realtime": 70.387862370964
+ },
+ {
+  "engine": "apple-dictation",
+  "model": "DictationTranscriber el-GR",
+  "label": "Apple DictationTranscriber el-GR",
+  "wer": 0.12777861787388478,
+  "wer_ci": [
+   0.11197488413813723,
+   0.14274958590573708
+  ],
+  "cer": 0.07445869342997863,
+  "minus_apple": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "verdict": "\u2013",
+  "clips": 300,
+  "x_realtime": 36.8316817140283
+ }
+]
