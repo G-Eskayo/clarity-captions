@@ -5,6 +5,7 @@
 | Shipped Ultra + final-sigma rule (`GreekFinalSigma`, Swift) | 20.7% (19.3%–22.2%) | 6.5% | +8.0 (+6.4 to +9.7) | **Apple** | 53x |
 | Greek fine-tune, ONNX Runtime fp32 | 10.7% (9.6%–11.8%) | 3.3% | -2.1 (-3.5 to -0.8) | **ours** | 20x |
 | Greek fine-tune, our Core ML fp16 | 10.7% (9.7%–11.8%) | 3.2% | -2.0 (-3.5 to -0.8) | **ours** | 66x |
+| Greek fine-tune, our Core ML 6-bit (pal6) | 10.8% (9.7%–11.8%) | 3.3% | -2.0 (-3.4 to -0.8) | **ours** | 38x |
 | Greek fine-tune, our Core ML 4-bit (pal4) | 11.8% (10.6%–12.9%) | 3.7% | -1.0 (-2.3 to +0.2) | tie | 70x |
 | Apple DictationTranscriber el-GR | 12.8% (11.2%–14.3%) | 7.4% | – | – | 37x |
 

@@ -77,6 +77,25 @@
  },
  {
   "engine": "parakeet-tdt-coreml",
+  "model": "myned-greek-coreml-pal6",
+  "label": "Greek fine-tune, our Core ML 6-bit (pal6)",
+  "wer": 0.10751549977317405,
+  "wer_ci": [
+   0.09659462999345121,
+   0.11843876177658143
+  ],
+  "cer": 0.032989499117182415,
+  "minus_apple": [
+   -0.020263118100710728,
+   -0.034250501576382916,
+   -0.00790452572845629
+  ],
+  "verdict": "ours",
+  "clips": 300,
+  "x_realtime": 37.80454097734536
+ },
+ {
+  "engine": "parakeet-tdt-coreml",
   "model": "myned-greek-coreml-pal4",
   "label": "Greek fine-tune, our Core ML 4-bit (pal4)",
   "wer": 0.11764705882352941,
