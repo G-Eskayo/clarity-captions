@@ -1,0 +1,281 @@
+{
+ "audio_hours": 9.062306666666666,
+ "chunk_audio_ms": 85.3125,
+ "chunk_ms_max": 175.48975,
+ "chunk_ms_p95_worst": 40.564375,
+ "der_bare": {
+  "ci95": [
+   0.31346833900472976,
+   0.37939518003953054
+  ],
+  "value": 0.3493886975714277
+ },
+ "der_floor": {
+  "ci95": [
+   0.10254293412327739,
+   0.1875334497215587
+  ],
+  "value": 0.145777502260375
+ },
+ "der_live": {
+  "ci95": [
+   0.1908025914318068,
+   0.2521051572607056
+  ],
+  "value": 0.22266867183717617
+ },
+ "der_raw": {
+  "ci95": [
+   0.1892685941135001,
+   0.250716315755309
+  ],
+  "value": 0.22151349566792658
+ },
+ "line_first_label_median_s": {
+  "ci95": [
+   0.609375,
+   0.6353125000000546
+  ],
+  "value": 0.6221874999998818
+ },
+ "line_first_label_p90_s": {
+  "ci95": [
+   1.3787500000000819,
+   1.4031250000000455
+  ],
+  "value": 1.3915624999999636
+ },
+ "live_components": {
+  "conf": 0.07320945251877568,
+  "fa": 0.0002539564295419049,
+  "miss": 0.14920526288885858
+ },
+ "load_s_median": 0.18240904808044434,
+ "missing": [],
+ "model": "pal4g",
+ "monologue_main_share_median": 1.0,
+ "monologue_split_rate": {
+  "ci95": [
+   0.3308457711442786,
+   0.44931506849315067
+  ],
+  "value": 0.38642297650130547
+ },
+ "monologues": 383,
+ "peak_mb": {
+  "max": 122.70390319824219,
+  "median": 117.37577819824219
+ },
+ "per_recording": [
+  {
+   "audio_s": 2142.709375,
+   "der_bare": 0.35550892003193346,
+   "der_floor": 0.25117576849809903,
+   "der_live": 0.2849746666350494,
+   "monologues": 25,
+   "peak_mb": 121.40705108642578,
+   "recording": "EN2002a",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 14
+  },
+  {
+   "audio_s": 1786.848,
+   "der_bare": 0.3789054460132548,
+   "der_floor": 0.24009488329971596,
+   "der_live": 0.29416395669534434,
+   "monologues": 24,
+   "peak_mb": 119.09455108642578,
+   "recording": "EN2002b",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 15
+  },
+  {
+   "audio_s": 2972.256,
+   "der_bare": 0.3651858453661279,
+   "der_floor": 0.22092988479621012,
+   "der_live": 0.24545704681125957,
+   "monologues": 40,
+   "peak_mb": 119.67267608642578,
+   "recording": "EN2002c",
+   "ref_speakers": 3,
+   "shown_speakers": 4,
+   "split": 12
+  },
+  {
+   "audio_s": 2209.8986875,
+   "der_bare": 0.3978863107227876,
+   "der_floor": 0.2792603582359514,
+   "der_live": 0.3126810145409565,
+   "monologues": 28,
+   "peak_mb": 122.70390319824219,
+   "recording": "EN2002d",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 16
+  },
+  {
+   "audio_s": 1049.3546875,
+   "der_bare": 0.39829765114843574,
+   "der_floor": 0.1473744626013883,
+   "der_live": 0.26895379184128737,
+   "monologues": 11,
+   "peak_mb": 118.79767608642578,
+   "recording": "ES2004a",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 6
+  },
+  {
+   "audio_s": 2345.493375,
+   "der_bare": 0.35066836837509235,
+   "der_floor": 0.09800049259980743,
+   "der_live": 0.23095318062739303,
+   "monologues": 29,
+   "peak_mb": 119.07890319824219,
+   "recording": "ES2004b",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 8
+  },
+  {
+   "audio_s": 2334.368,
+   "der_bare": 0.2711419622449843,
+   "der_floor": 0.10325377483325685,
+   "der_live": 0.1673045306909872,
+   "monologues": 32,
+   "peak_mb": 118.84452819824219,
+   "recording": "ES2004c",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 10
+  },
+  {
+   "audio_s": 2222.2906875,
+   "der_bare": 0.2802812479756026,
+   "der_floor": 0.1434294911723815,
+   "der_live": 0.18132122764442363,
+   "monologues": 21,
+   "peak_mb": 117.11017608642578,
+   "recording": "ES2004d",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 10
+  },
+  {
+   "audio_s": 838.9973125,
+   "der_bare": 0.2922977439287254,
+   "der_floor": 0.13142692915648801,
+   "der_live": 0.1978588877712315,
+   "monologues": 10,
+   "peak_mb": 116.42265319824219,
+   "recording": "IS1009a",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 3
+  },
+  {
+   "audio_s": 2052.4373125,
+   "der_bare": 0.1806028331240513,
+   "der_floor": 0.10396022128423527,
+   "der_live": 0.12121212121212122,
+   "monologues": 27,
+   "peak_mb": 117.37577819824219,
+   "recording": "IS1009b",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 11
+  },
+  {
+   "audio_s": 1820.842625,
+   "der_bare": 0.40407712455426176,
+   "der_floor": 0.0518665783079302,
+   "der_live": 0.3061630218687873,
+   "monologues": 22,
+   "peak_mb": 116.23515319824219,
+   "recording": "IS1009c",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 6
+  },
+  {
+   "audio_s": 1944.6613125,
+   "der_bare": 0.2607442770044864,
+   "der_floor": 0.11054871735879443,
+   "der_live": 0.1462728632232831,
+   "monologues": 25,
+   "peak_mb": 117.31327819824219,
+   "recording": "IS1009d",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 7
+  },
+  {
+   "audio_s": 1505.642625,
+   "der_bare": 0.4178582219753014,
+   "der_floor": 0.04665828435529304,
+   "der_live": 0.0977319024922756,
+   "monologues": 12,
+   "peak_mb": 116.61015319824219,
+   "recording": "TS3003a",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 4
+  },
+  {
+   "audio_s": 2210.304,
+   "der_bare": 0.41048613018401536,
+   "der_floor": 0.04544355946168635,
+   "der_live": 0.2190881625926943,
+   "monologues": 25,
+   "peak_mb": 115.37577819824219,
+   "recording": "TS3003b",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 8
+  },
+  {
+   "audio_s": 2570,
+   "der_bare": 0.44186353438036163,
+   "der_floor": 0.04989309753200475,
+   "der_live": 0.21954863402402006,
+   "monologues": 27,
+   "peak_mb": 115.70390319824219,
+   "recording": "TS3003c",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 8
+  },
+  {
+   "audio_s": 2618.2,
+   "der_bare": 0.39579972371687744,
+   "der_floor": 0.10513249031560033,
+   "der_live": 0.1704695847058937,
+   "monologues": 25,
+   "peak_mb": 116.40705108642578,
+   "recording": "TS3003d",
+   "ref_speakers": 4,
+   "shown_speakers": 4,
+   "split": 10
+  }
+ ],
+ "recordings": 16,
+ "repeats_checked": 0,
+ "repeats_differing": [],
+ "session_first_label_s": {
+  "max": 29.645,
+  "median": 2.4453125
+ },
+ "set": "ami",
+ "speaker_count_exact": 15,
+ "speaker_count_mae": {
+  "ci95": [
+   0.0,
+   0.1875
+  ],
+  "value": 0.0625
+ },
+ "speed_x_realtime": 17.39434989597135,
+ "unlabeled_line_rate": 0.030894157177524733
+}
