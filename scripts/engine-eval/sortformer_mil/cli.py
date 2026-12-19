@@ -33,7 +33,17 @@ RECIPES = {
     # 6-bit
     "pal6": dict(kind="palettize", nbits=6, granularity="per_tensor", opset="ios16"),
     "pal6g": dict(kind="palettize", nbits=6, granularity="per_grouped_channel", group_size=16, opset="ios18"),
+    # 4-bit and a mixed plan (#271, after pal6 shipped): only worth it if one passes the same rule
+    "pal4": dict(kind="palettize", nbits=4, granularity="per_tensor", opset="ios16"),
+    "pal4g": dict(kind="palettize", nbits=4, granularity="per_grouped_channel", group_size=16, opset="ios18"),
+    # feed-forward weights (about two thirds of the head) at 4 bits, attention/conv/output at 6: see mixed_bits
+    "mix46": dict(kind="palettize_mixed", granularity="per_tensor", opset="ios16"),
 }
+
+
+def mixed_bits(weight_name: str) -> int:
+    """mix46's bit width for one weight tensor, by its name in the shipped MIL."""
+    return 4 if "feed_forward" in weight_name else 6
 WEIGHT_THRESHOLD = 2048   # tensors smaller than this (biases, norms) stay 16-bit, as for Parakeet (#150)
 
 
@@ -125,7 +135,16 @@ def cmd_compress(a) -> int:
     r = RECIPES[a.recipe]
     t0 = time.time()
     pre, head = rebuild(Path(a.model), r["opset"])
-    if r["kind"] == "palettize":
+    if r["kind"] == "palettize_mixed":
+        def cfg(n):
+            return cto.OpPalettizerConfig(mode="kmeans", nbits=n, granularity=r["granularity"],
+                                          weight_threshold=WEIGHT_THRESHOLD, num_kmeans_workers=1)
+        names = {op.name: mixed_bits(op.name) for op in head._mil_program.functions["main"].find_ops(op_type="const")
+                 if op.val.val is not None and getattr(op.val.val, "size", 0) >= WEIGHT_THRESHOLD}
+        head_c = cto.palettize_weights(head, cto.OptimizationConfig(
+            op_name_configs={n: cfg(b) for n, b in names.items()}))
+        r = {**r, "tensors_at_4": sum(b == 4 for b in names.values()), "tensors_at_6": sum(b == 6 for b in names.values())}
+    elif r["kind"] == "palettize":
         kw = dict(mode="kmeans", nbits=r["nbits"], granularity=r["granularity"], weight_threshold=WEIGHT_THRESHOLD,
                   num_kmeans_workers=1)   # a worker pool crashed in #150
         if "group_size" in r:
@@ -142,6 +161,13 @@ def cmd_compress(a) -> int:
     if dst.exists():
         shutil.rmtree(dst)
     p.save(str(dst))
+    if a.no_compile:                  # Linux (#271): coremltools saves packages there but can't compile them
+        info = {"recipe": a.recipe, **r, "weight_threshold": WEIGHT_THRESHOLD, "source": str(a.model),
+                "source_tree_sha256": tree_sha(Path(a.model)), "package_mb": round(size_mb(dst), 1),
+                "seconds": round(time.time() - t0, 1)}
+        (out / "build.json").write_text(json.dumps(info, indent=2))
+        print(json.dumps(info))
+        return 0
     mlc = _compile(dst, out / f"{NAME}.mlmodelc")
     if not a.keep_package:
         shutil.rmtree(dst)            # rebuilt in seconds from the shipped model; the compiled model is what runs
@@ -169,6 +195,7 @@ def main(argv=None) -> int:
     c = sub.add_parser("compress")
     c.add_argument("--model", required=True, help="the shipped Sortformer_v2.1.mlmodelc")
     c.add_argument("--keep-package", action="store_true")
+    c.add_argument("--no-compile", action="store_true", help="write the .mlpackage only (compile it on a Mac)")
     c.add_argument("--recipe", choices=sorted(RECIPES), required=True)
     c.add_argument("--out", required=True)
     a = ap.parse_args(argv)
