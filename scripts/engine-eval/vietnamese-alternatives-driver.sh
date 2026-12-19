@@ -18,10 +18,11 @@ THREADS="${VI_THREADS:-4}"
 UNITS="${VI_COMPUTE_UNITS:-CPU_AND_GPU}"
 export PYTHONPATH="$REPO/scripts/engine-eval"
 wanted() { case " $STAGES " in *" $1 "*) return 0;; esac; return 1; }
+# ft-<tag>: a VietASR fine-tune (vi_finetune.train --export) copied to models/vietasr-ft-<tag>
 dir_of() { case $1 in vietasr) echo viet-asr-fe418359;; zzasdf) echo sherpa-onnx-zipformer-vi-2025-04-20;;
-  hynt) echo sherpa-onnx-zipformer-vi-30M-2026-02-09;; esac; }
+  hynt) echo sherpa-onnx-zipformer-vi-30M-2026-02-09;; ft-*) echo "vietasr-${1}";; esac; }
 onnx_name() { case $1 in vietasr) echo viet-asr-86m-vi-onnx;; zzasdf) echo zzasdf-vietasr-68m-vi-onnx;;
-  hynt) echo hynt-zipformer-30m-vi-onnx;; esac; }
+  hynt) echo hynt-zipformer-30m-vi-onnx;; ft-*) echo "vietasr-${1}-vi-onnx";; esac; }
 shards() { "$PY" -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))["shards"]))' "$WORK/shards/vi/index.json"; }
 failed=0
 for m in $MODELS; do
@@ -29,6 +30,7 @@ for m in $MODELS; do
   mkdir -p "$ALT/builds" "$ALT/results" "$ALT/latency"
   if wanted sherpa; then
     for prec in fp32 int8; do
+      [ $prec = int8 ] && [ ! -e "$MODEL/encoder.int8.onnx" ] && continue  # fine-tunes publish fp32 only
       for s in $(shards); do
         echo "$(date '+%F %T') $m sherpa-onnx $prec $s"
         "$PY" -m edacc_eval.cli sherpa --shard-dir "$WORK/shards/vi/$s" --results "$ALT/results/vi-$s-sherpa.jsonl" \
