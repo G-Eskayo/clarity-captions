@@ -42,6 +42,8 @@ PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml"
 
 
 def model_name(variant: str, language: str = "he") -> str:
+    if language.startswith("vi-ft-"):  # #319 VietASR fine-tunes (vi_finetune), one per run tag
+        return f"vietasr-ft-{language[len('vi-ft-'):]}-vi-coreml-{variant}"
     return f"{PREFIXES[language]}-{variant}"
 
 
