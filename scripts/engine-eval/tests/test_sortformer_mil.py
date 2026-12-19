@@ -84,3 +84,21 @@ def test_an_undefined_argument_is_an_error():
 }"""
     with pytest.raises(MilParseError):
         parse_function(text)
+
+
+# ---- #271 step 2b: 4-bit and a mixed plan ------------------------------------------------------------------------
+
+def test_the_low_bit_recipes_exist_with_their_bit_widths():
+    from sortformer_mil.cli import RECIPES
+    assert RECIPES["pal4"]["nbits"] == 4 and RECIPES["pal4"]["granularity"] == "per_tensor"
+    assert RECIPES["pal4g"]["nbits"] == 4 and RECIPES["pal4g"]["group_size"] == 16
+    assert RECIPES["mix46"]["kind"] == "palettize_mixed"
+
+
+def test_the_mixed_plan_puts_feed_forward_at_4_bits_and_the_rest_at_6():
+    from sortformer_mil.cli import mixed_bits
+    assert mixed_bits("model_encoder_layers_0_feed_forward1_linear1_weight_to_fp16") == 4
+    assert mixed_bits("model_encoder_layers_16_feed_forward2_linear2_weight_to_fp16") == 4
+    assert mixed_bits("model_encoder_layers_0_self_attn_linear_q_weight_to_fp16") == 6
+    assert mixed_bits("model_encoder_layers_3_conv_pointwise_conv1_weight_to_fp16") == 6
+    assert mixed_bits("model_sortformer_modules_single_hidden_to_spks_weight_to_fp16") == 6
