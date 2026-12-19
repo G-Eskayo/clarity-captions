@@ -192,6 +192,28 @@ def test_scoring_is_script_independent(tmp_path):
     assert "half / m (1 clips)" in out.read_text()
 
 
+def test_a_slow_engine_is_compared_on_its_own_clips(tmp_path, monkeypatch):
+    monkeypatch.setattr(sr, "MIN_SUBSET", 2)
+    shard = tmp_path / "shard-001"
+    shard.mkdir()
+    refs = {"a": "један", "b": "два", "c": "три"}
+    (shard / "manifest.jsonl").write_text("".join(json.dumps({"clip_id": k, "group": k, "reference": v,
+                                                              "audio_seconds": 1}, ensure_ascii=False) + "\n"
+                                                  for k, v in refs.items()))
+    res = tmp_path / "results"
+    res.mkdir()
+    lines = [{"clip_id": k, "engine": "full", "model": "m", "hypothesis": "x"} for k in refs]
+    lines += [{"clip_id": k, "engine": "slow", "model": "m", "hypothesis": to_latin(refs[k])} for k in ("a", "b")]
+    (res / "sr-x.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in lines))
+    scores, clips, partial, subsets = sr.score_all(shard, res)
+    assert [s.label for s in scores] == ["full / m"] and partial == {"slow / m": 2}
+    sub = {s.label: s for s in subsets["slow / m"]}
+    assert sub["slow / m"].clips == sub["full / m"].clips == 2
+    assert sub["slow / m"].wer_latin.rate == 0 and sub["full / m"].wer_latin.rate == 1
+    sr.write_report(shard, res, tmp_path / "r.md")
+    assert "On the 2 clips slow / m finished" in (tmp_path / "r.md").read_text()
+
+
 @pytest.mark.parametrize("ref,hyp,yes", [
     ("mesto", "mjesto", True), ("vreme", "vrijeme", True), ("deca", "djeca", True), ("mjesto", "mesto", True),
     ("mesto", "mjesta", False), ("njemu", "nemu", True), ("kuća", "kuča", False), ("je", "e", True), ("a", "b", False),
