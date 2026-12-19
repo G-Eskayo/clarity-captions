@@ -32,8 +32,11 @@ FRAME_SECONDS = 0.04  # one encoder output frame: 32 per 1.28 s chunk (25 Hz)
 CHUNK_SECONDS = zd.SHIFT / 100
 
 
-def model_name(variant: str) -> str:
-    return f"zipformer2-66m-he-coreml-{variant}"
+PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml"}  # = report.PROFILES' prefixes
+
+
+def model_name(variant: str, language: str = "he") -> str:
+    return f"{PREFIXES[language]}-{variant}"
 
 
 class CoreMLZipformer:
@@ -85,6 +88,45 @@ class CoreMLZipformer:
         return zd.to_text(toks, self.tokens)
 
 
+class CoreMLOfflineZipformer(CoreMLZipformer):
+    """An offline export (#319): one encoder call per fixed window of fbank (30 s), padding masked by x_lens."""
+
+    def __init__(self, folder: Path, compute_units: str = "CPU_AND_GPU"):
+        super().__init__(folder, compute_units)
+        shape = next(i.type.multiArrayType.shape for i in self.encoder.get_spec().description.input if i.name == "x")
+        self.window = int(shape[1])
+
+    def init_states(self) -> list:
+        return []
+
+    def encode_window(self, frames: np.ndarray):
+        x, n = zd.pad_window(frames, self.window)
+        out = self.encoder.predict({"x": x, "x_lens": n})
+        return out["encoder_out"], out["encoder_out_lens"]
+
+    def transcribe(self, samples: np.ndarray, timings: list | None = None) -> str:
+        """timings, if given, receives (window index, seconds of compute, tokens so far) per window."""
+        frames = zd.fbank(samples)
+        ctx = zd.initial_context()
+        toks: list[int] = []
+        for i, (a, b) in enumerate(zd.offline_windows(len(frames), self.window)):
+            t = time.perf_counter()
+            new, ctx = zd.greedy_offline(self.encode_window(frames[a:b]), self.decode, self.join, context=ctx,
+                                         return_context=True)
+            toks += new
+            if timings is not None:
+                timings.append((i, time.perf_counter() - t, len(toks)))
+        return zd.to_text(toks, self.tokens)
+
+
+def open_build(folder: Path, compute_units: str = "CPU_AND_GPU") -> CoreMLZipformer:
+    """The streaming or offline runner, by the encoder's inputs (an offline encoder takes x_lens)."""
+    import coremltools as ct
+    spec = ct.utils.load_spec(str(Path(folder) / "Encoder.mlpackage"))
+    names = {i.name for i in spec.description.input}
+    return (CoreMLOfflineZipformer if "x_lens" in names else CoreMLZipformer)(folder, compute_units)
+
+
 def token_latencies(events: list) -> tuple[list[float], list[float]]:
     """From transcribe()'s timings: per token, (chunk end − frame time) + that chunk's compute. Returns
     (latency of every token, compute per chunk). O(events)."""
@@ -108,21 +150,21 @@ def _load(path: Path) -> np.ndarray:
 
 
 def score(variant: str, builds: Path, shard_dir: Path, results: Path, compute_units: str = "CPU_AND_GPU",
-          status: Path | None = None) -> dict:
+          status: Path | None = None, language: str = "he") -> dict:
     from edacc_eval.runner import run_loop
     from edacc_eval.shards import read_manifest
     shard_dir = Path(shard_dir)
-    m = CoreMLZipformer(Path(builds) / variant, compute_units)
+    m = open_build(Path(builds) / variant, compute_units)
 
     def progress(done, total, eta):
         if status:
-            Path(status).write_text(json.dumps({"engine": f"{ENGINE} {model_name(variant)}", "shard": shard_dir.name,
+            Path(status).write_text(json.dumps({"engine": f"{ENGINE} {model_name(variant, language)}", "shard": shard_dir.name,
                                                 "done": done, "total": total,
                                                 "eta_seconds": None if eta is None else round(eta),
                                                 "updated": dt.datetime.now(dt.timezone.utc).isoformat(
                                                     timespec="seconds")}) + "\n")
 
-    return run_loop(read_manifest(shard_dir), shard_dir, results, engine=ENGINE, model=model_name(variant),
+    return run_loop(read_manifest(shard_dir), shard_dir, results, engine=ENGINE, model=model_name(variant, language),
                     version=m.version, repeats=1, transcribe=lambda p: m.transcribe(_load(p)),
                     shard_number=int(shard_dir.name.split("-")[-1]), host=socket.gethostname(), on_progress=progress)
 
@@ -130,7 +172,9 @@ def score(variant: str, builds: Path, shard_dir: Path, results: Path, compute_un
 def latency(variant: str, builds: Path, clips: list[Path], compute_units: str = "CPU_AND_GPU", seconds: float = 60.0) -> dict:
     """Load time, first-word and steady latency, compute per chunk and peak memory for one build, over the first
     `seconds` of each clip. Run one build per process: peak memory (ru_maxrss) is per process."""
-    m = CoreMLZipformer(Path(builds) / variant, compute_units)
+    m = open_build(Path(builds) / variant, compute_units)
+    if isinstance(m, CoreMLOfflineZipformer):
+        return _offline_latency(m, variant, clips, compute_units, seconds)
     first, steady, compute = [], [], []
     for i, clip in enumerate(clips):
         ev: list = []
@@ -153,6 +197,32 @@ def latency(variant: str, builds: Path, clips: list[Path], compute_units: str = 
             "host": socket.gethostname()}
 
 
+def _offline_latency(m, variant, clips, compute_units, seconds) -> dict:
+    """An offline build shows a segment's words once the segment is decoded: report compute per window (one
+    encoder call plus the search) and real-time factor; the first clip is a warm-up (model specialisation)."""
+    windows, audio, total = [], 0.0, 0.0
+    for i, clip in enumerate(clips):
+        s = _load(clip)[: int(seconds * zd.SR)]
+        ev: list = []
+        t = time.perf_counter()
+        m.transcribe(s, timings=ev)
+        dt_ = time.perf_counter() - t
+        if i == 0:
+            continue
+        windows += [e[1] for e in ev]
+        audio += len(s) / zd.SR
+        total += dt_
+    q = lambda xs, p: float(np.percentile(xs, p)) if xs else None  # noqa: E731
+    return {"variant": variant, "compute_units": compute_units, "clips": len(clips), "seconds_per_clip": seconds,
+            "offline": True, "window_seconds": m.window / 100, "load_seconds": round(m.load_seconds, 3),
+            "first_word_seconds_median": None, "steady_seconds_median": None, "steady_seconds_p95": None,
+            "chunk_compute_ms_median": q([w * 1000 for w in windows], 50),
+            "chunk_compute_ms_p95": q([w * 1000 for w in windows], 95),
+            "x_realtime": audio / total if total else None,
+            "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20, 1),
+            "host": socket.gethostname()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -163,6 +233,7 @@ def main(argv=None):
     s.add_argument("--results", type=Path, required=True)
     s.add_argument("--compute-units", default="CPU_AND_GPU")
     s.add_argument("--status", type=Path)
+    s.add_argument("--language", choices=sorted(PREFIXES), default="he")
     la = sub.add_parser("latency")
     la.add_argument("--variant", required=True)
     la.add_argument("--builds", type=Path, required=True)
@@ -172,7 +243,7 @@ def main(argv=None):
     la.add_argument("--seconds", type=float, default=60.0)
     a = ap.parse_args(argv)
     if a.cmd == "score":
-        r = score(a.variant, a.builds, a.shard_dir, a.results, a.compute_units, a.status)
+        r = score(a.variant, a.builds, a.shard_dir, a.results, a.compute_units, a.status, a.language)
         print(f"ZIPFORMER-COREML {a.variant} {a.shard_dir.name} done {r['done']}/{r['total']} errors {r['errors']}")
         return 1 if r["errors"] else 0
     r = latency(a.variant, a.builds, a.clips, a.compute_units, a.seconds)

@@ -12,15 +12,25 @@ from .shards import read_manifest
 ENGINE = "sherpa-onnx"
 
 
-def make_transcriber(model_dir: Path, threads: int):
+def model_files(model_dir: Path, precision: str = "int8") -> dict[str, Path]:
+    """encoder/decoder/joiner paths: "<part>.int8.onnx" (the default, #145) or "<part>.onnx" for fp32 (#319)."""
+    if precision not in ("int8", "fp32"):
+        raise ValueError(f"precision {precision!r}: int8 or fp32")
+    suffix = ".int8.onnx" if precision == "int8" else ".onnx"
+    return {p: Path(model_dir) / f"{p}{suffix}" for p in ("encoder", "decoder", "joiner")}
+
+
+def make_transcriber(model_dir: Path, threads: int, model_type: str = "nemo_transducer", precision: str = "int8"):
+    """model_type "" lets sherpa-onnx read it from the export's metadata (icefall zipformers, #319)."""
     import sherpa_onnx
     import soundfile as sf
 
     model_dir = Path(model_dir)
+    f = model_files(model_dir, precision)
     rec = sherpa_onnx.OfflineRecognizer.from_transducer(
-        encoder=str(model_dir / "encoder.int8.onnx"), decoder=str(model_dir / "decoder.int8.onnx"),
-        joiner=str(model_dir / "joiner.int8.onnx"), tokens=str(model_dir / "tokens.txt"),
-        num_threads=threads, model_type="nemo_transducer", decoding_method="greedy_search")
+        encoder=str(f["encoder"]), decoder=str(f["decoder"]), joiner=str(f["joiner"]),
+        tokens=str(model_dir / "tokens.txt"), num_threads=threads, model_type=model_type,
+        decoding_method="greedy_search")
 
     def transcribe(path: Path) -> str:
         samples, sr = sf.read(str(path), dtype="float32")
@@ -33,10 +43,11 @@ def make_transcriber(model_dir: Path, threads: int):
 
 
 def run_shard(shard_dir: Path, results: Path, model_dir: Path, repeats: int, threads: int,
-              status: Path | None = None) -> dict:
+              status: Path | None = None, model_type: str = "nemo_transducer", precision: str = "int8",
+              model_name: str | None = None) -> dict:
     shard_dir = Path(shard_dir)
     manifest = read_manifest(shard_dir)
-    transcribe, version = make_transcriber(model_dir, threads)
+    transcribe, version = make_transcriber(model_dir, threads, model_type, precision)
     shard_number = int(shard_dir.name.split("-")[-1])
 
     def progress(done: int, total: int, eta: float | None) -> None:
@@ -46,7 +57,7 @@ def run_shard(shard_dir: Path, results: Path, model_dir: Path, repeats: int, thr
                 "eta_seconds": None if eta is None else round(eta),
                 "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}) + "\n")
 
-    return run_loop(manifest, shard_dir, results, engine=ENGINE, model=Path(model_dir).name,
+    return run_loop(manifest, shard_dir, results, engine=ENGINE, model=model_name or Path(model_dir).name,
                     version=f"sherpa-onnx {version}, {threads} threads", repeats=repeats, transcribe=transcribe,
                     shard_number=shard_number, host=socket.gethostname(), on_progress=progress)
 
