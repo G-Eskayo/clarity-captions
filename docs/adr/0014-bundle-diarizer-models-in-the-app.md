@@ -93,3 +93,19 @@ Full numbers: [docs/perf/speaker-scoreboard.md § Step 2](../perf/speaker-scoreb
 **pal6** is the build to ship. Until it is in the app, fp16 stays. The swap needs the exact scored files distributed
 (k-means isn't repeatable, so a rebuild is a different, unscored build), a run on a real iPhone, and NOTICE.md
 describing the change, since a compressed build is a Derivative Model under the NVIDIA Open Model License.
+
+## The app ships pal6 (2026-12-19, #271)
+
+The owner chose (on #271) a GitHub Release asset on this repo with the checksums pinned, the same as the speech
+models, and a real-iPhone check from the MacBook.
+
+- `scripts/fetch-diarizer-models.sh` now fetches release `models-sortformer-pal6` through `fetch-asr-models.sh`
+  (`SEAL_ASR_MODEL=sortformer`) and checks every file against `scripts/models/sortformer-pal6.sha256`. That manifest
+  reproduces the scored build's tree digest (`08452c19fb78b107…`), and a test holds it there. Hugging Face is no
+  longer contacted, which also settles the "unpinned fetch" follow-up above.
+- The file name and `SortformerConfig.default` (fastV2_1) are unchanged, so no app code changes; the config is the one
+  pal6 was scored with.
+- NOTICE.md, `Licenses/Sortformer/NOTICE.txt` and the in-app credit say what was changed (6-bit weights). The release
+  zip carries the agreement and the Notice file.
+- On disk: 229.4 MiB to 92.6 MiB (240.6 MB to 97.1 MB), 143.5 MB less in each app.
+- Not yet done: the run on a real iPhone (the numbers are the M4's). It gates the merge, not the PR.
