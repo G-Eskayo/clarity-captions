@@ -36,6 +36,10 @@ LANGUAGES = {
 from .europe import GAP_LANGUAGES as _GAP  # noqa: E402
 
 LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _GAP.items()})
+# #323: the wave 4 screen languages (wave4.LANGUAGES), DictationTranscriber or nothing.
+from .wave4 import LANGUAGES as _W4  # noqa: E402
+
+LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _W4.items()})
 
 
 @dataclass(frozen=True)
