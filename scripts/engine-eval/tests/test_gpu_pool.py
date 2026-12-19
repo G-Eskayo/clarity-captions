@@ -132,7 +132,12 @@ def test_cpu_fallback_is_red_and_stays_red(tmp_path, job_dir):
         assert row["severity"] == "red" and "Phone verification" in row["detail"]
     assert len(fk.pushed) == 1
     pool.unblock("t")
-    assert fk.pushed[-1]["meta"]["kernel_sources"] == ["tester/seal-t"]
+    # Fresh start: mounting the CPU run's output would hand back its `done` record and re-block the job.
+    assert fk.pushed[-1]["meta"]["kernel_sources"] == [] and fk.pushed[-1]["meta"]["dataset_sources"] == []
+    fk.outputs[2] = _prog(600, done=True, device="cuda")
+    fk.statuses = ["COMPLETE"]
+    row = pool.sweep()["jobs"][0]
+    assert row["severity"] == "green" and row["finished"]
 
 
 def test_no_resume_without_quota(tmp_path, job_dir):

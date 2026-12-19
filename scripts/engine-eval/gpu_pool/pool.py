@@ -109,10 +109,12 @@ class Pool:
         return st
 
     def unblock(self, name: str) -> dict:
-        """After the owner fixes what blocked a job (e.g. phone verification), push it again from its checkpoint."""
+        """After the owner fixes what blocked a job (e.g. phone verification), push it again from step 0. A blocked
+        run didn't run as asked (a CPU fallback), and resuming from it would mount its output, including a `done`
+        record that makes the job exit at once and carry the old device forward."""
         st = self.load_state(name)
-        st["blocked"] = None
-        self._push(st, Job(**st["job"]), resume=True)
+        st["blocked"], st["finished"], st["last_progress"] = None, False, None
+        self._push(st, Job(**st["job"]), resume=False)
         return st
 
     def _push(self, st: dict, job: Job, *, resume: bool) -> None:
