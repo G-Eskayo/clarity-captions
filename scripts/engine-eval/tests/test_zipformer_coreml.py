@@ -67,6 +67,56 @@ def test_elementwise_and_linear_ops_match_numpy():
 
 
 @needs_mac
+def test_ops_the_vietnamese_alternatives_add_match_numpy():
+    # #319: viet-asr's encoder has Greater and Identity, zzasdf's VietASR export ReduceMax; gipformer had none.
+    # Run-time inputs on both sides, so they become MIL ops, not folded constants; ties included for Greater.
+    x = np.round(rng.standard_normal((1, 6, 8)), 1).astype(np.float32)
+    nodes = [helper.make_node("Identity", ["x"], ["xi"]),
+             helper.make_node("ReduceMax", ["xi"], ["rmax"], axes=[2], keepdims=1),
+             helper.make_node("ReduceMax", ["xi"], ["rmax0"], axes=[1], keepdims=0),
+             helper.make_node("Greater", ["xi", "rmax"], ["gt_none"]),
+             helper.make_node("Greater", ["xi", "zero"], ["gt"]),
+             helper.make_node("Where", ["gt", "xi", "zero"], ["relu"]),
+             helper.make_node("Cast", ["gt_none"], ["gt_f"], to=F)]
+    m = _model(nodes, [("x", F, [1, 6, 8])], [("rmax", F), ("rmax0", F), ("relu", F), ("gt_f", F)],
+               [("zero", np.array(0.0, np.float32))])
+    ref = _run_both(m, {"x": x})
+    assert not np.asarray(ref["gt_f"]).any()  # nothing is greater than its row's max: ties are not "greater"
+
+
+@needs_mac
+def test_pad_mask_from_max_of_run_time_lengths_uses_the_window_bound():
+    # #319 zzasdf's VietASR export builds its padding mask as Range(ReduceMax(x_lens')) >= x_lens'. With x_lens a
+    # run-time input that length is unknown, so a fixed-shape graph can't hold it. Batch 1 and a fixed window: the
+    # max is at most what the window gives, and the mask must span the window, so ReduceMax takes the bound
+    # (x_lens = the window) carried through the same integer arithmetic. The mask itself still reads x_lens.
+    T = 20
+    nodes = [helper.make_node("Sub", ["lens", "seven"], ["l1"]),
+             helper.make_node("Div", ["l1", "two"], ["l2"]),
+             helper.make_node("ReduceMax", ["l2"], ["mx"], keepdims=0),
+             helper.make_node("Range", ["zero", "mx", "one"], ["rng"]),
+             helper.make_node("Unsqueeze", ["l2", "ax1"], ["l3"]),
+             helper.make_node("GreaterOrEqual", ["rng", "l3"], ["mask"]),
+             helper.make_node("Cast", ["mask"], ["maskf"], to=F),
+             helper.make_node("ReduceSum", ["x"], ["xs"], axes=[2], keepdims=0),
+             helper.make_node("Add", ["xs", "pad"], ["y"])]
+    inits = [("seven", np.array(7, np.int64)), ("two", np.array(2, np.int64)), ("zero", np.array(0, np.int64)),
+             ("one", np.array(1, np.int64)), ("ax1", np.array([1], np.int64)), ("pad", np.zeros((1, 1), np.float32))]
+    m = _model(nodes, [("x", F, [1, (T - 7) // 2, 3]), ("lens", I64, [1])], [("maskf", F), ("y", F)], inits)
+    prog = onnx_mil.to_program(m, {"x": ((1, (T - 7) // 2, 3), np.float32), "lens": ((1,), np.int64)},
+                               upper_bounds={"lens": np.array([T], np.int64)})
+    ml = ct.convert(prog, convert_to="mlprogram", compute_precision=ct.precision.FLOAT32,
+                    compute_units=ct.ComputeUnit.CPU_ONLY, minimum_deployment_target=ct.target.iOS18)
+    x = rng.standard_normal((1, (T - 7) // 2, 3)).astype(np.float32)
+    for n in (T, 15, 9):
+        got = np.asarray(ml.predict({"x": x, "lens": np.array([n], np.int32)})["maskf"]).ravel()
+        want = (np.arange((T - 7) // 2) >= (n - 7) // 2).astype(np.float32)
+        np.testing.assert_array_equal(got, want, err_msg=f"x_lens {n}")
+    with pytest.raises(onnx_mil.Unsupported, match="Range"):  # without the bound it is refused, not guessed
+        onnx_mil.to_program(m, {"x": ((1, (T - 7) // 2, 3), np.float32), "lens": ((1,), np.int64)})
+
+
+@needs_mac
 def test_shape_arithmetic_folds_to_constants_and_reshapes_transpose_slice_work():
     x = rng.standard_normal((4, 1, 12)).astype(np.float32)
     nodes = [helper.make_node("Shape", ["x"], ["shp"]),

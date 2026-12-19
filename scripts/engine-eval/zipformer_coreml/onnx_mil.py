@@ -203,6 +203,8 @@ NUMPY: dict[str, Callable] = {
     "Equal": lambda i, a: np.equal(i[0], i[1]),
     "LessOrEqual": lambda i, a: np.less_equal(i[0], i[1]),
     "GreaterOrEqual": lambda i, a: np.greater_equal(i[0], i[1]),
+    "Greater": lambda i, a: np.greater(i[0], i[1]),
+    "Identity": lambda i, a: i[0],
     "Where": lambda i, a: np.where(i[0], i[1], i[2]),
     "Cast": lambda i, a: _np_cast(i[0], a["to"]),
     "Shape": lambda i, a: np.array(np.shape(i[0]), dtype=np.int64),
@@ -224,6 +226,7 @@ NUMPY: dict[str, Callable] = {
     "Conv": lambda i, a: _np_conv(i[0], i[1], i[2] if len(i) > 2 else None, a),
     "ReduceMean": lambda i, a: _np_reduce(np.mean, i, a),
     "ReduceSum": lambda i, a: _np_reduce(np.sum, i, a),
+    "ReduceMax": lambda i, a: _np_reduce(np.max, i, a),
 }
 
 
@@ -556,7 +559,8 @@ def _m_conv(node, i, a):
 MIL: dict[str, Callable] = {
     "Add": _mil_binary("add"), "Sub": _mil_binary("sub"), "Mul": _mil_binary("mul"), "Div": _mil_binary("real_div"),
     "Equal": _mil_binary("equal"), "LessOrEqual": _mil_binary("less_equal"),
-    "GreaterOrEqual": _mil_binary("greater_equal"),
+    "GreaterOrEqual": _mil_binary("greater_equal"), "Greater": _mil_binary("greater"),
+    "Identity": lambda node, i, a: i[0],  # #319 viet-asr: a pass-through, no MIL op
     "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"), "Sign": _mil_unary("sign"), "Atan": _mil_unary("atan"),
     "Sin": _mil_unary("sin"), "Cos": _mil_unary("cos"),
     "Exp": _mil_unary("exp"), "Log": _mil_unary("log"), "Tanh": _mil_unary("tanh"), "Sigmoid": _mil_unary("sigmoid"),
@@ -564,7 +568,7 @@ MIL: dict[str, Callable] = {
     "Gather": _m_gather, "GatherElements": _m_gather_elements, "Unsqueeze": _m_unsqueeze, "Squeeze": _m_squeeze,
     "Concat": _m_concat, "Slice": _m_slice, "Reshape": _m_reshape, "Transpose": _m_transpose, "Expand": _m_expand,
     "Tile": _m_tile, "Softmax": _m_softmax, "ReduceMean": _m_reduce("reduce_mean"),
-    "ReduceSum": _m_reduce("reduce_sum"), "Conv": _m_conv,
+    "ReduceSum": _m_reduce("reduce_sum"), "ReduceMax": _m_reduce("reduce_max"), "Conv": _m_conv,
 }
 
 
@@ -575,14 +579,30 @@ def initial_values(model) -> dict:
     return {t.name: numpy_helper.to_array(t) for t in model.graph.initializer}
 
 
-def walk(model, values: dict) -> dict:
+def walk(model, values: dict, bounds: dict | None = None) -> dict:
     """Evaluates the graph over `values` (name → numpy array or Live). Nodes whose inputs are all numpy are computed
     in numpy; the rest become MIL ops (which must run inside a MIL Function context). Returns every value."""
-    _walk_nodes(model.graph.node, values)
+    _walk_nodes(model.graph.node, values, bounds)
     return values
 
 
-def _walk_nodes(nodes, values: dict) -> None:
+def _bound(node, ins, a, bounds):
+    """The node's value with every bounded run-time input at its bound, or None (#319). Bounds start at the inputs
+    `to_program` is given (x_lens = the window) and follow only through ops whose run-time inputs are all bounded:
+    the integer arithmetic on lengths, never the activations."""
+    if bounds is None or node.op_type not in NUMPY:
+        return None
+    vals = []
+    for n, v in zip(node.input, ins):
+        if isinstance(v, Live):
+            if n not in bounds:
+                return None
+            v = bounds[n]
+        vals.append(v)
+    return NUMPY[node.op_type](vals, a)
+
+
+def _walk_nodes(nodes, values: dict, bounds: dict | None = None) -> None:
     from onnx import numpy_helper
     for node in nodes:
         a = _attrs(node)
@@ -593,7 +613,7 @@ def _walk_nodes(nodes, values: dict) -> None:
             if isinstance(cond, Live):
                 raise Unsupported(f"If on a run-time condition ({node.name})")
             branch = a["then_branch"] if bool(np.asarray(cond).ravel()[0]) else a["else_branch"]
-            _walk_nodes(branch.node, values)
+            _walk_nodes(branch.node, values, bounds)
             for out, b_out in zip(node.output, branch.output):
                 values[out] = values[b_out.name]
             continue
@@ -610,10 +630,18 @@ def _walk_nodes(nodes, values: dict) -> None:
                 raise Unsupported(node.op_type)
             out = fn(ins, a)
         else:
+            b = _bound(node, ins, a, bounds)
+            if node.op_type == "ReduceMax" and b is not None and np.asarray(b).dtype.kind in "iu":
+                # The longest length in a batch of one, under a fixed window: what the window allows, so a pad mask
+                # built from it spans the window (zzasdf's VietASR export). O(1).
+                values[node.output[0]] = np.asarray(b)
+                continue
             fn = MIL.get(node.op_type)
             if fn is None:
                 raise Unsupported(f"{node.op_type} on a run-time tensor ({node.name})")
             out = fn(node, ins, a)
+            if b is not None and isinstance(out, Live):
+                bounds[node.output[0]] = np.asarray(b)
         values[node.output[0]] = out
 
 
@@ -624,9 +652,12 @@ def evaluate(model, feeds: dict) -> dict:
     return {o.name: values[o.name] for o in model.graph.output}
 
 
-def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s):
+def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s,
+               upper_bounds: dict | None = None):
     """A MIL Program with fixed input shapes ({name: (shape, numpy dtype)}). Integer inputs become int32 and boolean
-    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers)."""
+    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers).
+    upper_bounds ({input name: numpy value}, #319): the largest value a run-time length input can take (x_lens = the
+    window); a ReduceMax over lengths derived from it then folds to that bound."""
     import coremltools as ct
     from coremltools.converters.mil import Builder as mb
     from coremltools.converters.mil.mil import Function, Program
@@ -641,7 +672,7 @@ def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], st
         values = initial_values(model)
         for name, (shape, dt) in input_shapes.items():
             values[name] = _live(fn.inputs[rename(name)], shape, _np_dtype_for_mil(dt))
-        walk(model, values)
+        walk(model, values, None if upper_bounds is None else {k: np.asarray(v) for k, v in upper_bounds.items()})
         outs = []
         for o in model.graph.output:
             v = values[o.name]
