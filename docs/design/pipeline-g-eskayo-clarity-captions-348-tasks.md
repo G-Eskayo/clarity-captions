@@ -1,0 +1,10 @@
+1. In a worktree on `design/cross-device-backend`: edit `docs/adr/0033-one-engine-backend-across-devices.md` — status `Proposed` → `Accepted (owner, 2026-12-19)`; item 8 text: Spanish → Russian, "within 1.0 WER point" → "its 95% confidence interval must overlap Parakeet's."
+2. Edit `docs/design/cross-device-backend.md`:
+   - §5: replace the "A now, with a one-day spike of B" recommendation with the owner's actual choice (spike Swift's Android SDK for about a day first, decide between A/B/C only after).
+   - §8.5: Spanish → Russian throughout (title, teacher/data citations with the licence-check hedge, the bar in bullet 1), swap the ≤1.0-point rule for the overlap rule.
+   - §8.6 and §9 step 6: Spanish → Russian.
+   - §8.4 or a short new paragraph: add the direct answer to "can we split Parakeet" (no — it's one dense multilingual model with a shared encoder/decoder/vocabulary across its ~25 languages; no per-language sub-model to extract; cite PR #205/ADR 0029 and the existing §8.2–8.3 tables), and tie it to why the student project is the actual path to a smaller single-language footprint.
+3. Check #340's acceptance criteria against the design's §9 step-1 scope (cross-platform golden fixtures vs. its own narrower per-step FluidAudio-parity check); file a small follow-up ticket for shared golden fixtures only if #340 doesn't already cover it, linking PR #338.
+4. Update issue #342: title and body "Spanish" → "Russian"; close #344 as a duplicate of #342 with a short comment pointing to it.
+5. Post the reply on PR #338 with the `<!-- marvin:decisions-addressed -->` marker: which options were already-matching (no-op), which text actually changed (with the commit sha), the `shared-logic` mismatch called out explicitly, the Parakeet-split answer with its citation, the duplicate-ticket cleanup, and the no-screenshots-needed line.
+6. Run `check-evidence` (or whatever the repo's doc-consistency checker is) if it covers ADR/design docs, before opening the reply, to make sure the edited files still pass.
