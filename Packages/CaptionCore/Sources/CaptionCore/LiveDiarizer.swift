@@ -29,8 +29,9 @@ final class LiveDiarizer: @unchecked Sendable {
     private var speakersSeen = Set<Int>()
     private var latestEnd = 0.0
 
-    /// `config` must match the model variant and precision at `modelURL` (the app ships fastV2_1, fp16): FluidAudio
-    /// only logs a warning on a mismatch and then diarizes wrongly and slowly. Other variants are for measurement.
+    /// `config` must match the model variant and precision at `modelURL` (the app ships fastV2_1, with our 6-bit pal6
+    /// weights in the fp16 graph, #271): FluidAudio only logs a warning on a mismatch and then diarizes wrongly and
+    /// slowly. Other variants are for measurement.
     init(modelURL: URL, config: SortformerConfig = .default) {
         self.modelURL = modelURL
         self.config = config
