@@ -295,3 +295,43 @@ def test_helper_unpacks_an_archived_checkpoint_from_a_dataset(tmp_path, monkeypa
     monkeypatch.setattr(checkpoint, "SEAL_INPUT", str(tmp_path / "input"))
     monkeypatch.setattr(checkpoint, "SEAL_WORK", str(work))
     assert Path(checkpoint.resume_dir(), "state.pt").read_text() == "200"
+
+
+def test_job_state_survives_the_checkout_moving(tmp_path):
+    """State from a removed worktree pinned its absolute path; it must resolve against the current checkout."""
+    from gpu_pool import pool as P
+    here = tmp_path / "main" / "scripts" / "engine-eval" / "gpu_pool"
+    (here / "jobs" / "tiny").mkdir(parents=True)
+    gone = "/nowhere/clarity-captions-339/scripts/engine-eval/gpu_pool/jobs/tiny"
+    assert P.resolve_folder(gone, here) == here / "jobs" / "tiny"
+    assert P.resolve_folder("jobs/tiny", here) == here / "jobs" / "tiny"
+    with pytest.raises(FileNotFoundError):
+        P.resolve_folder("/nowhere/other/thing", here)
+    with pytest.raises(FileNotFoundError):
+        P.resolve_folder("/nowhere/x/gpu_pool/jobs/missing", here)
+
+
+def test_submit_records_a_package_job_relative_to_the_package(tmp_path):
+    from gpu_pool import pool as P
+    fk = FakeKaggle()
+    st = _pool(tmp_path, fk).submit(P.HERE / "jobs" / "tiny-finetune")
+    assert st["folder"] == "jobs/tiny-finetune"
+
+
+def test_unblock_runs_from_a_moved_checkout(tmp_path, job_dir, monkeypatch):
+    from gpu_pool import pool as P
+    fk = FakeKaggle()
+    pool = _pool(tmp_path, fk)
+    pool.submit(job_dir)
+    st = pool.load_state("t")
+    moved = tmp_path / "moved" / "gpu_pool"
+    (moved / "jobs").mkdir(parents=True)
+    import shutil as sh
+    sh.copytree(job_dir, moved / "jobs" / "t")
+    st["folder"] = "/gone/wt/scripts/engine-eval/gpu_pool/jobs/t"
+    st["blocked"] = "x"
+    pool.save_state(st)
+    sh.copy(P.HERE / "checkpoint.py", moved / "checkpoint.py")
+    monkeypatch.setattr(P, "HERE", moved)
+    pool.unblock("t")
+    assert len(fk.pushed) == 2 and "print('hi')" in fk.pushed[-1]["code"]

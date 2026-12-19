@@ -102,7 +102,7 @@ class Pool:
     def submit(self, folder: Path) -> dict:
         job = Job.load(folder)
         slug = f"{self.k.username()}/seal-{job.name}"
-        st = {"name": job.name, "source": "kaggle", "kernel": slug, "folder": str(folder.resolve()),
+        st = {"name": job.name, "source": "kaggle", "kernel": slug, "folder": _folder_ref(folder),
               "job": job.__dict__, "versions": [], "resumes": 0, "finished": False, "last_progress": None,
               "note": None, "blocked": None}
         self._push(st, job, resume=False)
@@ -118,7 +118,7 @@ class Pool:
     def _push(self, st: dict, job: Job, *, resume: bool) -> None:
         stage = self.root / "jobs" / job.name / "push"
         shutil.rmtree(stage, ignore_errors=True)
-        build_kernel(job, Path(st["folder"]), stage, st["kernel"], resume=resume)
+        build_kernel(job, resolve_folder(st["folder"]), stage, st["kernel"], resume=resume)
         v = self.k.push(stage, job.accelerator if job.needs_gpu else None,
                         timeout_s=job.kill_after_s or int(job.max_run_hours * 3600) + 600)
         st["versions"].append({"v": v, "pushed_at": _iso(self.now()), "status": "QUEUED", "pulled": False})
@@ -241,6 +241,36 @@ class Pool:
         if slug not in st["job"]["datasets"]:
             st["job"]["datasets"].append(slug)
             job.datasets.append(slug)
+
+
+def _folder_ref(folder: Path) -> str:
+    """How a job's folder is recorded. A job inside this package is stored relative to it (`jobs/<name>`), so the
+    state survives the checkout moving (a worktree removed, main pulled elsewhere). Anything else stays absolute."""
+    f = folder.resolve()
+    try:
+        return f.relative_to(HERE).as_posix()
+    except ValueError:
+        return str(f)
+
+
+def resolve_folder(ref: str, here: Path | None = None) -> Path:
+    """Find a job's folder from its recorded reference, at run time, against this checkout. Older states pinned an
+    absolute path into whatever worktree submitted them; if that path is gone, its `gpu_pool/jobs/<name>` tail is
+    looked up in this package instead."""
+    here = here or HERE
+    p = Path(ref)
+    if not p.is_absolute():
+        return here / p
+    if p.exists():
+        return p
+    parts = p.parts
+    for i in range(len(parts) - 1, 0, -1):
+        if parts[i - 1] == "gpu_pool" and parts[i] == "jobs" and i + 1 < len(parts):
+            cand = here.joinpath("jobs", *parts[i + 1:])
+            if cand.exists():
+                return cand
+            break
+    raise FileNotFoundError(f"job folder {ref} is gone and no gpu_pool/jobs match exists in {here}")
 
 
 def _read_progress(folder: Path) -> dict | None:
