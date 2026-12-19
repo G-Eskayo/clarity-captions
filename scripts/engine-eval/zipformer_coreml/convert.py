@@ -90,7 +90,9 @@ def build(onnx_dir: Path, out: Path, variants=("fp16",), frames: int = OFFLINE_F
     onnx_dir, out = Path(onnx_dir), Path(out)
     config = json.loads((onnx_dir / "config.json").read_text())
     enc = onnx.load(str(onnx_dir / "encoder.onnx"))
-    enc_prog = onnx_mil.to_program(enc, encoder_inputs(config, frames))
+    # An offline window's true length is at most the window: the bound a pad mask built from max(x_lens) needs (#319)
+    bounds = {"x_lens": np.array([frames], np.int64)} if is_offline(config) else None
+    enc_prog = onnx_mil.to_program(enc, encoder_inputs(config, frames), upper_bounds=bounds)
     dec_prog = onnx_mil.to_program(onnx.load(str(onnx_dir / "decoder.onnx")), {"y": ((1, CONTEXT_SIZE), np.int64)})
     join_prog = onnx_mil.to_program(onnx.load(str(onnx_dir / "joiner.onnx")),
                                     {"encoder_out": ((1, 512), np.float32), "decoder_out": ((1, 512), np.float32)})

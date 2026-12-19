@@ -32,7 +32,10 @@ FRAME_SECONDS = 0.04  # one encoder output frame: 32 per 1.28 s chunk (25 Hz)
 CHUNK_SECONDS = zd.SHIFT / 100
 
 
-PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml"}  # = report.PROFILES' prefixes
+PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml",  # = report.PROFILES' prefixes
+            # #319 licence-clean alternatives to gipformer (vi_alternatives.MODELS)
+            "vi-vietasr": "viet-asr-86m-vi-coreml", "vi-zzasdf": "zzasdf-vietasr-68m-vi-coreml",
+            "vi-hynt": "hynt-zipformer-30m-vi-coreml"}
 
 
 def model_name(variant: str, language: str = "he") -> str:
