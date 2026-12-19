@@ -40,10 +40,41 @@ Builds: Core ML fp16 and 4-bit (k-means, one table per 16 output channels, front
 `skip_model_load=True` when converting, scored with `.cpuAndGPU`. Exactly PR #334's `convert.py`; nothing changed in
 compression.
 
+## Results
+
+All 857 clips, every row ([`vietnamese-alternatives-results.md`](vietnamese-alternatives-results.md)). Smallest
+shippable build of each, against Apple's 5.4% CER / 9.4% WER:
+
+| Model | Licence | Build | Size | CER | WER | CER minus Apple | WER minus Apple |
+|---|---|---|---|---|---|---|---|
+| gipformer (PR #334) | MIT at `dd9227dc` only | Core ML 4-bit | 39.7 MB | 3.8% (3.4–4.3) | 6.4% (5.7–7.1) | −1.6 (−2.0 to −1.3) | −3.0 (−3.6 to −2.5) |
+| **VietASR (zzasdf)** | Apache-2.0 | Core ML 4-bit | 39.7 MB | 5.5% (4.9–6.2) | 8.2% (7.3–9.1) | +0.1 (−0.5 to +0.6) | −1.2 (−1.9 to −0.6) |
+| viet-asr | Apache-2.0 | Core ML 4-bit | 52.4 MB | 13.5% (12.5–14.7) | 15.8% (14.7–17.0) | +8.1 (+7.2 to +8.9) | +6.4 (+5.4 to +7.3) |
+| Zipformer-30M (hynt) | CC BY-NC-ND 4.0 | Core ML 4-bit | 17.7 MB | 3.8% (3.4–4.3) | 6.8% (6.1–7.6) | −1.6 (−2.0 to −1.2) | −2.6 (−3.2 to −2.1) |
+
+- **No licence-clean model beats Apple on both measures.** VietASR ties Apple on characters (the paired interval
+  spans zero) and beats it on words by 1.2 points (interval clear of zero). That is the "beats Apple" of ADR 0032
+  on WER only. Its 4-bit build matches its fp32 export (intervals overlap), so the conversion costs nothing.
+- **viet-asr loses to Apple by a wide margin** on FLEURS. It drops stretches of speech, mostly proper names and
+  foreign words ("Đại học Princeton" → "đại học"). Not our pipeline: the published int8 through sherpa-onnx scores
+  the same as our builds; on the first 120 clips, cutting audio at the quietest point into ≤ 8 s or ≤ 4 s pieces
+  (its SDK runs a VAD first) gave 13.3% and 13.7% CER against 13.4% whole, and the 4-path beam search its
+  benchmark used gave 13.0%. It is tuned for its own written-form, call-centre-style sets.
+- **The 30M model is as accurate as gipformer at under half the size**, but it is non-commercial and no-derivatives,
+  and it trained on FLEURS, so this score likely flatters it.
+- **VietASR is gipformer's base.** Same 2,000-token vocabulary and the same architecture (identical build sizes:
+  39.7 MB at 4 bits); gipformer's gain over it (−1.7 CER points) is fine-tuning. A fine-tune of the Apache VietASR
+  checkpoint on commercially licensed Vietnamese data is the licence-clean way to gipformer's accuracy.
+
+**Speed is not comparable across days.** The new rows were scored while other jobs shared the Mini (VietASR, the
+same graph as gipformer, measured 121 ms per 30 s window today against gipformer's 62 ms yesterday). Every build is
+still well over 50× faster than real time.
+
 ## Where it ran
 
-The 30M conversion peaked at 1.25 GB and ran on the Mini. The two 68–86M models peak over 2 GB, so they converted on
-the box (`mac-mini-2012`, Linux, coremltools 9.0: `~/seal-vi-alt-319`, a code copy and nohup, as `~/seal-greek-331`).
+The 30M conversion peaked at 1.25 GB and ran on the Mini. The two 68–86M models were expected to pass 2 GB, so they
+converted on the box (`mac-mini-2012`, Linux, coremltools 9.0: `~/seal-vi-alt-319`, a code copy and nohup, as
+`~/seal-greek-331`); measured there, they peaked at 1.18 GB (viet-asr) and 1.20 GB (VietASR).
 Everything was scored on the Mini (M4, macOS 26.7.3), one model at a time, from the cold drive
 (`/Volumes/MARVIN-Cold/cache/seal-engines/vi/alt/<model>/`).
 
