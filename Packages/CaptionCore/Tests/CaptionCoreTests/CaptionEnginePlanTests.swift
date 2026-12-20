@@ -1,4 +1,4 @@
-import CaptionCore
+@testable import CaptionCore
 import XCTest
 
 /// #37 with Parakeet on main (#155), then #234: the engine is made for the caption language she chose, and that
@@ -93,6 +93,16 @@ final class CaptionEnginePlanTests: XCTestCase {
         }
         XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "es-MX")))
         XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "ja-JP")))
+    }
+
+    func testOnlyTheNewLanguagesAreKeptToTheirAlphabet() {
+        for locale in CaptionEngineRouting.sealOnlyLocales {
+            XCTAssertEqual(ParakeetBackend.alphabet(for: locale)?.rawValue, locale.language.languageCode?.identifier)
+        }
+        XCTAssertEqual(ParakeetBackend.alphabet(for: Locale(identifier: "nl-BE"))?.rawValue, "nl")
+        for id in ["en-US", "es-MX", "fr-FR", "de-DE", "it-IT", "pt-BR", "he-IL", "ja-JP"] {
+            XCTAssertNil(ParakeetBackend.alphabet(for: Locale(identifier: id)), id)
+        }
     }
 
     func testACriticallyHotPhoneSlowsDownWhenItCantSwitch() {
