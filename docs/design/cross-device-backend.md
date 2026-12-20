@@ -1,6 +1,6 @@
 # One engine backend across every device (#336)
 
-Draft for [[0033]]. No app code. 2026-12-19.
+Design for [[0033]]. No app code. 2026-12-19. Updated the same day with the owner's decisions on PR #338.
 
 The owner (2026-12-19): *"I am trying to get to a backend that would work across all devices."* And: *"if we are fine
 tuning our own languages and they are beating Parakeet, will we be able to replace Parakeet soon with something
@@ -193,8 +193,9 @@ The ~1,860 lines of engine logic (§2) must behave the same on Android. Three wa
 | B. Compile CaptionCore's pure logic for Android with Swift's Android SDK | One copy | The Swift SDK for Android is new (a preview from swift.org's Android workgroup, late 2025, as far as we know); Swift + JNI on Android is little-trodden; not checked here |
 | C. Rewrite the logic as a Rust or C++ core with Swift and Kotlin bindings | One copy, also serves Windows/Linux/web | A rewrite of working, tested code; a third language in the repo; the biggest up-front cost |
 
-**Recommendation: A now, with a one-day spike of B** before #259 starts writing Kotlin. C only if a third
-platform (Windows or web) becomes real. Whichever wins, the golden fixtures are the contract.
+**Decided (owner, PR #338): spike B for a day first (#362), then choose between A and B**, before #259 writes engine
+logic in Kotlin. C only if a third platform (Windows or web) becomes real. Whichever wins, the golden fixtures are the
+contract.
 
 ## 6. Costs and risks
 
@@ -313,53 +314,82 @@ needs no language switch. Two students need language ID and a switch between the
   likely worse than both Parakeet and a dedicated student.
 - With the owner's one-engine-at-a-time scope, **per-language students fit better**. #322 measures it.
 
-### 8.5 The test: a Spanish student distilled from Parakeet
+### 8.5 The test: a small Russian model against Parakeet
 
-Spanish, not Russian, because its open training data is larger and cleanly licensed, and because it's a shipped
-Parakeet language with a measured Apple baseline (Parakeet 2.8% vs Apple 4.0% on FLEURS, #158).
+**Decided (owner, PR #338): Russian, not Spanish.** Ticket #342. Parakeet's numbers to match, on 300 FLEURS ru clips
+(PR #330): **3.9% WER (3.2–4.6)** as pal6 Core ML and 5.3% (4.5–6.2) as int8 ONNX; Apple's dictation engine is at 11.0%.
 
-- **Student:** a streaming zipformer transducer, ~66–70 M parameters, the same shape as Hebrew and Vietnamese, so our
-  converter, our Core ML host and our scoring already handle it. Target **≤ 45 MB** at 4-bit Core ML and **≤ 80 MB**
-  int8 ONNX. First check for an existing permissively licensed Spanish zipformer to fine-tune from; starting from one
-  is cheaper than from scratch.
-- **Teacher:** Parakeet Ultra (CC BY 4.0, labels may be used for training with credit).
-- **Data:** labelled Spanish (Multilingual LibriSpeech Spanish, CC BY 4.0, ~900 h; Common Voice Spanish, CC0;
-  VoxPopuli Spanish transcribed, CC0), plus **pseudo-labels**: Parakeet transcribes several thousand hours of
-  unlabelled Spanish (VoxPopuli's unlabelled Spanish speech, CC0), and the student learns from those transcripts.
-  Hours and licences to be confirmed per set before downloading (**estimates** from public cards, not checked here).
-- **Compute (estimate):** labelling ~5,000 h at Parakeet's ~85× real time is ~60 h on the M4 (or hours on a GPU).
-  Training ~70 M parameters on ~5,000 h for ~20 passes is on the order of **150–300 A100 hours**, roughly
-  **$300–750** rented, under #311's hard GPU-hours cap. Not measured; the first epoch's time sets the real number.
-- **The bar it must clear** (all on the same clips, paired bootstrap, the #330 scorer):
-  1. FLEURS es: the student's WER minus Parakeet's, upper end of the 95% interval **≤ +1.0 point** (non-inferior), and
-     clearly ahead of Apple's 4.0%.
-  2. A second, less read-speech set (Common Voice es test, VoxPopuli es test): the same rule. FLEURS flatters every
-     engine (#201).
-  3. Live path: the app's replay (#273) with first-word time no worse than Parakeet's.
-  4. iPhone: 60-minute heat and battery no worse than Parakeet's ([[0025]]'s check).
-  5. Android build scored the same way ([[0032]] §4).
-- **If it passes:** Spanish routes to the student; the next languages follow by user count. Parakeet stays as the
-  pack for languages without a student, and for users who want many languages, until each has one.
-- **If it fails:** we learn the gap's size for about $500 and stop, or try a larger student (~120 M, ~70 MB).
+**Step 0: score what already exists, before training anything.** Russian has small open models in the shape our
+converter, Core ML host and scoring already handle (evidence `2026-12-19-open-russian-zipformers-apache`):
 
-### 8.6 Plain answer
+| Model (Zipformer2, Apache-2.0) | Encoder fp32 / int8 | At 4-bit Core ML (**estimate**) | Its card's Common Voice WER |
+|---|---|---|---|
+| `alphacep/vosk-model-ru` | 261 / 71 MB | ~38 MB | 6.1% |
+| `alphacep/vosk-model-small-ru` | 90 / 25 MB | ~13 MB | 9.8% |
+| `alphacep/vosk-model-small-streaming-ru` | 91 / 26 MB | ~13 MB | 11.3% |
 
-Not soon in the sense of weeks for all of Europe. One language can be tested in about 2–4 weeks once a GPU is
-rented. Beating Apple is the easy part (Parakeet already does); **matching Parakeet's 2.8–3.9% at a twelfth of the
-size is the unknown**, and no measurement in this repo says yet whether a 40 MB model can. If the Spanish test passes,
-Parakeet is replaced language by language, and a one-language user's install drops from about 617 MB to about
-159 MB.
+The estimates scale Vietnamese's 39.7 MB for 68 M parameters. The cards' scores use another test set, so they don't say
+how far these are from Parakeet. Their cards don't name the training data: look into that before shipping one.
+
+**Step 1, only if none passes: fine-tune the closest one.**
+
+- **Teacher:** Parakeet Ultra (CC BY 4.0, credit needed). GigaAM-v3 (MIT, 220–240M parameters, Russian) is a second
+  candidate teacher; score it on the same clips first.
+- **Target:** ≤ 45 MB at 4-bit Core ML and ≤ 80 MB int8 ONNX.
+- **Data:** the Spanish plan's main sets don't carry over. Multilingual LibriSpeech has no Russian, and VoxPopuli's
+  card doesn't list it. Candidates are Common Voice ru, Russian LibriSpeech and Golos, plus Parakeet's transcripts of
+  unlabelled Russian. **Each set's licence and hours must be confirmed before downloading.**
+- **Compute:** free GPU hours first (#339). The $300–750 rented estimate was for training on ~5,000 h of Spanish; a
+  fine-tune should need less, and its first epoch sets the real number. Any rental stays under #311's cap.
+
+**The bar it must clear** (same clips, same scorer as #330):
+
+1. **As good as Parakeet (owner's choice): its 95% WER interval overlaps Parakeet's.** Also clearly ahead of Apple.
+2. The same on a second, less read-speech set. FLEURS flatters every engine (#201).
+3. Live path: the app's replay (#273) with first-word time no worse than Parakeet's.
+4. iPhone: 60-minute heat and battery no worse than Parakeet's ([[0025]]'s check).
+5. The Android build passes the same rule against Parakeet's Android build ([[0032]] §4).
+
+**What "overlap" lets through.** Fewer clips make wider intervals, so a worse model can pass a smaller test. On 300
+clips, Parakeet's own int8 build (5.3%, 4.5–6.2) overlaps its pal6 build (3.9%, 3.2–4.6) while being 1.4 points worse.
+So the clip set is fixed before any candidate is scored, uses every scorable FLEURS ru clip (620: the
+775 less 155 with digits), and the paired difference from Parakeet is reported next to the overlap result.
+
+- **If it passes:** Russian routes to the small model, and the next languages follow by user count.
+- **If it fails:** we know the size of the gap, and stop or try a larger student (~120 M, ~70 MB).
+
+### 8.6 Can Parakeet be split into single languages?
+
+**No, not by cutting a language out. But nobody has to take the whole suite once a language has its own model.**
+
+- Parakeet is one network. All ~25 languages share the same weights, so there is no "Russian part" to lift out, and
+  removing a language would save almost nothing. A user of any Parakeet language downloads all 498 MB.
+- **Replace it per language instead.** When a small model wins Russian, Russian users download only that (~40 MB or
+  less) and never Parakeet. Every other language keeps Parakeet until it has a winner of its own. The routing table
+  (§3.4) already works language by language.
+- **Fine-tuning Parakeet on one language doesn't shrink it much:** Greek is still ~450 MB at 6-bit, 312 MB at 4-bit.
+- **Cutting layers out of Parakeet and retraining for one language** could make it smaller. That is a training job like
+  §8.5's, not a split, and hasn't been tried here.
+- **The overlap case:** a user who needs a Parakeet language and a language with its own model downloads both.
+
+### 8.7 Plain answer
+
+Beating Apple is the easy part (Parakeet already does). **Matching Parakeet at a twelfth of the size is the unknown**,
+and no measurement in this repo says yet whether a 40 MB model can. Russian's step 0 needs no GPU, so it gives the first
+real answer. If a small model passes, Parakeet is replaced language by language, and a one-language user's install drops
+from about 617 MB to about 159 MB (**estimate**).
 
 ## 9. Migration order
 
-1. **Shared golden fixtures** for the engine contract (captions and speakers), recorded from today's Swift path.
+1. **First (owner, PR #338; #361): shared golden fixtures** for the engine contract (captions and speakers),
+   recorded from today's Swift path.
    Nothing changes in the app.
 2. **Speaker labels on our own Core ML host** (from `sortformer_mil`, the pal6 build #271 chose), behind the
    SpeakerLabeler contract; the Python ONNX port is the Android reference. First FluidAudio dependency gone.
 3. **Pack download on Apple** (Background Assets, [[0029]]) with the `builds` map, so the base install shrinks.
 4. **Parakeet on our own Core ML host** behind CaptionEngine; drop FluidAudio (#32).
 5. **Routing table as shared data**; Android app (#259) reads the same file and the same packs.
-6. **Spanish student test** (§8.5) in parallel with 1–5 once a GPU is rented.
+6. **Russian small-model test** (§8.5, #342) in parallel with 1–5; step 0 needs no GPU.
 7. Translation (#325), then voice, language ID and sound labels, each with its comparison test ([[0026]]).
 
 ## 10. Alternatives considered
