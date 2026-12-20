@@ -317,7 +317,7 @@ final class CaptionModel: ObservableObject {
     /// languages fully ready, Settings' translation setup opens instead (`faceToFaceNeedsSetup`) and one-way captions
     /// carry on.
     func startFaceToFace() {
-        guard !faceToFace else { return }
+        guard SealFeatures.build.offers(.faceToFace), !faceToFace else { return }
         splitQueue.enqueue { isCurrent in
             let ready = await FaceToFaceLanguageList.load()
             guard isCurrent() else { return }
@@ -942,7 +942,8 @@ struct ContentView: View {
     /// #60: the split is offered on a screen big enough for two halves (iPad, the unfolded Duo) with translation on, in
     /// the top row (owner, 2026-10-29).
     private var offersFaceToFace: Bool {
-        FaceToFace.offersSplit(width: windowSize.width, height: windowSize.height, translationOn: translation.isActive)
+        SealFeatures.build.offers(.faceToFace)
+            && FaceToFace.offersSplit(width: windowSize.width, height: windowSize.height, translationOn: translation.isActive)
     }
 
     private var faceToFaceButton: some View {
