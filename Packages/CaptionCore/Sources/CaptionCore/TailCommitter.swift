@@ -140,6 +140,7 @@ public enum AdaptiveHop {
             ? recent[recent.count / 2]
             : (recent[recent.count / 2 - 1] + recent[recent.count / 2]) / 2)
         let hop = min(ceiling, max(floor, 1.3 * median))
-        return thermal == .serious ? hop * 2 : hop
+        // Critical normally means Apple's engine has taken over; a language Apple doesn't have stays here (#332).
+        return thermal == .serious || thermal == .critical ? hop * 2 : hop
     }
 }

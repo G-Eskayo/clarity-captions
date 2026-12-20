@@ -1,0 +1,66 @@
+"""#332: the shipped-path language scorer must score the app's lines, and refuse a run that wasn't Parakeet."""
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import languages as L  # noqa: E402
+
+
+def clip(i, ref="один два три четыре"):
+    return {"clip_id": f"c{i}", "group": f"g{i}", "reference": ref, "audio_seconds": 1.0}
+
+
+def session(text, **over):
+    return {"plan": {"engine": "parakeet"}, "enginesSeen": [{"name": "parakeet-tdt"}], "finalEngine": "parakeet-tdt",
+            "fallbacks": [], "lines": [{"text": text}], **over}
+
+
+def row(i, engine, text, **over):
+    return {"clip_id": f"c{i}", "engine": engine, "hypothesis": text, **over}
+
+
+def test_pick_is_fixed_whatever_the_input_order_and_skips_digits():
+    rows = [clip(i) for i in range(20)] + [clip(99, "в 1990 году")]
+    a = [r["clip_id"] for r in L.pick(rows, 5)]
+    assert a == [r["clip_id"] for r in L.pick(rows[::-1], 5)] and len(a) == 5
+    assert "c99" not in [r["clip_id"] for r in L.pick(rows, 100)]
+
+
+def test_scores_the_lines_she_reads_against_both_engines():
+    picked = [clip(1), clip(2)]
+    s = {"c1": session("Один, два, три четыре."), "c2": session("один два три пять")}
+    only = [row(i, L.PARAKEET_ENGINE, "один два три четыре") for i in (1, 2)] + [row(i, L.APPLE_ENGINE, "") for i in (1, 2)]
+    r = L.score("ru", picked, s, only)
+    assert r["app_wer"] == pytest.approx(1 / 8)
+    assert r["parakeet_alone_wer"] == 0 and r["apple_wer"] == 1
+    assert r["app_minus_apple"][0] == pytest.approx(-7 / 8)
+
+
+def test_lines_split_mid_sentence_are_joined():
+    s = {"c1": session("", lines=[{"text": "Один два"}, {"text": "[music]", "soundLabel": "music"}, {"text": "три четыре"}])}
+    assert L.score("ru", [clip(1)], s, [])["app_wer"] == 0
+
+
+@pytest.mark.parametrize("bad", [
+    session("x", plan={"engine": "apple"}),
+    session("x", fallbacks=[{"reason": "memory", "at": 1}]),
+    session("x", finalEngine="apple-speechanalyzer"),
+    session("x", finalEngine=""),
+])
+def test_a_session_that_left_parakeet_fails_the_run(bad):
+    with pytest.raises(ValueError, match="did not stay on Parakeet"):
+        L.score("ru", [clip(1)], {"c1": bad}, [])
+
+
+def test_missing_and_errored_sessions_are_never_scored_as_silence():
+    with pytest.raises(ValueError, match="missing"):
+        L.score("ru", [clip(1)], {}, [])
+    with pytest.raises(ValueError, match="error"):
+        L.score("ru", [clip(1)], {"c1": session("x", error="boom")}, [])
+
+
+def test_an_engine_without_every_clip_is_left_out_not_half_scored():
+    r = L.score("ru", [clip(1), clip(2)], {f"c{i}": session("один") for i in (1, 2)}, [row(1, L.APPLE_ENGINE, "один")])
+    assert r["apple_wer"] is None and "app_minus_apple" not in r
