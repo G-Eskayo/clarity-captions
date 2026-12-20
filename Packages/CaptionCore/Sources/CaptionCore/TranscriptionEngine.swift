@@ -243,7 +243,7 @@ public final class TranscriptionEngine {
             var made = makeBackend()
             do {
                 try await made.prepare()
-            } catch where made.choice == .parakeet {
+            } catch where made.choice == .parakeet && CaptionEngineRouting.appleCaptionsLive(locale) {
                 // Design §5: the model is missing or won't load. Apple's engine for this launch, captions keep flowing.
                 await made.cancel()
                 fallbackDetail = String(describing: error)
@@ -356,7 +356,8 @@ public final class TranscriptionEngine {
     /// A trigger from the running backend or the app (design §5).
     public func handle(_ trigger: FallbackTrigger) {
         let running = routeLock.withLock { route.backend?.choice ?? .apple }
-        guard EngineFallbackPolicy.action(for: trigger, running: running) == .switchToApple,
+        guard EngineFallbackPolicy.action(for: trigger, running: running,
+                                          appleAvailable: CaptionEngineRouting.appleCaptionsLive(locale)) == .switchToApple,
               let reason = EngineFallbackPolicy.reason(for: trigger) else { return }
         Task { await self.switchToApple(reason: reason) }
     }
