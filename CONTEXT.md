@@ -89,6 +89,13 @@ domain understanding only.
   when captioning stops and deleted after 30 days. Never backed up or synced. Distinct from the live
   caption stream, which is what's on screen now. See [[0022]].
 
+- **Readiness**: the state of a language across each dimension (caption speech model, translation pair, 
+  in-ear voice, Seal's own engine) — one source of truth per language/dimension, read live at startup 
+  and on foreground, never cached across a real device change. Each dimension is either installed (on 
+  device), downloading (with progress), downloadable (available but not on device), not offered (not 
+  available on this device), or failed (a previous download attempt failed). Settings rebuild on readiness 
+  changes: "Speech ready · Translation available" tells the user what works now and what's coming.
+
 ## Environments
 
 - **Primary environments**: restaurants, the dinner table, and any sit-down conversation —
