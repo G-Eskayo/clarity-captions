@@ -49,3 +49,8 @@ No Decisions needed: the ticket's acceptance criteria, break-it cases, and the r
 6. Dry-run the script against a local fixture folder (hand-built, matching the manifest) with `GH` pointed at a fake, to sanity-check the printed output and zip layout before it's ever pointed at the real `gh`/cold store.
 7. Document the manual post-publish check for acceptance criterion 2 in the PR description (run `SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh` on a clean checkout once the release is live), and flag plainly that it's untested by automation in this sandbox.
 8. Open the PR, naming #298 ("Closes #298"), stating the licence confirmation (CC BY 4.0, redistribution allowed) plainly, and noting the actual `gh release create models-he-zipformer-pal4 ...` run (publishing the real release) is an owner/operator action to run once this merges — not something this sandboxed session can execute (no `gh release` write access here).
+
+## Changed while finishing (2026-12-20)
+
+`--replace` is gone. Deleting first, or `gh release upload --clobber`, drops the only GitHub copy before the new one is
+up. A changed model gets a new variant name instead. Parakeet is gone from the script too: its release already exists.

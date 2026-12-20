@@ -1,6 +1,5 @@
-"""Model release publisher: creates GitHub releases for ASR models with proper licensing and verification.
-Tests 1–11: variant mapping, local file ensuring, SHA256 verification, ZIP creation with re-verification,
-gh wrapper, full workflow, dry-run with fixtures, and license inclusion."""
+"""publish_model_release.py run for real, in a copy of the scripts, with a fake cold store and a fake gh: nothing is
+published unless every check passed, and the checkout's own manifests are never touched."""
 from __future__ import annotations
 
 import hashlib
@@ -9,285 +8,148 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import zipfile
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from types import SimpleNamespace
 
 import pytest
 
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "scripts/engine-eval"))
+import publish_model_release as publisher  # noqa: E402
 
-def test_1_variants_mapping_matches_fetch_asr_models():
-    """VARIANTS dict maps model names to variant identifiers matching fetch-asr-models.sh cases."""
-    from publish_model_release import VARIANTS
+FILES = {"Encoder.mlmodelc/weights/weight.bin": b"encoder" * 100, "NOTICE.txt": b"CC BY 4.0"}
 
-    assert VARIANTS["parakeet"] == "ultra-pal6"
-    assert VARIANTS["hebrew"] == "he-zipformer-pal4"
-    assert len(VARIANTS) == 2
-
-
-def test_2_ensure_local_calls_ensure_local_sh_via_shell_with_positional_args():
-    """_ensure_local(path) shells into scripts/ensure-local.sh's ensure_local() function via positional args (no injection)."""
-    from publish_model_release import _ensure_local
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-
-        with patch("subprocess.run") as mock_run:
-            mock_run.return_value = subprocess.CompletedProcess(
-                args=["sh", "-c"], returncode=0, stdout="", stderr=""
-            )
-            _ensure_local(tmp_path / "models")
-            mock_run.assert_called_once()
-            call_args = mock_run.call_args[0][0]
-            # Verify positional args are passed (not embedded in script string)
-            # Format: ["sh", "-c", script, helper_path, user_path]
-            assert call_args[0] == "sh"
-            assert call_args[1] == "-c"
-            assert "ensure_local" in call_args[2]  # script template with $1 and $2
-            assert len(call_args) == 5  # sh -c script helper path
-            assert "ensure-local.sh" in str(call_args[3])  # helper path at index 3
-            assert str(tmp_path / "models") == call_args[4]  # user path at index 4
+FAKE_GH = """#!{python}
+import json, os, shutil, sys
+here = os.path.dirname(os.path.abspath(__file__))
+open(here + "/gh.log", "a").write(json.dumps(sys.argv[1:]) + "\\n")
+if sys.argv[2] == "view":
+    mode = open(here + "/view").read()
+    if mode == "exists": sys.exit(0)
+    sys.stderr.write("release not found" if mode == "none" else "could not connect"); sys.exit(1)
+if sys.argv[2] == "create":
+    shutil.copy(sys.argv[4], here + "/uploaded.zip")
+    if os.path.exists(here + "/create-fails"): sys.stderr.write("upload failed"); sys.exit(1)
+"""
 
 
-def test_3_check_verifies_manifest_against_folder():
-    """_check(manifest, folder) reads manifest, verifies file count, sizes, and sha256 digests."""
-    from publish_model_release import _check
+@pytest.fixture
+def bench(tmp_path):
+    root, home, bin_ = tmp_path / "repo", tmp_path / "home dir", tmp_path / "bin"
+    (root / "scripts/engine-eval").mkdir(parents=True)
+    (root / "scripts/models").mkdir()
+    bin_.mkdir()
+    shutil.copy(REPO / "scripts/ensure-local.sh", root / "scripts")
+    shutil.copy(REPO / "scripts/engine-eval/publish_model_release.py", root / "scripts/engine-eval")
+    model, parked = home / "edacc-eval/models/release/he-zipformer-pal4/HebrewZipformer", tmp_path / "parked"
+    for rel, data in FILES.items():
+        (parked / rel).parent.mkdir(parents=True, exist_ok=True)
+        (parked / rel).write_bytes(data)
+    (root / "scripts/models/he-zipformer-pal4.sha256").write_text("# made by a test\n" + "".join(
+        f"{hashlib.sha256(d).hexdigest()}  {len(d)}  {r}\n" for r, d in FILES.items()))
+    cold = bin_ / "marvin-cold"     # only works when it is asked for the right folder, so a wrong argument fails
+    cold.write_text(f'#!/bin/sh\n[ "$1" = ensure ] && [ "$2" = "{model}" ] || exit 9\n'
+                    f'[ -e "{bin_}/asleep" ] && {{ echo "cold store is asleep" >&2; exit 3; }}\n'
+                    f'mkdir -p "$(dirname "$2")"; cp -R "{parked}" "$2"\n')
+    (bin_ / "gh").write_text(FAKE_GH.format(python=sys.executable))
+    (bin_ / "view").write_text("none")
+    for f in (cold, bin_ / "gh"):
+        f.chmod(0o755)
 
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
+    def run(*args):
+        return subprocess.run([sys.executable, str(root / "scripts/engine-eval/publish_model_release.py"), *args],
+                              capture_output=True, text=True,
+                              env={**os.environ, "HOME": str(home), "GH": str(bin_ / "gh"),
+                                   "SEAL_COLD_ENSURE": str(cold), "SEAL_MODEL_PATH": "edacc-eval/models/release"})
 
-        file1 = tmp_path / "file1.txt"
-        file1.write_text("hello")
-        file2 = tmp_path / "file2.txt"
-        file2.write_text("world")
+    def calls():
+        log = bin_ / "gh.log"
+        return [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
 
-        manifest = tmp_path / "manifest.sha256"
-        digest1 = hashlib.sha256(b"hello").hexdigest()
-        digest2 = hashlib.sha256(b"world").hexdigest()
-        manifest.write_text(
-            f"{digest1}  5  file1.txt\n"
-            f"{digest2}  5  file2.txt\n"
-        )
-
-        # Should pass (no exception)
-        _check(manifest, tmp_path)
-
-
-def test_4_check_fails_on_missing_files():
-    """_check() raises when files are missing or manifest mismatches."""
-    from publish_model_release import _check
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-
-        file1 = tmp_path / "file1.txt"
-        file1.write_text("hello")
-
-        manifest = tmp_path / "manifest.sha256"
-        digest1 = hashlib.sha256(b"hello").hexdigest()
-        digest2 = hashlib.sha256(b"world").hexdigest()
-        manifest.write_text(
-            f"{digest1}  5  file1.txt\n"
-            f"{digest2}  5  file2.txt\n"
-        )
-
-        with pytest.raises(ValueError):
-            _check(manifest, tmp_path)
+    return SimpleNamespace(run=run, calls=calls, bin=bin_, parked=parked, root=root)
 
 
-def test_5_zip_creates_deflated_archive_excluding_ds_store():
-    """_zip(src, name, variant, out_dir) creates ZIP with ZIP_DEFLATED, skips .DS_Store, arcname rooted at {name}/."""
-    from publish_model_release import _zip
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        src = tmp_path / "src"
-        src.mkdir()
-        (src / "file.txt").write_text("content")
-        (src / ".DS_Store").write_text("skip me")
-
-        out_dir = tmp_path / "out"
-        out_dir.mkdir()
-
-        zip_path = _zip(src, "TestModel", "variant1", out_dir)
-
-        assert zip_path.exists()
-        assert zip_path.name == "TestModel-variant1.zip"
-
-        with zipfile.ZipFile(zip_path, "r") as z:
-            names = z.namelist()
-            assert "TestModel/file.txt" in names
-            assert not any(".DS_Store" in n for n in names)
+def _stopped(r, text):
+    assert r.returncode == 1
+    assert r.stderr.startswith("Error: ") and text in r.stderr and "Traceback" not in r.stderr
 
 
-def test_6_rezip_verify_extracts_and_rechecks():
-    """_rezip_verify(zip_path, manifest) extracts to temp dir, re-runs _check()."""
-    from publish_model_release import _rezip_verify
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-
-        src = tmp_path / "src"
-        src.mkdir()
-        (src / "file.txt").write_text("hello")
-
-        zip_path = tmp_path / "test.zip"
-        with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(src / "file.txt", arcname="Model/file.txt")
-
-        digest = hashlib.sha256(b"hello").hexdigest()
-        manifest = tmp_path / "manifest.sha256"
-        manifest.write_text(f"{digest}  5  file.txt\n")
-
-        # Should pass (no exception)
-        _rezip_verify(zip_path, manifest)
+def test_a_parked_model_comes_back_and_is_published_once(bench):
+    r = bench.run("hebrew")
+    assert r.returncode == 0, r.stderr
+    view, create = bench.calls()
+    assert view[:3] == ["release", "view", "models-he-zipformer-pal4"]
+    assert create[:3] == ["release", "create", "models-he-zipformer-pal4"]
+    assert Path(create[3]).name == "HebrewZipformer-he-zipformer-pal4.zip"      # the name fetch-asr-models.sh downloads
+    assert "--prerelease" in create
+    notes = create[create.index("--notes") + 1]
+    for credit in ("CC BY 4.0", "Yakov Kolani", "ivrit.ai", "icefall", "Changes:",
+                   hashlib.sha256((bench.bin / "uploaded.zip").read_bytes()).hexdigest()):
+        assert credit in notes
+    with zipfile.ZipFile(bench.bin / "uploaded.zip") as z:
+        assert {n: z.read(n) for n in z.namelist()} == {f"HebrewZipformer/{k}": v for k, v in FILES.items()}
 
 
-def test_7_gh_wrapper_constructs_correct_commands():
-    """_gh(*args) wraps GH env var (default 'gh') for view/delete/create commands."""
-    from publish_model_release import _gh
-
-    with patch.dict(os.environ, {"GH": "fake-gh"}):
-        with patch("subprocess.run") as mock_run:
-            mock_run.return_value = subprocess.CompletedProcess(
-                args=["fake-gh"], returncode=0, stdout="success", stderr=""
-            )
-            result = _gh("view", "releases/v1.0")
-            mock_run.assert_called_once()
-            assert result == "success"
-            call_args = mock_run.call_args[0][0]
-            assert "fake-gh" in call_args
-            assert "view" in call_args
+def test_dry_run_checks_everything_and_never_calls_gh(bench):
+    r = bench.run("hebrew", "--dry-run")
+    assert r.returncode == 0 and "zip: 2 files match" in r.stdout
+    assert bench.calls() == []
 
 
-def test_8_main_accepts_model_choice_replace_repo_and_model_path():
-    """main() argparse accepts: model (parakeet|hebrew), --replace, --repo, --model-path."""
-    from publish_model_release import main
-
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        model_path = tmp_path / "model"
-        model_path.mkdir()
-        (model_path / "test.bin").write_text("data")
-
-        # Use temp dir for manifests, not the real scripts/models
-        manifest_dir = tmp_path / "manifests"
-        manifest_dir.mkdir()
-        manifest = manifest_dir / "ultra-pal6.sha256"
-        digest = hashlib.sha256(b"data").hexdigest()
-        manifest.write_text(f"{digest}  4  test.bin\n")
-
-        with patch("sys.argv", [
-            "prog", "parakeet",
-            "--model-path", str(model_path),
-            "--manifest-dir", str(manifest_dir),
-            "--replace"
-        ]):
-            with patch("publish_model_release._ensure_local"):
-                with patch("publish_model_release._gh") as mock_gh:
-                    # view raises (no release exists), create succeeds
-                    def gh_side_effect(*args, **kwargs):
-                        if args and "view" in args:
-                            raise RuntimeError("not found")
-                        return ""
-                    mock_gh.side_effect = gh_side_effect
-                    # Should complete without error
-                    main()
-                    # Verify view and create were called
-                    assert mock_gh.call_count >= 2
-                    view_called = any("view" in str(call) for call in mock_gh.call_args_list)
-                    create_called = any("create" in str(call) for call in mock_gh.call_args_list)
-                    assert view_called, "gh release view was not called"
-                    assert create_called, "gh release create was not called"
+def test_cold_store_asleep_publishes_nothing(bench):
+    (bench.bin / "asleep").touch()
+    _stopped(bench.run("hebrew"), "couldn't bring")
+    assert bench.calls() == []
 
 
-def test_9_main_includes_cc_by_license_in_release_notes():
-    """main() includes RELEASE_NOTES dict with CC BY 4.0 and proper attribution text for each model."""
-    from publish_model_release import RELEASE_NOTES
-
-    assert isinstance(RELEASE_NOTES, dict)
-    assert "parakeet" in RELEASE_NOTES
-    assert "hebrew" in RELEASE_NOTES
-
-    # Check parakeet notes
-    notes_parakeet = RELEASE_NOTES["parakeet"]
-    assert "CC BY 4.0" in notes_parakeet
-    assert "Attribution" in notes_parakeet
-    assert "moondream" in notes_parakeet or "NVIDIA" in notes_parakeet
-
-    # Check hebrew notes - must include CC BY 4.0, ivrit.ai, and Yakov Kolani
-    notes_hebrew = RELEASE_NOTES["hebrew"]
-    assert "CC BY 4.0" in notes_hebrew
-    assert "Attribution" in notes_hebrew
-    assert "ivrit.ai" in notes_hebrew
-    assert "Yakov Kolani" in notes_hebrew
-    assert "icefall" in notes_hebrew or "Zipformer" in notes_hebrew
+@pytest.mark.parametrize("damage,said", [
+    (lambda p: (p / "NOTICE.txt").write_bytes(b"CC BY 4.1"), "checksum mismatch NOTICE.txt"),
+    (lambda p: (p / "NOTICE.txt").write_bytes(b"short"), "size mismatch NOTICE.txt"),
+    (lambda p: (p / "NOTICE.txt").unlink(), "missing NOTICE.txt"),
+    (lambda p: (p / "extra.bin").write_bytes(b"x"), "unexpected extra.bin"),
+])
+def test_a_wrong_copy_publishes_nothing(bench, damage, said):
+    damage(bench.parked)
+    _stopped(bench.run("hebrew"), said)
+    assert bench.calls() == []
 
 
-def test_10_main_prints_error_on_exception():
-    """main() exception handler prints a one-line error when things fail and exits with code 1.
-    argparse raises SystemExit(2) for invalid choices, which propagates to the user."""
-    from publish_model_release import main
-
-    with patch("sys.argv", ["prog", "invalid_model"]):
-        with pytest.raises(SystemExit) as exc_info:
-            main()
-
-        # argparse raises SystemExit(2) for invalid argument choices
-        assert exc_info.value.code == 2
+@pytest.mark.parametrize("text", ["", "# only a comment\n", "abc notanumber file.bin\n"])
+def test_a_broken_manifest_publishes_nothing(bench, text):
+    (bench.root / "scripts/models/he-zipformer-pal4.sha256").write_text(text)
+    assert bench.run("hebrew").returncode == 1
+    assert bench.calls() == []
 
 
-def test_11_full_workflow_parakeet_variant():
-    """Full workflow: ensure local, check, zip, rezip-verify (with fixtures, creates release)."""
-    from publish_model_release import main
+def test_an_existing_release_is_never_touched(bench):
+    (bench.bin / "view").write_text("exists")
+    _stopped(bench.run("hebrew"), "already published")
+    assert [c[1] for c in bench.calls()] == ["view"]
 
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
 
-        model_folder = tmp_path / "ParakeetUltra"
-        model_folder.mkdir()
-        (model_folder / "encoder.bin").write_text("encoder_weights")
-        (model_folder / "decoder.bin").write_text("decoder_weights")
+def test_being_offline_is_not_taken_for_no_release(bench):
+    (bench.bin / "view").write_text("offline")
+    _stopped(bench.run("hebrew"), "could not connect")
+    assert [c[1] for c in bench.calls()] == ["view"]
 
-        digest_e = hashlib.sha256(b"encoder_weights").hexdigest()
-        digest_d = hashlib.sha256(b"decoder_weights").hexdigest()
 
-        # Use temp dir for manifests, not the real scripts/models
-        manifest_dir = tmp_path / "manifests"
-        manifest_dir.mkdir()
-        manifest = manifest_dir / "ultra-pal6.sha256"
-        manifest.write_text(
-            f"{digest_e}  15  encoder.bin\n"
-            f"{digest_d}  15  decoder.bin\n"
-        )
+def test_a_failed_upload_is_reported_and_nothing_is_deleted(bench):
+    (bench.bin / "create-fails").touch()
+    _stopped(bench.run("hebrew"), "upload failed")
+    assert [c[1] for c in bench.calls()] == ["view", "create"]
 
-        with patch("sys.argv", [
-            "prog", "parakeet",
-            "--model-path", str(model_folder),
-            "--manifest-dir", str(manifest_dir)
-        ]):
-            with patch("publish_model_release._ensure_local"):
-                with patch("publish_model_release._gh") as mock_gh:
-                    # First call to view raises error (no release)
-                    # Then create succeeds
-                    def gh_side_effect(*args, **kwargs):
-                        if args and "view" in args:
-                            raise RuntimeError("not found")
-                        elif args and "create" in args:
-                            return "Release created"
-                        return ""
 
-                    mock_gh.side_effect = gh_side_effect
+def test_a_damaged_zip_fails_the_second_check(tmp_path):
+    manifest = tmp_path / "m.sha256"
+    manifest.write_text(f"{hashlib.sha256(b'good').hexdigest()}  4  a.bin\n")
+    with zipfile.ZipFile(tmp_path / "z.zip", "w") as z:
+        z.writestr("M/a.bin", b"evil")
+    with pytest.raises(publisher.PublishError, match="checksum mismatch a.bin"):
+        publisher.check_zip(manifest, "M", tmp_path / "z.zip")
 
-                    # Should complete without error
-                    main()
 
-                    # Verify create was called with correct arguments
-                    create_call = None
-                    for call in mock_gh.call_args_list:
-                        if call[0] and "create" in call[0]:
-                            create_call = call
-                            break
-
-                    assert create_call is not None, "gh release create was not called"
+def test_names_match_the_fetch_script():
+    fetch = (REPO / "scripts/fetch-asr-models.sh").read_text()
+    for key, m in publisher.MODELS.items():
+        assert f'{key}) VARIANT="{m["variant"]}"; NAME="{m["name"]}"' in fetch
