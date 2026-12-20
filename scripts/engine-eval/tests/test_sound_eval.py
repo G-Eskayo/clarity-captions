@@ -1,192 +1,105 @@
-#!/usr/bin/env python3
-"""Tests for sound_eval: pure-logic cases (#1–4, 10, 13) and integration stubs."""
+"""Sound-label comparison (#161): the app's own rule, the same names for both sides, no clip with a closed licence, and
+laughter inside a conversation counted one way."""
+from __future__ import annotations
 
-import unittest
-import sys
-from pathlib import Path
+import io
+import json
+import zipfile
 
-# Add the engine-eval directory to the path so imports work.
-sys.path.insert(0, str(Path(__file__).parent.parent))
+import pytest
 
-from sound_eval import labels, threshold, score, manifest
+from sound_eval import LABELS, MAPS, mapping
+from sound_eval.data import MEETINGS, laughs, pick
+from sound_eval.score import best_threshold, captions, evaluate, is_real_laugh, main, paired_difference, wilson
 
-
-class TestLabels(unittest.TestCase):
-    """Test case 1: Apple→Seal label mapping."""
-
-    def test_apple_to_seal_laughter(self):
-        self.assertEqual(labels.apple_to_seal("laughter"), "laughter")
-
-    def test_apple_to_seal_applause(self):
-        self.assertEqual(labels.apple_to_seal("applause"), "applause")
-
-    def test_apple_to_seal_doorbell(self):
-        self.assertEqual(labels.apple_to_seal("doorbell"), "doorbell")
-
-    def test_apple_to_seal_phone(self):
-        self.assertEqual(labels.apple_to_seal("telephone_bell_ringing"), "phone_ringing")
-
-    def test_apple_to_seal_knock(self):
-        self.assertEqual(labels.apple_to_seal("knock"), "knock")
-
-    def test_apple_to_seal_unknown(self):
-        self.assertIsNone(labels.apple_to_seal("unknown"))
-
-    def test_audioset_to_seal_laughter(self):
-        self.assertEqual(labels.audioset_mid_to_seal("/m/01j3sz"), "laughter")
-
-    def test_audioset_to_seal_applause(self):
-        self.assertEqual(labels.audioset_mid_to_seal("/m/028ght"), "applause")
-
-    def test_audioset_to_seal_doorbell(self):
-        self.assertEqual(labels.audioset_mid_to_seal("/m/03wwcy"), "doorbell")
-
-    def test_audioset_to_seal_phone(self):
-        self.assertEqual(labels.audioset_mid_to_seal("/m/07pp8cl"), "phone_ringing")
-
-    def test_audioset_to_seal_knock(self):
-        self.assertEqual(labels.audioset_mid_to_seal("/m/07r4wb8"), "knock")
-
-    def test_audioset_to_seal_unknown(self):
-        self.assertIsNone(labels.audioset_mid_to_seal("/m/unknown"))
-
-    def test_yamnet_class_to_seal_laughter(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Laughter"), "laughter")
-
-    def test_yamnet_class_to_seal_applause(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Applause"), "applause")
-
-    def test_yamnet_class_to_seal_clapping(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Clapping"), "applause")
-
-    def test_yamnet_class_to_seal_doorbell(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Doorbell"), "doorbell")
-
-    def test_yamnet_class_to_seal_phone(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Telephone"), "phone_ringing")
-
-    def test_yamnet_class_to_seal_knock(self):
-        self.assertEqual(labels.yamnet_class_to_seal("Knock"), "knock")
+CC0 = "http://creativecommons.org/publicdomain/zero/1.0/"
+BY, NC = "http://creativecommons.org/licenses/by/3.0/", "http://creativecommons.org/licenses/by-nc/3.0/"
+NAMES = mapping("apple", "exact")
 
 
-class TestThreshold(unittest.TestCase):
-    """Test case 2: Confidence threshold."""
-
-    def test_passes_threshold_above(self):
-        self.assertTrue(threshold.passes_threshold(0.70))
-
-    def test_passes_threshold_equal(self):
-        self.assertTrue(threshold.passes_threshold(0.65))
-
-    def test_passes_threshold_below(self):
-        self.assertFalse(threshold.passes_threshold(0.60))
-
-    def test_passes_threshold_zero(self):
-        self.assertFalse(threshold.passes_threshold(0.0))
-
-    def test_passes_threshold_one(self):
-        self.assertTrue(threshold.passes_threshold(1.0))
+def test_the_captions_follow_the_apps_rule():
+    rows = [[3, {"knock": 0.65}], [4.5, {"knock": 0.9}], [6, {"knock": 0.9}], [7.5, {"knock": 0.64}],
+            [9, {"applause": 0.8, "knock": 0.7}], [10, {"speech": 1.0}]]
+    assert captions(rows, NAMES, 0.65) == [(3, "knock"), (6, "knock"), (9, "applause"), (9, "knock")]
 
 
-class TestWilsonCI(unittest.TestCase):
-    """Test case 3: Wilson confidence intervals."""
-
-    def test_wilson_ci_zero_hits(self):
-        lower, upper = score.wilson_ci(0, 10)
-        self.assertAlmostEqual(lower, 0.0, places=2)
-        self.assertLess(upper, 0.5)  # Conservative upper bound for 0 successes in 10 trials.
-
-    def test_wilson_ci_all_hits(self):
-        lower, upper = score.wilson_ci(10, 10)
-        self.assertGreater(lower, 0.5)  # Conservative lower bound for 10 successes in 10 trials.
-        self.assertAlmostEqual(upper, 1.0, places=2)
-
-    def test_wilson_ci_half(self):
-        lower, upper = score.wilson_ci(5, 10)
-        self.assertLess(lower, 0.5)
-        self.assertGreater(upper, 0.5)
-        self.assertAlmostEqual((lower + upper) / 2, 0.5, places=1)
-
-    def test_wilson_ci_empty(self):
-        lower, upper = score.wilson_ci(0, 0)
-        self.assertEqual(lower, 0.0)
-        self.assertEqual(upper, 0.0)
+def test_both_classifiers_get_the_same_number_of_names_for_every_label():
+    for width in ("exact", "wide"):
+        a, y = (sorted(mapping(e, width).values()) for e in ("apple", "yamnet"))
+        assert a == y and set(a) == set(LABELS)
+    assert all(len(set(MAPS[e]["exact"].values())) == len(MAPS[e]["exact"]) for e in MAPS)
 
 
-class TestScoring(unittest.TestCase):
-    """Test case 4: Scoring logic."""
-
-    def test_score_label_perfect(self):
-        s = score.score_label("laughter", 5, 0, 0)
-        self.assertEqual(s.label, "laughter")
-        self.assertEqual(s.hits, 5)
-        self.assertEqual(s.misses, 0)
-        self.assertEqual(s.hit_rate, 1.0)
-
-    def test_score_label_half(self):
-        s = score.score_label("applause", 5, 5, 0)
-        self.assertEqual(s.label, "applause")
-        self.assertEqual(s.hit_rate, 0.5)
-        self.assertLess(s.hit_rate_ci_lower, 0.5)
-        self.assertGreater(s.hit_rate_ci_upper, 0.5)
-
-    def test_score_label_zero(self):
-        s = score.score_label("doorbell", 0, 5, 0)
-        self.assertEqual(s.label, "doorbell")
-        self.assertEqual(s.hit_rate, 0.0)
-
-    def test_false_alarm_rate(self):
-        far = score.score_false_alarms([0.5, 1.0, 2.5], 0.1)  # 3 alarms in 0.1 hours = 30/hour
-        self.assertEqual(far.total_false_alarms, 3)
-        self.assertEqual(far.total_duration_hours, 0.1)
-        self.assertAlmostEqual(far.per_hour, 30.0, places=1)
+def test_only_openly_licensed_clips_are_picked_and_the_count_holds():
+    rows = [{"fname": str(i), "labels": "Knock,Door"} for i in range(5)] + [{"fname": "9", "labels": "Speech"}]
+    info = {str(i): {"license": x} for i, x in enumerate([CC0, NC, BY, CC0, CC0])} | {"9": {"license": CC0}}
+    assert pick(rows, info, per_label=2) == {"0": ["knock"], "2": ["knock"]}
 
 
-class TestManifest(unittest.TestCase):
-    """Test case 10: Manifest structure."""
-
-    def test_manifest_has_five_labels(self):
-        labels_in_manifest = set(c.label for c in manifest.MANIFEST)
-        expected = {"laughter", "applause", "doorbell", "phone_ringing", "knock"}
-        self.assertEqual(labels_in_manifest, expected)
-
-    def test_manifest_clips_per_label(self):
-        counts = {}
-        for c in manifest.MANIFEST:
-            counts[c.label] = counts.get(c.label, 0) + 1
-        for label, count in counts.items():
-            self.assertEqual(count, 5, f"Expected 5 {label} clips, got {count}")
-
-    def test_manifest_to_json(self):
-        import json
-        j = manifest.to_json()
-        data = json.loads(j)
-        self.assertEqual(len(data), 25)  # 5 labels × 5 clips
+def test_dev_and_test_meetings_never_mix():
+    assert not set(MEETINGS["dev"]) & set(MEETINGS["test"])
 
 
-class TestManifestCoverage(unittest.TestCase):
-    """Test case 13: Manifest covers diverse sources and licenses."""
-
-    def test_manifest_has_sources(self):
-        sources = set(c.source for c in manifest.MANIFEST)
-        # After correction: only FSD50K is used (no ESC-50 due to CC BY-NC license restriction)
-        self.assertIn("fsd50k", sources)
-        self.assertEqual(sources, {"fsd50k"})  # All clips should be from FSD50K
-
-    def test_manifest_audioset_overlap_marked(self):
-        # At least some clips should be marked as AudioSet overlap.
-        overlap_clips = [c for c in manifest.MANIFEST if c.audioset_overlap]
-        self.assertGreater(len(overlap_clips), 0)
-        # At least some should not overlap (internal recordings).
-        non_overlap = [c for c in manifest.MANIFEST if not c.audioset_overlap]
-        self.assertGreater(len(non_overlap), 0)
-
-    def test_manifest_licence_consistency(self):
-        # All licenses must be either CC BY 4.0 or CC0, not NC-restricted
-        allowed_licenses = {"cc-by-4.0", "cc0-1.0"}
-        for c in manifest.MANIFEST:
-            self.assertIn(c.licence, allowed_licenses, f"{c.name} has invalid license {c.licence}")
+def test_laughs_come_from_every_speaker_and_nothing_else():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("words/M1.A.words.xml", '<vocalsound nite:id="a" starttime="5" endtime="6" type="laugh"/>'
+                                           '<vocalsound nite:id="b" starttime="7" endtime="8" type="cough"/>')
+        z.writestr("words/M1.B.words.xml", '<vocalsound nite:id="c" starttime="1.5" endtime="2" type="laugh"/>')
+        z.writestr("words/M12.A.words.xml", '<vocalsound nite:id="d" starttime="9" endtime="9" type="laugh"/>')
+    assert laughs(zipfile.ZipFile(buf), "M1") == [(1.5, 2.0), (5.0, 6.0)]
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_laughter_in_a_meeting_is_right_near_a_marked_laugh_and_a_false_alarm_elsewhere():
+    assert is_real_laugh(12, 3, [(9.5, 9.9)])
+    assert not is_real_laugh(12, 3, [(2, 4)]) and not is_real_laugh(12, 3, [(14, 15)])
+    meeting = {"file": "m", "kind": "meeting", "seconds": 1800, "laughs": [(9.5, 9.9)]}
+    rows = [[12, {"laughter": 0.9}], [100, {"laughter": 0.9}], [200, {"door_bell": 0.9}]]
+    e = evaluate([meeting], {"m": {"window": 3, "rows": rows}}, NAMES, 0.65)
+    assert (e["real_laughs_shown"], e["false_alarms"]["laughter"], e["false_per_hour"]) == (1, 1, 4.0)
+
+
+def _files():
+    clips = [{"file": x, "kind": "clip", "split": s, "labels": [x[:-1]], "seconds": 5} for s in ("dev", "test")
+             for x in (f"{label}{s[0]}" for label in LABELS)]
+    return clips + [{"file": f"m{s}", "kind": "meeting", "split": s, "seconds": 3600, "laughs": []} for s in ("dev", "test")]
+
+
+def _result(engine, quiet):
+    """Every clip scores 0.4 for its own sound; each meeting has five knocks at `quiet`."""
+    back = {v: k for k, v in MAPS[engine]["exact"].items()}
+    r = {f["file"]: {"window": 1, "rows": [[3, {back[f["labels"][0]]: 0.4}]]} for f in _files() if f["kind"] == "clip"}
+    noise = [[10 * i, {back["knock"]: quiet}] for i in range(1, 6)]
+    return r | {m: {"window": 1, "rows": noise} for m in ("mdev", "mtest")}
+
+
+def test_the_threshold_is_the_best_one_that_stays_quiet_in_meetings():
+    dev = [f for f in _files() if f["split"] == "dev"]
+    assert best_threshold(dev, _result("apple", 0.2), NAMES) == 0.4
+    assert best_threshold(dev, _result("apple", 0.5), NAMES) > 0.5     # silence beats five false knocks an hour
+
+
+def test_a_file_the_classifier_skipped_stops_the_scoring():
+    with pytest.raises(KeyError):
+        evaluate(_files(), {}, NAMES, 0.65)
+
+
+def test_the_report_is_made_from_the_results(tmp_path):
+    (tmp_path / "manifest.json").write_text(json.dumps(_files()))
+    for f, engine in (("apple-3.json", "apple"), ("apple-0.975.json", "apple"), ("yamnet.json", "yamnet")):
+        (tmp_path / f).write_text(json.dumps(_result(engine, 0.2)))
+    main(tmp_path, tmp_path / "o.json", tmp_path / "o.md")
+    rows = (tmp_path / "o.md").read_text().splitlines()
+    assert len(rows) == 2 + 12 and "0/1" in rows[2] and "1/1" in rows[3] and "0.40 (picked on dev)" in rows[3]
+
+
+def test_wilson_never_claims_certainty_from_one_clip():
+    lo, hi = wilson(1, 1)
+    assert lo < 0.25 and hi == 1.0
+    assert wilson(0, 0) == (0.0, 1.0)
+
+
+def test_the_paired_difference_is_zero_against_itself_and_one_when_only_one_side_hears():
+    clips, r = [f for f in _files() if f["split"] == "test"], _result("apple", 0.2)
+    assert paired_difference(clips, (r, NAMES, 0.4), (r, NAMES, 0.4), 50) == (0, 0, 0)
+    assert paired_difference(clips, (r, NAMES, 0.65), (r, NAMES, 0.4), 50) == (1, 1, 1)

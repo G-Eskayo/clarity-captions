@@ -51,3 +51,6 @@ Mirrors `speaker_eval`'s split between pure-Python logic and real-engine drivers
 9. Run the full pipeline on this box; commit the raw per-engine JSON results plus `docs/perf/sound-labels-yamnet-vs-apple.md` (AudioSet-to-Seal mapping, hit rate per label with counts, false alarms per hour, any Seal label YAMNet can't produce called out).
 10. Draft the second evidence entry (`YYYY-MM-DD-sound-labels-yamnet-vs-apple.md`) stating which classifier an Android build should use, run `node scripts/check-evidence.mjs`, and run `swift test --package-path Packages/CaptionCore` as the unchanged-smoke-check.
 11. Open the PR as "Part of #161" (final choice of Android engine stays Gil's, like #160), with `--comment`-free prose stating plainly: no app/UI change, no screenshots needed, no audio committed to the repo (only result JSON + the report), and that `swift test`/the app build were not expected to change.
+## Changed while finishing (2026-12-20)
+
+The first version only had placeholder clips and steps that scored nothing. It was rewritten and run: results in `docs/perf/sound-labels-yamnet-vs-apple.md`. False alarms use AMI meetings instead of CHiME-6, because AMI marks every laugh.
