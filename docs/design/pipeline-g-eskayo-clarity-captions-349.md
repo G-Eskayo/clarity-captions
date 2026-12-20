@@ -49,3 +49,6 @@ None needed — every option on PR #334 is already chosen, and nothing here requ
    - `~/.claude/projects/-Users-gileskayo/memory/project-seal-best-engine-per-scenario.md` — **keep**: generic tracking reference to #317's children, no specific licence/build/live answer restated.
    - `~/.claude/projects/-Users-gileskayo/memory/project-seal-own-language-packs.md` — **amend (append-only)**: its 2026-12-17 line listing `#319` as the Vietnamese tracking ticket predates the licence pivot to VietASR; append a short note pointing to #350/#353 as the current state, without rewriting the historical line.
 5. State plainly in the reply what is untested/unverified: nothing in the app or engine changed in this PR, so no build/test run is needed for #349 itself (verified by re-reading, not by `swift test`).
+## Done (2026-12-20)
+
+The segment decoder ticket is #368, "Live captions from an offline model". The memory and plan notes in step 4 were already amended on 2026-12-19.
