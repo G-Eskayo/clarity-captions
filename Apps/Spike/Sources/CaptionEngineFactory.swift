@@ -8,16 +8,42 @@ import os
 enum CaptionEngineFactory {
     static var speakerModelURL: URL? { Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") }
     static var parakeetModelURL: URL? { Bundle.main.url(forResource: "ParakeetUltra", withExtension: nil) }
-    /// Hebrew's engine (#220): scripts/fetch-asr-models.sh with SEAL_ASR_MODEL=hebrew.
-    static var hebrewModelURL: URL? { Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) }
-    /// Caption languages only Seal has an engine for, so they're listed and need no download from Apple: Hebrew (#220)
-    /// and the European languages Parakeet won that Apple's live engine doesn't have (#332).
+    /// Hebrew's engine (#220) inside the app: only Debug and simulator runs with it fetched (scripts/fetch-asr-models.sh
+    /// with SEAL_ASR_MODEL=hebrew). App Store and TestFlight archives leave it out; they get it from Apple (#337). The
+    /// pack demo ignores this copy so the download is what's on screen.
+    static var bundledHebrewURL: URL? {
+        #if DEBUG
+        if DemoMode.pack != nil { return nil }
+        #endif
+        return Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil)
+    }
+    /// Hebrew's engine: the copy in the app, else the Apple-hosted pack once it is downloaded and checked (#337).
+    static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
+    /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
+    /// (#220, in the app or its pack downloaded) and the European languages Parakeet won that Apple's live engine
+    /// doesn't have (#332).
     static var bundledLanguages: [Locale] {
         (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
             + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
     }
+    /// Every language Seal captions with its own engine that this build can offer: the ones on the device, plus each
+    /// pack it can download from Apple (#337). The language list shows the rest as "Downloads once".
+    static var sealLanguages: [Locale] {
+        CaptionLanguage.adding(ModelPackID.all.filter { SealPacks.shared.offers($0) }
+            .flatMap { $0.languages.map(Locale.init(identifier:)) }, to: bundledLanguages)
+    }
     static func isBundled(_ locale: Locale) -> Bool {
         bundledLanguages.contains { CaptionLanguage.bcp47($0) == CaptionLanguage.bcp47(locale) }
+    }
+    /// Captioned by Seal's own engine (on the device or downloadable), so Apple's speech files don't apply.
+    static func isSealLanguage(_ locale: Locale) -> Bool {
+        sealLanguages.contains { CaptionLanguage.bcp47($0) == CaptionLanguage.bcp47(locale) }
+    }
+    /// The Apple-hosted pack to download before this language can caption, or nil (in the app, already here, or
+    /// Apple's engine).
+    static func packToDownload(for locale: Locale) -> ModelPackID? {
+        guard !isBundled(locale), let pack = ModelPackID.forLanguage(locale), SealPacks.shared.offers(pack) else { return nil }
+        return pack
     }
     static func modelURL(_ model: SealModel) -> URL? {
         switch model {

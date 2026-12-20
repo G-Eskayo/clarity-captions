@@ -19,6 +19,7 @@ public enum DownloadProblem: Equatable, Sendable {
     }
 
     static func from(_ error: Error) -> DownloadProblem {
+        if let pack = error as? ModelPackError { return pack.problem }   // Seal's own packs (#337)
         let offlineCodes: Set<URLError.Code> = [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
                                                  .cannotFindHost, .cannotConnectToHost, .timedOut, .internationalRoamingOff]
         if let url = error as? URLError, offlineCodes.contains(url.code) { return .offline }

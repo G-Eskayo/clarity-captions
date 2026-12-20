@@ -41,6 +41,9 @@ enum CaptionEngineFactory {
     static var bundledLanguages: [Locale] {
         Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) != nil ? [Locale(identifier: "he-IL")] : []
     }
+    /// The Mac ships outside the App Store (scripts/release-mac.sh), where Apple-hosted packs aren't available (#337):
+    /// what it can offer is what it carries.
+    static var sealLanguages: [Locale] { bundledLanguages }
 }
 
 /// The iPhone's debug demo flags (screenshots of set-up screens). None of them apply on the Mac.
