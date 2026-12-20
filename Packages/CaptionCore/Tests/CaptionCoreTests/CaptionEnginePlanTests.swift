@@ -1,4 +1,4 @@
-import CaptionCore
+@testable import CaptionCore
 import XCTest
 
 /// #37 with Parakeet on main (#155), then #234: the engine is made for the caption language she chose, and that
@@ -40,10 +40,85 @@ final class CaptionEnginePlanTests: XCTestCase {
         }
     }
 
-    func testTheTableIsExactlyTheMeasuredWins() {
+    func testTheTableIsExactlyTheMeasuredWins() throws {
         // One line per win (ADR 0029): adding a language without its measurement should fail here.
         XCTAssertEqual(CaptionEngineRouting.parakeetLanguages,
-                       Set(["en", "es", "fr", "de"] + CaptionEngineRoutingExpectations.extraWon.map { String($0.prefix(2)) }))
+                       Set(["en", "es", "fr", "de"] + CaptionEngineRoutingExpectations.extraWon.map { String($0.prefix(2)) }
+                           + Array(try gapWins().keys)))
+    }
+
+    // MARK: #332: the European languages Parakeet won in #318
+
+    /// Language -> Parakeet's WER, for every language whose whole 95% interval against Apple is a Parakeet win, read from
+    /// the published results file. The table can't drift from the measurement.
+    private func gapWins() throws -> [String: Double] {
+        let repo = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }
+        // Python writes NaN where Apple has no model; JSONSerialization refuses it.
+        let text = try String(contentsOf: repo.appendingPathComponent("docs/perf/europe-gap-languages-results.json"), encoding: .utf8)
+            .replacingOccurrences(of: "NaN", with: "null")
+        let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: [String: Any]])
+        return all.filter { $0.value["winner"] as? String == "Parakeet" }
+            .compactMapValues { ($0["parakeet_wer"] as? [String: Any])?["wer"] as? Double }
+    }
+
+    func testEveryMeasuredGapWinIsRoutedAndListed() throws {
+        let wins = try gapWins()
+        XCTAssertEqual(wins.count, 12)
+        XCTAssertEqual(Set(CaptionEngineRouting.sealOnlyLocales.compactMap { $0.language.languageCode?.identifier }), Set(wins.keys))
+        for locale in CaptionEngineRouting.sealOnlyLocales {
+            let p = plan(locale.identifier)
+            XCTAssertEqual(p.selection, EngineSelection(engine: .parakeet, reason: nil), locale.identifier)
+            XCTAssertEqual(p.sealModel, .parakeetUltra, locale.identifier)
+        }
+    }
+
+    func testGreekWhichAppleWonAndLanguagesWithNoComparisonStayOut() {
+        for id in ["el-GR", "bg-BG", "lt-LT", "sl-SI", "lv-LV", "et-EE", "mt-MT"] {
+            XCTAssertNil(plan(id).sealModel, id)
+        }
+    }
+
+    func testALanguageAppleCantCaptionLiveNeverFallsBackToApple() {
+        // SpeechTranscriber has none of these, so a switch to Apple would end the captions.
+        let tired = [now.addingTimeInterval(-60), now.addingTimeInterval(-30)]
+        for id in ["ru-RU", "uk-UA", "nl-BE", "he-IL"] {
+            XCTAssertEqual(plan(id, memory: 1).selection, EngineSelection(engine: .parakeet, reason: nil), id)
+            XCTAssertEqual(plan(id, fallbacks: tired).selection, EngineSelection(engine: .parakeet, reason: nil), id)
+            let apple = CaptionEngineRouting.appleCaptionsLive(Locale(identifier: id))
+            XCTAssertFalse(apple, id)
+            for t in [FallbackTrigger.memoryWarning, .thermal(.critical), .noWordsFromSpeech] {
+                XCTAssertNotEqual(EngineFallbackPolicy.action(for: t, running: .parakeet, appleAvailable: apple), .switchToApple, id)
+            }
+            XCTAssertEqual(EngineFallbackPolicy.action(for: .thermal(.critical), running: .parakeet, appleAvailable: apple), .doubleHop)
+        }
+        XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "es-MX")))
+        XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "ja-JP")))
+    }
+
+    func testOnlyTheNewLanguagesAreKeptToTheirAlphabet() {
+        for locale in CaptionEngineRouting.sealOnlyLocales {
+            XCTAssertEqual(ParakeetBackend.alphabet(for: locale)?.rawValue, locale.language.languageCode?.identifier)
+        }
+        XCTAssertEqual(ParakeetBackend.alphabet(for: Locale(identifier: "nl-BE"))?.rawValue, "nl")
+        for id in ["en-US", "es-MX", "fr-FR", "de-DE", "it-IT", "pt-BR", "he-IL", "ja-JP"] {
+            XCTAssertNil(ParakeetBackend.alphabet(for: Locale(identifier: id)), id)
+        }
+    }
+
+    func testACriticallyHotPhoneSlowsDownWhenItCantSwitch() {
+        XCTAssertEqual(AdaptiveHop.next(decodeTimes: [], thermal: .critical), AdaptiveHop.next(decodeTimes: [], thermal: .serious))
+        XCTAssertGreaterThan(AdaptiveHop.next(decodeTimes: [], thermal: .critical), AdaptiveHop.next(decodeTimes: [], thermal: .fair))
+    }
+
+    func testSealOnlyMatchesApplesPublishedList() throws {
+        // docs/research/apple-speech-locales-macos-26.5.1.json: when Apple adds one of these, this list is out of date.
+        let repo = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }
+        let data = try Data(contentsOf: repo.appendingPathComponent("docs/research/apple-speech-locales-macos-26.5.1.json"))
+        let all = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let live = Set(try XCTUnwrap(all["SpeechTranscriber.supportedLocales"] as? [String]).map { String($0.prefix { $0 != "-" }) })
+        for locale in CaptionEngineRouting.sealOnlyLocales {
+            XCTAssertFalse(live.contains(locale.language.languageCode!.identifier), locale.identifier)
+        }
     }
 
     func testAWonLanguageFallsBackToAppleInItsOwnLanguage() {

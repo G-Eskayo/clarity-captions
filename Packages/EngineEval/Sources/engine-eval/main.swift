@@ -1,11 +1,13 @@
 import EngineEvalEngines
 import EngineEvalKit
+import FluidAudio
 import Foundation
 
 // engine-eval run --shard-dir DIR --results FILE [--engines apple,parakeet-v2,parakeet-ultra,whisperkit]
 //                 [--repeats N] [--models-dir DIR] [--status FILE] [--whisper-model NAME] [--locale es-MX]
 // --locale sets the Apple engine's SpeechTranscriber locale (default en-US; #158), or DictationTranscriber's with
 // --engines apple-dictation (he-IL, #201). Parakeet detects the language.
+// --alphabet sl keeps Parakeet to that language's alphabet (#332); its rows are named <model>-alphabet.
 // One shard, every listed engine in turn (one model in memory at a time). Resumable. See
 // docs/perf/engine-accuracy-design.md (#145).
 
@@ -23,6 +25,8 @@ setvbuf(stdout, nil, _IOLBF, 0)  // progress lines reach the driver log as they 
 let args = Array(CommandLine.arguments.dropFirst())
 if args.first == "latency" { runLatency(args) }
 if args.first == "memory" { runMemory(args) }
+if args.first == "speakers" { runSpeakers(args) }
+if args.first == "greek-sigma" { runGreekSigma(args) }
 guard args.first == "run" else {
     fail("usage: engine-eval run --shard-dir DIR --results FILE [--engines a,b] [--repeats N] [--models-dir DIR] [--status FILE]")
 }
@@ -60,6 +64,12 @@ Task {
         do {
             let t = try makeTranscriber(spec: spec, modelsDir: modelsDir, versions: versions, whisperModel: whisperModel,
                                         locale: appleLocale)
+            if let code = arg("--alphabet", args) {
+                guard let p = t as? ParakeetFileTranscriber, let language = Language(rawValue: code) else {
+                    fail("--alphabet needs a Parakeet engine and one of its languages")
+                }
+                p.alphabet = language
+            }
             let r = try await runner.run(t, clips: present)
             print("ENGINE-EVAL-RESULT \(t.engine) \(t.model) done \(r.done) errors \(r.errors)")
             if r.errors > 0 { exitCode = 1 }  // the driver won't mark the shard done; a rerun retries the failures
@@ -165,4 +175,46 @@ func runMemory(_ args: [String]) -> Never {
     }
     sem.wait()
     exit(code)
+}
+
+// engine-eval speakers --audio FILE.wav --phrases FILE.json --model DIR.mlmodelc --out FILE.json
+//                      [--model-label fp16] [--recording ID]
+// One 16 kHz mono recording through the app's live speaker path (#271). See docs/perf/speaker-scoreboard-design.md.
+func runSpeakers(_ args: [String]) -> Never {
+    guard let audio = arg("--audio", args), let phrases = arg("--phrases", args), let model = arg("--model", args),
+          let out = arg("--out", args) else {
+        fail("speakers needs --audio, --phrases, --model and --out")
+    }
+    let resolved = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().appendingPathComponent("Package.resolved")
+    let fluid = PackagePins.version(of: "fluidaudio", resolvedFile: resolved) ?? "unknown"
+    let audioURL = URL(fileURLWithPath: audio)
+    let recording = arg("--recording", args) ?? audioURL.deletingPathExtension().lastPathComponent
+    let sem = DispatchSemaphore(value: 0)
+    var code: Int32 = 0
+    Task {
+        do {
+            try await SpeakerEval.run(audio: audioURL, phrasesFile: URL(fileURLWithPath: phrases),
+                                      model: URL(fileURLWithPath: model), modelLabel: arg("--model-label", args) ?? "fp16",
+                                      recording: recording, fluidAudio: fluid, out: URL(fileURLWithPath: out))
+        } catch {
+            print("SPEAKER-EVAL-ERROR \(recording): \(error)"); code = 1
+        }
+        sem.signal()
+    }
+    sem.wait()
+    exit(code)
+}
+
+// engine-eval greek-sigma --in RESULTS.jsonl --out FILE.jsonl
+// The shipped Parakeet's lines again, through the app's final-sigma rule (#331). See docs/perf/greek-vs-apple-design.md.
+func runGreekSigma(_ args: [String]) -> Never {
+    guard let input = arg("--in", args), let out = arg("--out", args) else { fail("greek-sigma needs --in and --out") }
+    do {
+        let lines = try String(contentsOfFile: input, encoding: .utf8).components(separatedBy: "\n")
+        let rewritten = try GreekSigmaRewrite.rewrite(lines: lines)
+        try (rewritten.joined(separator: "\n") + "\n").write(toFile: out, atomically: true, encoding: .utf8)
+        print("GREEK-SIGMA \(rewritten.count) lines -> \(out)")
+        exit(0)
+    } catch { fail("\(error)") }
 }

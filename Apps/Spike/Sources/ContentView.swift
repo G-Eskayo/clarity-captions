@@ -161,7 +161,9 @@ final class CaptionModel: ObservableObject {
             stream.breakLine()
         case .listening:
             startActivityLoop()
-            beta.captioningStarted(session)
+            beta.captioningStarted(session, captionLanguage: CaptionLanguageCenter.shared.current,
+                                   chosen: !CaptionLanguageCenter.shared.followsDevice,
+                                   faceToFace: faceToFace ? (split.language(of: .owner), split.language(of: .partner)) : nil)
         case .idle, .failed, .pausedQuiet:
             if faceToFace {
                 // #208: the session's lines keep their halves. Captions that stopped on their own (the quiet stop, an
@@ -697,7 +699,7 @@ struct ContentView: View {
             model.runDemo()
             if DemoMode.faceToFace { Task { await model.runFaceToFaceFlow() } }
             if DemoMode.opensDeveloperPanel { developerTools = true }
-            if DemoMode.opensSettings || DemoMode.settingsPush != nil {
+            if DemoMode.opensSettings || DemoMode.settingsPush != nil || DemoMode.betaPreview {
                 // Debug only: open straight on Settings (or one of its pages) for screenshots, no fade.
                 nav.gearTapped()
                 switch DemoMode.settingsPush {
@@ -710,7 +712,9 @@ struct ContentView: View {
                 case "credits": nav.open(.credits)
                 case "language": nav.open(.captionLanguage)   // #37 / #53: the caption language list
                 case "license": nav.open(.credits); nav.open(.licenseText)
-                default: break
+                default:
+                    // -ClarityDemoBetaPreview: Settings' "What will be sent" (mock-up 04), once beta has resolved.
+                    if DemoMode.betaPreview { await beta.ensureResolved(); nav.open(.feedbackPreview) }
                 }
                 shownScreen = nav.current
             }
@@ -882,6 +886,9 @@ struct ContentView: View {
             if let detail = statusDetail {
                 Text(detail).font(.footnote).opacity(0.7).multilineTextAlignment(.center)
             }
+            if case .listening = model.state {
+                languageLine
+            }
         }
         .onChange(of: model.activity) { _, newActivity in
             if let activity = newActivity {
@@ -892,6 +899,29 @@ struct ContentView: View {
 
     /// Each theme's own gear color (design #96, image 6); colors from an older build fall back to the text color.
     private var gearColor: Color { style.gear.color }
+
+    /// #289: the caption language name with a warning icon when it doesn't match the device's language.
+    private var languageLine: some View {
+        let name = LanguageSettingsState.name(language.captions)
+        let warning = language.languageLineWarning()
+        return Button {
+            go { $0.gearTapped(); $0.open(.captionLanguage) }
+        } label: {
+            HStack(spacing: 4) {
+                Text(name)
+                if let warning {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(gearColor)
+                        .accessibilityHidden(true)
+                        .font(.system(size: 11))
+                    Text(warning)
+                }
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(gearColor)
+        }
+        .accessibilityElement(children: .combine)
+    }
 
     private var settingsButton: some View {
         Button {

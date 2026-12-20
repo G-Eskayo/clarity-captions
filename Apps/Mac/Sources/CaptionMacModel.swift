@@ -85,16 +85,21 @@ final class CaptionMacModel: ObservableObject {
 
     private var controller: CaptionSessionController!
 
+    /// The caption locale resolved from device preferences and bundled engines (#289). Computed so it's always in sync.
+    var resolvedCaptionLocale: Locale {
+        let hebrew = Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil)
+        return MacCaptionLanguage.locale(preferred: Locale.preferredLanguages, hebrewBundled: hebrew != nil)
+    }
+
     init() {
         controller = CaptionSessionController(makeEngine: { [weak self] in
             guard let url = Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") else {
                 throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
             }
             // #220: Hebrew on Seal's own engine when the Mac's first language is Hebrew; US English on Apple's otherwise.
-            let hebrew = Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil)
-            let locale = MacCaptionLanguage.locale(preferred: Locale.preferredLanguages, hebrewBundled: hebrew != nil)
+            let locale = self?.resolvedCaptionLocale ?? Locale(identifier: "en-US")
             let recognizer: SpeechRecognizerSetup = SealModel.forLanguage(locale) == .hebrewZipformer
-                ? hebrew.map { .zipformer(modelURL: $0) } ?? .apple : .apple
+                ? Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil).map { .zipformer(modelURL: $0) } ?? .apple : .apple
             return TranscriptionEngine(locale: locale, micMode: .standard, diarizerModelURL: url, recognizer: recognizer,
                                        audioSource: (self?.listenOverride ?? ListenTo.current).audioSource())
         }, idleStopSetting: { [weak self] in self?.idleStop ?? .default })
