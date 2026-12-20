@@ -51,3 +51,13 @@ def test_labels_tell_streaming_from_small_and_reject_strangers():
 
 def test_touching_intervals_overlap():
     assert rs.overlaps((2, 1, 3), (4, 3, 5)) and not rs.overlaps((2, 1, 2.9), (4, 3, 5))
+
+
+def test_overlap_alone_is_not_enough():
+    """Wide overlapping intervals, but the candidate is worse on the same sentences every time."""
+    ref = lambda i: GOOD if i % 8 else "совсем другие слова тут вот"  # noqa: E731
+    worse = lambda i: ref(i) if i % 8 == 0 or i % 10 else "ещё один день в поле"  # noqa: E731
+    t = rs.score(manifest(), rows(rs.PARAKEET["onnx"], ref) + rows("vosk-big-ru-onnx-int8", worse))["table"]
+    c = t["vosk-big-ru-onnx-int8"]
+    assert rs.overlaps(c["wer"], t[rs.PARAKEET["onnx"]]["wer"]) and c["minus_parakeet"][2] > rs.MAX_WORSE
+    assert c["passes"] is False
