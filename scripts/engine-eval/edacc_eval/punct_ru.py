@@ -38,7 +38,8 @@ class Punctuator:
         from tokenizers import Tokenizer
         folder = Path(folder)
         self.tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
-        self.tok.no_truncation()
+        if self.tok.truncation:  # would silently leave the end of a long text without marks
+            raise ValueError(f"tokenizer truncates: {self.tok.truncation}")
         self.labels = {int(k): v for k, v in json.loads((folder / "upstream-config.json").read_text())["id2label"].items()}
         o = ort.SessionOptions()
         o.intra_op_num_threads = threads
