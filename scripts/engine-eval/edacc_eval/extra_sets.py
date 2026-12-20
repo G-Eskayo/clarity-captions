@@ -223,9 +223,9 @@ def score_all(fleurs_shards: Path, fleurs_results: Path, shards: Path, results: 
     return out
 
 
-def compare(lang: str, sets: list[tuple[str, Path, Path, Path]]) -> dict:
-    """One sherpa-onnx candidate against Parakeet on each (name, manifest, Parakeet rows, candidate rows)."""
-    return {name: score_set(lang, _rows(m), _rows(cand), "sherpa-onnx", _rows(para)) for name, m, para, cand in sets}
+def compare(lang: str, sets: list[tuple[str, Path, Path, Path]], engine: str = "sherpa-onnx") -> dict:
+    """One candidate (`engine` names its rows) against Parakeet on each (name, manifest, Parakeet rows, candidate rows)."""
+    return {name: score_set(lang, _rows(m), _rows(cand), engine, _rows(para)) for name, m, para, cand in sets}
 
 
 def _public(x):
@@ -245,11 +245,12 @@ def main(argv: list[str]) -> int:
         s.add_argument(f, type=Path, required=True)
     c = sub.add_parser("compare")
     c.add_argument("--lang", required=True)
+    c.add_argument("--engine", default="sherpa-onnx")
     c.add_argument("--set", action="append", nargs=4, required=True, metavar=("NAME", "MANIFEST", "PARAKEET", "CANDIDATE"))
     c.add_argument("--json-out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.cmd == "compare":
-        res = _public(compare(a.lang, [(n, Path(m), Path(p), Path(q)) for n, m, p, q in a.set]))
+        res = _public(compare(a.lang, [(n, Path(m), Path(p), Path(q)) for n, m, p, q in a.set], a.engine))
         a.json_out.write_text(json.dumps(res, indent=1) + "\n")
         print(json.dumps(res))
         return 0

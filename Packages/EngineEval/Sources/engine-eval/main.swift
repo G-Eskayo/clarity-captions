@@ -1,11 +1,13 @@
 import EngineEvalEngines
 import EngineEvalKit
+import FluidAudio
 import Foundation
 
 // engine-eval run --shard-dir DIR --results FILE [--engines apple,parakeet-v2,parakeet-ultra,whisperkit]
 //                 [--repeats N] [--models-dir DIR] [--status FILE] [--whisper-model NAME] [--locale es-MX]
 // --locale sets the Apple engine's SpeechTranscriber locale (default en-US; #158), or DictationTranscriber's with
 // --engines apple-dictation (he-IL, #201). Parakeet detects the language.
+// --alphabet sl keeps Parakeet to that language's alphabet (#332); its rows are named <model>-alphabet.
 // One shard, every listed engine in turn (one model in memory at a time). Resumable. See
 // docs/perf/engine-accuracy-design.md (#145).
 
@@ -62,6 +64,12 @@ Task {
         do {
             let t = try makeTranscriber(spec: spec, modelsDir: modelsDir, versions: versions, whisperModel: whisperModel,
                                         locale: appleLocale)
+            if let code = arg("--alphabet", args) {
+                guard let p = t as? ParakeetFileTranscriber, let language = Language(rawValue: code) else {
+                    fail("--alphabet needs a Parakeet engine and one of its languages")
+                }
+                p.alphabet = language
+            }
             let r = try await runner.run(t, clips: present)
             print("ENGINE-EVAL-RESULT \(t.engine) \(t.model) done \(r.done) errors \(r.errors)")
             if r.errors > 0 { exitCode = 1 }  // the driver won't mark the shard done; a rerun retries the failures
