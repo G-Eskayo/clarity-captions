@@ -50,3 +50,16 @@ def test_a_clip_with_no_transcript_stops_the_score():
         score_set("sl", m, [])
     r = score_set("sl", m, [{"clip_id": "a", "engine": "parakeet-fluidaudio", "hypothesis": ""}])
     assert r["wer"] == 1 and r["lost_clips"] == 1 and r["points"]["missed"] == 1
+
+
+def test_a_candidate_is_compared_on_the_same_clips():
+    m = [{"clip_id": str(i), "reference": "ena dva", "group": str(i)} for i in range(5)]
+    para = [{"clip_id": str(i), "engine": "parakeet-fluidaudio", "hypothesis": "ena"} for i in range(5)]
+    cand = [{"clip_id": str(i), "engine": "sherpa-onnx", "hypothesis": "ena dva"} for i in range(5)]
+    r = score_set("sl", m, cand, "sherpa-onnx", para)
+    assert r["wer"] == 0 and r["minus_parakeet"] == pytest.approx([-0.5, -0.5, -0.5])
+
+
+def test_published_results_carry_no_speaker_hashes():
+    from edacc_eval.extra_sets import _public
+    assert _public({"et": {"fleurs": {"wer": 1, "by_group": {"abc": (1, 2)}}}}) == {"et": {"fleurs": {"wer": 1}}}

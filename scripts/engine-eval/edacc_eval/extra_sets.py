@@ -21,7 +21,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from .europe import PARAKEET_ENGINE, has_digit, normalize_gap, select_clips
+from .europe import PARAKEET_ENGINE, has_digit, normalize_gap, paired_difference, select_clips
 
 VOXPOPULI = ("sl", "lt", "et")
 COMMON_VOICE = ("bg", "lt", "sl", "lv", "et", "mt")
@@ -179,8 +179,10 @@ def interval(groups: dict[str, tuple[int, int]], n_boot: int = 1000, seed: int =
     return stats[int(0.025 * (n_boot - 1))], stats[int(0.975 * (n_boot - 1))]
 
 
-def score_set(lang: str, manifest: list[dict], results: list[dict]) -> dict:
-    hyp = {r["clip_id"]: r["hypothesis"] for r in results if r["engine"] == PARAKEET_ENGINE and not r.get("error")}
+def score_set(lang: str, manifest: list[dict], results: list[dict], engine: str = PARAKEET_ENGINE,
+              base: list[dict] | None = None) -> dict:
+    """With `base` (Parakeet's rows for the same clips), also this engine minus Parakeet, paired."""
+    hyp = {r["clip_id"]: r["hypothesis"] for r in results if r["engine"] == engine and not r.get("error")}
     missing = [m["clip_id"] for m in manifest if m["clip_id"] not in hyp]
     if missing:
         raise ValueError(f"{lang}: {len(missing)} clips not transcribed, e.g. {missing[0]}")
@@ -198,8 +200,11 @@ def score_set(lang: str, manifest: list[dict], results: list[dict]) -> dict:
         groups[m["group"]] = (a + e, b + n)
     errors, words = sum(e for e, _ in groups.values()), sum(n for _, n in groups.values())
     lo, hi = interval(groups)
-    return {"clips": len(manifest), "groups": len(groups), "words": words, "wer": errors / words, "ci": [lo, hi],
-            "points": {k: v / words for k, v in kinds.items()}, "lost_clips": lost}
+    out = {"clips": len(manifest), "groups": len(groups), "words": words, "wer": errors / words, "ci": [lo, hi],
+            "points": {k: v / words for k, v in kinds.items()}, "lost_clips": lost, "by_group": groups}
+    if base is not None:
+        out["minus_parakeet"] = list(paired_difference(groups, score_set(lang, manifest, base)["by_group"]))
+    return out
 
 
 def _rows(p: Path) -> list[dict]:
@@ -218,6 +223,16 @@ def score_all(fleurs_shards: Path, fleurs_results: Path, shards: Path, results: 
     return out
 
 
+def compare(lang: str, sets: list[tuple[str, Path, Path, Path]]) -> dict:
+    """One sherpa-onnx candidate against Parakeet on each (name, manifest, Parakeet rows, candidate rows)."""
+    return {name: score_set(lang, _rows(m), _rows(cand), "sherpa-onnx", _rows(para)) for name, m, para, cand in sets}
+
+
+def _public(x):
+    """The same results without the per-group counts (they name speakers by hash)."""
+    return {k: _public(v) for k, v in x.items() if k != "by_group"} if isinstance(x, dict) else x
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -228,12 +243,21 @@ def main(argv: list[str]) -> int:
     s = sub.add_parser("score")
     for f in ("--fleurs-shards", "--fleurs-results", "--shards", "--results", "--json-out"):
         s.add_argument(f, type=Path, required=True)
+    c = sub.add_parser("compare")
+    c.add_argument("--lang", required=True)
+    c.add_argument("--set", action="append", nargs=4, required=True, metavar=("NAME", "MANIFEST", "PARAKEET", "CANDIDATE"))
+    c.add_argument("--json-out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "compare":
+        res = _public(compare(a.lang, [(n, Path(m), Path(p), Path(q)) for n, m, p, q in a.set]))
+        a.json_out.write_text(json.dumps(res, indent=1) + "\n")
+        print(json.dumps(res))
+        return 0
     if a.cmd == "build":
         for r in build(a.corpus, a.out, a.max_clips):
             print(json.dumps(r))
         return 0
-    res = score_all(a.fleurs_shards, a.fleurs_results, a.shards, a.results)
+    res = _public(score_all(a.fleurs_shards, a.fleurs_results, a.shards, a.results))
     a.json_out.write_text(json.dumps(res, indent=1) + "\n")
     for lang, sets in res.items():
         for name, r in sets.items():
