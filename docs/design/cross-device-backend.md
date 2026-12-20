@@ -46,7 +46,7 @@ builds on a phone would roughly double each pack for no benefit to that phone.
 | Captions, Hebrew | iPhone, iPad | ivrit.ai streaming zipformer 4-bit Core ML, **our own** Core ML host | `ZipformerBackend.swift`, `ZipformerDecoder.swift` |
 | Captions, every other language; fallback | iPhone, iPad, Mac | Apple `SpeechAnalyzer` / `DictationTranscriber` | `SpeechRecognizerBackend.swift` (`AppleSpeechBackend`) |
 | Engine choice | | `SealModel.forLanguage` + `CaptionEngineRouting.parakeetLanguages` + `EngineFallbackPolicy` | `EngineFallbackPolicy.swift`, `Apps/Spike/Sources/CaptionEngineFactory.swift` |
-| Speaker labels | iPhone, iPad, Mac | Sortformer v2.1 fp16 Core ML through **FluidAudio** `SortformerDiarizer` | `LiveDiarizer.swift` |
+| Speaker labels | iPhone, iPad, Mac | Sortformer v2.1 Core ML through **our own** host (#340 step 1; was FluidAudio `SortformerDiarizer`) | `LiveDiarizer.swift`, `SortformerHost.swift`, `SortformerCoreMLStep.swift` |
 | Translation | Apple only | Apple `Translation` framework | `TranslationCenter.swift` and others (`import Translation`) |
 | Spoken voice (ear translation) | Apple only | `AVSpeechSynthesizer` | `EarCenter.swift` |
 | Language ID (face to face, Mac router) | Apple only | `NLLanguageRecognizer` (text) | `FaceToFaceLanguages.swift`, `MacTranslationRouter.swift` |
@@ -231,7 +231,10 @@ FluidAudio runs Parakeet and Sortformer today, and it ships pieces Seal doesn't 
 found, NemoTextProcessing). We already have our own Core ML host for zipformers (`ZipformerDecoder.swift`), our own
 Sortformer Core ML builder (`scripts/engine-eval/sortformer_mil/`) and a Python Sortformer streaming host matched to
 the app (`speaker_onnx/`). Moving Parakeet and Sortformer to our own hosts behind ModelRunner removes FluidAudio,
-closes #32, and makes the Apple and Android paths the same code shape. **Not measured:** FluidAudio's share of the
+closes #32, and makes the Apple and Android paths the same code shape.
+**Step 1 done (#340):** speaker labels run on `SortformerHost.swift` (FluidAudio's streaming logic ported through the
+Python reference) behind a `SortformerStep` seam, and give FluidAudio's segments frame for frame on the speaker goldens
+(`fixtures/golden/`, both the fp16 and pal6 builds). **Not measured:** FluidAudio's share of the
 23.9 MB app binary (a linker map in a Release build would give it).
 
 ### 6.4 Licences
