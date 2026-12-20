@@ -1,14 +1,16 @@
 """Guard against low-rank binary factorization method markers in model code.
 
-ADR 0032: No low-rank binary quantization without freedom-to-operate review.
-Samsung patent filings (WO2026230914A1, KR20260160163A) claim low-rank binary
-factorization for model compression. This test scans for markers of the method
+ADR 0035: No low-rank binary quantization without freedom-to-operate review.
+Samsung has pending patent applications (WO2026230914A1, KR20260160163A) describing low-rank
+binary factorization for model compression. This test scans for markers of the method
 in scripts/engine-eval/ to prevent accidental shipping in Seal Speak.
 """
 
 import os
 import re
 from pathlib import Path
+
+import pytest
 
 
 def scan_for_littlebit_markers(root_dir, exclude_dirs=None):
@@ -31,17 +33,11 @@ def scan_for_littlebit_markers(root_dir, exclude_dirs=None):
         exclude_dirs = set()
 
     matches = []
-    # Word boundary: ^ \b $ or non-word-char. Excludes _ and CamelCase continuations.
-    # Use negative lookahead to allow _ and alphanumeric after the name.
-    method_names = re.compile(
-        r'\b(littlebit|dbf|low_rank_binary|binary_svid|dual_svid)(?![a-zA-Z0-9_])',
-        re.IGNORECASE
-    )
-    # For binarized low-rank variants: space-separated, hyphen-separated, or underscore-separated
-    binarized_low_rank = re.compile(
-        r'binarized[\s_-]+low[\s_-]rank',
-        re.IGNORECASE
-    )
+    # Names match anywhere in an identifier (apply_littlebit, LittleBitLinear, BinarizedLowRankFactorization).
+    # DBF is short, so it needs its own word: DBFLayer and dbf_factorize match, the loudness unit dBFS doesn't.
+    method_names = re.compile(r'(?i:little[\s_-]?bit)(?![a-z])|(?i:low[\s_-]?rank[\s_-]?binary|(?:binary|dual)[\s_-]?svid)'
+                              r'|(?<![A-Za-z])(?:DBF|dbf)(?![a-zS])')
+    binarized_low_rank = re.compile(r'binarized[\s_-]*low[\s_-]*rank', re.IGNORECASE)
     binarization_token = re.compile(r'sign_binar', re.IGNORECASE)
     row_scale_token = re.compile(r'row_scale', re.IGNORECASE)
     column_scale_token = re.compile(r'column_scale', re.IGNORECASE)
@@ -52,10 +48,10 @@ def scan_for_littlebit_markers(root_dir, exclude_dirs=None):
         if filepath.is_dir():
             continue
 
-        # Skip excluded directories: check relative path, not absolute
+        # Skip excluded and hidden folders (pytest's own cache quotes this file): check relative path, not absolute
         try:
             rel_path = filepath.relative_to(root)
-            if any(exc_dir in rel_path.parts for exc_dir in exclude_dirs):
+            if any(part in exclude_dirs or part.startswith('.') for part in rel_path.parts):
                 continue
         except ValueError:
             # filepath is not relative to root (shouldn't happen with rglob, but be safe)
@@ -125,67 +121,30 @@ def test_detector_ignores_unrelated_scale_usage(tmp_path):
     test_file.write_text(
         "# Plain quantization with palettization\n"
         "weights = apply_row_scale(weights)\n"
-        "# Not low-rank binary factorization\n"
+        "# Palettes only\n"
     )
     matches = scan_for_littlebit_markers(tmp_path)
     assert len(matches) == 0, "Should not flag partial patterns (single scale token without binarization+others)"
 
 
-def test_detector_is_case_insensitive(tmp_path):
-    """Detector must catch case variants of method names and tokens."""
-    test_file = tmp_path / "test_model.py"
-    test_file.write_text(
-        "# This uses LITTLEBIT\n"
-        "# Or maybe DBF\n"
-        "# Or BINARIZED LOW-RANK compression\n"
-    )
-    matches = scan_for_littlebit_markers(tmp_path)
-    assert len(matches) > 0, "Detector should be case-insensitive"
+@pytest.mark.parametrize("line", [
+    "# This uses LITTLEBIT", "# Or maybe DBF", "# BINARIZED LOW-RANK compression", "little_bit = True",
+    "def littlebit_quant(weights):", "weights = apply_littlebit(w)", "def dbf_factorize(w):",
+    "def binary_svid_init(shape):", "x = DualSVID(w)", "class LittleBitLinear(Layer):", "class DBFLayer(Module):",
+    "class BinarizedLowRankFactorization:", "w = apply_binarized_low_rank(w)", "binarized lowrank factors",
+    "class LowRankBinaryLinear:",
+])
+def test_detector_flags_each_name_on_its_own(tmp_path, line):
+    (tmp_path / "model.py").write_text(line + "\n")
+    assert [m[2] for m in scan_for_littlebit_markers(tmp_path)] == ["method_name"]
 
 
-def test_detector_catches_method_names_with_underscore_continuation(tmp_path):
-    """Detector must flag method names followed by _ (littlebit_quant, dbf_factorize, etc.)."""
-    test_file = tmp_path / "test_quant.py"
-    test_file.write_text(
-        "def littlebit_quant(weights):\n"
-        "    return compress(weights)\n"
-        "def dbf_factorize(w):\n"
-        "    return decompose(w)\n"
-        "def binary_svid_init(shape):\n"
-        "    return zeros(shape)\n"
-    )
-    matches = scan_for_littlebit_markers(tmp_path)
-    assert len(matches) > 0, "Detector must flag littlebit_quant, dbf_factorize, binary_svid_init"
-    # Should find at least the method definitions
-    assert any(m[2] == 'method_name' for m in matches), "Should flag underscore continuations as method_name"
-
-
-def test_detector_catches_method_names_with_camelcase_continuation(tmp_path):
-    """Detector must flag method names followed by CamelCase (LittleBitLinear, DBFLayer, etc.)."""
-    test_file = tmp_path / "test_layer.py"
-    test_file.write_text(
-        "class LittleBitLinear(Layer):\n"
-        "    pass\n"
-        "class DBFLayer(Module):\n"
-        "    pass\n"
-        "class BinarizedLowRankFactorization:\n"
-        "    pass\n"
-    )
-    matches = scan_for_littlebit_markers(tmp_path)
-    assert len(matches) > 0, "Detector must flag LittleBitLinear, DBFLayer, BinarizedLowRankFactorization"
-    assert any(m[2] == 'method_name' for m in matches), "Should flag CamelCase continuations as method_name"
-
-
-def test_detector_catches_binarized_low_rank_with_underscores(tmp_path):
-    """Detector must flag 'binarized_low_rank' variants with underscores."""
-    test_file = tmp_path / "test_quant.py"
-    test_file.write_text(
-        "# Using binarized_low_rank compression\n"
-        "weights = apply_binarized_low_rank(w)\n"
-    )
-    matches = scan_for_littlebit_markers(tmp_path)
-    assert len(matches) > 0, "Detector must flag binarized_low_rank with underscores"
-    assert any(m[2] == 'method_name' for m in matches)
+@pytest.mark.parametrize("line", [
+    "peak = -50  # dBFS", "FLOOR_DBFS = -50", "dbfs = 20 * log10(x)", "a little bitrate", "rank = low", "binary = True",
+])
+def test_detector_leaves_ordinary_code_alone(tmp_path, line):
+    (tmp_path / "audio.py").write_text(line + "\n")
+    assert scan_for_littlebit_markers(tmp_path) == []
 
 
 def test_detector_skips_unreadable_or_binary_files_without_crashing(tmp_path):
@@ -202,6 +161,12 @@ def test_detector_skips_unreadable_or_binary_files_without_crashing(tmp_path):
     # Should not crash and should skip the unreadable file
     matches = scan_for_littlebit_markers(tmp_path)
     assert len(matches) == 0, "Should skip unreadable files and find no markers in valid text"
+
+
+def test_detector_skips_hidden_tool_caches(tmp_path):
+    (tmp_path / ".pytest_cache").mkdir()
+    (tmp_path / ".pytest_cache" / "nodeids").write_text("test_littlebit")
+    assert scan_for_littlebit_markers(tmp_path) == []
 
 
 def test_detector_handles_an_empty_directory(tmp_path):
@@ -246,7 +211,7 @@ def test_scripts_engine_eval_has_no_littlebit_markers():
         message = "Found LittleBit/DBF markers in scripts/engine-eval/ (excluding tests/):\n"
         for filepath, line_num, marker_type in matches:
             message += f"  {filepath}:{line_num} ({marker_type})\n"
-        message += "\nADR 0032: No low-rank binary factorization without freedom-to-operate review."
+        message += "\nADR 0035: No low-rank binary factorization without freedom-to-operate review."
         assert False, message
 
     # Passes if no matches found
