@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import CaptionCore
 
@@ -162,6 +163,96 @@ final class ParakeetIntegrationTests: XCTestCase {
         // Apple's engine was made in Spanish, not English: Spanish words come out, not an English guess at them.
         XCTAssertTrue(after.contains("limón") || after.contains("garganta") || after.contains("abuelos"),
                       "Apple captioned the rest in Spanish: \(after)")
+    }
+
+    // MARK: #332: languages Apple's live engine doesn't have
+
+    private static let russian = "Поезд отправляется со станции в восемь часов утра. Моя сестра живёт в маленьком доме у реки. "
+        + "Дети играют в парке, когда стоит хорошая погода."
+    private static let ukrainian = "Потяг відправляється зі станції о восьмій годині ранку. Моя сестра живе в маленькому будинку біля річки. "
+        + "Діти граються в парку, коли гарна погода."
+    private static let polish = "Pociąg odjeżdża ze stacji o ósmej rano. Moja siostra mieszka w małym domu nad rzeką. "
+        + "Dzieci bawią się w parku, kiedy jest ładna pogoda."
+
+    /// The same file `db` decibels quieter.
+    private func quieter(_ url: URL, by db: Double) throws -> URL {
+        let file = try AVAudioFile(forReading: url)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)))
+        try file.read(into: buffer)
+        let gain = Float(pow(10, -db / 20)), ch = try XCTUnwrap(buffer.floatChannelData)
+        for i in 0..<Int(buffer.frameLength) { ch[0][i] *= gain }
+        let out = url.deletingLastPathComponent().appendingPathComponent("quiet.wav")
+        try AVAudioFile(forWriting: out, settings: file.fileFormat.settings).write(from: buffer)
+        return out
+    }
+
+    private func errorRate(_ id: String, _ audio: URL, _ said: String, memoryWarningAt: Double? = nil) async throws -> Double {
+        let engine = engine(for: id)
+        var finals: [String] = []
+        let started = Date()
+        var fired = false
+        for try await u in try await engine.startReplaying(fileURL: audio) {
+            if u.isFinal { finals.append(u.text) }
+            if let at = memoryWarningAt, !fired, Date().timeIntervalSince(started) > at { fired = true; engine.handle(.memoryWarning) }
+        }
+        XCTAssertEqual(engine.engineName, "parakeet-ultra-pal6", id)
+        XCTAssertNil(engine.fallbackReason, id)
+        let want = Self.words(said), errors = editDistance(Self.words(finals.joined(separator: " ")), want)
+        print("PARAKEET-IT \(id) word errors \(errors) of \(want.count): \(finals.joined(separator: " | "))")
+        return Double(errors) / Double(want.count)
+    }
+
+    func testRussianUkrainianAndPolishCaptionOnTheShippedPath() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        for (id, voice, said) in [("ru-RU", "Milena (Russian (Russia))", Self.russian), ("uk-UA", "Lesya", Self.ukrainian),
+                                  ("pl-PL", "Zosia", Self.polish)] {
+            let rate = try await errorRate(id, try speech(said, name: id, voice: voice), said)
+            XCTAssertLessThanOrEqual(rate, 0.15, id)
+        }
+    }
+
+    func testAMemoryWarningInRussianKeepsCaptioning() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        let audio = try speech(Self.russian, name: "ru-memory", voice: "Milena (Russian (Russia))")
+        let rate = try await errorRate("ru-RU", audio, Self.russian, memoryWarningAt: 4)
+        XCTAssertLessThanOrEqual(rate, 0.15)
+    }
+
+    func testAVerySoftVoiceIsCaptioned() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        // Peaks near -55 dBFS: under the fixed line that used to drop every word (18 of 60 real Ukrainian recordings).
+        let en = "My sister lives in a small house near the river. The children play in the park when the weather is nice."
+        for (id, voice, said) in [("uk-UA", "Lesya", Self.ukrainian), ("en-US", "Samantha", en)] {
+            let audio = try quieter(try speech(said, name: id, voice: voice), by: 42)
+            let rate = try await errorRate(id, audio, said)
+            XCTAssertLessThanOrEqual(rate, 0.15, id)
+        }
+    }
+
+    func testAnEmptyNoisyRoomSaysNothing() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        // 30 s of room noise that swells by 15 dB, so the gate lets the model hear it: it must not make up words.
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+        let n = 30 * 16_000
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(n)))
+        buffer.frameLength = AVAudioFrameCount(n)
+        var low: Float = 0, seed: UInt64 = 332
+        for i in 0..<n {
+            seed = seed &* 6364136223846793005 &+ 1442695040888963407
+            low += 0.05 * (Float(Int32(truncatingIfNeeded: seed >> 32)) / Float(Int32.max) - low)
+            let swell = pow(10, Float(-62 + 15 * max(0, sin(Double(i) / 16_000))) / 20)
+            buffer.floatChannelData![0][i] = low * swell * 9
+        }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("parakeet-it-\(UUID())")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("room.wav")
+        try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer)
+        for id in ["en-US", "ru-RU"] {
+            var said: [String] = []
+            for try await u in try await engine(for: id).startReplaying(fileURL: url) where !u.text.isEmpty { said.append(u.text) }
+            XCTAssertEqual(said, [], id)
+        }
     }
 
     private final class Counter: @unchecked Sendable {
