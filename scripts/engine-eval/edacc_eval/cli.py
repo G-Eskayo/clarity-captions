@@ -94,6 +94,17 @@ def main(argv: list[str] | None = None) -> int:
     gr.add_argument("--out", type=Path, required=True)
     gr.add_argument("--json-out", type=Path)
 
+    w4 = sub.add_parser("wave4-run", help="#323: one open ONNX model (sherpa-onnx / onnx-asr) over one shard")
+    w4.add_argument("--shard-dir", type=Path, required=True)
+    w4.add_argument("--results", type=Path, required=True)
+    w4.add_argument("--model-dir", type=Path, required=True)
+    w4.add_argument("--kind", required=True, choices=["omnilingual", "dolphin", "onnx-asr", "nemotron"])
+    w4.add_argument("--threads", type=int, default=4)
+    w4r = sub.add_parser("report-wave4", help="#323: score the wave 4 screen and write the report")
+    w4r.add_argument("--shards", type=Path, required=True)
+    w4r.add_argument("--results", type=Path, required=True)
+    w4r.add_argument("--out", type=Path, required=True)
+    w4r.add_argument("--json-out", type=Path)
     hr = sub.add_parser("hebrew-run", help="one open Hebrew engine over one shard (#201)")
     hr.add_argument("--engine", required=True, help="zipformer, nemotron, parakeet-he or whisper-ivrit")
     hr.add_argument("--shard-dir", type=Path, required=True)
@@ -188,6 +199,14 @@ def main(argv: list[str] | None = None) -> int:
         from .report import write_language_report
         for lang, res in write_language_report(a.shards, a.results, a.out, a.json_out).items():
             print(f"{lang}: {res.verdict.verdict} ({res.score.clips_compared} clips compared)")
+    elif a.cmd == "wave4-run":
+        from .wave4 import run_shard as run_w4
+        print(run_w4(a.shard_dir, a.results, a.model_dir, a.kind, a.threads))
+    elif a.cmd == "report-wave4":
+        from .wave4 import write_report as write_w4
+        for lang, r in write_w4(a.shards, a.results, a.out, a.json_out).items():
+            print(lang, {m: round(s[r["headline"]], 4) for m, s in r["models"].items()},
+                  "apple", None if not r["apple"] else round(r["apple"][r["headline"]], 4))
     elif a.cmd == "report-europe":
         from .europe import write_report as write_europe
         for lang, res in write_europe(a.shards, a.results, a.out, a.json_out).items():

@@ -33,12 +33,18 @@ targets:
       # #209: Settings' caption language and translation rows (#171), and the language list's download line.
       - path: ../Spike/Sources/LanguageSettings.swift
       - path: ../Spike/Sources/CaptionLanguagePage.swift
+      # #378: the caption language itself: what's chosen, saved, downloading, and what the engine is made with.
+      - path: ../Spike/Sources/CaptionLanguageCenter.swift
+      # #380: which engine captions a language, the same rules as the iPhone's.
+      - path: ../Spike/Sources/CaptionEngineFactory.swift
       # #178: Stop becomes the iPhone's small X with the iPhone's shrink animation, the same control.
       - path: ../Spike/Sources/MorphingControl.swift
       # #238 put "Speak it in my ear" in the shared Settings page; its rows live here (the Mac build broke without it).
       - path: ../Spike/Sources/EarViews.swift
       # #246: the folded translated caption, the same view as the iPhone's.
       - path: ../Spike/Sources/TranslatedCaptionView.swift
+      # #346: the one translation flag, shared with the iPhone app.
+      - path: ../Spike/Sources/SealFeatures+Build.swift
       - path: ../Spike/Resources/Fonts
         type: folder
         buildPhase: resources
@@ -49,6 +55,11 @@ targets:
         type: folder
         buildPhase: resources
       - path: Resources/Models/Sortformer_v2.1.mlmodelc
+        type: folder
+        buildPhase: resources
+      # Parakeet Ultra 6-bit (#380, owner 2026-12-21), the iPhone's copy:
+      # SEAL_MODEL_DEST=Apps/Mac/Resources/Models/ParakeetUltra scripts/fetch-asr-models.sh. Generation fails without it.
+      - path: Resources/Models/ParakeetUltra
         type: folder
         buildPhase: resources
     # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST=Apps/Mac/Resources/Models/HebrewZipformer scripts/fetch-asr-models.sh. Copied in when it has been fetched, not a required
@@ -67,6 +78,10 @@ targets:
       # #180 / #181: the red Listening light and the press feedback, shared with the iPhone.
       - package: CaptionCore
         product: CaptionUI
+    # #346: translation hidden in 1.1 by one flag, shared with the iPhone app.
+    configFiles:
+      Debug: ../Features.xcconfig
+      Release: ../Features.xcconfig
     info:
       path: Resources/Info.plist
       properties:

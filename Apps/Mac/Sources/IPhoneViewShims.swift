@@ -35,14 +35,6 @@ struct UINotificationFeedbackGenerator {
     func notificationOccurred(_ type: FeedbackType) {}
 }
 
-/// The shared caption-language list (CaptionLanguagePage.swift) lists the languages Seal brings its own engine for
-/// (#220). The Mac has no CaptionEngineFactory, so this is the same rule: Hebrew when its zipformer is in the bundle.
-enum CaptionEngineFactory {
-    static var bundledLanguages: [Locale] {
-        Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) != nil ? [Locale(identifier: "he-IL")] : []
-    }
-}
-
 /// The iPhone's debug demo flags (screenshots of set-up screens). None of them apply on the Mac.
 enum DemoMode {
     static let isOn = false
@@ -54,6 +46,9 @@ enum DemoMode {
     static var settingsSection: String? { UserDefaults.standard.string(forKey: "MarvinSettingsSection") }
     static let opensSettings = false
     static let asksLanguage = false
+    static let language: String? = nil
+    /// Debug builds: `-MarvinAudioFile <path>` captions a recording through the real engine, no microphone (#380).
+    static var audioFile: URL? { UserDefaults.standard.string(forKey: "MarvinAudioFile").map { URL(fileURLWithPath: $0) } }
     static let translate: String? = nil
     static let fakeStore = false
     /// The Mac's Live Translation price in the screenshot mock-ups (`-SealTranslateMockup`), until the Mac's own StoreKit

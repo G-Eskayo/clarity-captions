@@ -254,13 +254,31 @@ public enum TranslationTargetList {
     }
 }
 
-/// The Mac's caption language (#220). The Mac has no caption-language setting yet and has always captioned in US
-/// English; Hebrew, on Seal's own bundled engine, is used when the Mac's first language is Hebrew. Pure.
+/// The Mac's caption language when none is chosen (#378). It follows the Mac's own languages by the iPhone's rule
+/// (`CaptionLanguage.defaultChoice`), but the Mac has no first run to ask in, so what the iPhone would ask is settled here.
+/// Pure.
 public enum MacCaptionLanguage {
-    public static func locale(preferred: [String], hebrewBundled: Bool) -> Locale {
-        if hebrewBundled, let first = preferred.first, Locale(identifier: first).language.languageCode == .hebrew {
-            return Locale(identifier: "he-IL")
+    static let fallback = Locale(identifier: "en-US")
+
+    /// A choice the device's languages settled is kept. Several regions and no exact match: the language's main region
+    /// (English in Germany → US English), else the first there is. Nothing in common with the engine: US English.
+    public static func settle(_ choice: CaptionLanguage.Choice) -> Locale {
+        switch choice {
+        case .use(let locale): return locale
+        case .ask(let suggested):
+            return suggested.first { locale in
+                guard let code = locale.language.languageCode else { return false }
+                let main = Locale.Language(identifier: Locale.Language(languageCode: code, script: locale.language.script).maximalIdentifier)
+                return locale.region == main.region
+            } ?? suggested.first ?? fallback
         }
-        return Locale(identifier: "en-US")
+    }
+
+    /// What to caption in before the engine's list has been read, so a quick Start always has a language it can do:
+    /// the Mac's first language if only Seal has an engine for it and that engine is in the app (`bundled`: Hebrew #220,
+    /// Parakeet's extra languages #380), else US English.
+    public static func beforeListed(preferred: [String], bundled: [Locale]) -> Locale {
+        guard let first = preferred.first.map(Locale.init(identifier:))?.language.languageCode else { return fallback }
+        return bundled.first { $0.language.languageCode == first } ?? fallback
     }
 }

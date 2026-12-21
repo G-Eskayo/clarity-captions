@@ -15,7 +15,8 @@ meant for anyone with needs like the primary user's, and people with hearing los
 one device.
 
 Constraints that did not change: the 2026-10-25 date is for **iPhone only**. On-device-only,
-no per-user training ([[0008]]), and free forever ([[0007]]) apply to every platform.
+no per-user training ([[0008]]), and free forever ([[0007]]) apply to every platform. (Free forever ended on 2026-10-10:
+the app is a one-time $4.99, see [[0007]].)
 
 ## Decision
 

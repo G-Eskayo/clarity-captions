@@ -157,7 +157,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
         guard let manager = lock.withLock({ self.manager }) else { throw ASRError.notInitialized }
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: RecognizedPiece.self)
-        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .global(qos: .utility))
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: EngineFallbackPolicy.memoryPressureEvents, queue: .global(qos: .utility))
         source.setEventHandler { [weak self] in self?.onTrigger?(.memoryWarning) }
         source.resume()
         lock.withLock {

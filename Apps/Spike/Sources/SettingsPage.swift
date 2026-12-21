@@ -49,8 +49,8 @@ struct SettingsPage: View {
                         // Translation is a one-time purchase (owner, #171): bought or not, it keeps this one place at the
                         // top, with the same shape, so buying it changes what's in the space, never the layout. It sits
                         // above the sample so the sample and the buttons that change it stay together (owner, #171).
-                        // The Mac hides Translate captions and Caption language until #213 wires them there (owner, #230):
-                        // until then their rows would show but do nothing when clicked. On the Mac it shows only once
+                        // The Mac hides Translate captions until #213 wires it there (owner, #230): until then its rows
+                        // would show but do nothing when clicked. On the Mac it shows only once
                         // there's a Calls language (#213's Room / Calls rows): today only the screenshot mock-up sets one.
                         if showsTranslation {
                             section("Translate captions", first: true, note: language.translationOwned ? translationNote : translationOfferNote) { translationRows }
@@ -65,13 +65,11 @@ struct SettingsPage: View {
                         section("Stop when it's quiet") { idleStopRow }.id("idleStop")
                         if beta.isOn { testVersionSection.id("betaFeedback") }
                         if showsTourReplay { section("How to use Seal") { tourRow }.id("tour") }
-                        #if !os(macOS)
                         section("Caption language", note: String(localized: "Seal captions the language people are speaking. Change it when you're somewhere they speak another language.")) {
                             captionLanguageRow
                             CaptionLanguageDownloadLine(style: style, phase: language.captionDownload)
                         }
                         .id("language")
-                        #endif
                         section("About") { aboutRows }.id("about")
                     }
                     .padding(.horizontal, 20)
@@ -317,11 +315,12 @@ struct SettingsPage: View {
 
     /// Translate captions: always on the iPhone and iPad; on the Mac only with #213's Calls language set (owner, #230:
     /// hidden there until it's wired, so its rows never show doing nothing).
+    /// #346: neither shows in a 1.1 build (ADR 0034); the flag brings both back for 1.2.
     private var showsTranslation: Bool {
         #if os(macOS)
-        language.callCaptions != nil
+        SealFeatures.build.offers(.macCallTranslation) && language.callCaptions != nil
         #else
-        true
+        SealFeatures.build.offers(.translateCaptionsSettings)
         #endif
     }
 
