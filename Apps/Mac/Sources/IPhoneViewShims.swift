@@ -1,4 +1,5 @@
 import AppKit
+import CaptionCore
 import SwiftUI
 
 // The Mac shares the iPhone app's Settings, Saved and credits views instead of redrawing them (#172, owner ~10:10).
@@ -50,6 +51,8 @@ enum DemoMode {
     static let opensSettings = false
     static let asksLanguage = false
     static let language: String? = nil
+    /// Screenshots only (#204): `-MarvinSerbianScript latin`.
+    static var serbianScript: SerbianScript? { UserDefaults.standard.string(forKey: "MarvinSerbianScript").flatMap(SerbianScript.init(rawValue:)) }
     /// Debug builds: `-MarvinAudioFile <path>` captions a recording through the real engine, no microphone (#380).
     static var audioFile: URL? { UserDefaults.standard.string(forKey: "MarvinAudioFile").map { URL(fileURLWithPath: $0) } }
     static let translate: String? = nil
