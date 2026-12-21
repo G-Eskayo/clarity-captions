@@ -30,7 +30,7 @@ for m in $MODELS; do
   mkdir -p "$ALT/builds" "$ALT/results" "$ALT/latency"
   if wanted sherpa; then
     for prec in fp32 int8; do
-      [ $prec = int8 ] && [ ! -e "$MODEL/encoder.int8.onnx" ] && continue  # fine-tunes publish fp32 only
+      [ $prec = int8 ] && [ ! -e "$MODEL/encoder.int8.onnx" ] && continue  # a fine-tune's come from zipformer_coreml.int8
       for s in $(shards); do
         echo "$(date '+%F %T') $m sherpa-onnx $prec $s"
         "$PY" -m edacc_eval.cli sherpa --shard-dir "$WORK/shards/vi/$s" --results "$ALT/results/vi-$s-sherpa.jsonl" \

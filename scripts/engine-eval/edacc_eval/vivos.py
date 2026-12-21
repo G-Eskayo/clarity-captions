@@ -2,7 +2,7 @@
 
     python -m edacc_eval.vivos --corpus <vivos dir> --out <shards>/vivos
 
-The fine-tune trained on FLEURS train and dev, so FLEURS test alone can't show that it generalises. VIVOS test is 760
+The fine-tune trained on FLEURS train (dev chose the epoch), so FLEURS test alone can't show that it generalises. VIVOS test is 760
 clips read by 19 speakers. The bootstrap group is the speaker, so a confidence interval covers new voices, not new
 sentences from the same ones. Same shard format as fleurs.py.
 
