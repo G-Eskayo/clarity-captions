@@ -54,6 +54,10 @@ FLAGS=""
 if ! grep -q "protocol AudioSource" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/*.swift; then
     FLAGS="-Xswiftc -DCAPTIONCORE_1_0"
 fi
+# Before #394 a sound label went on screen at once.
+if ! grep -q "func hearSound" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/CaptionStream.swift; then
+    FLAGS="$FLAGS -Xswiftc -DSOUNDS_SHOWN_AT_ONCE"
+fi
 echo "at-build: $NAME = $want, FluidAudio ${PIN:-none}, flags '${FLAGS:-none}'" >&2
 # shellcheck disable=SC2086
 swift build -c release --package-path "$DEST/Packages/SystemReplay" $FLAGS >&2

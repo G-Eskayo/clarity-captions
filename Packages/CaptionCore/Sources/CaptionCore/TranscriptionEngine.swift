@@ -485,7 +485,7 @@ public final class TranscriptionEngine {
            let ch = dOut.floatChannelData {
             let samples = Array(UnsafeBufferPointer(start: ch[0], count: Int(dOut.frameLength)))
             diarizer?.feed(samples)
-            soundLabeler.feed(samples, atAudioTime: fed.seconds)
+            soundLabeler.feed(samples)
             let level = recordLoudness(samples: samples, atAudioTime: fed.seconds)
             if let faceToFace {
                 faceToFace.feed(samples, at: fed.seconds, level: level, segments: diarizer?.segments ?? [])

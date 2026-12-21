@@ -57,8 +57,19 @@ public struct CaptionStream: Sendable {
     public static let defaultPauseSeconds: Double = 1.2
 
     public let pauseSeconds: Double
+    /// How long nobody has said a word before a waiting sound shows. Longer than a pause: words reach the screen late.
+    static let soundQuietSeconds: Double = 2
+    /// A sound that has waited this long takes the end of a sentence; past the cap it shows wherever the talk is (#394).
+    static let soundSentenceSeconds: Double = 5
+    static let soundCapSeconds: Double = 10
+
     public private(set) var lines: [CaptionLine] = []
     private var nextID = 0
+    /// Sounds heard while somebody was talking, in the order heard, and since when the first has waited.
+    private var waiting: [SoundLabelKind] = []
+    private var waitingSince = Date.distantPast
+    /// When each lane's words last changed (one-way captions have the one lane, nil).
+    private var lastSpoke: [FaceToFaceHalf?: Date] = [:]
 
     public init(pauseSeconds: Double = CaptionStream.defaultPauseSeconds) {
         self.pauseSeconds = pauseSeconds
@@ -73,7 +84,7 @@ public struct CaptionStream: Sendable {
     }
 
     public mutating func apply(text: String, isFinal: Bool, speaker: Int? = nil, range: ClosedRange<Double>? = nil, wordEmphasis: [EmphasisLevel] = [],
-                               lane: FaceToFaceHalf? = nil) {
+                               lane: FaceToFaceHalf? = nil, at now: Date = Date()) {
         let piece = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !piece.isEmpty else {
             // Face to face (#60): an engine's revision that now has none of its own words takes back its open words.
@@ -83,6 +94,7 @@ public struct CaptionStream: Sendable {
             return
         }
 
+        lastSpoke[lane] = now
         let words = Self.captionWords(from: piece, emphasis: wordEmphasis)
         // Face to face (#60): each engine continues its own lines; another engine's line in between is skipped, and a
         // sound label still breaks the line. One-way captions (no lane) only ever continue the last line.
@@ -97,11 +109,11 @@ public struct CaptionStream: Sendable {
                     last.committed = Self.joinWords(last.committed, stale); last.tail = nil; last.tailRange = nil
                     lines[index] = last
                 }
+                makeRoomForALine(in: lane, at: now)
                 lines.append(CaptionLine(
-                    id: nextID, speaker: speaker, lane: lane,
+                    id: newID(), speaker: speaker, lane: lane,
                     committed: isFinal ? words : [], tail: isFinal ? nil : piece,
                     tailRange: isFinal ? nil : range, startTime: range?.lowerBound, endTime: range?.upperBound))
-                nextID += 1
                 return
             }
 
@@ -117,11 +129,11 @@ public struct CaptionStream: Sendable {
                         let tailStart = last.tailRange?.lowerBound ?? range?.lowerBound
                         last.tail = nil; last.tailRange = nil
                         lines[index] = last
+                        makeRoomForALine(in: lane, at: now)
                         lines.append(CaptionLine(
-                            id: nextID, speaker: speaker, lane: lane,
+                            id: newID(), speaker: speaker, lane: lane,
                             committed: isFinal ? words : [], tail: isFinal ? nil : piece,
                             tailRange: isFinal ? nil : range, startTime: tailStart, endTime: range?.upperBound))
-                        nextID += 1
                         return
                     }
                     if isFinal { last.committed = Self.joinWords(last.committed, piece); last.tail = nil; last.tailRange = nil }
@@ -153,11 +165,11 @@ public struct CaptionStream: Sendable {
             }
         }
 
+        makeRoomForALine(in: lane, at: now)
         lines.append(CaptionLine(
-            id: nextID, speaker: speaker, lane: lane,
+            id: newID(), speaker: speaker, lane: lane,
             committed: isFinal ? words : [], tail: isFinal ? nil : piece,
             tailRange: isFinal ? nil : range, startTime: range?.lowerBound, endTime: range?.upperBound))
-        nextID += 1
     }
 
     /// Leaving the face-to-face split (#60): drops the lines it didn't show. Ids are kept, and never reused.
@@ -179,24 +191,87 @@ public struct CaptionStream: Sendable {
             lines[i] = line
             if ended.count == 3 { break }
         }
+        releaseSounds()
     }
 
-    /// Closes any open volatile tail on the last line and appends a new, already-final sound label line.
-    public mutating func insertSoundLabel(_ label: SoundLabelKind) {
-        // Every open tail, not only the last line's: face to face has one per engine (#60).
-        for i in lines.indices.reversed() where lines[i].tail != nil {
-            var line = lines[i]
-            line.committed = Self.joinWords(line.committed, line.tail!); line.tail = nil; line.tailRange = nil
-            lines[i] = line
-        }
+    // MARK: Sounds (ADR 0016, #394)
 
-        let labelText = SoundLabelFormatter.caption(for: label)
-        let labelWords = Self.captionWords(from: labelText, emphasis: [])
-        lines.append(CaptionLine(
-            id: nextID, speaker: nil, soundLabel: label,
-            committed: labelWords,
-            tail: nil, tailRange: nil, startTime: nil, endTime: nil))
-        nextID += 1
+    /// A sound was heard. In a quiet moment it shows at once; while somebody is talking it waits for the next break
+    /// (`settleSounds`, or the next new line), so it never cuts a sentence. Captions of speech never wait for it.
+    public mutating func hearSound(_ label: SoundLabelKind, at now: Date = Date()) {
+        if waiting.isEmpty, !isTalking(at: now) { insertSoundLabel(label); return }
+        if waiting.isEmpty { waitingSince = now }
+        waiting.append(label)
+    }
+
+    /// True while a heard sound isn't on screen yet: call `settleSounds` until it is.
+    public var hasWaitingSounds: Bool { !waiting.isEmpty }
+
+    /// Shows waiting sounds if the talk has paused, or they have waited long enough. Call it a few times a second.
+    public mutating func settleSounds(at now: Date = Date()) {
+        guard !waiting.isEmpty else { return }
+        // A clock set back mustn't hold them.
+        waitingSince = min(waitingSince, now)
+        lastSpoke = lastSpoke.mapValues { min($0, now) }
+        let waited = now.timeIntervalSince(waitingSince)
+        if !isTalking(at: now) || waited >= Self.soundCapSeconds || (waited >= Self.soundSentenceSeconds && atSentenceEnd(at: now)) {
+            releaseSounds()
+        }
+    }
+
+    /// Shows waiting sounds now: captions stopped, or the conversation is about to be saved or left.
+    public mutating func releaseSounds() {
+        let labels = waiting
+        waiting = []
+        for label in labels { insertSoundLabel(label) }
+    }
+
+    /// Adds a finished sound line at the end. Words still being revised move below it, so their next revision finds
+    /// them: closing them here would show them twice.
+    public mutating func insertSoundLabel(_ label: SoundLabelKind) {
+        let open = lines.filter { $0.tail != nil }
+        if !open.isEmpty {
+            lines.removeAll { $0.tail != nil && $0.committed.isEmpty }
+            for i in lines.indices where lines[i].tail != nil {
+                lines[i].endTime = lines[i].tailRange?.lowerBound ?? lines[i].endTime
+                lines[i].tail = nil; lines[i].tailRange = nil
+            }
+        }
+        let words = Self.captionWords(from: SoundLabelFormatter.caption(for: label), emphasis: [])
+        lines.append(CaptionLine(id: newID(), soundLabel: label, committed: words))
+        for line in open {
+            // A line moved whole keeps its id, so it doesn't flicker; one split in two needs an id for the new part.
+            lines.append(line.committed.isEmpty ? line : CaptionLine(
+                id: newID(), speaker: line.speaker, lane: line.lane, committed: [], tail: line.tail, tailRange: line.tailRange,
+                startTime: line.tailRange?.lowerBound ?? line.startTime, endTime: line.endTime))
+        }
+    }
+
+    private mutating func newID() -> Int { defer { nextID += 1 }; return nextID }
+
+    /// A new line of speech is a break in the talk, so waiting sounds go above it, unless the other half of a
+    /// face-to-face is mid-sentence.
+    private mutating func makeRoomForALine(in lane: FaceToFaceHalf?, at now: Date) {
+        if !waiting.isEmpty, !lastSpoke.keys.contains(where: { $0 != lane && isTalking($0, at: now) }) { releaseSounds() }
+    }
+
+    private func isTalking(at now: Date) -> Bool { lastSpoke.keys.contains { isTalking($0, at: now) } }
+
+    private func isTalking(_ lane: FaceToFaceHalf?, at now: Date) -> Bool {
+        if let spoke = lastSpoke[lane], now.timeIntervalSince(spoke) < Self.soundQuietSeconds { return true }
+        return lastLine(of: lane)?.tail != nil
+    }
+
+    private func lastLine(of lane: FaceToFaceHalf?) -> CaptionLine? { lines.last { !$0.isSoundLabel && $0.lane == lane } }
+
+    /// Whether everyone talking has just finished a sentence, so a line can end there.
+    private func atSentenceEnd(at now: Date) -> Bool {
+        lastSpoke.keys.filter { isTalking($0, at: now) }.allSatisfy { lane in
+            guard let word = lastLine(of: lane)?.committed.last?.text, let first = word.first, let mark = word.last else { return false }
+            if "?!…。？！؟".contains(mark) { return true }
+            // "Dr.", "J.", "U.S.": a short capitalized word with a dot is more likely a title or initials.
+            return mark == "." && !(first.isUppercase && word.count <= 4)
+        }
     }
 
     private static func joinWords(_ a: [CaptionWord], _ b: String) -> [CaptionWord] {

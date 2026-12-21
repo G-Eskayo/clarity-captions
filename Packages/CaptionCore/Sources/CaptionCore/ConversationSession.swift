@@ -122,7 +122,7 @@ public struct CurrentConversationSnapshot: Codable, Equatable, Sendable {
     public let leftAt: Date
 
     public init(lines: [CaptionLine], names: SpeakerNames, session: ConversationSession, leftAt: Date) {
-        self.lines = lines.map { Line(speaker: $0.speaker, sound: $0.soundLabel.map(Self.soundName), text: $0.text) }
+        self.lines = lines.map { Line(speaker: $0.speaker, sound: $0.soundLabel?.rawValue, text: $0.text) }
         var byID: [Int: String] = [:]
         for speaker in Set(lines.compactMap(\.speaker)) { if let n = names.name(for: speaker) { byID[speaker] = n } }
         self.names = byID
@@ -136,33 +136,12 @@ public struct CurrentConversationSnapshot: Codable, Equatable, Sendable {
     public func restore() -> (stream: CaptionStream, names: SpeakerNames, session: ConversationSession) {
         var stream = CaptionStream()
         for line in lines {
-            if let sound = line.sound.flatMap(Self.sound(named:)) { stream.insertSoundLabel(sound) }
+            if let sound = line.sound.flatMap(SoundLabelKind.init(rawValue:)) { stream.insertSoundLabel(sound) }
             else { stream.apply(text: line.text, isFinal: true, speaker: line.speaker); stream.breakLine() }
         }
         var speakerNames = SpeakerNames()
         for (speaker, name) in names { speakerNames.apply(name, to: speaker) }
         return (stream, speakerNames, ConversationSession(id: sessionID, startedAt: startedAt, savedTranscript: savedTranscript))
-    }
-
-    private static func soundName(_ kind: SoundLabelKind) -> String {
-        switch kind {
-        case .laughter: "laughter"
-        case .applause: "applause"
-        case .doorbell: "doorbell"
-        case .phoneRinging: "phoneRinging"
-        case .knock: "knock"
-        }
-    }
-
-    private static func sound(named name: String) -> SoundLabelKind? {
-        switch name {
-        case "laughter": .laughter
-        case "applause": .applause
-        case "doorbell": .doorbell
-        case "phoneRinging": .phoneRinging
-        case "knock": .knock
-        default: nil
-        }
     }
 }
 
