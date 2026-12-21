@@ -40,8 +40,8 @@ fine-tuned from icefall's English streaming Zipformer on ivrit.ai Hebrew audio
 
 **Changes:** For Seal Speak, the ONNX export (revision `ee769a2`) was converted to Core ML, and the encoder's linear and
 1-D convolution weights were compressed to 4 bits (k-means palettization, per grouped channel, group 16); the input
-convolutions, decoder and joiner are 16-bit floats. Nothing else was changed. The model is bundled in the application,
-with a `NOTICE.txt` beside it.
+convolutions, decoder and joiner are 16-bit floats. Nothing else was changed. The model downloads from Apple (iPhone, iPad) or
+is bundled in the application (Mac), with a `NOTICE.txt` beside it.
 
 **Text of License:** as for Parakeet Ultra above (Creative Commons Attribution 4.0 International).
 
@@ -60,8 +60,8 @@ with a `NOTICE.txt` beside it.
 **Note:** Converted to Apple Core ML format by FluidInference
 ([diar-streaming-sortformer-coreml](https://huggingface.co/FluidInference/diar-streaming-sortformer-coreml)).
 Changed for Seal Speak: the main network's weights are compressed to 6 bits (k-means palettization, one table per
-weight tensor); the small front-end stage and everything else are as converted. Bundled with a `Sortformer/NOTICE.txt`
-beside it carrying the Notice above. The conversion's own page labels it CC BY 4.0; the license NVIDIA grants on the
+weight tensor); the small front-end stage and everything else are as converted. The app carries a
+`Sortformer/NOTICE.txt` carrying the Notice above. The conversion's own page labels it CC BY 4.0; the license NVIDIA grants on the
 model is the agreement below.
 
 **Text of License:** the agreement as published by NVIDIA (version of October 24, 2025, copied 2026-11-09 from the

@@ -1,8 +1,23 @@
-# Language packs from Apple's servers (#337, ADR 0029, ADR 0033 §4)
+# Seal's models from Apple's servers (#337, #387, ADR 0029, ADR 0033 §4)
 
-Seal's own caption models are not inside the App Store or TestFlight app. Each one is an **Apple-hosted Background
-Assets pack** that downloads only when someone needs it. Hebrew is the first; every later language follows these
-same steps.
+No model is inside the App Store or TestFlight app. Each one is an **Apple-hosted Background Assets pack** that downloads
+only when someone needs it. Every later language follows these same steps.
+
+| Pack | Who gets it | Download |
+|---|---|---|
+| `diarizer-sortformer-pal6-v1`: speaker labels | everyone, starting with the install (`prefetch`) | 94 MB |
+| `speech-parakeet-ultra-pal6-v1`: Parakeet | phones captioning in one of its 18 languages, English included (`onDemand`) | 493 MB |
+| `speech-he-zipformer-pal4-v1`: Hebrew | phones captioning in Hebrew (`onDemand`) | 37 MB |
+
+**Captions never wait on Parakeet or the speaker labels** (#387). Where Apple has an engine for the language (English,
+Spanish, French, German, Italian, Portuguese), it captions until Parakeet is here and checked, and the next Start uses
+Parakeet. Until the speaker labels are here, captions show none. The 12 languages Apple can't caption, and Hebrew, wait
+for their pack, as before. `PackKeeper` does the background part: it looks at launch, on coming back to the front, and when the
+caption language or the network changes.
+
+**Mobile data** (owner, #200): a pack over 50 MB waits for Wi-Fi, says its size, and offers [ Use mobile data ]. The
+exception is the speaker labels' first download, which iOS runs by itself as part of the install, under the phone's own
+App Store setting. Build 11 has to show how that behaves.
 
 ## What's in a pack
 
@@ -14,7 +29,7 @@ speech-he-zipformer-pal4-v1/
   Encoder.mlmodelc/ ...     the model's files, exactly those in scripts/models/he-zipformer-pal4.sha256
 ```
 
-- **Download policy: on demand.** The app asks for Hebrew when it is chosen as the caption language (in Settings or the
+- **Hebrew.** The app asks for it when it is chosen as the caption language (in Settings or the
   language list), or at first run when the phone's language is Hebrew. Until it is here, captions stay in the language
   they were in, on the engine that language uses.
 - **Checked before use.** The app hashes every file against `pack.json` once per pack version (a fingerprint of
@@ -27,8 +42,10 @@ speech-he-zipformer-pal4-v1/
 ## Building a pack
 
 ```sh
-SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh      # the model, checked against its sha256 list
-scripts/package-asset-packs.sh                         # build/asset-packs/speech-he-zipformer-pal4-v1.aar
+scripts/fetch-diarizer-models.sh                       # each model, checked against its sha256 list
+scripts/fetch-asr-models.sh
+SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh
+scripts/package-asset-packs.sh                         # build/asset-packs/<id>.aar, one per pack
 ```
 
 `pack.json` is generated from the sha256 list (`scripts/models/pack_json.py`), and a CaptionCore test checks the two
@@ -56,7 +73,7 @@ cross-device-backend §3.4 and §4). Play packs update only with an app update.
    `group.com.gileskayo.captions` and the new extension's ID `com.gileskayo.captions.packs`. Or add them by hand.
    Both the app and the extension need the App Group.
 2. **App Store Connect → Seal Speak → Asset Packs (TestFlight tab):** upload
-   `build/asset-packs/speech-he-zipformer-pal4-v1.aar`. Use Transporter (drag the file in, then Deliver) or
+   all three `.aar` files in `build/asset-packs/`. **Without them the app has no Parakeet and no speaker labels.** Use Transporter (drag the file in, then Deliver) or
    `xcrun altool --upload-asset-pack build/asset-packs/speech-he-zipformer-pal4-v1.aar --apple-id <app's Apple ID> -u <login>`.
    Wait for the "Ready for Internal Testing" email.
 3. **Archive and upload the build** as usual (docs/beta/testflight.md). Internal testers get the newest processed
@@ -65,4 +82,6 @@ cross-device-backend §3.4 and §4). Play packs update only with an app update.
    Hebrew. Switch to English, then check that Settings → General → iPhone Storage → Seal Speak got about 39 MB smaller.
    Turn on airplane mode, choose Hebrew again (it says it needs the internet), turn it off, choose Hebrew, then turn
    airplane mode back on and caption.
+   Then the same phone in English: Settings shows the download, captions work meanwhile, and a Start after it finishes
+   shows speaker labels. Check the first Start after Parakeet arrives isn't slow.
 5. **Release:** submit the pack version for App Review together with app version 1.1 (or on its own later).

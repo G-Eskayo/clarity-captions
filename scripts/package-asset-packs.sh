@@ -1,6 +1,6 @@
 #!/bin/sh
 # Packs Seal's models as Apple-hosted Background Assets packs (#337, ADR 0029, ADR 0033 §4) for upload to App Store
-# Connect. Hebrew is the first; each later language is one more line in PACKS below plus its pack.json.
+# Connect. Each later language is one more line in PACKS below plus its pack.json.
 #
 #   scripts/package-asset-packs.sh                 # every pack, into build/asset-packs/<id>.aar
 #   scripts/package-asset-packs.sh speech-he-zipformer-pal4-v1
@@ -13,7 +13,8 @@
 # uses it. The model comes from the folder fetch-asr-models.sh fills (checked against the same sha256 list), so the
 # GitHub Release stays a build source and backup only: no user ever downloads from it.
 #
-# Download policy: onDemand (the app asks when Hebrew is chosen). Platforms: iOS (iPhone and iPad). The Mac app ships
+# Download policy: a caption engine is onDemand (the app asks when its language is chosen). The speaker labels are
+# prefetch, on install and update: everyone gets them (owner, #200 `speaker-pack`). Platforms: iOS (iPhone and iPad). The Mac app ships
 # outside the App Store (scripts/release-mac.sh), where Apple hosting isn't available, so it keeps the model inside.
 # Uploading is the owner's step (App Store Connect, Transporter or `xcrun altool --upload-asset-pack`): see
 # docs/beta/asset-packs.md.
@@ -24,7 +25,10 @@ STAGE="${TMPDIR:-/tmp}/seal-asset-packs.$$"
 trap 'rm -rf "$STAGE"' EXIT
 
 # id  variant (scripts/models/<variant>.sha256)  model folder (filled by fetch-asr-models.sh)
-PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $ROOT/Apps/Spike/Resources/Models/HebrewZipformer"
+MODELS="${MODELS:-$ROOT/Apps/Spike/Resources/Models}"
+PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $MODELS/HebrewZipformer
+speech-parakeet-ultra-pal6-v1 ultra-pal6 $MODELS/ParakeetUltra
+diarizer-sortformer-pal6-v1 sortformer-pal6 $MODELS/Sortformer_v2.1.mlmodelc"
 
 want="${1:-}"
 mkdir -p "$OUT" "$STAGE"
@@ -55,10 +59,14 @@ for line in open(listing, encoding="utf-8"):
     shutil.copyfile(path, os.path.join(dst, rel))
 PY
     cp "$manifest" "$dir/pack.json"
+    case "$id" in
+        diarizer-*) policy='"prefetch": { "installationEventTypes": [ "firstInstallation", "subsequentUpdate" ] }' ;;
+        *) policy='"onDemand": {}' ;;
+    esac
     cat > "$STAGE/$id.manifest.json" <<JSON
 {
   "assetPackID": "$id",
-  "downloadPolicy": { "onDemand": {} },
+  "downloadPolicy": { $policy },
   "fileSelectors": [ { "directory": "$id" } ],
   "platforms": [ "iOS" ]
 }

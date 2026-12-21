@@ -26,6 +26,8 @@ public enum ModelPackError: Error, Equatable, Sendable {
     case corrupt(problems: [String])
     /// The pack needs a newer app than this one (`minAppBuild`).
     case needsNewerApp(minAppBuild: Int)
+    /// A big pack on mobile data, not allowed yet (owner, #200 `cellular`): it waits for Wi-Fi.
+    case mobileData(bytes: Int64)
     /// The pack has no readable `pack.json`.
     case noManifest
 
@@ -35,20 +37,24 @@ public enum ModelPackError: Error, Equatable, Sendable {
         switch self {
         case .offline: .offline
         case .lowDisk: .noSpace
+        case .mobileData(let bytes): .mobileData(bytes: bytes)
         case .corrupt, .needsNewerApp, .noManifest: .failed
         }
     }
 }
 
-/// One Seal pack the app knows about: its asset-pack id and the caption languages it serves.
+/// One Seal pack the app knows about: its asset-pack id and what it's for.
 public struct ModelPackID: Sendable, Equatable {
     public let id: String
-    public let model: SealModel
+    /// The caption engine it holds; nil for the speaker labels.
+    public let model: SealModel?
+    /// The caption languages nothing else on the phone can caption: the language list offers them because of this pack.
+    /// Parakeet captions more (its pack.json lists them all); in those Apple's engine works until the pack is here.
     public let languages: [String]
     /// The download size we expect, for the free-space check before asking (the real size is in `pack.json`).
     public let expectedBytes: Int64
 
-    public init(id: String, model: SealModel, languages: [String], expectedBytes: Int64) {
+    public init(id: String, model: SealModel?, languages: [String], expectedBytes: Int64) {
         self.id = id
         self.model = model
         self.languages = languages
@@ -60,8 +66,21 @@ public struct ModelPackID: Sendable, Equatable {
     public static let hebrew = ModelPackID(id: "speech-he-zipformer-pal4-v1", model: .hebrewZipformer,
                                            languages: ["he-IL"], expectedBytes: 38_698_050)
 
+    /// Parakeet Ultra, 6-bit (#387): one pack for every language it won (`CaptionEngineRouting.parakeetLanguages`).
+    public static let parakeet = ModelPackID(id: "speech-parakeet-ultra-pal6-v1", model: .parakeetUltra,
+                                             languages: CaptionEngineRouting.sealOnlyLocales.map { $0.identifier(.bcp47) },
+                                             expectedBytes: 498_047_025)
+
+    /// Speaker labels (#387): Sortformer v2.1, 6-bit (#271). Everyone gets it.
+    public static let speakerLabels = ModelPackID(id: "diarizer-sortformer-pal6-v1", model: nil, languages: [],
+                                                  expectedBytes: 97_094_254)
+
     /// Every pack the app can ask Apple for. Each later language is one line here plus its pack folder.
-    public static let all: [ModelPackID] = [.hebrew]
+    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew]
+
+    /// What a phone captioning in this language should hold (ADR 0029 §4): the speaker labels, then its engine if Seal
+    /// has one. One caption engine at a time (ADR 0033 §4.2).
+    public static func wanted(captions: Locale) -> [ModelPackID] { [.speakerLabels] + [forLanguage(captions)].compactMap { $0 } }
 
     public static func forModel(_ model: SealModel) -> ModelPackID? { all.first { $0.model == model } }
 
@@ -95,17 +114,35 @@ public final class ModelPacks: @unchecked Sendable {
     private let appBuild: Int
     private let record: VerifiedPackRecord
     private let isOnline: @Sendable () async -> Bool
+    private let onMobileData: @Sendable () async -> Bool
     private let freeBytes: @Sendable () -> Int64?
     private let fileManager: FileManager
+    /// Bigger packs than this wait for Wi-Fi on mobile data until the user allows it (owner, #200 `cellular`).
+    public static let bigBytes: Int64 = 50_000_000
+
+    /// One download of a pack, however many callers want it: the background keeper and a language pick can overlap.
+    private struct Flight {
+        let id: UUID
+        let bytes: Int64
+        var task: Task<URL, Error>?
+        var waiters: [UUID: @Sendable (Double) -> Void]
+        var progress = 0.0
+        var stoppedForMobileData = false
+    }
+    private let lock = NSLock()
+    private var flights: [String: Flight] = [:]
+    private var mobileDataAllowed = Set<String>()
 
     public init(source: any ModelPackSource, appBuild: Int, record: VerifiedPackRecord = VerifiedPackRecord(),
                 isOnline: @escaping @Sendable () async -> Bool = { true },
+                onMobileData: @escaping @Sendable () async -> Bool = { false },
                 freeBytes: @escaping @Sendable () -> Int64? = ModelPacks.deviceFreeBytes,
                 fileManager: FileManager = .default) {
         self.source = source
         self.appBuild = appBuild
         self.record = record
         self.isOnline = isOnline
+        self.onMobileData = onMobileData
         self.freeBytes = freeBytes
         self.fileManager = fileManager
     }
@@ -118,14 +155,86 @@ public final class ModelPacks: @unchecked Sendable {
     }
 
     /// Makes the pack ready, downloading it if needed, and returns its model folder. Throws `ModelPackError` (or the
-    /// source's error, e.g. a cancelled or failed download).
+    /// source's error, e.g. a cancelled or failed download). Callers asking for the same pack share one download, which
+    /// stops only when every one of them has cancelled.
     @discardableResult
     public func install(_ pack: ModelPackID, progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> URL {
+        let waiter = UUID()
+        let (task, soFar): (Task<URL, Error>, Double) = lock.withLock {
+            if var flight = flights[pack.id], let task = flight.task {
+                flight.waiters[waiter] = progress
+                flights[pack.id] = flight
+                return (task, flight.progress)
+            }
+            let id = UUID()
+            let task = Task { [self] in
+                do {
+                    let url = try await fetch(pack) { p in self.report(p, pack: pack.id, flight: id) }
+                    _ = end(pack.id, flight: id)
+                    return url
+                } catch {
+                    if end(pack.id, flight: id) { throw ModelPackError.mobileData(bytes: pack.expectedBytes) }
+                    throw error
+                }
+            }
+            flights[pack.id] = Flight(id: id, bytes: pack.expectedBytes, task: task, waiters: [waiter: progress])
+            return (task, 0)
+        }
+        if soFar > 0 { progress(soFar) }
+        return try await withTaskCancellationHandler { try await task.value } onCancel: { leave(pack.id, waiter: waiter) }
+    }
+
+    /// The user tapped "Use mobile data": this pack may download on any network until the app closes.
+    public func allowMobileData(_ pack: ModelPackID) { lock.withLock { _ = mobileDataAllowed.insert(pack.id) } }
+
+    /// Wi-Fi dropped to mobile data: big downloads nobody allowed there stop, and report `.mobileData`.
+    public func switchedToMobileData() {
+        let stopping: [Task<URL, Error>] = lock.withLock {
+            flights.compactMap { id, flight in
+                guard flight.bytes > Self.bigBytes, !mobileDataAllowed.contains(id) else { return nil }
+                flights[id]?.stoppedForMobileData = true
+                return flight.task
+            }
+        }
+        for task in stopping { task.cancel() }
+    }
+
+    private func report(_ p: Double, pack: String, flight: UUID) {
+        let listeners: [@Sendable (Double) -> Void] = lock.withLock {
+            guard flights[pack]?.id == flight else { return [] }
+            flights[pack]?.progress = p
+            return flights[pack].map { Array($0.waiters.values) } ?? []
+        }
+        for listener in listeners { listener(p) }
+    }
+
+    /// Returns whether it was stopped because Wi-Fi went away.
+    private func end(_ pack: String, flight: UUID) -> Bool {
+        lock.withLock {
+            guard let ended = flights[pack], ended.id == flight else { return false }
+            flights[pack] = nil
+            return ended.stoppedForMobileData
+        }
+    }
+
+    private func leave(_ pack: String, waiter: UUID) {
+        let last: Task<URL, Error>? = lock.withLock {
+            guard var flight = flights[pack], flight.waiters.removeValue(forKey: waiter) != nil else { return nil }
+            flights[pack] = flight.waiters.isEmpty ? nil : flight   // a later caller starts afresh, never on a cancelled one
+            return flight.waiters.isEmpty ? flight.task : nil
+        }
+        last?.cancel()
+    }
+
+    private func fetch(_ pack: ModelPackID, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
         if let ready = readyFolder(pack) { progress(1); return ready }
         var lastProblems: [String] = []
         for attempt in 0..<2 {
             if !source.isLocal(pack.id) {
                 guard await isOnline() else { throw ModelPackError.offline }
+                if pack.expectedBytes > Self.bigBytes, !lock.withLock({ mobileDataAllowed.contains(pack.id) }), await onMobileData() {
+                    throw ModelPackError.mobileData(bytes: pack.expectedBytes)
+                }
                 let needed = pack.expectedBytes * 2 + Self.spareBytes
                 if let free = freeBytes(), free < needed { throw ModelPackError.lowDisk(needed: needed, free: free) }
                 try Task.checkCancellation()

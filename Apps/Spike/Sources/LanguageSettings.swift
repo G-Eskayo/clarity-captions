@@ -16,6 +16,8 @@ struct LanguageSettingsState: Equatable {
     var callCaptions: Locale?
     /// The caption language's own download (#37), while one runs or after one failed.
     var captionDownload: CaptionLanguageSwitch.Phase = .ready
+    /// #387: Parakeet or the speaker labels on their way in the background, or waiting for Wi-Fi.
+    var packs: PackKeeper.Line?
     /// #245: Into's own speech model, downloading or failed (it's set up here, never when a feature starts).
     var intoSpeech: CaptionLanguageSwitch.Phase = .ready
     /// #245: Face to face opened Settings because fewer than two languages are ready; the one line saying so.
@@ -50,6 +52,7 @@ struct LanguageSettingsState: Equatable {
         var state = LanguageSettingsState(captions: captions, followsDevice: languages.followsDevice,
                                           translationOn: translation.isOn, target: translation.target, callCaptions: nil)
         state.captionDownload = languages.change.phase
+        state.packs = languages.packs.line
         state.translationOwned = translation.purchase.isOwned
         state.translationPrice = translation.price
         state.translationPreparing = translation.preparing

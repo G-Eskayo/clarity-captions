@@ -24,8 +24,6 @@ targets:
     platform: iOS
     sources:
       - Sources
-      # Pre-compiled speaker model, fetched by scripts/fetch-diarizer-models.sh (gitignored).
-      # Not optional: `xcodegen generate` fails if it is missing, so a model-less build can't happen quietly.
       # Third-party license text ships inside the app so the credits screen works offline.
       - path: ../../NOTICE.md
         buildPhase: resources
@@ -40,30 +38,28 @@ targets:
       # Lettering fonts (#103, SIL OFL 1.1, license files alongside): registered by UIAppFonts in Info/LaunchInfo.plist.
       - path: Resources/Fonts
         buildPhase: resources
-      - path: Resources/Models/Sortformer_v2.1.mlmodelc
-        type: folder
-        buildPhase: resources
-      # Parakeet Ultra 6-bit (ADR 0025): scripts/fetch-asr-models.sh; generation fails without it, like Sortformer.
-      - path: Resources/Models/ParakeetUltra
-        type: folder
-        buildPhase: resources
       # The developer panel's "Measure latency" replays this committed 19 s fixture (say -v Samantha, 16 kHz Int16), so
       # iPhone check C2 runs both engines on the same audio (ADR 0025).
       - path: Resources/latency-fixture.wav
         buildPhase: resources
-    # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh. Since #337 it reaches App Store and
-    # TestFlight users as an Apple-hosted pack (scripts/package-asset-packs.sh, docs/beta/asset-packs.md), so an archive
-    # (ACTION=install) never carries it. Builds run from Xcode or the simulator still copy it in when it has been fetched
-    # (ADR 0029 §7), so screenshots and tests work offline; without it Hebrew is offered as a download.
+    # The models (gitignored): speaker labels (scripts/fetch-diarizer-models.sh), Parakeet (scripts/fetch-asr-models.sh) and
+    # Hebrew (SEAL_ASR_MODEL=hebrew). App Store and TestFlight users get each one as an Apple-hosted pack (#337, #387,
+    # scripts/package-asset-packs.sh, docs/beta/asset-packs.md), so an archive (ACTION=install) carries none. Builds run
+    # from Xcode or the simulator copy in what has been fetched (ADR 0029 §7), so screenshots and tests work offline. Those
+    # still fail without the speaker labels or Parakeet, so a model-less build can't happen quietly.
     postBuildScripts:
-      - name: Copy the Hebrew engine if fetched (#220), never into an archive (#337)
+      - name: Copy the models that are fetched, never into an archive (#337, #387)
         basedOnDependencyAnalysis: false
         script: |
-          SRC="$SRCROOT/Resources/Models/HebrewZipformer"
-          DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/HebrewZipformer"
-          rm -rf "$DST"
-          if [ "$ACTION" = "install" ]; then echo "note: archive: Hebrew comes from Apple as an asset pack (#337), not inside the app"; exit 0; fi
-          if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Hebrew engine not fetched; Hebrew downloads as an asset pack"; fi
+          OUT="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+          for NAME in Sortformer_v2.1.mlmodelc ParakeetUltra HebrewZipformer; do
+            SRC="$SRCROOT/Resources/Models/$NAME"
+            rm -rf "$OUT/$NAME"
+            if [ "$ACTION" = "install" ]; then echo "note: archive: $NAME comes from Apple as an asset pack, not inside the app"; continue; fi
+            if [ -d "$SRC" ]; then rsync -aL --delete "$SRC/" "$OUT/$NAME/"
+            elif [ "$NAME" = HebrewZipformer ]; then echo "note: Hebrew engine not fetched; Hebrew downloads as an asset pack"
+            else echo "error: $NAME is missing: run scripts/fetch-diarizer-models.sh and scripts/fetch-asr-models.sh"; exit 1; fi
+          done
     dependencies:
       - package: CaptionCore
       - package: CaptionCore
@@ -96,7 +92,7 @@ targets:
         # iPad must allow all four, or the upload is refused (ITMS-90474). iPhone keeps the list above.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
   # Background Assets downloader (#337): lets the system fetch Seal's Apple-hosted language packs. Apple's template,
-  # nothing custom: every pack is on demand, and the app asks for the one the caption language needs.
+  # nothing custom: the speaker labels come with the install, and the app asks for the engine the caption language needs.
   SealPacksDownloader:
     type: extensionkit-extension
     platform: iOS

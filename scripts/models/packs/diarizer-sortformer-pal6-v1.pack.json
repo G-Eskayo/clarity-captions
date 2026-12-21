@@ -1,0 +1,115 @@
+{
+  "id": "diarizer-sortformer-pal6-v1",
+  "kind": "diarizer",
+  "languages": [],
+  "engine": "sortformer",
+  "minAppBuild": 11,
+  "sizeOnDisk": 97094254,
+  "files": [
+    {
+      "path": "analytics/coremldata.bin",
+      "size": 202,
+      "sha256": "f87d961851ae3c7e483c088715d2d673ef91d88bb6342d8595c86a1edbf7701f"
+    },
+    {
+      "path": "coremldata.bin",
+      "size": 943,
+      "sha256": "d09642070cb7b99adb84386c073ae984da36d5ee8c61f04b6ab6114ee7585366"
+    },
+    {
+      "path": "model0/analytics/coremldata.bin",
+      "size": 108,
+      "sha256": "5a8281049b2a65a3be541cfd9f949e84b8fe1c5251ce90e46da1626fed54e58a"
+    },
+    {
+      "path": "model0/coremldata.bin",
+      "size": 572,
+      "sha256": "95791bf33f28a7c17db3ce02e615c87b94f9f9989e02b124281f43008e7d323f"
+    },
+    {
+      "path": "model0/model.mil",
+      "size": 31888,
+      "sha256": "7340975300344c05691b5e11a85b57a8bb3cb0b086c1b64bea78f600308f6451"
+    },
+    {
+      "path": "model0/weights/0-weight.bin",
+      "size": 8948544,
+      "sha256": "88a98803e35186b1dfb41d7f748f7cee5093bb6efeb117f56953c17549792fa4"
+    },
+    {
+      "path": "model1/analytics/coremldata.bin",
+      "size": 108,
+      "sha256": "5a8281049b2a65a3be541cfd9f949e84b8fe1c5251ce90e46da1626fed54e58a"
+    },
+    {
+      "path": "model1/coremldata.bin",
+      "size": 533,
+      "sha256": "218091c6c6b0051f177793e3497fc35937b5bf33f6bed4ec10e5fdaa75228655"
+    },
+    {
+      "path": "model1/model.mil",
+      "size": 1220924,
+      "sha256": "7368851b79ae5e04225e11876642cf1c26b514a771329958a4482259ebd3d33b"
+    },
+    {
+      "path": "model1/weights/1-weight.bin",
+      "size": 86890432,
+      "sha256": "29c69b1a438fd3eef8d8a994bbb6312558626b58d30ae00a31c3c7bdf74cf9a1"
+    }
+  ],
+  "builds": {
+    "coreml": [
+      {
+        "path": "analytics/coremldata.bin",
+        "size": 202,
+        "sha256": "f87d961851ae3c7e483c088715d2d673ef91d88bb6342d8595c86a1edbf7701f"
+      },
+      {
+        "path": "coremldata.bin",
+        "size": 943,
+        "sha256": "d09642070cb7b99adb84386c073ae984da36d5ee8c61f04b6ab6114ee7585366"
+      },
+      {
+        "path": "model0/analytics/coremldata.bin",
+        "size": 108,
+        "sha256": "5a8281049b2a65a3be541cfd9f949e84b8fe1c5251ce90e46da1626fed54e58a"
+      },
+      {
+        "path": "model0/coremldata.bin",
+        "size": 572,
+        "sha256": "95791bf33f28a7c17db3ce02e615c87b94f9f9989e02b124281f43008e7d323f"
+      },
+      {
+        "path": "model0/model.mil",
+        "size": 31888,
+        "sha256": "7340975300344c05691b5e11a85b57a8bb3cb0b086c1b64bea78f600308f6451"
+      },
+      {
+        "path": "model0/weights/0-weight.bin",
+        "size": 8948544,
+        "sha256": "88a98803e35186b1dfb41d7f748f7cee5093bb6efeb117f56953c17549792fa4"
+      },
+      {
+        "path": "model1/analytics/coremldata.bin",
+        "size": 108,
+        "sha256": "5a8281049b2a65a3be541cfd9f949e84b8fe1c5251ce90e46da1626fed54e58a"
+      },
+      {
+        "path": "model1/coremldata.bin",
+        "size": 533,
+        "sha256": "218091c6c6b0051f177793e3497fc35937b5bf33f6bed4ec10e5fdaa75228655"
+      },
+      {
+        "path": "model1/model.mil",
+        "size": 1220924,
+        "sha256": "7368851b79ae5e04225e11876642cf1c26b514a771329958a4482259ebd3d33b"
+      },
+      {
+        "path": "model1/weights/1-weight.bin",
+        "size": 86890432,
+        "sha256": "29c69b1a438fd3eef8d8a994bbb6312558626b58d30ae00a31c3c7bdf74cf9a1"
+      }
+    ]
+  },
+  "credit": "Streaming Sortformer speaker diarization v2.1 by NVIDIA. Licensed by NVIDIA Corporation under the NVIDIA Open Model License; converted to Core ML by FluidInference and compressed to 6 bits for Seal Speak"
+}
