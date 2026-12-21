@@ -1,39 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%1$@ has no %2$@, so these captions use Standard." : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ has no %2$@, so these captions use Standard."
-          }
-        }
-      }
-    },
-    "%@ is missing some Vietnamese letters, so these captions use Standard." : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ is missing some Vietnamese letters, so these captions use Standard."
-          }
-        }
-      }
-    },
-    "%@ letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ letters"
-          }
-        }
-      }
-    },
     "%lld conversations" : {
       "extractionState": "manual",
       "localizations": {
@@ -107,83 +74,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "5 min"
-          }
-        }
-      }
-    },
-    "Arabic letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arabic letters"
-          }
-        }
-      }
-    },
-    "Chinese letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chinese letters"
-          }
-        }
-      }
-    },
-    "Cyrillic letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cyrillic letters"
-          }
-        }
-      }
-    },
-    "Greek letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Greek letters"
-          }
-        }
-      }
-    },
-    "Hebrew letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hebrew letters"
-          }
-        }
-      }
-    },
-    "Latin letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Latin letters"
-          }
-        }
-      }
-    },
-    "Vietnamese letters" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vietnamese letters"
           }
         }
       }
@@ -1504,6 +1394,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "One word or name per line"
+          }
+        }
+      }
+    },
+    "%1$@ has no %2$@, so these captions use Standard." : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has no %2$@, so these captions use Standard."
+          }
+        }
+      }
+    },
+    "%@ is missing some Vietnamese letters, so these captions use Standard." : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is missing some Vietnamese letters, so these captions use Standard."
+          }
+        }
+      }
+    },
+    "%@ letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ letters"
+          }
+        }
+      }
+    },
+    "Latin letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latin letters"
+          }
+        }
+      }
+    },
+    "Vietnamese letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vietnamese letters"
+          }
+        }
+      }
+    },
+    "Greek letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greek letters"
+          }
+        }
+      }
+    },
+    "Cyrillic letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyrillic letters"
+          }
+        }
+      }
+    },
+    "Hebrew letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hebrew letters"
+          }
+        }
+      }
+    },
+    "Arabic letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arabic letters"
+          }
+        }
+      }
+    },
+    "Chinese letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese letters"
           }
         }
       }

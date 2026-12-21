@@ -33,6 +33,8 @@ struct CallPopupView: View {
     let lines: [Line]
     let status: Status
     let style: CaptionStyle
+    /// The letters the caption language is written in, for the lettering (#400).
+    var alphabet: CaptionAlphabet = .latin
     /// Start captions / Getting ready… as a pill; while captioning, the iPhone's small X (#178).
     let control: PrimaryControl
     var buttonEnabled = true
@@ -56,8 +58,6 @@ struct CallPopupView: View {
     /// #289: the caption language name and warning (if mismatched with device preference).
     var languageName: String? = nil
     var languageWarning: String? = nil
-    /// The letters the caption language is written in, for the lettering (#400).
-    var alphabet: CaptionAlphabet = .latin
     /// #246 (owner, PR #255): translated lines are folded; these show what was said.
     @State var saidFold = SaidFold()
 
