@@ -3,10 +3,15 @@ import Foundation
 import Speech
 
 /// The caption language (#37), shared by first run, Settings, the language list and the engine. Choosing a language
-/// that isn't on the device downloads it with real progress; captions keep the old language until it's there.
+/// that isn't on the device downloads it with real progress; captions keep the old language until it's there. The Mac
+/// shares it (#378); it has no first run, so it never asks (`MacCaptionLanguage`).
 @MainActor
 final class CaptionLanguageCenter: ObservableObject {
+    #if os(macOS)
+    static let shared = CaptionLanguageCenter(store: .forThisLaunch)
+    #else
     static let shared = CaptionLanguageCenter()
+    #endif
 
     @Published private(set) var change: CaptionLanguageSwitch
     /// Nothing picked yet: captions follow the device's language.
@@ -32,7 +37,11 @@ final class CaptionLanguageCenter: ObservableObject {
         #if DEBUG
         if let id = DemoMode.language { saved = Locale(identifier: id) }
         #endif
+        #if os(macOS)
+        let start = saved ?? MacCaptionLanguage.beforeListed(preferred: preferred, hebrewBundled: !CaptionEngineFactory.bundledLanguages.isEmpty)
+        #else
         let start = saved ?? Locale(identifier: Locale(identifier: preferred.first ?? "en-US").identifier(.bcp47))
+        #endif
         change = CaptionLanguageSwitch(current: start)
         followsDevice = saved == nil
         Self.box.set(start)
@@ -42,6 +51,14 @@ final class CaptionLanguageCenter: ObservableObject {
     func refresh() async {
         let list = CaptionLanguage.adding(CaptionEngineFactory.bundledLanguages, to: await SpeechTranscriber.supportedLocales)
         supported = list
+        #if os(macOS)
+        // Nothing chosen: follow the Mac's languages, without asking (#378). A language downloading right now is a choice.
+        if followsDevice, change.phase == .ready {
+            let locale = MacCaptionLanguage.settle(CaptionLanguage.defaultChoice(preferred: preferred, supported: list))
+            change = CaptionLanguageSwitch(current: locale)
+            set(locale, chosen: false)
+        }
+        #else
         switch CaptionLanguage.resolve(saved: followsDevice ? nil : current, preferred: preferred, supported: list) {
         case .use(let locale):
             needsChoice = false
@@ -49,6 +66,7 @@ final class CaptionLanguageCenter: ObservableObject {
         case .ask:
             needsChoice = followsDevice
         }
+        #endif
         #if DEBUG
         if DemoMode.asksLanguage && followsDevice { needsChoice = true }
         #endif
@@ -82,10 +100,12 @@ final class CaptionLanguageCenter: ObservableObject {
             needsChoice = false
         }
         Self.box.set(locale)
+        #if os(iOS)
         // Translation starts from the caption language (#53): its session follows.
         TranslationCenter.shared.captionLanguageChanged()
         // An engine loaded ahead of Start was made for the old language.
         Task { await EngineWarmupHost.shared.release(); EngineWarmupHost.shared.prepareIfAllowed() }
+        #endif
         objectWillChange.send()
     }
 
