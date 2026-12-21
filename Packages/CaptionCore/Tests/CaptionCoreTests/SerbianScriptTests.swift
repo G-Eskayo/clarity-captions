@@ -116,4 +116,16 @@ final class SerbianScriptTests: XCTestCase {
         XCTAssertEqual(S.cyrillic.render(""), "")
         XCTAssertEqual(SerbianScript(rawValue: "cyrillic"), .cyrillic)
     }
+
+    // MARK: The default (owner, 2026-12-19)
+
+    func testCyrillicUntilTheUserPicksLatin() {
+        XCTAssertEqual(S.standard, .cyrillic)
+        XCTAssertEqual(S.chosen(nil), .cyrillic)
+        XCTAssertEqual(S.chosen("latin"), .latin)
+        XCTAssertEqual(S.chosen("cyrillic"), .cyrillic)
+        // A saved value this build doesn't know must not leave captions without a script.
+        XCTAssertEqual(S.chosen(""), .cyrillic)
+        XCTAssertEqual(S.chosen("Latin "), .cyrillic)
+    }
 }

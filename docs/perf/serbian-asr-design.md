@@ -112,6 +112,9 @@ On the same 100 clips: Whisper large-v3 sr 9.1%, Whisper turbo 16.6%, shipped Pa
 
 ## Recommendation
 
+**Decided (owner, 2026-12-19, PR #351):** option 1 below, with captions in **Cyrillic** until the user picks Latin in
+Settings (`SerbianScript.standard`).
+
 1. **Ship Serbian on the Parakeet Seal already has**, output through `SerbianScript` in the script the user picks
    (Settings, needs the owner's OK on the look). No download, no new model, Android gets the same weights; it beats
    Apple's nearest model. Label it as Croatian-based in the language list until step 2.

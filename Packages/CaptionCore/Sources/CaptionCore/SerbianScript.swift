@@ -10,6 +10,12 @@ public enum SerbianScript: String, CaseIterable, Codable, Sendable {
     case cyrillic
     case latin
 
+    /// What Serbian captions use until the user changes it in Settings (owner, 2026-12-19, PR #351).
+    public static let standard: SerbianScript = .cyrillic
+
+    /// The script for a saved setting; `standard` when nothing is saved or the value isn't one this build knows.
+    public static func chosen(_ saved: String?) -> SerbianScript { saved.flatMap(SerbianScript.init(rawValue:)) ?? standard }
+
     /// `text` in this script. Cyrillic -> Latin is exact; Latin -> Cyrillic follows the table's rule 2.
     public func render(_ text: String) -> String {
         switch self {
