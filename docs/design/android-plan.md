@@ -13,7 +13,8 @@ shared backend ([ADR 0033](../adr/0033-one-engine-backend-across-devices.md)).
   the heaviest. So the first job is a speed test on a real phone, before any screens are built.
 - **The longest fixed wait is Google's:** a personal account needs 12 testers for 14 days in a row before it can publish.
   We start that clock with an early working build, not the finished app.
-- **Three things need the owner's answer.** They are in the pull request.
+- **Android waits for Japanese, Korean, Mandarin and Cantonese** (owner, 2026-12-21). We have no engine for them yet
+  ([#385](https://github.com/G-Eskayo/clarity-captions/issues/385)), and 1.1 ships everywhere on the same day, so this also holds the iPhone and Mac.
 
 ## 1. What 1.1 on Android includes
 
@@ -59,7 +60,11 @@ Where Ultra has been scored in ONNX form, it is close to the iPhone but not alwa
 French 6.2% against 4.5%, German 5.3% against 4.4%. That is a community export, so #333 makes our own.
 
 **Languages Android can't caption yet:** Japanese, Korean, Mandarin and Cantonese. On the iPhone these run on Apple's
-engine, and we have none of our own. ADR 0034 and #345 ask for the same caption languages on both, so this needs a decision.
+engine, and we have none of our own. **Decided (owner, 2026-12-21): Android doesn't launch until it has all four.**
+Finding, scoring and packing those engines is [#385](https://github.com/G-Eskayo/clarity-captions/issues/385).
+
+**Speaker labels, decided (owner, 2026-12-21):** start with Sortformer v2, which is ready now. The iPhone's v2.1 can replace it
+later if we export it and it scores better.
 
 ## 4. The speed test comes first
 
@@ -131,7 +136,7 @@ right-to-left layout come from the same translations.
 - **Testers:** Google makes people in closed tests buy a paid app. We can make up to 500 promo codes a quarter that give it
   free, so the 12 testers shouldn't have to pay. Google's page doesn't say codes work in closed tests, so try one first.
   Our own quick internal tests are free.
-- **Account type:** a personal account must have 12 testers opted in for 14 days in a row, then apply to publish.
+- **Account type, decided (owner, 2026-12-21): personal.** A personal account must have 12 testers opted in for 14 days in a row, then apply to publish.
   An organisation account needs a company and its D-U-N-S number. Google words the testing rule for personal accounts only.
 - **Forms:** data safety (nothing collected, everything on the phone), content rating, target audience.
 
@@ -143,14 +148,15 @@ Each step is its own ticket, filed once this plan is approved.
 |---|---|---|---|
 | 1 | Speed test on a real phone (#341), Ultra export (#333) | **A test phone** | Every engine has a pass or fail |
 | 2 | One-day Swift test (#362), golden recordings (#361) | Nothing | Shared code or Kotlin copy chosen |
+| 2b | Japanese, Korean, Mandarin and Cantonese engines (#385) | Nothing | All four scored, chosen and packed |
 | 3 | First app: the captions screen, English, live microphone | Steps 1 and 2 | It captions a real conversation; side-by-side pictures |
 | 4 | Downloads from Google Play, speaker and sound labels | Step 3 | A fresh phone goes from install to captions |
 | 5 | **Closed test starts: the 14-day clock** | Step 4, $4.99 set, 12 testers, promo codes | 14 days in a row with 12 or more testers |
 | 6 | The other screens, one ticket each | Step 3 | Every pair approved |
 | 7 | Store page, forms, then apply to publish | Steps 5 and 6 | Google approves |
-| 8 | Release the same day as the App Store | Everything | #345 closes |
+| 8 | Release the same day as the App Store | Everything, including step 2b | #345 closes |
 
-Steps 1 and 2 can run at the same time, and so can 5 and 6. Testers get the new screens as updates during the 14 days.
+Steps 1, 2 and 2b can run at the same time, and so can 5 and 6. Testers get the new screens as updates during the 14 days.
 
 **Where it's built:** the Mac mini has the Android tools, though only for Android 15 (API 35), so it needs the API 36 platform.
 The Linux box (marvin#1786) helps later but nothing waits for it. Audio testing happens on the phone or the laptop, not on the Mini.
@@ -163,7 +169,7 @@ The Linux box (marvin#1786) helps later but nothing waits for it. Audio testing 
 | 672 MB plus the model in memory is too much for cheap phones | Measure in step 1; set the minimum memory from it |
 | The 14 days are interrupted because testers leave | Recruit more than 12 |
 | Two copies of the engine logic drift apart | Golden recordings, run on both |
-| Android holds back the iPhone release | Look at it again after step 1, when we have real speed numbers |
+| Android holds back the iPhone release, most likely through the four new engines | Look at it again after step 1 and the first scores from step 2b |
 
 ## Sources
 
