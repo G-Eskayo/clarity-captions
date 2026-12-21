@@ -1,5 +1,4 @@
 import AVFoundation
-import FluidAudio
 import NaturalLanguage
 import Speech
 import XCTest
@@ -161,14 +160,11 @@ final class FaceToFaceSpikeTests: XCTestCase {
     // MARK: 2. does each engine's confidence tell the languages apart?
 
     /// Mean word confidence from Parakeet (English) for a clip, and its words.
-    static func parakeetConfidence(_ samples: [Float], manager: AsrManager) async throws -> (Double, String) {
-        let minimum = ASRConstants.minimumRequiredSamples(forSampleRate: Int(rate))
-        let padded = samples.count >= minimum ? samples : samples + [Float](repeating: 0, count: minimum - samples.count)
-        var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.ultra.decoderLayers)
-        let r = try await manager.transcribe(padded, decoderState: &state)
-        let tokens = r.tokenTimings ?? []
-        let conf = tokens.isEmpty ? 0 : tokens.map { Double($0.confidence) }.reduce(0, +) / Double(tokens.count)
-        return (conf, r.text)
+    static func parakeetConfidence(_ samples: [Float], host: ParakeetHost) async throws -> (Double, String) {
+        let padded = samples + [Float](repeating: 0, count: max(0, ParakeetHost.minimumSamples - samples.count))
+        let tokens = try await host.tokens(Array(padded.prefix(ParakeetHost.windowSamples)))
+        let conf = tokens.isEmpty ? 0 : tokens.map { Double($0.probability) }.reduce(0, +) / Double(tokens.count)
+        return (conf, ParakeetWords.words(from: tokens, vocabulary: host.vocabulary, windowStart: 0).map(\.text).joined(separator: " "))
     }
 
     /// Mean confidence from Apple's SpeechTranscriber in `locale` for a clip, and its words.
@@ -215,9 +211,7 @@ final class FaceToFaceSpikeTests: XCTestCase {
 
     func testEnginesConfidenceSeparatesTheTwoLanguages() async throws {
         try XCTSkipUnless(enabled, "opt-in")
-        let models = try AsrModels.loadLocal(from: parakeetURL, version: .ultra)
-        let manager = AsrManager(config: .default)
-        try await manager.loadModels(models)
+        let host = try ParakeetHost(folder: parakeetURL)
         // Real recorded Spanish (FLEURS es_419 test clips on the Mini, #158's language run), else the synthetic turns.
         var clips: [(language: String, source: String, samples: [Float])] = []
         let fleurs = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("fleurs-eval/shards/es/shard-001")
@@ -246,7 +240,7 @@ final class FaceToFaceSpikeTests: XCTestCase {
         var lids: [(lang: String, words: Int, p: Double, a: Double, both: Double)] = []
         var rows: [(lang: String, src: String, secs: Double, p: Double, a: Double)] = []
         for c in clips {
-            let (p, pt) = try await Self.parakeetConfidence(c.samples, manager: manager)
+            let (p, pt) = try await Self.parakeetConfidence(c.samples, host: host)
             let (a, at) = try await Self.appleConfidence(c.samples, locale: Self.spanish)
             rows.append((c.language, c.source, Double(c.samples.count) / Self.rate, p, a))
             let lp = lid(pt, c.language), la = lid(at, c.language), lb = lid(pt + " " + at, c.language)
@@ -264,7 +258,6 @@ final class FaceToFaceSpikeTests: XCTestCase {
             let wrong = r.filter { $0.both < 0.5 }.count
             print("F2F-SPIKE lid summary words>=\(minWords) n=\(r.count) P(true) from both engines' words: min \(Self.f(worst)) p05 \(Self.f(Self.pct(r.map(\.both), 0.05))) median \(Self.f(Self.pct(r.map(\.both), 0.5))); wrong side \(wrong); parakeet-only min \(Self.f(r.map(\.p).min() ?? .nan)); apple-only min \(Self.f(r.map(\.a).min() ?? .nan))")
         }
-        await manager.cleanup()
     }
 
     // MARK: 3. routed vs one-way caption lag

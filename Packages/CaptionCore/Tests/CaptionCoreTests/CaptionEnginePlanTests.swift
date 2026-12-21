@@ -97,9 +97,9 @@ final class CaptionEnginePlanTests: XCTestCase {
 
     func testOnlyTheNewLanguagesAreKeptToTheirAlphabet() {
         for locale in CaptionEngineRouting.sealOnlyLocales {
-            XCTAssertEqual(ParakeetBackend.alphabet(for: locale)?.rawValue, locale.language.languageCode?.identifier)
+            XCTAssertNotNil(ParakeetBackend.alphabet(for: locale), locale.identifier)
         }
-        XCTAssertEqual(ParakeetBackend.alphabet(for: Locale(identifier: "nl-BE"))?.rawValue, "nl")
+        XCTAssertEqual(ParakeetBackend.alphabet(for: Locale(identifier: "nl-BE")), .latin)
         for id in ["en-US", "es-MX", "fr-FR", "de-DE", "it-IT", "pt-BR", "he-IL", "ja-JP"] {
             XCTAssertNil(ParakeetBackend.alphabet(for: Locale(identifier: id)), id)
         }

@@ -114,3 +114,8 @@ models, and a real-iPhone check from the MacBook.
 - Not yet done: the run on a real iPhone (the numbers are the M4's). It gates the merge, not the PR.
 - 4-bit and a mixed plan were scored too (speaker-scoreboard.md, step 2b): both pass the rule, but lean worse on
   CHiME-6 (worse on 21 of 31 windows), so pal6 stays. pal4g (71.5 MB) is kept parked as the option if size wins.
+
+## Update 2026-12-21 (#340)
+
+FluidAudio has left the app, and with it the only code in the app that could fetch a model from the internet by itself.
+Packs come from Apple, through Apple's API ([[0029]]). Tests check that no source file imports it.

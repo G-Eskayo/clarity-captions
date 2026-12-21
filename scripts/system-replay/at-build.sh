@@ -7,7 +7,8 @@
 # - Checks REF out as a detached worktree at $SEAL_REPLAY_TREES/NAME (default ~/seal-replay/trees/NAME). Remove it
 #   afterwards with `git worktree remove` (never `git worktree prune` in this shared repo).
 # - Copies this checkout's Packages/SystemReplay into it, pinned to the FluidAudio that build's CaptionCore resolved
-#   (its Package.resolved), so the replay runs the speech and speaker code that build shipped.
+#   (its Package.resolved), so the replay runs the speech and speaker code that build shipped. Builds from #340 on
+#   run on our own hosts and need no pin.
 # - Builds with -DCAPTIONCORE_1_0 when that CaptionCore has no AudioSource (1.0: Apple's engine, mic wired in).
 # - Release configuration, as the app ships. Prints the binary's path last.
 #
@@ -31,7 +32,9 @@ mkdir -p "$DEST/Packages/SystemReplay"
 (cd "$ROOT/Packages/SystemReplay" && tar cf - --exclude .build --exclude Package.resolved .) | (cd "$DEST/Packages/SystemReplay" && tar xf -)
 
 PIN="$(python3 -I - "$DEST/Packages/CaptionCore/Package.resolved" <<'PY'
-import json, sys
+import json, os, sys
+if not os.path.exists(sys.argv[1]):
+    sys.exit(0)  # from #340 on, CaptionCore has no outside packages: nothing to pin
 d = json.load(open(sys.argv[1]))
 pins = d.get("pins") or d["object"]["pins"]
 for p in pins:
@@ -42,14 +45,16 @@ else:
     sys.exit("no FluidAudio pin")
 PY
 )"
-sed -i '' "s|FluidAudio.git\", exact: \"[0-9.]*\"|FluidAudio.git\", exact: \"$PIN\"|" "$DEST/Packages/SystemReplay/Package.swift"
-grep -q "exact: \"$PIN\"" "$DEST/Packages/SystemReplay/Package.swift" || { echo "at-build: could not pin FluidAudio $PIN" >&2; exit 2; }
+if [ -n "$PIN" ]; then
+    sed -i '' "s|FluidAudio.git\", exact: \"[0-9.]*\"|FluidAudio.git\", exact: \"$PIN\"|" "$DEST/Packages/SystemReplay/Package.swift"
+    grep -q "exact: \"$PIN\"" "$DEST/Packages/SystemReplay/Package.swift" || { echo "at-build: could not pin FluidAudio $PIN" >&2; exit 2; }
+fi
 
 FLAGS=""
 if ! grep -q "protocol AudioSource" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/*.swift; then
     FLAGS="-Xswiftc -DCAPTIONCORE_1_0"
 fi
-echo "at-build: $NAME = $want, FluidAudio $PIN, flags '${FLAGS:-none}'" >&2
+echo "at-build: $NAME = $want, FluidAudio ${PIN:-none}, flags '${FLAGS:-none}'" >&2
 # shellcheck disable=SC2086
 swift build -c release --package-path "$DEST/Packages/SystemReplay" $FLAGS >&2
 echo "$DEST/Packages/SystemReplay/.build/release/system-replay"

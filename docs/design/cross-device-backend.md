@@ -42,7 +42,7 @@ builds on a phone would roughly double each pack for no benefit to that phone.
 
 | Piece | Runs on | How | File |
 |---|---|---|---|
-| Captions, 6 Parakeet languages (en, es, fr, de, it, pt) | iPhone, iPad | Parakeet Ultra 6-bit Core ML through **FluidAudio** `AsrManager`, re-decoding a window, our `TailCommitter` | `ParakeetBackend.swift`, `TailCommitter.swift` |
+| Captions, Parakeet languages | iPhone, iPad, Mac | Parakeet Ultra 6-bit Core ML through **our own** host (#340 step 2; was FluidAudio `AsrManager`), re-decoding a window, our `TailCommitter` | `ParakeetBackend.swift`, `ParakeetHost.swift`, `ParakeetCoreMLGraphs.swift`, `TailCommitter.swift` |
 | Captions, Hebrew | iPhone, iPad | ivrit.ai streaming zipformer 4-bit Core ML, **our own** Core ML host | `ZipformerBackend.swift`, `ZipformerDecoder.swift` |
 | Captions, every other language; fallback | iPhone, iPad, Mac | Apple `SpeechAnalyzer` / `DictationTranscriber` | `SpeechRecognizerBackend.swift` (`AppleSpeechBackend`) |
 | Engine choice | | `SealModel.forLanguage` + `CaptionEngineRouting.parakeetLanguages` + `EngineFallbackPolicy` | `EngineFallbackPolicy.swift`, `Apps/Spike/Sources/CaptionEngineFactory.swift` |
@@ -234,8 +234,10 @@ the app (`speaker_onnx/`). Moving Parakeet and Sortformer to our own hosts behin
 closes #32, and makes the Apple and Android paths the same code shape.
 **Step 1 done (#340):** speaker labels run on `SortformerHost.swift` (FluidAudio's streaming logic ported through the
 Python reference) behind a `SortformerStep` seam, and give FluidAudio's segments frame for frame on the speaker goldens
-(`fixtures/golden/`, both the fp16 and pal6 builds). **Not measured:** FluidAudio's share of the
-23.9 MB app binary (a linker map in a Release build would give it).
+(`fixtures/golden/`, both the fp16 and pal6 builds).
+**Steps 2 to 4 done (#340):** Parakeet runs on `ParakeetHost.swift` behind a `ParakeetGraphs` seam and gives
+FluidAudio's tokens, times and confidences exactly. The audio front end (mel) is one of the four graphs in the Parakeet
+pack, so it needed no port; Android exports the same graph. FluidAudio was 14.0 MB of the 19.0 MB iPhone app.
 
 ### 6.4 Licences
 
@@ -244,7 +246,7 @@ Python reference) behind a `SortformerStep` seam, and give FluidAudio's segments
 | ONNX Runtime | MIT | yes |
 | sherpa-onnx | Apache-2.0 | yes |
 | coremltools (build time only) | BSD-3 | yes |
-| FluidAudio (today) | Apache-2.0 | yes |
+| FluidAudio (code adapted from it) | Apache-2.0 | yes, with its notice |
 | ExecuTorch / LiteRT (TFLite) / MLX | BSD / Apache-2.0 / MIT | yes |
 | Sortformer v2.1 weights | NVIDIA Open Model License | yes, with its notice ([[0014]]) |
 | Parakeet v3 weights | CC BY 4.0 | yes, with credit |
@@ -391,7 +393,7 @@ from about 617 MB to about 159 MB (**estimate**).
 2. **Speaker labels on our own Core ML host** (from `sortformer_mil`, the pal6 build #271 chose), behind the
    SpeakerLabeler contract; the Python ONNX port is the Android reference. First FluidAudio dependency gone.
 3. **Pack download on Apple** (Background Assets, [[0029]]) with the `builds` map, so the base install shrinks.
-4. **Parakeet on our own Core ML host** behind CaptionEngine; drop FluidAudio (#32).
+4. **Parakeet on our own Core ML host** behind CaptionEngine; drop FluidAudio (#32). **Done (#340).**
 5. **Routing table as shared data**; Android app (#259) reads the same file and the same packs.
 6. **Russian small-model test** (§8.5, #342) in parallel with 1–5; step 0 needs no GPU.
 7. Translation (#325), then voice, language ID and sound labels, each with its comparison test ([[0026]]).

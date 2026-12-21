@@ -1,0 +1,1 @@
+../../../CaptionCore/Tests/CaptionCoreTests/GoldenFiles.swift

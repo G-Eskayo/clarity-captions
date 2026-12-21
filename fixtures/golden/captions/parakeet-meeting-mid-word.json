@@ -1,0 +1,214 @@
+{
+  "about" : "a window that opens and closes in the middle of words",
+  "audio" : {
+    "file" : "../speakers/audio/ami-ES2004a-Array1-01-08m00s-60s.wav",
+    "licence" : "CC BY 4.0",
+    "sample_rate" : 16000,
+    "sha256" : "037f2b1242e99d0e5bb9059f40bbaeb7a7974090e17f6f088c843a879d5f52c2",
+    "source" : "AMI Meeting Corpus, ES2004a, Array1-01, 08:00 to 09:00",
+    "url" : "https://groups.inf.ed.ac.uk/ami/corpus/"
+  },
+  "expected" : {
+    "ultra-pal6" : {
+      "recorded_with" : "FluidAudio 0.17.5 AsrManager, model ultra-pal6",
+      "text" : "Meant to be an seagull. Right. Not a seagull. Could have been a seagull, I never thought of it.",
+      "tokens" : [
+        [
+          1805,
+          2,
+          4
+        ],
+        [
+          527,
+          4,
+          5
+        ],
+        [
+          366,
+          5,
+          6
+        ],
+        [
+          555,
+          6,
+          7
+        ],
+        [
+          411,
+          7,
+          9
+        ],
+        [
+          347,
+          13,
+          15
+        ],
+        [
+          370,
+          15,
+          16
+        ],
+        [
+          1963,
+          16,
+          17
+        ],
+        [
+          7883,
+          17,
+          20
+        ],
+        [
+          518,
+          20,
+          23
+        ],
+        [
+          3720,
+          23,
+          24
+        ],
+        [
+          7883,
+          23,
+          26
+        ],
+        [
+          382,
+          28,
+          29
+        ],
+        [
+          359,
+          29,
+          31
+        ],
+        [
+          279,
+          31,
+          33
+        ],
+        [
+          347,
+          33,
+          35
+        ],
+        [
+          370,
+          35,
+          37
+        ],
+        [
+          1963,
+          37,
+          39
+        ],
+        [
+          7883,
+          42,
+          46
+        ],
+        [
+          2871,
+          64,
+          65
+        ],
+        [
+          1687,
+          65,
+          67
+        ],
+        [
+          1647,
+          67,
+          68
+        ],
+        [
+          4908,
+          68,
+          70
+        ],
+        [
+          279,
+          70,
+          71
+        ],
+        [
+          347,
+          71,
+          73
+        ],
+        [
+          370,
+          73,
+          75
+        ],
+        [
+          1963,
+          75,
+          76
+        ],
+        [
+          7877,
+          76,
+          77
+        ],
+        [
+          380,
+          77,
+          78
+        ],
+        [
+          409,
+          78,
+          79
+        ],
+        [
+          548,
+          79,
+          80
+        ],
+        [
+          552,
+          81,
+          82
+        ],
+        [
+          4001,
+          82,
+          83
+        ],
+        [
+          988,
+          83,
+          84
+        ],
+        [
+          592,
+          83,
+          84
+        ],
+        [
+          869,
+          84,
+          85
+        ],
+        [
+          7883,
+          85,
+          86
+        ]
+      ]
+    }
+  },
+  "format" : "seal-golden-window/1",
+  "name" : "meeting-mid-word",
+  "tolerance" : {
+    "max_frame_shift" : 1,
+    "min_token_agreement" : 0.97
+  },
+  "window" : {
+    "from_sample" : 324800,
+    "to_sample" : 435200
+  }
+}

@@ -11,13 +11,9 @@ let package = Package(
         // SwiftUI pieces both apps draw the same way (#180): the Listening light and button press feedback.
         .library(name: "CaptionUI", targets: ["CaptionUI"]),
     ],
-    dependencies: [
-        .package(url: "https://github.com/FluidInference/FluidAudio.git", from: "0.17.5"),
-    ],
     targets: [
         .target(
             name: "CaptionCore",
-            dependencies: [.product(name: "FluidAudio", package: "FluidAudio")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
@@ -27,7 +23,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CaptionCoreTests",
-            dependencies: ["CaptionCore", .product(name: "FluidAudio", package: "FluidAudio")],
+            dependencies: ["CaptionCore"],
             resources: [.copy("Fixtures")]
         ),
     ]
