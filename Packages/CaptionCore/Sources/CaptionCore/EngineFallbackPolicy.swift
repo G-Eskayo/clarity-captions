@@ -17,10 +17,12 @@ public enum CaptionEngineChoice: String, CaseIterable, Sendable {
 
 /// Seal's own model for a caption language (ADR 0025, #220): Parakeet Ultra wherever it won (CaptionEngineRouting), the
 /// ivrit.ai streaming zipformer for Hebrew (owner, 2026-10-30: Hebrew moves off Apple's engine, which made about four
-/// times the errors on conversation, #217). Every other language runs Apple's engine.
+/// times the errors on conversation, #217). Every other language runs Apple's engine. Sortformer is a speaker diarizer,
+/// not a caption engine.
 public enum SealModel: String, Sendable, Equatable {
     case parakeetUltra
     case hebrewZipformer
+    case sortformerDiarizer
 
     public static func forLanguage(_ locale: Locale) -> SealModel? {
         if locale.language.languageCode == .hebrew { return .hebrewZipformer }
@@ -62,6 +64,13 @@ public enum CaptionEngineRouting {
     /// Parakeet is in the bundle. Checked against docs/research/apple-speech-locales-macos-26.5.1.json by a test.
     public static let sealOnlyLocales: [Locale] = [
         "cs-CZ", "da-DK", "fi-FI", "hr-HR", "hu-HU", "nl-NL", "pl-PL", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "uk-UA",
+    ].map(Locale.init(identifier:))
+
+    /// Canonical BCP47 locale per Parakeet-covered language code (the existing 6 core languages + the existing
+    /// sealOnlyLocales 12). One per language code, following the same pattern as sealOnlyLocales.
+    public static let parakeetLocales: [Locale] = [
+        "en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR",  // core languages
+        "cs-CZ", "da-DK", "fi-FI", "hr-HR", "hu-HU", "nl-NL", "pl-PL", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "uk-UA",  // sealOnlyLocales
     ].map(Locale.init(identifier:))
 
     /// Whether Apple's engine could take over a session in this language. False for the languages only Seal captions

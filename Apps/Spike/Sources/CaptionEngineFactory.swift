@@ -6,8 +6,8 @@ import os
 /// (Parakeet where it won, #234; the zipformer for Hebrew, #220) unless the developer flag says Apple, the model is missing,
 /// memory is short, or it fell back twice in the last day (EngineFallbackPolicy).
 enum CaptionEngineFactory {
-    static var speakerModelURL: URL? { Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") }
-    static var parakeetModelURL: URL? { Bundle.main.url(forResource: "ParakeetUltra", withExtension: nil) }
+    static var bundledSpeakerModelURL: URL? { Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") }
+    static var bundledParakeetURL: URL? { Bundle.main.url(forResource: "ParakeetUltra", withExtension: nil) }
     /// Hebrew's engine (#220) inside the app: only Debug and simulator runs with it fetched (scripts/fetch-asr-models.sh
     /// with SEAL_ASR_MODEL=hebrew). App Store and TestFlight archives leave it out; they get it from Apple (#337). The
     /// pack demo ignores this copy so the download is what's on screen.
@@ -19,12 +19,16 @@ enum CaptionEngineFactory {
     }
     /// Hebrew's engine: the copy in the app, else the Apple-hosted pack once it is downloaded and checked (#337).
     static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
+    /// Parakeet's engine: the copy in the app, else the Apple-hosted pack once it is downloaded and checked (#383).
+    static var parakeetModelURL: URL? { bundledParakeetURL ?? SealPacks.shared.readyURL(.parakeet) }
+    /// Speaker diarizer model (sortformer): the copy in the app, else the Apple-hosted pack (#383).
+    static var speakerModelURL: URL? { bundledSpeakerModelURL ?? SealPacks.shared.readyURL(.speakerLabels) }
     /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
     /// (#220, in the app or its pack downloaded) and the European languages Parakeet won that Apple's live engine
-    /// doesn't have (#332).
+    /// doesn't have (#332, #383).
     static var bundledLanguages: [Locale] {
         (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
-            + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
+            + (bundledParakeetURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
     }
     /// Every language Seal captions with its own engine that this build can offer: the ones on the device, plus each
     /// pack it can download from Apple (#337). The language list shows the rest as "Downloads once".
@@ -49,6 +53,7 @@ enum CaptionEngineFactory {
         switch model {
         case .parakeetUltra: parakeetModelURL
         case .hebrewZipformer: hebrewModelURL
+        case .sortformerDiarizer: nil  // Diarizer is speaker labels, not a caption engine
         }
     }
     /// The caption language she chose (#37). It picks the engine (#234, #220): Parakeet where it won, Hebrew the zipformer,
@@ -141,5 +146,11 @@ enum CaptionEngineFactory {
     static func warmUpSpeechModel() async throws {
         guard plan().sealModel == .parakeetUltra, let url = parakeetModelURL else { return }
         try await TranscriptionEngine.warmUp(parakeetModelURL: url)
+    }
+
+    /// Prefetch speaker labels if already bundled (no-op if not).
+    static func prefetchSpeakerLabelsIfNeeded() {
+        guard bundledSpeakerModelURL == nil, SealPacks.shared.isLocal(.speakerLabels) else { return }
+        _ = SealPacks.shared.readyURL(.speakerLabels)
     }
 }

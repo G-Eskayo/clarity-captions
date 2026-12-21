@@ -13,8 +13,10 @@
 # uses it. The model comes from the folder fetch-asr-models.sh fills (checked against the same sha256 list), so the
 # GitHub Release stays a build source and backup only: no user ever downloads from it.
 #
-# Download policy: onDemand (the app asks when Hebrew is chosen). Platforms: iOS (iPhone and iPad). The Mac app ships
-# outside the App Store (scripts/release-mac.sh), where Apple hosting isn't available, so it keeps the model inside.
+# Download policy: onDemand for speech models (the app asks when a language is chosen), prefetch for speaker labels
+# (Parakeet and Sortformer, #383). Platforms: iOS (iPhone and iPad), macOS for speaker labels. The Mac app ships
+# both via App Store Connect (apple-hosted) and directly (scripts/release-mac.sh; no hosting available), so the app
+# handles both channels (see CaptionEngineFactory.swift and project.yml).
 # Uploading is the owner's step (App Store Connect, Transporter or `xcrun altool --upload-asset-pack`): see
 # docs/beta/asset-packs.md.
 set -eu
@@ -23,12 +25,14 @@ OUT="${OUT:-$ROOT/build/asset-packs}"
 STAGE="${TMPDIR:-/tmp}/seal-asset-packs.$$"
 trap 'rm -rf "$STAGE"' EXIT
 
-# id  variant (scripts/models/<variant>.sha256)  model folder (filled by fetch-asr-models.sh)
-PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $ROOT/Apps/Spike/Resources/Models/HebrewZipformer"
+# id  variant (scripts/models/<variant>.sha256)  model folder (filled by fetch-asr-models.sh)  policy  platforms
+PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $ROOT/Apps/Spike/Resources/Models/HebrewZipformer onDemand iOS
+speech-parakeet-ultra-pal6-v1 ultra-pal6 $ROOT/Apps/Spike/Resources/Models/ParakeetUltra onDemand iOS
+diarizer-sortformer-pal6-v1 sortformer-pal6 $ROOT/Apps/Spike/Resources/Models/Sortformer prefetch iOS,macOS"
 
 want="${1:-}"
 mkdir -p "$OUT" "$STAGE"
-echo "$PACKS" | while read -r id variant model; do
+echo "$PACKS" | while read -r id variant model policy platforms; do
     [ -z "$want" ] || [ "$want" = "$id" ] || continue
     manifest="$ROOT/scripts/models/packs/$id.pack.json"
     [ -f "$manifest" ] || { echo "missing $manifest" >&2; exit 1; }
@@ -55,12 +59,15 @@ for line in open(listing, encoding="utf-8"):
     shutil.copyfile(path, os.path.join(dst, rel))
 PY
     cp "$manifest" "$dir/pack.json"
+    # Build platform list for JSON
+    platform_json=$(echo "$platforms" | sed 's/,/", "/g' | sed 's/^/"/;s/$/"/')
+    policy_json="{\"$policy\": {}}"
     cat > "$STAGE/$id.manifest.json" <<JSON
 {
   "assetPackID": "$id",
-  "downloadPolicy": { "onDemand": {} },
+  "downloadPolicy": $policy_json,
   "fileSelectors": [ { "directory": "$id" } ],
-  "platforms": [ "iOS" ]
+  "platforms": [ $platform_json ]
 }
 JSON
     (cd "$STAGE" && xcrun ba-package package "$id.manifest.json" --output-path "$OUT/$id.aar" --quiet)

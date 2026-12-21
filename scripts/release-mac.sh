@@ -31,7 +31,7 @@ SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/HebrewZip
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 cd "$ROOT/Apps/Mac" && xcodegen generate --quiet
-xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration Release \
+xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration ReleaseDirect \
   -archivePath "$OUT/SealSpeak.xcarchive" DEVELOPMENT_TEAM="$TEAM" -allowProvisioningUpdates archive -quiet
 
 cat > "$OUT/export.plist" <<EOF

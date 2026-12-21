@@ -60,8 +60,17 @@ public struct ModelPackID: Sendable, Equatable {
     public static let hebrew = ModelPackID(id: "speech-he-zipformer-pal4-v1", model: .hebrewZipformer,
                                            languages: ["he-IL"], expectedBytes: 38_698_050)
 
+    /// Parakeet Ultra speech engine (#383): multilingual, 498 MB. Covers all languages in CaptionEngineRouting.parakeetLocales.
+    public static let parakeet = ModelPackID(id: "speech-parakeet-ultra-pal6-v1", model: .parakeetUltra,
+                                             languages: CaptionEngineRouting.parakeetLocales.map { $0.identifier },
+                                             expectedBytes: 498_000_000)
+
+    /// Speaker diarization model (#383): sortformer for identifying distinct speakers, 241 MB. No language specificity.
+    public static let speakerLabels = ModelPackID(id: "diarizer-sortformer-pal6-v1", model: .sortformerDiarizer,
+                                                   languages: [], expectedBytes: 241_000_000)
+
     /// Every pack the app can ask Apple for. Each later language is one line here plus its pack folder.
-    public static let all: [ModelPackID] = [.hebrew]
+    public static let all: [ModelPackID] = [.hebrew, .parakeet, .speakerLabels]
 
     public static func forModel(_ model: SealModel) -> ModelPackID? { all.first { $0.model == model } }
 

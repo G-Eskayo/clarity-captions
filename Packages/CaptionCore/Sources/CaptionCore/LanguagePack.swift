@@ -16,6 +16,7 @@ public struct LanguagePack: Codable, Equatable, Sendable {
     public enum Engine: String, Codable, Equatable, Sendable {
         case parakeet
         case zipformer
+        case sortformer
         case apple
     }
 

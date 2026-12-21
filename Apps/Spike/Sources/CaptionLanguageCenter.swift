@@ -51,6 +51,7 @@ final class CaptionLanguageCenter: ObservableObject {
     func refresh() async {
         // Seal's packs on the device, checked (#337): a downloaded Hebrew pack makes Hebrew ready, with no network.
         await SealPacks.shared.refresh()
+        CaptionEngineFactory.prefetchSpeakerLabelsIfNeeded()
         let list = CaptionLanguage.adding(CaptionEngineFactory.sealLanguages, to: await SpeechTranscriber.supportedLocales)
         supported = list
         #if os(macOS)

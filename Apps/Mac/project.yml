@@ -35,8 +35,9 @@ targets:
       - path: ../Spike/Sources/CaptionLanguagePage.swift
       # #378: the caption language itself: what's chosen, saved, downloading, and what the engine is made with.
       - path: ../Spike/Sources/CaptionLanguageCenter.swift
-      # #337: the language list asks for Seal's packs. Off on the Mac (no BAUsesAppleHosting: it ships outside the App
-      # Store), so it offers what the app carries; the demo source is Debug only.
+      # #337, #383: the language list asks for Seal's packs. The Mac app supports both channels: App Store Connect
+      # (Apple-hosted, #383) and direct distribution (embedded models, scripts/release-mac.sh). Debug demo offers
+      # bundled models only.
       - path: ../Spike/Sources/SealPacks.swift
       - path: ../Spike/Sources/DemoPackSource.swift
       # #380: which engine captions a language, the same rules as the iPhone's.
@@ -69,14 +70,25 @@ targets:
     # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST=Apps/Mac/Resources/Models/HebrewZipformer scripts/fetch-asr-models.sh. Copied in when it has been fetched, not a required
     # resource like Parakeet, until its release asset is published (a Decision on the PR): a build without it still
     # captions every other language, and Hebrew is then not offered.
+    # Parakeet and Sortformer (#383): bundled in Debug/ReleaseDirect (direct distribution), removed from Release
+    # (App Store/TestFlight archives to avoid duplication with Apple-hosted packs).
     postBuildScripts:
-      - name: Copy the Hebrew engine if fetched (#220)
+      - name: Handle model packs and local/hosted variants (#220, #337, #383)
         basedOnDependencyAnalysis: false
         script: |
-          SRC="$SRCROOT/Resources/Models/HebrewZipformer"
-          DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/HebrewZipformer"
-          rm -rf "$DST"
-          if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Hebrew engine not fetched; Hebrew captions are off in this build"; fi
+          copy_hebrew() {
+            SRC="$SRCROOT/Resources/Models/HebrewZipformer"
+            DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/HebrewZipformer"
+            rm -rf "$DST"
+            if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; echo "note: Hebrew engine copied"; else echo "note: Hebrew engine not fetched; Hebrew captions are off in this build"; fi
+          }
+          strip_packs() {
+            DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+            for pack in Parakeet Sortformer Hebrew; do rm -rf "$DST/${pack}Ultra" "$DST/${pack}Zipformer"; done
+            echo "note: Parakeet, Sortformer and Hebrew removed (hosted packs only)"
+          }
+          copy_hebrew
+          [ "$ACTION" = "install" ] && [ "$CONFIGURATION" != "ReleaseDirect" ] && strip_packs
     dependencies:
       - package: CaptionCore
       # #180 / #181: the red Listening light and the press feedback, shared with the iPhone.
@@ -101,7 +113,7 @@ targets:
         ENABLE_HARDENED_RUNTIME: YES
         # Its own App Store Connect record and price, not a Universal Purchase with iPhone/iPad (ADR 0028, #176).
         MARKETING_VERSION: "1.1"
-        CURRENT_PROJECT_VERSION: "3"   # 1.1 (3): headphones decide the mic (AirPods Max tested), switching live
+        CURRENT_PROJECT_VERSION: "4"   # 1.1 (4): Parakeet and Sortformer packs, macOS Apple hosting (#383)
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "$(APP_DISPLAY_NAME)"
@@ -111,6 +123,8 @@ targets:
       configs:
         Debug:
           CODE_SIGN_ENTITLEMENTS: CaptionMac-Debug.entitlements
+        ReleaseDirect:
+          CODE_SIGN_ENTITLEMENTS: CaptionMac.entitlements
 schemes:
   CaptionMac:
     build:
