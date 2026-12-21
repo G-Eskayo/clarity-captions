@@ -4,9 +4,11 @@ How the bundled Sortformer speaker model scores on real voices, through the app'
 corpora and the frozen calibration/test split: [speaker-scoreboard-design.md](speaker-scoreboard-design.md). Full
 numbers, per recording: [AMI JSON](speaker-scoreboard-fp16-ami.json), [CHiME-6 JSON](speaker-scoreboard-fp16-chime6.json).
 
-**Status (2026-11-09):** fp16 baseline scored (step 1, #276). Step 2 below: an 8-bit and a 6-bit build, each chosen on
-calibration audio, both **pass** the ship rule on both test sets. The 6-bit build (`pal6`, 92.6 MB, 60% smaller) is
-the one the rule picks; swapping it into the app waits on how it's distributed (see [Step 2](#step-2-compressed-builds)).
+**Status (2026-12-19):** fp16 baseline scored (step 1, #276). Step 2: an 8-bit and a 6-bit build both **pass** the ship
+rule on both test sets; the 6-bit build (`pal6`, 92.6 MB, 60% smaller) now ships (fetched from release
+`models-sortformer-pal6`, ADR 0014). [Step 2b](#step-2b-4-bit-and-a-mixed-plan-2026-12-19): 4-bit and mixed builds
+also pass the rule, but lean worse on CHiME-6. [Step 3](#step-3-the-android-onnx-quantized-2026-12-19-in-progress): the
+Android ONNX at int8, scoring in progress.
 
 Build scored: the shipped `Sortformer_v2.1.mlmodelc` (FluidInference v3/fp16, Hugging Face revision `ae9a27ab45dc`,
 tree sha256 `20fec6d02bf0764c`), 229.4 MiB on disk, 210.5 MiB zipped, app config `SortformerConfig.default` (= fastV2_1
@@ -152,6 +154,67 @@ Reading it:
 - **Measured on the Mac only.** Every number here is the M4 Mini's Core ML. The app runs on iPhones and iPads; a
   palettized model loads and runs on iOS 16+, but this build hasn't run on a phone yet.
 
+## Step 2b: 4-bit and a mixed plan (2026-12-19)
+
+Same method as step 2, one build per bit width chosen on the same six calibration meetings
+([speaker-lowbit-calibration.json](speaker-lowbit-calibration.json); the step 2 rows are unchanged), then the test
+sets. Built on the 2012 box (`sortformer_mil.cli compress --no-compile`), compiled and run on the M4 with the app's
+compute units (`.all`; none of these crashed at load). One run per recording (step 2 ran two; the segments are
+deterministic, #275 is fixed on main). The fp16 baseline is step 1's files.
+
+| Build | What | Size on disk | Calibration drift | Chosen |
+|---|---|---|---|---|
+| pal6 (ships) | 6-bit palette per tensor | 92.6 MB | 12.20% | at 6 bits |
+| **mix46** | feed-forward weights (102 tensors) at 4 bits, the other 247 at 6 | **75.6 MB** | 14.73% | its own plan |
+| **pal4g** | 4-bit palette, one per 16 channels | **71.5 MB** | 13.36% | at 4 bits |
+| pal4 | 4-bit palette per tensor | 65.2 MB | 14.94% | |
+
+| Test sets | fp16 | pal6 | mix46 | pal4g |
+|---|---|---|---|---|
+| **AMI DER on screen** | 24.0% (20.4–27.3) | 24.5% (20.4–28.4) | 20.7% (16.9–24.2) | 22.3% (19.1–25.2) |
+| paired vs fp16 | | +0.55 (−2.44 to +4.24) | −3.32 (−7.73 to −0.17) | −1.72 (−3.61 to −0.24) |
+| **CHiME-6 DER on screen** | 42.5% (38.5–46.3) | 42.2% (38.5–45.9) | 43.4% (39.6–47.3) | 42.6% (38.8–46.4) |
+| paired vs fp16 | | −0.27 (−1.29 to +0.66) | **+0.93 (+0.10 to +1.85)** | +0.11 (−1.48 to +1.75) |
+| CHiME-6 windows worse / better than fp16 | | 14 / 15 | 21 / 10 | 21 / 10 |
+| Line first label, median (AMI / CHiME-6) | 0.62 / 0.63 s | 0.62 / 0.63 s | 0.62 / 0.63 s | 0.62 / 0.64 s |
+| Speaker count, mean abs error (AMI / CHiME-6) | 0.06 / 0.00 | 0.06 / 0.00 | 0.06 / 0.00 | 0.06 / 0.00 |
+| Speed, peak memory median (CHiME-6) | 22×, 127 MB | 20×, 126 MB | 19×, 126 MB | 16×, 116 MB |
+| **Ship rule** | | passes | passes | passes |
+
+Reading it:
+
+- **Both pass the ship rule, and the rule's smallest passing build is now pal4g** (71.5 MB, 21 MB under pal6).
+- **But the 4-bit builds lean worse where it's hard, and the AMI "gains" aren't real gains.** On CHiME-6, mix46 and
+  pal4g are each worse than fp16 on 21 of 31 windows (pal6: 14), median +0.5 and +0.7 points per window; mix46's
+  paired CI excludes zero. On AMI, both look *better* than fp16 only because of four meetings (ES2004a/b, IS1009c,
+  TS3003b) where fp16's speaker cache swaps two people early and a compressed build happens not to: the chaotic
+  effect step 2 saw on IB4003, landing the other way. On the other meetings they're level to slightly worse. Read
+  the AMI rows as "no loss shown", not as an improvement.
+- **So "no loss" holds for pal6, not clearly for 4 bits.** pal6 stays the build to ship. pal4g is the candidate if
+  21 MB matters more than a likely loss of under a point on noisy rooms; it would need its own release asset (its
+  scored files are parked, like pal6's) and the phone check.
+- **Speed:** 4-bit isn't faster on the M4 either (16–19× vs 20–22×, a busy machine; same caveat as step 2).
+
+Results: `speaker-scoreboard-{mix46,pal4g}-{ami,chime6}.json`, `speaker-compare-{mix46,pal4g}-vs-fp16-*.json`.
+
+## Step 3: the Android ONNX, quantized (2026-12-19, in progress)
+
+The Android candidate from #160 is recogment-v2 (Sortformer v2, CC BY 4.0, fp32 ONNX, 492 MB). Quantized with ONNX
+Runtime's own tools (`speaker_onnx.quantize`, data-free):
+
+| Build | Size | 55 s check against fp32 (CHiME-6 S01w00) | Peak memory | Speed on the 2012 CPU |
+|---|---|---|---|---|
+| fp32 | 492 MB | | 843 MB | 0.32× real time |
+| **int8-dynamic** | **142 MB** | 85% of frames the same, 34 of 36 labels | **307 MB** | 0.25× |
+| wo8 (MatMul weight-only, 8-bit) | 187 MB | not run | | |
+| wo4 (MatMul weight-only, 4-bit) | 142 MB | not run (no smaller than int8-dynamic) | | |
+
+The full scoreboard run of int8-dynamic is going on the box (`box-speakers.sh LABEL=recogment-v2-int8`, then
+`box-speakers-score.sh` with the paired difference against Core ML fp16, both queued). On this 2012 CPU it runs at
+about a quarter of real time, so both sets take most of a day. The 85% frame agreement on one excerpt is a warning,
+not a result: the port check in #160 agreed 99%. The 2012 Ivy Bridge has no int8 dot-product instructions, so its
+speed says nothing about a phone's.
+
 ## Follow-ups (not in this PR)
 
 - #275: the tie-break fix above.
@@ -159,8 +222,8 @@ Reading it:
   streaming config buys DER for latency is a separate measured question, scored on this board.
 - Licence: settled on #271 (NVIDIA Open Model License; credits fixed in #277). A shipped pal6 is a Derivative Model
   under that licence, so NOTICE.md must say what was changed.
-- Swapping pal6 into the app: where the scored files are fetched from, and a run on a real iPhone. Checklist and
-  draft notice text: [sortformer-pal6-swap.md](sortformer-pal6-swap.md).
+- pal6 in the app: done (release asset, pinned manifest, notices). Left: a run on a real iPhone, from the MacBook
+  ([sortformer-pal6-swap.md](sortformer-pal6-swap.md)).
 
 ## Reproduce
 

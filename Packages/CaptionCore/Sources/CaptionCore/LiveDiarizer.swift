@@ -29,8 +29,8 @@ final class LiveDiarizer: @unchecked Sendable {
     private var speakersSeen = Set<Int>()
     private var latestEnd = 0.0
 
-    /// `config` must match the model's streaming shape (the app ships fastV2_1): a mismatch is refused by Core ML's
-    /// input shapes. Other shapes are for measurement.
+    /// `config` must match the model's streaming shape (the app ships fastV2_1, with our 6-bit pal6 weights, #271): a
+    /// mismatch is refused by Core ML's input shapes. Other shapes are for measurement.
     init(modelURL: URL, config: SortformerStreamConfig = .fastV2_1) {
         self.modelURL = modelURL
         self.config = config

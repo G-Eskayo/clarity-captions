@@ -347,7 +347,8 @@ how far these are from Parakeet. Their cards don't name the training data: look 
 
 **The bar it must clear** (same clips, same scorer as #330):
 
-1. **As good as Parakeet (owner's choice): its 95% WER interval overlaps Parakeet's.** Also clearly ahead of Apple.
+1. **As good as Parakeet (owner's choice): its 95% WER interval overlaps Parakeet's, and the paired difference is at most
+   1.0 point at the top of its interval** (added 2026-12-19). Also clearly ahead of Apple.
 2. The same on a second, less read-speech set. FLEURS flatters every engine (#201).
 3. Live path: the app's replay (#273) with first-word time no worse than Parakeet's.
 4. iPhone: 60-minute heat and battery no worse than Parakeet's ([[0025]]'s check).

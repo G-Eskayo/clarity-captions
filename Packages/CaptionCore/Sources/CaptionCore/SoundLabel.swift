@@ -9,17 +9,20 @@ public enum SoundLabelKind: Equatable, Sendable {
     case phoneRinging
     case knock
 
-    /// Maps SoundAnalysis's SNClassifierIdentifier.version1 taxonomy strings to our domain enum.
-    /// Unknown identifiers return nil (sound is ignored).
+    /// SoundAnalysis's SNClassifierIdentifier.version1 names for our five sounds. Spelled as Apple spells them: a test
+    /// checks each against the classifier's own list (#370: "doorbell" was never produced, Apple's name is "door_bell").
+    static let classifierIdentifiers: [String: SoundLabelKind] = [
+        "laughter": .laughter,
+        "applause": .applause,
+        "door_bell": .doorbell,
+        "telephone_bell_ringing": .phoneRinging,
+        "knock": .knock,
+    ]
+
+    /// Maps a classifier name to our domain enum. Unknown names return nil (sound is ignored).
     public init?(classifierIdentifier: String) {
-        switch classifierIdentifier {
-        case "laughter": self = .laughter
-        case "applause": self = .applause
-        case "doorbell": self = .doorbell
-        case "telephone_bell_ringing": self = .phoneRinging
-        case "knock": self = .knock
-        default: return nil
-        }
+        guard let kind = Self.classifierIdentifiers[classifierIdentifier] else { return nil }
+        self = kind
     }
 
     /// Display text for the user: "Laughter", "Applause", etc. (for broadcast-caption-style brackets).

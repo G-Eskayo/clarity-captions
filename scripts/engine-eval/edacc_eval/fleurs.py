@@ -30,11 +30,16 @@ LANGUAGES = {
     "it": Language("it_it", ("it-IT", "it-CH")),  # #234
     "pt": Language("pt_br", ("pt-BR", "pt-PT")),  # #234; FLEURS Portuguese is Brazilian
     "he": Language("he_il", ("he-IL",)),  # #201; Apple's Hebrew is DictationTranscriber, SpeechTranscriber has none
+    "vi": Language("vi_vn", ("vi-VN",)),  # #319; as Hebrew, Apple has Vietnamese in DictationTranscriber only
 }
 # #318: the 19 European gap languages (europe.GAP_LANGUAGES), all on DictationTranscriber or on nothing.
 from .europe import GAP_LANGUAGES as _GAP  # noqa: E402
 
 LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _GAP.items()})
+# #323: the wave 4 screen languages (wave4.LANGUAGES), DictationTranscriber or nothing.
+from .wave4 import LANGUAGES as _W4  # noqa: E402
+
+LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _W4.items()})
 
 
 @dataclass(frozen=True)
