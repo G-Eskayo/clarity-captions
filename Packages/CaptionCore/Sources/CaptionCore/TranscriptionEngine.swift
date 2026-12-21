@@ -435,20 +435,15 @@ public final class TranscriptionEngine {
     }
 
     /// Mid-session switch: the microphone, diarizer, sound labeler and clock stay up; only the recognizer changes.
-    /// Parakeet flushes its words as final first; audio during Apple's warm-up (about 1 s) goes uncaptioned.
+    /// Seal's engine keeps captioning until Apple's is running, so nothing said during its warm-up is lost; then Seal's
+    /// flushes its words as final, ahead of Apple's. If Apple's won't start (its speech service can refuse when memory is
+    /// short), Seal's carries on (#284), unless it was hearing speech and writing nothing: then she is told.
     private func switchToApple(reason: FallbackReason) async {
-        let old: SpeechRecognizerBackend? = routeLock.withLock {
-            guard !switching, route.started, route.backend?.choice == .parakeet, !prepareLock.withLock({ stopped }) else { return nil }
+        guard let inFormat, routeLock.withLock({ () -> Bool in
+            guard !switching, route.started, route.backend?.choice == .parakeet, !prepareLock.withLock({ stopped }) else { return false }
             switching = true
-            let old = route.backend
-            route.backend = nil
-            return old
-        }
-        guard let old, let inFormat else { return }
-        recordFallback(reason)
-        if reason == .memoryWarning { report(.switchedToApple) }
-        onNoteChange?()
-        await old.finish()
+            return true
+        }) else { return }
         let apple = appleBackend()
         do {
             try await apple.prepare()
@@ -456,21 +451,37 @@ public final class TranscriptionEngine {
                 throw TranscriptionError.converterUnavailable
             }
             let stream = try await apple.start()
-            var offset = 0.0
-            let keep = routeLock.withLock { () -> Bool in
+            let old = routeLock.withLock { () -> SpeechRecognizerBackend? in
                 switching = false
-                if prepareLock.withLock({ stopped }) { return false }
+                guard !prepareLock.withLock({ stopped }), let old = route.backend else { return nil }
                 // Apple's clock starts at its first buffer, which is the next one fed: put it on the session clock.
-                offset = fed?.seconds ?? 0
+                let offset = fed?.seconds ?? 0
                 route = Route(backend: apple, converter: converter, format: format, started: true)
                 lastEngineName = apple.name
-                return true
+                pieceStreams?.yield(Self.shifted(stream, by: offset))   // read once the old one's has ended
+                return old
             }
-            if keep { pieceStreams?.yield(Self.shifted(stream, by: offset)) } else { await apple.cancel() }
+            guard let old else { return await apple.cancel() }
+            recordFallback(reason)
+            if reason == .memoryWarning { report(.switchedToApple) }
+            onNoteChange?()
+            await old.finish()
         } catch {
-            routeLock.withLock { switching = false }
+            NSLog("TranscriptionEngine: Apple's engine didn't start (%@): %@", reason.rawValue, String(describing: error))
             await apple.cancel()
-            pieceStreams?.yield(AsyncThrowingStream { $0.finish(throwing: error) })
+            let silent = routeLock.withLock { () -> SpeechRecognizerBackend? in
+                switching = false
+                guard reason == .noWordsFromSpeech, !prepareLock.withLock({ stopped }) else { return nil }
+                defer { route.backend = nil }
+                return route.backend
+            }
+            if let silent {
+                recordFallback(reason)
+                await silent.finish()
+                pieceStreams?.yield(AsyncThrowingStream { $0.finish(throwing: error) })
+            } else if reason == .memoryWarning, !prepareLock.withLock({ stopped }) {
+                report(.stayed)
+            }
         }
     }
 

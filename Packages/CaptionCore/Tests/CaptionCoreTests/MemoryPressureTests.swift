@@ -186,9 +186,17 @@ final class MemoryPressureEngineTests: XCTestCase {
         private var fed = 0
         var buffersFed: Int { lock.withLock { fed } }
         init(_ choice: CaptionEngineChoice, format: AVAudioFormat?) { self.choice = choice; name = "fake-\(choice)"; analyzerFormat = format }
-        func prepare() async throws {}
+        /// Stands in for Apple's speech service refusing (seen in the replay under real memory pressure), or being slow.
+        var failsToPrepare = false, failsToStart = false
+        var warmUp: Duration = .zero
+        struct Refused: Error {}
+        func prepare() async throws {
+            try await Task.sleep(for: warmUp)
+            if failsToPrepare { throw Refused() }
+        }
         func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
-            AsyncThrowingStream { c in self.lock.withLock { self.out = c } }
+            if failsToStart { throw Refused() }
+            return AsyncThrowingStream { c in self.lock.withLock { self.out = c } }
         }
         func feed(buffer: AVAudioPCMBuffer) { lock.withLock { fed += 1 } }
         func feed(samples16k: [Float], level: Double) { lock.withLock { fed += 1 } }
@@ -284,7 +292,7 @@ final class MemoryPressureEngineTests: XCTestCase {
         r.seal.say("before")
         r.seal.onTrigger?(.memoryWarning)
         r.seal.onTrigger?(.memoryWarning)
-        try await wait("Apple takes over") { r.engine.engineName == "fake-apple" }
+        try await wait("Apple takes over") { r.log.actions.last == .switchedToApple }
         r.source.play(seconds: 0.5)
         XCTAssertGreaterThan(r.apple.buffersFed, 0)
         r.apple.say("after")
@@ -315,7 +323,7 @@ final class MemoryPressureEngineTests: XCTestCase {
         r.seal.onTrigger?(.memoryWarning)
         r.clock.now += 2.9
         r.seal.onTrigger?(.memoryWarning)
-        try await wait("Apple takes over") { r.engine.engineName == "fake-apple" }
+        try await wait("Apple takes over") { r.log.actions.last == .switchedToApple }
         XCTAssertEqual(r.log.actions, [.speakerLabelsPaused, .switchedToApple])
         await r.engine.stop()
         _ = try await reader.value
@@ -327,7 +335,7 @@ final class MemoryPressureEngineTests: XCTestCase {
         r.seal.onTrigger?(.memoryWarning)
         r.clock.now += 60
         r.seal.onTrigger?(.memoryWarning)
-        try await wait("Apple takes over") { r.engine.engineName == "fake-apple" }
+        try await wait("Apple takes over") { r.log.actions.last == .switchedToApple }
         r.source.play(seconds: 0.5)
         XCTAssertGreaterThan(r.apple.buffersFed, 0, "captions go on when the microphone is back")
         await r.engine.stop()
@@ -359,13 +367,86 @@ final class MemoryPressureEngineTests: XCTestCase {
         _ = try await reader.value
     }
 
+    func testIfApplesEngineWontStartCaptionsGoOnWithSeals() async throws {
+        for atStart in [false, true] {
+            let (r, reader) = try await rig()
+            r.apple.failsToPrepare = !atStart
+            r.apple.failsToStart = atStart
+            r.seal.onTrigger?(.memoryWarning)
+            r.clock.now += 60
+            r.seal.onTrigger?(.memoryWarning)
+            try await wait("the step is noted") { r.log.actions.count == 2 }
+            XCTAssertEqual(r.log.actions, [.speakerLabelsPaused, .stayed])
+            XCTAssertEqual(r.engine.engineName, "fake-parakeet")
+            XCTAssertEqual(r.engine.note, .namesPaused)
+            XCTAssertEqual(r.log.fallbacks, 0)
+            let fed = r.seal.buffersFed
+            r.source.play(seconds: 0.5)
+            XCTAssertGreaterThan(r.seal.buffersFed, fed)
+            r.seal.say("still going")
+            // The service is back by the next warning.
+            r.apple.failsToPrepare = false
+            r.apple.failsToStart = false
+            r.clock.now += 60
+            r.seal.onTrigger?(.memoryWarning)
+            try await wait("Apple takes over") { r.log.actions.last == .switchedToApple }
+            r.apple.say("and on")
+            await r.engine.stop()
+            let texts = try await reader.value.map(\.text)
+            XCTAssertEqual(texts, ["still going", "and on"])
+        }
+    }
+
+    func testNothingSaidWhileApplesEngineWarmsUpIsLost() async throws {
+        let (r, reader) = try await rig()
+        r.apple.warmUp = .milliseconds(300)
+        r.seal.onTrigger?(.memoryWarning)
+        r.clock.now += 60
+        r.seal.onTrigger?(.memoryWarning)
+        var played = 0
+        while r.engine.engineName == "fake-parakeet", played < 500 {
+            r.source.play(seconds: 0.1); played += 1
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        r.source.play(seconds: 0.1); played += 1
+        XCTAssertEqual(r.seal.buffersFed + r.apple.buffersFed, played, "every buffer reached one engine or the other")
+        XCTAssertGreaterThan(r.seal.buffersFed, 5)
+        await r.engine.stop()
+        _ = try await reader.value
+    }
+
+    func testStopWhileApplesEngineWarmsUpEndsCleanly() async throws {
+        let (r, reader) = try await rig()
+        r.apple.warmUp = .milliseconds(200)
+        r.seal.onTrigger?(.memoryWarning)
+        r.clock.now += 60
+        r.seal.onTrigger?(.memoryWarning)
+        try await Task.sleep(for: .milliseconds(50))
+        r.seal.say("last words")
+        await r.engine.stop()
+        let texts = try await reader.value.map(\.text)
+        XCTAssertEqual(texts, ["last words"])
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(r.log.actions, [.speakerLabelsPaused])
+        XCTAssertEqual(r.log.fallbacks, 0)
+    }
+
+    /// Seal's engine hears speech and writes nothing: staying is no use, so if Apple's won't start she is told.
+    func testASilentEngineWithNoBackupStillSaysSo() async throws {
+        let (r, reader) = try await rig()
+        r.apple.failsToPrepare = true
+        r.engine.handle(.noWordsFromSpeech)
+        do { _ = try await reader.value; XCTFail("no error shown") } catch {}
+        await r.engine.stop()
+    }
+
     func testNoLabelsLoadedTheFirstWarningChangesNothingAndTheSecondSwitches() async throws {
         let (r, reader) = try await rig(labels: false)
         r.seal.onTrigger?(.memoryWarning)
         XCTAssertNil(r.engine.note)
         r.clock.now += 60
         r.seal.onTrigger?(.memoryWarning)
-        try await wait("Apple takes over") { r.engine.engineName == "fake-apple" }
+        try await wait("Apple takes over") { r.log.actions.last == .switchedToApple }
         XCTAssertEqual(r.log.actions, [.stayed, .switchedToApple])
         await r.engine.stop()
         _ = try await reader.value
