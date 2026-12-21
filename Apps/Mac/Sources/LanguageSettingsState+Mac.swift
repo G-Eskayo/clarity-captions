@@ -1,14 +1,25 @@
 import CaptionCore
 import Foundation
 
-// #209: the Mac shares the iPhone's Settings, so it shows the caption language and translation rows too (owner,
-// 2026-10-29: the Mac purchase covers room and calls). The iPhone reads its language and translation centers; the Mac
-// captions in its engine's one language and has no translation yet, so this says exactly that. #213 wires the rest.
 extension LanguageSettingsState {
-    /// The Mac's engine is made with `TranscriptionEngine`'s default language, US English, and translation isn't
-    /// bought on the Mac until #213 adds its own purchase (ADR 0028, #176).
+    /// The Mac's caption language is the iPhone's setting (#378), from the same center. Translation isn't on the Mac until
+    /// #213 adds it with its own purchase (ADR 0028, #176), so those rows stay hidden (`callCaptions` nil).
     @MainActor
     static func current() -> LanguageSettingsState {
-        LanguageSettingsState(captions: Locale(identifier: "en-US"), followsDevice: false, translationOn: false, target: nil, callCaptions: nil)
+        let languages = CaptionLanguageCenter.shared
+        var state = LanguageSettingsState(captions: languages.current, followsDevice: languages.followsDevice,
+                                          translationOn: false, target: nil, callCaptions: nil)
+        state.captionDownload = languages.change.phase
+        return state
+    }
+}
+
+extension CaptionLanguageStore {
+    /// Screenshot scenes never read or change the owner's saved language.
+    @MainActor static var forThisLaunch: CaptionLanguageStore {
+        guard MarvinScene.isOn, let throwaway = UserDefaults(suiteName: "marvin-scene") else { return CaptionLanguageStore() }
+        // `-MarvinKeepLanguage YES`: the language an earlier scene chose, to check it survives a relaunch.
+        if !UserDefaults.standard.bool(forKey: "MarvinKeepLanguage") { throwaway.removePersistentDomain(forName: "marvin-scene") }
+        return CaptionLanguageStore(defaults: throwaway)
     }
 }

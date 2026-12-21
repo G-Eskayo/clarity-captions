@@ -5,7 +5,8 @@ import SwiftUI
 /// Screenshots of the real pop-up's pages (#172 parity), through the screenshot contract: launched with
 /// `-MarvinScene <scene> -MarvinScreenshot <png> -MarvinAppearance light|dark`, the app opens on that page with a demo
 /// conversation, snapshots its own window and quits. Captioning never starts, the look isn't saved, and saved
-/// conversations go to a throwaway folder. Scenes: veil, newquestion, settings, saved, conversation, credits.
+/// conversations go to a throwaway folder. Scenes: veil, newquestion, settings, languages, saved, conversation,
+/// credits. `-MarvinChooseLanguage <id>` really chooses that caption language first (#378), downloading it if needed.
 /// With `settings`, `-MarvinSettingsSection <id>` (translation, language, about...) scrolls Settings to that section.
 @MainActor
 enum MarvinScene {
@@ -34,9 +35,15 @@ enum MarvinScene {
                 model.save()
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
             }
+            if let id = UserDefaults.standard.string(forKey: "MarvinChooseLanguage") {
+                await CaptionLanguageCenter.shared.refresh()
+                let choice = Task { await CaptionLanguageCenter.shared.choose(Locale(identifier: id)) }
+                if !UserDefaults.standard.bool(forKey: "MarvinDuringDownload") { await choice.value }
+            }
             switch scene {
             case "newquestion": model.requestNew()
             case "settings": model.go { $0.openSettings() }
+            case "languages": model.go { $0.openSettings(); $0.open(.captionLanguage) }
             case "saved": model.go { $0.openSavedFromCaptions() }
             case "conversation":
                 model.go { $0.openSavedFromCaptions() }

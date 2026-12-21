@@ -1,4 +1,5 @@
 import AppKit
+import CaptionCore
 import SwiftUI
 
 // The Mac shares the iPhone app's Settings, Saved and credits views instead of redrawing them (#172, owner ~10:10).
@@ -39,7 +40,11 @@ struct UINotificationFeedbackGenerator {
 /// (#220). The Mac has no CaptionEngineFactory, so this is the same rule: Hebrew when its zipformer is in the bundle.
 enum CaptionEngineFactory {
     static var bundledLanguages: [Locale] {
-        Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) != nil ? [Locale(identifier: "he-IL")] : []
+        hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : []
+    }
+    static var hebrewModelURL: URL? { Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) }
+    static func isBundled(_ locale: Locale) -> Bool {
+        bundledLanguages.contains { CaptionLanguage.bcp47($0) == CaptionLanguage.bcp47(locale) }
     }
     /// The Mac ships outside the App Store (scripts/release-mac.sh), where Apple-hosted packs aren't available (#337):
     /// what it can offer is what it carries.
@@ -58,6 +63,7 @@ enum DemoMode {
     static var settingsSection: String? { UserDefaults.standard.string(forKey: "MarvinSettingsSection") }
     static let opensSettings = false
     static let asksLanguage = false
+    static let language: String? = nil
     static let translate: String? = nil
     static let fakeStore = false
     /// The Mac's Live Translation price in the screenshot mock-ups (`-SealTranslateMockup`), until the Mac's own StoreKit

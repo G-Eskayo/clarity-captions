@@ -1,8 +1,8 @@
 # Swapping the app's Sortformer to pal6: checklist and draft notice (#271)
 
 pal6 passed the ship rule on both test sets ([speaker-scoreboard.md § Step 2](speaker-scoreboard.md#step-2-compressed-builds)).
-This page is the swap, prepared but not applied: NOTICE.md and the in-app credit describe the model that actually
-ships, so they change in the same PR that swaps the file, not before.
+**Status (2026-12-19):** applied in the swap PR (Part of #271): hosting done (release `models-sortformer-pal6`, pinned
+manifest), notices and ADR 0014 updated. Left: step 2, the real-iPhone run, from the MacBook (owner's choice).
 
 ## The file
 

@@ -58,9 +58,11 @@ with a `NOTICE.txt` beside it.
 **Source:** [NVIDIA NeMo on Hugging Face](https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1)
 
 **Note:** Converted to Apple Core ML format by FluidInference
-([diar-streaming-sortformer-coreml](https://huggingface.co/FluidInference/diar-streaming-sortformer-coreml)) and
-bundled in the application unchanged (16-bit weights), with a `Sortformer/NOTICE.txt` beside it carrying the Notice
-above. The conversion's own page labels it CC BY 4.0; the license NVIDIA grants on the model is the agreement below.
+([diar-streaming-sortformer-coreml](https://huggingface.co/FluidInference/diar-streaming-sortformer-coreml)).
+Changed for Seal Speak: the main network's weights are compressed to 6 bits (k-means palettization, one table per
+weight tensor); the small front-end stage and everything else are as converted. Bundled with a `Sortformer/NOTICE.txt`
+beside it carrying the Notice above. The conversion's own page labels it CC BY 4.0; the license NVIDIA grants on the
+model is the agreement below.
 
 **Text of License:** the agreement as published by NVIDIA (version of October 24, 2025, copied 2026-11-09 from the
 link above; section numbers as in NVIDIA's text).

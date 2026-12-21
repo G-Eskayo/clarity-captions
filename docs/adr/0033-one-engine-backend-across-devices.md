@@ -41,8 +41,9 @@ Numbering: two drafts on open branches already use 0032, so this one takes 0033.
 7. **Apple's engines stay an interim fallback on Apple devices only** ([[0032]]). Apple-only system features (Live
    Activities, Lock Screen, Live Translation in calls, the Mac call tap) stay per platform.
 8. **Parakeet is replaced only language by language, and only by a model that measures as good**: its 95% WER interval
-   must overlap Parakeet's on a clip set fixed in advance, on FLEURS and on a second set, with first-word time, heat and
-   battery no worse. The first test is Russian (#342), starting with the open Russian zipformers that already exist.
+   must overlap Parakeet's on a clip set fixed in advance, and the paired difference must be at most 1.0 point at the top
+   of its 95% interval (owner, 2026-12-19), each against the Parakeet build for the same device. This holds on FLEURS and
+   on a second set, with first-word time, heat and battery no worse. The first test is Russian (#342), starting with the open Russian zipformers that already exist.
    Parakeet itself can't be split by language: its languages share one set of weights.
 9. **First step: the shared golden recordings (#361).** Before any Kotlin engine logic, a one-day spike of Swift on
    Android (#362) decides between sharing the Swift code and porting it.

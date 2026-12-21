@@ -33,6 +33,8 @@ targets:
       # #209: Settings' caption language and translation rows (#171), and the language list's download line.
       - path: ../Spike/Sources/LanguageSettings.swift
       - path: ../Spike/Sources/CaptionLanguagePage.swift
+      # #378: the caption language itself: what's chosen, saved, downloading, and what the engine is made with.
+      - path: ../Spike/Sources/CaptionLanguageCenter.swift
       # #178: Stop becomes the iPhone's small X with the iPhone's shrink animation, the same control.
       - path: ../Spike/Sources/MorphingControl.swift
       # #238 put "Speak it in my ear" in the shared Settings page; its rows live here (the Mac build broke without it).
