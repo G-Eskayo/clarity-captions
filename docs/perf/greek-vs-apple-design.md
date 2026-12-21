@@ -113,7 +113,23 @@ from this model an `<unk>` is a real unknown. Ultra's golden windows come out to
 the lead over Apple, 1.2 points (-2.5 to +0.1), is not clear of zero; the 29 longer clips, where Apple does worst, are left out.
 On all 300 it was (above). In the app Apple is no alternative anyway: its live engine has no Greek.
 
-SHIPPED_PATH
+**Through the app's live path** (system-replay, the 60 digit-free clips #332 uses for every language, played in real
+time through the engine plan, the committer and the caption lines), against Apple's whole-file dictation on the same clips:
+
+| Same 60 clips (1,315 words) | WER | Against Apple (95%) |
+|---|---:|---|
+| Greek in the app, main's committer (1 s of context) | 17.6% | +5.9 (+2.2 to +9.7): **Apple** |
+| Greek in the app, with #285's committer (8 s of context) | **12.9%** | +1.1 (−1.0 to +3.2): tie |
+| Apple dictation, whole files | 11.8% | |
+
+- Live, with main's committer, whole phrases go missing in mid-sentence (one clip lost 15 of 23 words). The Greek
+  fine-tune suffers from the 1 s window far more than Ultra does on the other languages (+3.3 points for Serbian).
+- #285 takes 4.8 points of that back (2.1 to 7.7). **Greek should merge after #285**: without it, it is clearly worse
+  than Apple's engine would be.
+- Every session ran on `parakeet-greek-pal6` to the end, with no fallback. 56 of 60 had a final `ς`, and none had a
+  final `σ` or `<unk>`. Words settled about 0.3 s after they were spoken (median; Mini shared with other jobs).
+- Apple's live engine has no Greek, so in the app the choice is Greek captions on this model or none. The whole-file
+  Apple figure is the bar, not something a phone could run live.
 
 **Shipping.** Pack `speech-el-parakeet-pal6-v1`, on demand, like Hebrew's (`docs/beta/asset-packs.md`). Files:
 `scripts/models/el-parakeet-pal6.sha256`.
