@@ -286,6 +286,7 @@ final class ModelPacksTests: XCTestCase {
         XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "he-IL")), .hebrew)
         XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "he")), .hebrew)
         XCTAssertNil(ModelPackID.forLanguage(Locale(identifier: "ja-JP")), "Apple's engine: no pack")
+        for id in ["el-GR", "el", "el-CY"] { XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: id)), .greek, id) }
         XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "en-US")), .parakeet)
         XCTAssertEqual(ModelPackID.hebrew.id, "speech-he-zipformer-pal4-v1")
     }

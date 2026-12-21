@@ -8,7 +8,8 @@
 - **What we took:** writing the missing final sigma back (`GreekFinalSigma` in the app's Parakeet text path) takes the
   shipped Ultra from 31.1% to 20.7% WER, still 8.0 points behind Apple's 12.8%. The fine-tune scores 10.7% (fp32
   ONNX) and 10.7% (our Core ML fp16), 2.0 to 2.1 points ahead of Apple with the paired 95% interval clear of zero; see
-  the report: our 4-bit build (11.8%) only ties Apple so far.
+  the report: our 4-bit build (11.8%) only ties Apple. **Our 6-bit build (10.8%) keeps the win** (2.0 points, 0.8 to 3.4
+  ahead) and is the one in the app (2026-12-21).
 - **Confidence:** Ours. Read speech only; engine-only, whole files; 300 clips (about 200 sentences). The fine-tune was
   trained on FLEURS Greek train (a different set of sentences); speaker overlap not checked.
 - **Drives:** making the fine-tune Seal's Greek pack (Core ML decoder/joint, vocabulary, packing like Hebrew), keeping

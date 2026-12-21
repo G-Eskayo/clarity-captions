@@ -52,6 +52,7 @@ final class PackKeeperTests: XCTestCase {
         XCTAssertEqual(english, [.speakerLabels, .parakeet])
         XCTAssertEqual(ModelPackID.wanted(captions: Locale(identifier: "ru-RU")), [.speakerLabels, .parakeet])
         XCTAssertEqual(ModelPackID.wanted(captions: Locale(identifier: "he-IL")), [.speakerLabels, .hebrew])
+        XCTAssertEqual(ModelPackID.wanted(captions: Locale(identifier: "el-GR")), [.speakerLabels, .greek], "Greek's own Parakeet, not Ultra too")
         XCTAssertEqual(japanese, [.speakerLabels], "a Japanese phone never gets Parakeet")
     }
 
@@ -85,6 +86,19 @@ final class PackKeeperTests: XCTestCase {
         await until("arrived") { self.arrived == [ModelPackID.parakeet.id] }
         XCTAssertEqual(shop.asked.count, 2)
         XCTAssertEqual(shop.removed, [])
+    }
+
+    /// #331: both are Parakeets of about 490 MB; switching language must never leave the phone fetching or keeping both.
+    func testMovingToGreekMidDownloadStopsUltraAndFetchesOnlyGreek() async {
+        let shop = Shop(); let k = keeper(shop)
+        k.keep(english)
+        await until("asked") { shop.asked.count == 2 }
+        k.keep(ModelPackID.wanted(captions: Locale(identifier: "el-GR")))
+        await until("Greek asked") { shop.asked.last == ModelPackID.greek.id }
+        XCTAssertNil(k.states[ModelPackID.parakeet.id])
+        shop.end(.greek, .success(()))
+        await until("Greek arrived") { self.arrived == [ModelPackID.greek.id] }
+        XCTAssertFalse(shop.isReady(.parakeet))
     }
 
     func testLeavingTheLanguageMidDownloadStopsIt() async {

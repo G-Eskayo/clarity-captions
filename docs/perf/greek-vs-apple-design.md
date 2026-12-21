@@ -80,6 +80,7 @@ did not grow while scoring.
 | Shipped Ultra + final-sigma rule (`GreekFinalSigma`, Swift) | 20.7% (19.3%–22.2%) | 6.5% | +8.0 (+6.4 to +9.7) | **Apple** | 53x |
 | Greek fine-tune, ONNX Runtime fp32 | 10.7% (9.6%–11.8%) | 3.3% | -2.1 (-3.5 to -0.8) | **ours** | 20x |
 | Greek fine-tune, our Core ML fp16 | 10.7% (9.7%–11.8%) | 3.2% | -2.0 (-3.5 to -0.8) | **ours** | 66x |
+| Greek fine-tune, our Core ML 6-bit (pal6, 12-19) | 10.8% (9.7%–11.8%) | 3.3% | -2.0 (-3.4 to -0.8) | **ours** | 38x |
 | Greek fine-tune, our Core ML 4-bit (pal4) | 11.8% (10.6%–12.9%) | 3.7% | -1.0 (-2.3 to +0.2) | tie | 70x |
 | Apple DictationTranscriber el-GR | 12.8% (11.2%–14.3%) | 7.4% | – | – | 37x |
 
@@ -93,24 +94,37 @@ did not grow while scoring.
   needed for the Parakeet encoder. 66x real time on the Mini (encoder on `ComputeUnit.ALL`, joint on the CPU), 1.2 GB.
 - **4-bit (pal4, 312 MB) only ties**: 11.8%, 1.0 point ahead of Apple but the interval reaches +0.2. Same text as fp32
   on 106 of 300 clips. So the acceptance criterion (a 4-bit build whose win is clear of zero) is **not met yet**.
-- 6-bit (pal6, the shipped Ultra's precision, about 450 MB) was started on the box and stopped: k-means at 64 levels
-  ran at about 19 s per weight (three hours for the encoder). Next to try, with the per-layer bit plan of
-  `compress_parakeet.py` (#145's mixed 4/6-bit), which is what took Ultra to 6-bit without loss.
+- **6-bit (pal6, the shipped Ultra's precision) keeps the win**: 10.8%, 2.0 points ahead (-3.4 to -0.8). It ships.
 
-## What's left on #331
+## 3. In the app (2026-12-21)
 
-- **Ship it in the app.** The fine-tune has its own vocabulary (8,225 pieces + blank vs 8,192) and decoder/joint, so it
-  can't drop into FluidAudio's `ultra-pal6` folder as is. Needs: Core ML decoder and joint (the LSTM; `onnx_mil` has no
-  LSTM op yet, or convert them as FluidAudio's own Parakeet packages are laid out), the vocabulary in FluidAudio's
-  format, and a language pack packed like Hebrew's (#298) with sha256 manifest. Then route Greek to it.
-- **Swift front end** at 128 mels for this path, if it does not go through FluidAudio's own preprocessor.
+**The model folder.** `parakeet_tdt/pack.py` makes the same four graphs the shipped Ultra folder has, so `ParakeetHost`
+runs both: the encoder converted again at the app's 15 s window (1,501 frames, `pal6`); the decoder (embedding, two LSTM
+layers) and the joint (token, probability, duration, 64 best) written in Core ML MIL from the ONNX weights, 16-bit; and
+Ultra's front end, the same v3 one. Against ONNX Runtime over 40 chained steps the decoder and joint answer the same
+every time (largest score difference 0.16, on scores in the hundreds). 498 MB on disk, 493 MB to download, about Ultra's size.
+
+**The host.** The blank's id was fixed at Ultra's 8,192. It is now the number of tokens in the model's vocabulary (8,225
+for Greek), and a token past that is an error, not a wrong word. The final-sigma rule runs only for a vocabulary without `ς`:
+from this model an `<unk>` is a real unknown. Ultra's golden windows come out token for token as before.
+
+**Accuracy through our host**: 10.8% WER on the 271 clips that fit one 15 s window (`testWordsRight` with
+`SEAL_PARAKEET`), against 10.7% for the Python pipeline's `pal6` and 12.0% for Apple on the same clips. On that subset
+the lead over Apple, 1.2 points (-2.5 to +0.1), is not clear of zero; the 29 longer clips, where Apple does worst, are left out.
+On all 300 it was (above). In the app Apple is no alternative anyway: its live engine has no Greek.
+
+SHIPPED_PATH
+
+**Shipping.** Pack `speech-el-parakeet-pal6-v1`, on demand, like Hebrew's (`docs/beta/asset-packs.md`). Files:
+`scripts/models/el-parakeet-pal6.sha256`.
+
+## What's left
+
 - **Android:** the fp32 ONNX (2.5 GB) is too big for a phone, and the card's dynamic int8 loses 7 points (18.7% on its
-  FLEURS clips). Score a 4-bit ONNX export on Android, or ship the palettised weights through the same graph.
+  FLEURS clips). Score a 4-bit ONNX export, or ship the palettised weights through the same graph.
 - **Conversational Greek** (Common Voice el or the card's Cypriot set), both engines, before saying it beats Apple on
   speech that isn't read.
-- **A compressed build that still wins:** pal6 or a mixed 4/6-bit plan (`compress_parakeet.py`), run on the box
-  (hours of k-means), scored with `GR_STAGES=pal6 scripts/engine-eval/greek-driver.sh` once the package is copied back.
-- Step 3 of the ticket (our own fine-tune) only if no compressed build of this one clears Apple.
+- **An iPhone run:** everything here is on a Mac.
 
 ## Complexity
 
