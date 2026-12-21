@@ -6,7 +6,16 @@ speakers (EdAcc, CC BY-SA 4.0). "Alone" is the same model given each clip whole 
 
 ## What it says
 
-@@SUMMARY@@
+1. **The fix gets back about half of what the live path lost.** On the 40 test conversations, main's live captions
+   are 2.8 points behind the engine alone (17.2% against 14.4%, CI +1.8 to +3.9). With the fix they are 1.5 behind
+   (15.9%, CI +0.7 to +2.4): 1.3 points better than main (CI −2.3 to −0.4). Its own CI (13.9% to 18.4%) now takes in
+   the engine-alone 14.4%; main's (14.8% to 19.9%) didn't. The live path still loses something.
+2. **Most of the loss was the short context at the start of each window.** Words within 1.5 s of a window's start
+   held three of every five extra errors.
+3. **Lines finish sooner and redraw less, but the first word comes 0.05 s later and it costs more CPU.** Finished-line
+   lag p95 drops from 2.08 s to 1.68 s, and 36% fewer words change on screen. The first word shows 0.05 s later at
+   the median (0.07 s at p95), each decode takes 0.02 s longer, and captioning uses 27% more CPU time: the model reads
+   more text before the new words in each window. The number of decodes doesn't change.
 
 ## Where the errors were
 
@@ -55,7 +64,19 @@ letter by letter changed nothing.
 Main and the fix played at the same moment, in real time, through the app's whole live path (mic path, `--tail 0`).
 **The test set was scored once, after the rule was fixed.**
 
-@@TEST@@
+| | Engine alone | Main | Fix | Fix minus main (95% CI) |
+|---|---|---|---|---|
+| WER | 14.4% | 17.2% (14.8 to 19.9) | 15.9% (13.9 to 18.4) | −1.3 (−2.3 to −0.4) |
+| Behind the engine alone | | +2.8 (+1.8 to +3.9) | +1.5 (+0.7 to +2.4) | |
+| First word on screen, p50 / p95 | | 0.29 / 0.91 s | 0.34 / 0.98 s | +0.05 (+0.04 to +0.06) / +0.07 (+0.04 to +0.10) |
+| Finished line, p50 / p95 | | 1.01 / 2.08 s | 1.02 / 1.68 s | +0.01 (−0.01 to +0.03) / −0.40 (−0.64 to −0.20) |
+| One decode, p50 / p95 | | 0.065 / 0.095 s | 0.085 / 0.105 s | |
+| CPU time for 37 minutes | | 311 s | 395 s | +27% |
+| Words redrawn on screen | | 2,335 | 1,507 | −36% |
+| Sessions that left Parakeet | | 0 | 0 | |
+
+Lag CIs resample conversations. The Mac was shared with other work, at the same moments for both builds; memory
+pressure was normal except for the last six conversations (warning, both builds, no session left Parakeet).
 
 ## Other checks
 
