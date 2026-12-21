@@ -6,6 +6,8 @@ public enum DownloadProblem: Equatable, Sendable {
     /// Nothing moved for a long stretch: a dead connection, or a download that never started.
     case stalled
     case failed
+    /// The device is too full for the download (#337).
+    case noSpace
 
     public var message: String { message(language: String(localized: "English")) }
 
@@ -15,14 +17,18 @@ public enum DownloadProblem: Equatable, Sendable {
         case .offline: String(format: String(localized: "Seal needs the internet once, for Apple's %@ speech files. Turn on Wi-Fi and try again."), language)
         case .stalled: String(localized: "The download stopped moving. Check that Wi-Fi is on and try again.")
         case .failed: String(localized: "Seal couldn't finish the download. Check that Wi-Fi is on and try again.")
+        case .noSpace: String(format: String(localized: "Not enough space for %@. Free up some space and try again."), language)
         }
     }
 
     static func from(_ error: Error) -> DownloadProblem {
+        if let pack = error as? ModelPackError { return pack.problem }   // Seal's own packs (#337)
         let offlineCodes: Set<URLError.Code> = [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
                                                  .cannotFindHost, .cannotConnectToHost, .timedOut, .internationalRoamingOff]
         if let url = error as? URLError, offlineCodes.contains(url.code) { return .offline }
         let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain, ns.code == CocoaError.fileWriteOutOfSpace.rawValue { return .noSpace }
+        if ns.domain == NSPOSIXErrorDomain, ns.code == Int(ENOSPC) { return .noSpace }
         if ns.domain == NSURLErrorDomain, offlineCodes.contains(URLError.Code(rawValue: ns.code)) { return .offline }
         return .failed
     }

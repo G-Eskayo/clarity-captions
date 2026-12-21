@@ -22,7 +22,26 @@ final class AppStoreRecordTests: XCTestCase {
 
     func testIPhoneAndIPadKeepTheLiveRecordsBundleID() throws {
         // 1.0 is live on the App Store under this ID. Changing it would orphan every buyer's purchase.
-        XCTAssertEqual(Set(try bundleIDs("Spike")), ["com.gileskayo.captions"])
+        // The pack downloader (#337) is an extension inside the app, so it has its own ID under the app's.
+        XCTAssertEqual(try bundleIDsByTarget("Spike"), ["CaptionSpike": ["com.gileskayo.captions"],
+                                                       "SealPacksDownloader": ["com.gileskayo.captions.packs"]])
+    }
+
+    /// The same IDs, by the target (or scheme: any two-space key) that sets them, so two targets can't swap IDs unseen.
+    private func bundleIDsByTarget(_ app: String) throws -> [String: Set<String>] {
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Apps/\(app)/project.yml"), encoding: .utf8)
+        var found: [String: Set<String>] = [:]
+        var target = ""
+        for raw in text.split(separator: "\n") {
+            let line = raw.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
+            if line.hasPrefix("  "), !line.hasPrefix("   "), let colon = line.firstIndex(of: ":") {
+                target = line[..<colon].trimmingCharacters(in: .whitespaces)
+            }
+            guard let range = line.range(of: "PRODUCT_BUNDLE_IDENTIFIER:") else { continue }
+            let id = line[range.upperBound...].trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\"'")))
+            found[target, default: []].insert(id)
+        }
+        return found
     }
 
     func testMacHasItsOwnBundleIDInEveryConfiguration() throws {

@@ -113,6 +113,15 @@ public enum EngineFallbackPolicy {
     public static let memoryFloor: UInt64 = 400 * 1_048_576
     public static let pinWindow: TimeInterval = 86_400
 
+    /// Which system memory warnings stop Seal's engine. On an iPhone, both: the next step is iOS closing the app. A Mac's
+    /// `.warning` is about everything running on it and is routine with swap in use (8 of 40 replayed sessions,
+    /// docs/perf/whole-system-replay-results.md), so there only `.critical` counts (#380).
+    #if os(macOS)
+    static let memoryPressureEvents: DispatchSource.MemoryPressureEvent = [.critical]
+    #else
+    static let memoryPressureEvents: DispatchSource.MemoryPressureEvent = [.warning, .critical]
+    #endif
+
     public static func engine(for choice: CaptionEngineChoice, now: Date, recentFallbacks: [Date], availableMemory: UInt64,
                               locale: Locale, modelPresent: Bool) -> EngineSelection {
         guard choice == .parakeet else { return EngineSelection(engine: .apple, reason: nil) }

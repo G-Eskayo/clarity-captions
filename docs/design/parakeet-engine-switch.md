@@ -410,7 +410,8 @@ What the build does differently from the text above, and why. Each is small and 
 - **D5. Custom vocabulary list: removed from the app entirely.** `VocabularyList`, `VocabularyStore`, the
   `contextualStrings` passed to `TranscriptionEngine`, their tests and their mentions in the docs are deleted as
   part of this work. It is not an option, not a later ticket, and not a future Parakeet feature.
-- **D6. Mac app:** stays on Apple's engine in 1.1.
+- **D6. Mac app:** stays on Apple's engine in 1.1. **Replaced (owner, 2026-12-21, #380):** the Mac captions with Seal's
+  own engines in 1.1, by the iPhone's rules, as ADR 0034 says.
 - **D7. Hop:** 0.5 s adaptive at the start of the phone checks.
 
 **How the checks run:** on a real Release build installed on Gil's iPhone by cable, with Parakeet on and both

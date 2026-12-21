@@ -315,11 +315,12 @@ struct SettingsPage: View {
 
     /// Translate captions: always on the iPhone and iPad; on the Mac only with #213's Calls language set (owner, #230:
     /// hidden there until it's wired, so its rows never show doing nothing).
+    /// #346: neither shows in a 1.1 build (ADR 0034); the flag brings both back for 1.2.
     private var showsTranslation: Bool {
         #if os(macOS)
-        language.callCaptions != nil
+        SealFeatures.build.offers(.macCallTranslation) && language.callCaptions != nil
         #else
-        true
+        SealFeatures.build.offers(.translateCaptionsSettings)
         #endif
     }
 

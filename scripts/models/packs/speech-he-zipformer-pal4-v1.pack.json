@@ -1,0 +1,187 @@
+{
+  "id": "speech-he-zipformer-pal4-v1",
+  "kind": "speech",
+  "languages": [
+    "he-IL"
+  ],
+  "engine": "zipformer",
+  "minAppBuild": 11,
+  "sizeOnDisk": 38698050,
+  "files": [
+    {
+      "path": "Decoder.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "708c807e3f790ffdeba42615c45c5bca621d584b47cfdfb8562e6807334357c1"
+    },
+    {
+      "path": "Decoder.mlmodelc/coremldata.bin",
+      "size": 310,
+      "sha256": "85dd4b704432b1741448d82b809a871510967438b02bff811219817164cc3042"
+    },
+    {
+      "path": "Decoder.mlmodelc/metadata.json",
+      "size": 1821,
+      "sha256": "59ed78f83b285c9dcd3f9df5f9cd8411cc2a931e612901c60bf77c37658f89e9"
+    },
+    {
+      "path": "Decoder.mlmodelc/model.mil",
+      "size": 6717,
+      "sha256": "d8232f2dfc69f1aa9afc829e246e731680c2a2265f29ab019437604d202d1fc4"
+    },
+    {
+      "path": "Decoder.mlmodelc/weights/weight.bin",
+      "size": 2062656,
+      "sha256": "a64cba1a50d12f5b4a4c131afc2f7853053cf17e874267bd50461912a06e79bf"
+    },
+    {
+      "path": "Encoder.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "c7499cdcbf8e84e75d9ced0ca9d05521849bacc1b07402ea5ac745ee5e162f13"
+    },
+    {
+      "path": "Encoder.mlmodelc/coremldata.bin",
+      "size": 7121,
+      "sha256": "eb36ffa20398dfc52774a405e18ea393cf981dcdd983100a83c826eceedab8b9"
+    },
+    {
+      "path": "Encoder.mlmodelc/metadata.json",
+      "size": 64085,
+      "sha256": "34279f9df5d126bf1d66c04e4708b3f9ba89b32a28883416487363d1d2404f5d"
+    },
+    {
+      "path": "Encoder.mlmodelc/model.mil",
+      "size": 1160934,
+      "sha256": "447e59a18f3731589017a76247267fedcccb2d41edf8099aba55c3e251e7a833"
+    },
+    {
+      "path": "Encoder.mlmodelc/weights/weight.bin",
+      "size": 33839616,
+      "sha256": "d1bea24069ae921c0786e4363e1306e4cf4eb2cdc490a10d9842fe5acf0f4645"
+    },
+    {
+      "path": "Joiner.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "d95331ef7e5ae97ff40d2bd7fabd80716e9a7221316a9d8cefdb3927919f2e00"
+    },
+    {
+      "path": "Joiner.mlmodelc/coremldata.bin",
+      "size": 343,
+      "sha256": "8bdb120ff3c22dd51a8ef3d1480870150a3999652714d3916c4cdfeafd6c4ebe"
+    },
+    {
+      "path": "Joiner.mlmodelc/metadata.json",
+      "size": 1880,
+      "sha256": "bd1436efd8afbb34a8741f856d0d2782a56dd53924688e720b998b28fe9c7f97"
+    },
+    {
+      "path": "Joiner.mlmodelc/model.mil",
+      "size": 2061,
+      "sha256": "8849e20a5bcaf07fb8c4936bc4b1e7a9e92790863e484044a552bcd53c98f235"
+    },
+    {
+      "path": "Joiner.mlmodelc/weights/weight.bin",
+      "size": 1532010,
+      "sha256": "2345e60d48aba8d6b1b5ac1bd203f45d41a7621700b54c484dddb8fe99c5d71b"
+    },
+    {
+      "path": "NOTICE.txt",
+      "size": 681,
+      "sha256": "d9a9623ff10b43cef57b708f95981d197f44b84c964ffff2bf7d7baf790b8d15"
+    },
+    {
+      "path": "tokens.txt",
+      "size": 17086,
+      "sha256": "e4ebb5e72a6aeef47437a55fa2308ebbedb7c51c557de7a89bf965c23ea9af4a"
+    }
+  ],
+  "builds": {
+    "coreml": [
+      {
+        "path": "Decoder.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "708c807e3f790ffdeba42615c45c5bca621d584b47cfdfb8562e6807334357c1"
+      },
+      {
+        "path": "Decoder.mlmodelc/coremldata.bin",
+        "size": 310,
+        "sha256": "85dd4b704432b1741448d82b809a871510967438b02bff811219817164cc3042"
+      },
+      {
+        "path": "Decoder.mlmodelc/metadata.json",
+        "size": 1821,
+        "sha256": "59ed78f83b285c9dcd3f9df5f9cd8411cc2a931e612901c60bf77c37658f89e9"
+      },
+      {
+        "path": "Decoder.mlmodelc/model.mil",
+        "size": 6717,
+        "sha256": "d8232f2dfc69f1aa9afc829e246e731680c2a2265f29ab019437604d202d1fc4"
+      },
+      {
+        "path": "Decoder.mlmodelc/weights/weight.bin",
+        "size": 2062656,
+        "sha256": "a64cba1a50d12f5b4a4c131afc2f7853053cf17e874267bd50461912a06e79bf"
+      },
+      {
+        "path": "Encoder.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "c7499cdcbf8e84e75d9ced0ca9d05521849bacc1b07402ea5ac745ee5e162f13"
+      },
+      {
+        "path": "Encoder.mlmodelc/coremldata.bin",
+        "size": 7121,
+        "sha256": "eb36ffa20398dfc52774a405e18ea393cf981dcdd983100a83c826eceedab8b9"
+      },
+      {
+        "path": "Encoder.mlmodelc/metadata.json",
+        "size": 64085,
+        "sha256": "34279f9df5d126bf1d66c04e4708b3f9ba89b32a28883416487363d1d2404f5d"
+      },
+      {
+        "path": "Encoder.mlmodelc/model.mil",
+        "size": 1160934,
+        "sha256": "447e59a18f3731589017a76247267fedcccb2d41edf8099aba55c3e251e7a833"
+      },
+      {
+        "path": "Encoder.mlmodelc/weights/weight.bin",
+        "size": 33839616,
+        "sha256": "d1bea24069ae921c0786e4363e1306e4cf4eb2cdc490a10d9842fe5acf0f4645"
+      },
+      {
+        "path": "Joiner.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "d95331ef7e5ae97ff40d2bd7fabd80716e9a7221316a9d8cefdb3927919f2e00"
+      },
+      {
+        "path": "Joiner.mlmodelc/coremldata.bin",
+        "size": 343,
+        "sha256": "8bdb120ff3c22dd51a8ef3d1480870150a3999652714d3916c4cdfeafd6c4ebe"
+      },
+      {
+        "path": "Joiner.mlmodelc/metadata.json",
+        "size": 1880,
+        "sha256": "bd1436efd8afbb34a8741f856d0d2782a56dd53924688e720b998b28fe9c7f97"
+      },
+      {
+        "path": "Joiner.mlmodelc/model.mil",
+        "size": 2061,
+        "sha256": "8849e20a5bcaf07fb8c4936bc4b1e7a9e92790863e484044a552bcd53c98f235"
+      },
+      {
+        "path": "Joiner.mlmodelc/weights/weight.bin",
+        "size": 1532010,
+        "sha256": "2345e60d48aba8d6b1b5ac1bd203f45d41a7621700b54c484dddb8fe99c5d71b"
+      },
+      {
+        "path": "NOTICE.txt",
+        "size": 681,
+        "sha256": "d9a9623ff10b43cef57b708f95981d197f44b84c964ffff2bf7d7baf790b8d15"
+      },
+      {
+        "path": "tokens.txt",
+        "size": 17086,
+        "sha256": "e4ebb5e72a6aeef47437a55fa2308ebbedb7c51c557de7a89bf965c23ea9af4a"
+      }
+    ]
+  },
+  "credit": "Hebrew speech model zipformer2-66m-streaming-he by Yakov Kolani, mirrored by ivrit.ai, CC BY 4.0; converted to Core ML and compressed to 4 bits for Seal Speak"
+}

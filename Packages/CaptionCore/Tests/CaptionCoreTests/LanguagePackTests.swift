@@ -361,3 +361,72 @@ final class LanguagePackTests: XCTestCase {
         XCTAssertEqual(result, .ok)
     }
 }
+
+/// #337: the per-runtime builds map (cross-device-backend §3.4) and pack.json sitting in the folder it describes.
+final class LanguagePackBuildsTests: XCTestCase {
+    private let fm = FileManager.default
+
+    private func folder(_ files: [String: Data]) throws -> URL {
+        let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        for (path, data) in files {
+            let url = dir.appendingPathComponent(path)
+            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url)
+        }
+        return dir
+    }
+
+    private func entry(_ path: String, _ data: Data) -> LanguagePack.File {
+        .init(path: path, size: Int64(data.count), sha256: Data(SHA256.hash(data: data)).map { String(format: "%02x", $0) }.joined())
+    }
+
+    func testOldPackJSONWithoutBuildsStillDecodesAndUsesFiles() throws {
+        let json = #"{"id":"p-v1","kind":"speech","languages":["he-IL"],"engine":"zipformer","minAppBuild":1,"sizeOnDisk":1,"files":[{"path":"a","size":1,"sha256":"x"}],"credit":"c"}"#
+        let pack = try JSONDecoder().decode(LanguagePack.self, from: Data(json.utf8))
+        XCTAssertNil(pack.builds)
+        XCTAssertEqual(pack.files(for: .coreml).map(\.path), ["a"])
+        XCTAssertEqual(pack.files(for: .onnx).map(\.path), ["a"])
+    }
+
+    func testBuildsMapDecodesWithRuntimeKeys() throws {
+        let json = #"{"id":"p-v1","kind":"speech","languages":["he-IL"],"engine":"zipformer","minAppBuild":1,"sizeOnDisk":1,"files":[],"credit":"c","builds":{"coreml":[{"path":"m.mlmodelc/w","size":1,"sha256":"x"}],"onnx":[{"path":"m.onnx","size":2,"sha256":"y"}]}}"#
+        let pack = try JSONDecoder().decode(LanguagePack.self, from: Data(json.utf8))
+        XCTAssertEqual(pack.files(for: .coreml).map(\.path), ["m.mlmodelc/w"])
+        XCTAssertEqual(pack.files(for: .onnx).map(\.path), ["m.onnx"])
+        XCTAssertEqual(try JSONDecoder().decode(LanguagePack.self, from: JSONEncoder().encode(pack)), pack)
+    }
+
+    func testVerifyChecksOnlyTheRuntimesFiles() throws {
+        let coreml = Data("core ml".utf8), onnx = Data("onnx".utf8)
+        let dir = try folder(["w.bin": coreml])
+        defer { try? fm.removeItem(at: dir) }
+        let pack = LanguagePack(id: "p-v1", kind: .speech, languages: [], engine: .zipformer, minAppBuild: 1, sizeOnDisk: 0,
+                                files: [], credit: "", builds: [.coreml: [entry("w.bin", coreml)], .onnx: [entry("m.onnx", onnx)]])
+        XCTAssertEqual(pack.verify(in: dir, runtime: .coreml), .ok)
+        XCTAssertNotEqual(pack.verify(in: dir, runtime: .onnx), .ok)
+    }
+
+    func testPackJSONAtTheRootIsNotAnUnexpectedFile() throws {
+        let data = Data("w".utf8)
+        let dir = try folder(["w.bin": data, "pack.json": Data("{}".utf8)])
+        defer { try? fm.removeItem(at: dir) }
+        let pack = LanguagePack(id: "p-v1", kind: .speech, languages: [], engine: .zipformer, minAppBuild: 1, sizeOnDisk: 1,
+                                files: [entry("w.bin", data)], credit: "")
+        XCTAssertEqual(pack.verify(in: dir), .ok)
+    }
+
+    func testPackJSONDeeperDownIsStillUnexpected() throws {
+        let data = Data("w".utf8)
+        let dir = try folder(["w.bin": data, "sub/pack.json": Data("{}".utf8)])
+        defer { try? fm.removeItem(at: dir) }
+        let pack = LanguagePack(id: "p-v1", kind: .speech, languages: [], engine: .zipformer, minAppBuild: 1, sizeOnDisk: 1,
+                                files: [entry("w.bin", data)], credit: "")
+        XCTAssertEqual(pack.verify(in: dir), .failed(problems: ["Unexpected file in pack: sub/pack.json"]))
+    }
+
+    func testDownloadProblemReadsPackErrors() {
+        XCTAssertEqual(DownloadProblem.from(ModelPackError.offline), .offline)
+        XCTAssertEqual(DownloadProblem.from(ModelPackError.lowDisk(needed: 2, free: 1)), .noSpace)
+        XCTAssertEqual(DownloadProblem.from(ModelPackError.corrupt(problems: [])), .failed)
+    }
+}

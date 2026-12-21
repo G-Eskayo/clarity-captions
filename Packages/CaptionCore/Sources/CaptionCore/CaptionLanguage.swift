@@ -275,11 +275,10 @@ public enum MacCaptionLanguage {
     }
 
     /// What to caption in before the engine's list has been read, so a quick Start always has a language it can do:
-    /// Hebrew on Seal's own bundled engine when it's the Mac's first language (#220), else US English.
-    public static func beforeListed(preferred: [String], hebrewBundled: Bool) -> Locale {
-        if hebrewBundled, let first = preferred.first, Locale(identifier: first).language.languageCode == .hebrew {
-            return Locale(identifier: "he-IL")
-        }
-        return fallback
+    /// the Mac's first language if only Seal has an engine for it and that engine is in the app (`bundled`: Hebrew #220,
+    /// Parakeet's extra languages #380), else US English.
+    public static func beforeListed(preferred: [String], bundled: [Locale]) -> Locale {
+        guard let first = preferred.first.map(Locale.init(identifier:))?.language.languageCode else { return fallback }
+        return bundled.first { $0.language.languageCode == first } ?? fallback
     }
 }

@@ -18,6 +18,14 @@
 	     held to 60 (#119). -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Seal's own models come as Apple-hosted Background Assets packs (#337, ADR 0029): Hebrew downloads from Apple's
+	     servers when it is chosen. The downloader extension (PacksExtension/) shares this App Group with the app. -->
+	<key>BAHasManagedAssetPacks</key>
+	<true/>
+	<key>BAUsesAppleHosting</key>
+	<true/>
+	<key>BAAppGroupID</key>
+	<string>group.com.gileskayo.captions</string>
 	<!-- Bundled lettering fonts (#103): OpenDyslexic (the default) and Atkinson Hyperlegible, SIL OFL 1.1. -->
 	<key>UIAppFonts</key>
 	<array>

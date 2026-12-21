@@ -32,15 +32,17 @@ struct FirstRunSystem {
                 }
             },
             requestMicrophone: { _ = await AVAudioApplication.requestRecordPermission() },
-            // A language Seal brings its own engine for (#220, Hebrew) needs nothing from Apple: it is already here, and
-            // only the hardware check applies (asking Apple's engine about the language would say it can't).
+            // A language Seal brings its own engine for (#220, Hebrew) needs nothing from Apple's speech files: it is
+            // ready once its engine is here (in the app, or its pack downloaded, #337), and only the hardware check
+            // applies (asking Apple's engine about the language would say it can't).
             speechModelInstalled: {
                 let locale = CaptionLanguageCenter.engineLocale
-                return CaptionEngineFactory.isBundled(locale) ? true : await SpeechModelInstaller.isInstalled(locale: locale)
+                if CaptionEngineFactory.isSealLanguage(locale) { return CaptionEngineFactory.isBundled(locale) }
+                return await SpeechModelInstaller.isInstalled(locale: locale)
             },
             speechSupport: {
                 let locale = CaptionLanguageCenter.engineLocale
-                return await SpeechSupport.check(locale: CaptionEngineFactory.isBundled(locale) ? Locale(identifier: "en-US") : locale)
+                return await SpeechSupport.check(locale: CaptionEngineFactory.isSealLanguage(locale) ? Locale(identifier: "en-US") : locale)
             },
             hasSeenWelcome: { store.hasSeenWelcome },
             markWelcomeSeen: { store.markWelcomeSeen() },
@@ -54,8 +56,14 @@ struct FirstRunSystem {
                 store.markSpeakerModelWarm(forBuild: buildKey)
             },
             // The caption language is read when the download runs, after first run may have asked for it (#37).
+            // A Hebrew phone's first run downloads the Hebrew pack from Apple here, on the same screen (#337, #200).
             speechDownload: SpeechDownload(install: { progress in
-                try await SpeechModelInstaller.install(locale: CaptionLanguageCenter.engineLocale, onProgress: progress)
+                let locale = CaptionLanguageCenter.engineLocale
+                if let pack = CaptionEngineFactory.packToDownload(for: locale) {
+                    try await SealPacks.shared.install(pack, progress: progress)
+                } else {
+                    try await SpeechModelInstaller.install(locale: locale, onProgress: progress)
+                }
             }))
     }
 }

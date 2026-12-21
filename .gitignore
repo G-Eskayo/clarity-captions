@@ -19,3 +19,6 @@ edacc/
 Apps/Mac/Resources/Models/
 scripts/system-replay/**/__pycache__/
 .pytest_cache/
+
+# Apple-hosted asset packs built by scripts/package-asset-packs.sh (#337): uploaded, never committed.
+build/asset-packs/
