@@ -172,7 +172,8 @@ struct CallPopupWindow: View {
                          onGear: { model.go { $0.gearTapped() } },
                          onOpen: { screen in model.go { $0.open(screen) } },
                          language: .current(),
-                         onChooseCaptionLanguage: { model.go { $0.open(.captionLanguage) } })
+                         onChooseCaptionLanguage: { model.go { $0.open(.captionLanguage) } },
+                         onSerbianScript: { languages.choose($0) })
         case .saved:
             if let store = model.store {
                 SavedConversationsPage(backTitle: model.nav.savedOpenedFromCaptions ? String(localized: "Captions") : String(localized: "Settings"),

@@ -64,3 +64,12 @@ def test_missing_and_errored_sessions_are_never_scored_as_silence():
 def test_an_engine_without_every_clip_is_left_out_not_half_scored():
     r = L.score("ru", [clip(1), clip(2)], {f"c{i}": session("один") for i in (1, 2)}, [row(1, L.APPLE_ENGINE, "один")])
     assert r["apple_wer"] is None and "app_minus_apple" not in r
+
+
+def test_serbian_is_scored_the_same_in_either_script():
+    """#204: the app writes Cyrillic, the engine alone writes Latin, the reference is Cyrillic; only words count."""
+    picked = [clip(1, "Љубав је џеп за Његоша")]
+    only = [row(1, L.PARAKEET_ENGINE, "Ljubav je džep za Njegoša."), row(1, L.APPLE_ENGINE, "ljubav je cep za Njegoša")]
+    r = L.score("sr", picked, {"c1": session("Љубав је џеп за Његоша.")}, only)
+    assert (r["app_wer"], r["parakeet_alone_wer"]) == (0, 0) and r["apple_wer"] == pytest.approx(1 / 5)
+    assert L.score("sr", picked, {"c1": session("Ljubav je džep za Njegoša")}, only)["app_wer"] == 0

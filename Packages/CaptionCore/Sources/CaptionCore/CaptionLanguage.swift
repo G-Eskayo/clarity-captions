@@ -78,7 +78,13 @@ public enum CaptionLanguage {
         a.language.languageCode == b.language.languageCode && script(a) == script(b)
     }
 
+    /// Serbian's two scripts are one language here (#204): which one captions are written in is a setting of its own.
     private static func script(_ l: Locale) -> String? {
+        if SerbianScript.isSerbian(l) { return nil }
+        return maximalScript(l)
+    }
+
+    private static func maximalScript(_ l: Locale) -> String? {
         Locale.Language(identifier: l.language.maximalIdentifier).script?.identifier
     }
 
@@ -156,6 +162,7 @@ public enum CaptionLanguageList {
 /// "follow the device".
 public struct CaptionLanguageStore {
     public static let captionKey = "captionLanguage"
+    public static let serbianScriptKey = "serbianScript"
     public static let translationOnKey = "translationOn"
     public static let translationTargetKey = "translationTarget"
     let defaults: UserDefaults
@@ -164,6 +171,12 @@ public struct CaptionLanguageStore {
     public var captionLanguage: Locale? {
         get { defaults.string(forKey: Self.captionKey).map(Locale.init(identifier:)) }
         nonmutating set { defaults.set(newValue.map(CaptionLanguage.bcp47), forKey: Self.captionKey) }
+    }
+
+    /// Which script Serbian captions are written in (#204). Kept when the language changes, for the next time.
+    public var serbianScript: SerbianScript {
+        get { SerbianScript.chosen(defaults.string(forKey: Self.serbianScriptKey)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Self.serbianScriptKey) }
     }
 
     public var translationOn: Bool {

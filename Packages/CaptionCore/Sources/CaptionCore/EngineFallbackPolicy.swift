@@ -56,12 +56,15 @@ public enum CaptionEngineRouting {
         "hu",  // 12.3% vs 20.2%
         "hr",  // 12.5% vs 20.3%
         "da",  // 15.1% vs 17.7%
+        // #204, FLEURS, against Apple's Croatian model (docs/perf/serbian-asr-results.json): Apple has no Serbian
+        "sr",  // 19.0% vs 23.6%; heard as Croatian, written in the script the user picks (`SerbianScript`)
     ]
 
     /// Won languages Apple's live engine (SpeechTranscriber) doesn't have at all (#332): the app lists them when
     /// Parakeet is in the bundle. Checked against docs/research/apple-speech-locales-macos-26.5.1.json by a test.
     public static let sealOnlyLocales: [Locale] = [
         "cs-CZ", "da-DK", "fi-FI", "hr-HR", "hu-HU", "nl-NL", "pl-PL", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "uk-UA",
+        "sr-RS",
     ].map(Locale.init(identifier:))
 
     /// Whether Apple's engine could take over a session in this language. False for the languages only Seal captions

@@ -128,7 +128,7 @@ final class ParakeetDecoderTests: XCTestCase {
         for a in [ParakeetAlphabet.latin, .cyrillic, .greek] { XCTAssertTrue(a.holds("▁12.")); XCTAssertTrue(a.holds("▁")); XCTAssertTrue(a.holds("")) }
         XCTAssertTrue(ParakeetAlphabet.latin.holds("▁șțăž")); XCTAssertTrue(ParakeetAlphabet.greek.holds("▁ἀέ"))
         XCTAssertFalse(ParakeetAlphabet.latin.holds("да")); XCTAssertFalse(ParakeetAlphabet.cyrillic.holds("a")); XCTAssertFalse(ParakeetAlphabet.greek.holds("Z"))
-        XCTAssertNil(ParakeetAlphabet(languageCode: "he")); XCTAssertEqual(ParakeetAlphabet(languageCode: "sr"), .cyrillic)
+        XCTAssertNil(ParakeetAlphabet(languageCode: "he")); XCTAssertEqual(ParakeetAlphabet(languageCode: "sr"), .latin, "#204: Parakeet writes Serbian in Latin; SerbianScript makes it Cyrillic")
     }
 
     // MARK: windows that come back empty

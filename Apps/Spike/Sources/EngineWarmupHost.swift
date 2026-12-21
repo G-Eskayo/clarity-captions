@@ -69,14 +69,14 @@ final class EngineWarmupHost: ObservableObject {
         if state == .idle || state == .failed {
             requested.micMode = micMode
             loadedMicMode = micMode
-            loadedLocale = CaptionLanguageCenter.engineLocale.identifier(.bcp47)
+            loadedLocale = CaptionEngineFactory.inPickedScript(CaptionLanguageCenter.engineLocale).identifier(.bcp47)
         }
         warmup.prepare()
     }
 
     /// The loaded (or loading) engine for a session, or nil if none matches; the session then makes its own.
     func take(micMode: MicMode) -> CaptioningEngine? {
-        guard loadedMicMode == micMode, loadedLocale == CaptionLanguageCenter.engineLocale.identifier(.bcp47),
+        guard loadedMicMode == micMode, loadedLocale == CaptionEngineFactory.inPickedScript(CaptionLanguageCenter.engineLocale).identifier(.bcp47),
               let engine = warmup.take() else { return nil }
         loadedMicMode = nil
         loadedLocale = nil

@@ -9,6 +9,8 @@ struct LanguageSettingsState: Equatable {
     var captions: Locale
     /// No language picked yet: captions follow the device's language.
     var followsDevice: Bool
+    /// #204: the script Serbian captions are written in; nil when captions are in any other language.
+    var serbianScript: SerbianScript?
     var translationOn: Bool
     var target: Locale?
     /// #213, the Mac only: what the other people on calls speak. Set, translation has two From rows, the room's (the
@@ -51,6 +53,7 @@ struct LanguageSettingsState: Equatable {
         let captions = languages.current
         var state = LanguageSettingsState(captions: captions, followsDevice: languages.followsDevice,
                                           translationOn: translation.isOn, target: translation.target, callCaptions: nil)
+        state.serbianScript = SerbianScript.isSerbian(captions) ? languages.serbianScript : nil
         state.captionDownload = languages.change.phase
         state.packs = languages.packs.line
         state.translationOwned = translation.purchase.isOwned
@@ -93,6 +96,7 @@ struct LanguageSettingsState: Equatable {
         case "es": "¿Reservamos una mesa para siete?"
         case "fr": "On réserve une table pour sept ?"
         case "de": "Reservieren wir einen Tisch für sieben?"
+        case "sr": SerbianScript(locale: locale)?.render("Хоћемо ли да резервишемо сто за седам?")
         default: nil
         }
     }

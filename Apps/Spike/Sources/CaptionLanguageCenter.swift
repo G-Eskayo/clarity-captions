@@ -1,5 +1,6 @@
 import CaptionCore
 import Foundation
+import os
 import Speech
 
 /// The caption language (#37), shared by first run, Settings, the language list and the engine. Choosing a language
@@ -26,6 +27,10 @@ final class CaptionLanguageCenter: ObservableObject {
     /// What the engine is made with, readable from any thread (engine factories aren't on the main actor).
     nonisolated static var engineLocale: Locale { box.value }
     private nonisolated static let box = LocaleBox()
+    /// #204: the script Serbian captions are written in, readable from any thread like the language.
+    nonisolated static var engineScript: SerbianScript { scriptBox.withLock { $0 } }
+    private nonisolated static let scriptBox = OSAllocatedUnfairLock(initialState: SerbianScript.standard)
+    @Published private(set) var serbianScript: SerbianScript
 
     private let store: CaptionLanguageStore
     private let preferred: [String]
@@ -42,6 +47,12 @@ final class CaptionLanguageCenter: ObservableObject {
         #else
         let start = saved ?? Locale(identifier: Locale(identifier: preferred.first ?? "en-US").identifier(.bcp47))
         #endif
+        var script = store.serbianScript
+        #if DEBUG
+        if let demo = DemoMode.serbianScript { script = demo }
+        #endif
+        serbianScript = script
+        Self.scriptBox.withLock { $0 = script }
         change = CaptionLanguageSwitch(current: start)
         followsDevice = saved == nil
         Self.box.set(start)
@@ -183,6 +194,19 @@ final class CaptionLanguageCenter: ObservableObject {
             set(current, chosen: true)
             releasePack(leaving: before)
         }
+    }
+
+    /// Settings picked Serbian's script (#204). Like a language change, the next Start writes it; captions already on
+    /// screen or saved keep the one they were written in.
+    func choose(_ script: SerbianScript) {
+        guard script != serbianScript else { return }
+        serbianScript = script
+        store.serbianScript = script
+        Self.scriptBox.withLock { $0 = script }
+        #if os(iOS)
+        guard SerbianScript.isSerbian(current) else { return }
+        Task { await EngineWarmupHost.shared.release(); EngineWarmupHost.shared.prepareIfAllowed() }
+        #endif
     }
 
     /// First run's pick (#37): saved now, downloaded by first run's own download screen next.
