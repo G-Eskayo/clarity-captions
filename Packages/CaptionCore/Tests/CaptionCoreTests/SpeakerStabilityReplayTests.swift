@@ -1,5 +1,4 @@
 import AVFoundation
-import FluidAudio
 import XCTest
 @testable import CaptionCore
 
@@ -110,7 +109,7 @@ final class SpeakerStabilityReplayTests: XCTestCase {
     /// app would have labeled, with the segments it would have had at that moment, so every labeler is compared on
     /// identical diarizer output. The tap delivers ~85 ms buffers (4096 frames at 48 kHz); live results arrive about
     /// every half second, and the final for a phrase about a second after it ends.
-    private func record(_ s: Scenario, model: URL, config: SortformerConfig) async throws -> Recording {
+    private func record(_ s: Scenario, model: URL, config: SortformerStreamConfig) async throws -> Recording {
         let d = LiveDiarizer(modelURL: model, config: config)
         try await d.prepare()
         let chunk = 1365, volatileEvery = 0.5, finalDelay = 1.0
@@ -243,10 +242,11 @@ final class SpeakerStabilityReplayTests: XCTestCase {
 
     /// The shipped model, plus any other Sortformer variant given by path (each needs its own model file):
     ///   CAPTION_DIARIZER_MODEL_BALANCED=/path/SortformerNvidiaLow_v2.1.mlmodelc
-    private var models: [(String, URL, SortformerConfig)] {
-        var all = [("fastV2_1 (shipped)", model, SortformerConfig.default)]
+    private var models: [(String, URL, SortformerStreamConfig)] {
+        var all = [("fastV2_1 (shipped)", model, SortformerStreamConfig.fastV2_1)]
         if let p = ProcessInfo.processInfo.environment["CAPTION_DIARIZER_MODEL_BALANCED"] {
-            all.append(("balancedV2_1", URL(fileURLWithPath: p), .balancedV2_1))
+            all.append(("balancedV2_1", URL(fileURLWithPath: p),
+                        SortformerStreamConfig(fifoLen: 188, spkcacheLen: 188, spkcacheUpdatePeriod: 144)))
         }
         return all
     }

@@ -94,16 +94,11 @@ final class CaptionMacModel: ObservableObject {
 
     init() {
         controller = CaptionSessionController(makeEngine: { [weak self] in
-            guard let url = Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") else {
-                throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
-            }
-            // #378: the language chosen in Settings. Hebrew on Seal's own engine (#220), every other on Apple's.
+            // #378: the language chosen in Settings. #380: the engine by the iPhone's rules, Seal's own where it won.
             let locale = CaptionLanguageCenter.engineLocale
             self?.sessionLocale = locale
-            let recognizer: SpeechRecognizerSetup = SealModel.forLanguage(locale) == .hebrewZipformer
-                ? CaptionEngineFactory.hebrewModelURL.map { .zipformer(modelURL: $0) } ?? .apple : .apple
-            return TranscriptionEngine(locale: locale, micMode: .standard, diarizerModelURL: url, recognizer: recognizer,
-                                       audioSource: (self?.listenOverride ?? ListenTo.current).audioSource())
+            return try CaptionEngineFactory.make(micMode: .standard, locale: locale,
+                                                 audioSource: (self?.listenOverride ?? ListenTo.current).audioSource())
         }, idleStopSetting: { [weak self] in self?.idleStop ?? .default })
 
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
@@ -113,6 +108,7 @@ final class CaptionMacModel: ObservableObject {
             Task { [store] in try? await store?.purgeExpired(now: Date()) }
         }
 
+        controller.onStartup = { NSLog("[engine] %@", $0) }
         controller.onStateChange = { [weak self] in self?.handle($0) }
         controller.onSoundLabel = { [weak self] in self?.stream.insertSoundLabel($0) }
         controller.onAudioLevel = { [weak self] in self?.roomLevelDBFS = $0 }

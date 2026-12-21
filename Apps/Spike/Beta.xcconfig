@@ -5,4 +5,6 @@
 //
 // Without it, "Send feedback to Gil" opens the share sheet instead of Messages. See docs/beta/testflight.md.
 SEAL_FEEDBACK_RECIPIENT =
+// Translation hidden in 1.1, back in 1.2 (#346).
+#include "../Features.xcconfig"
 #include? "Beta.xcconfig.local"

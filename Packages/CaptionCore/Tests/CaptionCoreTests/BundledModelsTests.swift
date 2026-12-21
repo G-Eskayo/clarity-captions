@@ -18,10 +18,16 @@ final class BundledModelsTests: XCTestCase {
         }
     }
 
-    func testCreatingTheDiarizerTurnsOnFluidAudioOfflineMode() {
-        ModelHub.offlineMode = false
-        _ = LiveDiarizer(modelURL: URL(fileURLWithPath: "/x"))
-        XCTAssertTrue(ModelHub.offlineMode, "any accidental model download must throw, not fetch")
+    /// The speaker path is our own host (#340): no FluidAudio (which can download models) and no networking at all.
+    func testTheSpeakerPathHasNoDownloaderInIt() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Sources/CaptionCore")
+        for file in ["LiveDiarizer.swift", "SortformerHost.swift", "SortformerCoreMLStep.swift", "SpeakerPathReplay.swift"] {
+            let text = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+            for banned in ["import FluidAudio", "URLSession", "ModelHub", "http"] {
+                XCTAssertFalse(text.contains(banned), "\(file) mentions \(banned)")
+            }
+        }
     }
 
     func testErrorMessageNamesTheProblemInPlainWords() {

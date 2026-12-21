@@ -1,4 +1,3 @@
-import FluidAudio
 import Foundation
 
 /// One caption line's audio range, as the caption engine would report it. Phrases form a single stream (one line at a
@@ -55,7 +54,7 @@ public enum SpeakerPathReplay {
     /// `next` returns the next run of 16 kHz mono samples (any length), or nil at the end of the recording.
     /// `onChunk` runs after each buffer with the audio seconds fed so far (the eval samples memory there).
     public static func run(next: () throws -> [Float]?, phrases: [SpeakerReplayPhrase], modelURL: URL,
-                           config: SortformerConfig = .default, volatileEvery: Double = 0.5, finalDelay: Double = 1.0,
+                           config: SortformerStreamConfig = .fastV2_1, volatileEvery: Double = 0.5, finalDelay: Double = 1.0,
                            onChunk: ((Double) -> Void)? = nil) async throws -> SpeakerReplayResult {
         guard isStream(phrases) else { throw SpeakerReplayError.phrasesNotAStream }
         let t0 = Date()
