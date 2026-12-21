@@ -59,6 +59,10 @@ simulator screenshots after). This is a hard rule.
   shows no measured reading benefit (evidence log E5), so it is offered for comfort and never marketed as improving
   reading. Both fonts are SIL Open Font License; credit them in NOTICE and in-app credits.
 
+- Lettering without the captions' alphabet is drawn as Standard, and one line under Lettering says so (owner, 2026-12-21,
+  #400). OpenDyslexic has no Cyrillic, Hebrew or Arabic; Atkinson Hyperlegible has none of those, no Greek and few
+  Vietnamese letters. The choice stays saved. The rule is `CaptionFont.drawn(in:text:)`, a whole line at a time.
+
 ## 6. Settings cleanup
 
 - Remove **Words and names** from Settings. (The custom vocabulary list was later removed from the app entirely: ADR 0025, #150.)

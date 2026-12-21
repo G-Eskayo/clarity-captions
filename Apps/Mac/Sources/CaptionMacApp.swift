@@ -105,7 +105,8 @@ struct CallPopupWindow: View {
                     roomLevelDBFS: model.roomLevelDBFS,
                     statusOverride: calls.statusWords(for: model.state),
                     languageName: LanguageSettingsState.name(model.captionLocale),
-                    languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac")
+                    languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac"),
+                    alphabet: CaptionLanguageCenter.alphabet(for: model.captionLocale)
                 )
                 .id(calls.conversationToken)   // #178: room and call conversations fade across
                 .transition(.opacity)

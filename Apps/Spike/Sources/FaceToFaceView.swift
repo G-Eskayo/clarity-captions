@@ -16,6 +16,9 @@ struct FaceToFaceView<Control: View>: View {
     /// Each half's language, named in that language: the one its list picked (#208).
     let ownerLanguage: String
     let partnerLanguage: String
+    /// The letters each half's language is written in, for its lettering (#400).
+    let ownerAlphabet: CaptionAlphabet
+    let partnerAlphabet: CaptionAlphabet
     /// `-ClarityDemoSaidOpen` (screenshots): each half's newest translated line starts opened.
     var demoOpensNewestSaid = false
     /// #208: a half that hasn't picked its language (or is picking again) shows the stacked, dimmed list of downloaded
@@ -98,7 +101,7 @@ struct FaceToFaceView<Control: View>: View {
             .accessibilityHint(String(localized: "Pick another language"))
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    ForEach(entries) { entry in line(entry, fold: isOwner ? $ownerFold : $partnerFold) }
+                    ForEach(entries) { entry in line(entry, fold: isOwner ? $ownerFold : $partnerFold, alphabet: isOwner ? ownerAlphabet : partnerAlphabet) }
                 }
                 .padding(.horizontal, 8)
             }
@@ -133,8 +136,8 @@ struct FaceToFaceView<Control: View>: View {
     }
 
     @ViewBuilder
-    private func line(_ entry: FaceToFaceEntry, fold: Binding<SaidFold>) -> some View {
-        let font = style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: device)
+    private func line(_ entry: FaceToFaceEntry, fold: Binding<SaidFold>, alphabet: CaptionAlphabet) -> some View {
+        let font = style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: device, text: entry.text, in: alphabet)
         VStack(alignment: .leading, spacing: 2) {
             if let said = entry.said {
                 TranslatedCaptionView(translated: entry.text, said: said, font: font,

@@ -22,7 +22,13 @@ enum MarvinScene {
         let preset = CaptionPreset.all.first { $0.id == (dark ? "harbor" : "paper") }!
         model.style.background = preset.background
         model.style.text = preset.text
-        let demo: [(Int, String)] = [
+        // #400: Russian captions, for how the lettering draws another alphabet.
+        let russian = UserDefaults.standard.string(forKey: "MarvinChooseLanguage")?.hasPrefix("ru") == true
+        let demo: [(Int, String)] = russian ? [
+            (0, "Привет! Мои слова появляются на экране."),
+            (1, "Да, вижу. Это новый iPhone?"),
+            (0, "Google говорит, что завтра будет дождь."),
+        ] : [
             (0, "Hi! Can you read me okay on the computer?"),
             (1, "We're all here, the kids want to say hello."),
             (0, "Sunday still works for dinner."),

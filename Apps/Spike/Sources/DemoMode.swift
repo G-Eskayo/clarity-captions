@@ -270,6 +270,28 @@ enum DemoMode {
         .line(speaker: 1, text: "Bueno saberlo. Entonces, qué probamos primero"),
     ]
 
+    /// The start of the same conversation in other alphabets, for `-ClarityDemoLanguage ru-RU`, `el-GR` or `he-IL`: how
+    /// each lettering draws them (#400). The Russian has a Latin name inside a line and one that starts with one.
+    static let otherAlphabets: [String: [Step]] = [
+        "ru": [
+            .line(speaker: 0, text: "Привет! Мои слова появляются на экране."),
+            .line(speaker: 1, text: "Да, вижу. Это новый iPhone?"),
+            .sound(.laughter),
+            .line(speaker: 0, text: "Google говорит, что завтра будет дождь."),
+            .line(speaker: 1, text: "Жаль. Хорошо, что мы ещё успеем съездить за город"),
+        ],
+        "el": [
+            .line(speaker: 0, text: "Γεια σου! Τα λόγια μου φαίνονται στην οθόνη."),
+            .line(speaker: 1, text: "Ναι, τα βλέπω. Είναι καινούριο iPhone;"),
+            .line(speaker: 0, text: "Ας κλείσουμε ένα τραπέζι για επτά"),
+        ],
+        "he": [
+            .line(speaker: 0, text: "שלום! המילים שלי מופיעות על המסך."),
+            .line(speaker: 1, text: "כן, אני רואה. זה iPhone חדש?"),
+            .line(speaker: 0, text: "בוא נזמין שולחן לשבעה"),
+        ],
+    ]
+
     /// The English line a Spanish demo line was translated from: the simulator's stand-in for Translation (#53).
     static func englishLine(for spanish: String) -> String? {
         let pairs = zip(spanishScript, script).compactMap { pair -> (String, String)? in
@@ -308,6 +330,7 @@ enum DemoMode {
     /// The script in the demo's caption language.
     static var activeScript: [Step] {
         if faceToFace { return [] }
+        if let words = otherAlphabets[String(language?.prefix(2) ?? "")] { return words }
         return language?.hasPrefix("es") == true ? spanishScript : script
     }
 }
