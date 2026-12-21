@@ -1,12 +1,11 @@
-import FluidAudio
 import XCTest
 @testable import CaptionCore
 
-/// Sub-word tokens to words (design §8, test 2). Reuses FluidAudio's own `buildWordTimings`, so this checks our
-/// window offset and the edge cases we rely on, not a second merger.
+/// Sub-word tokens to words (design §8, test 2). The cases FluidAudio's merger
+/// handled, now on our own (#340).
 final class ParakeetWordsTests: XCTestCase {
-    private func tok(_ s: String, _ start: Double, _ end: Double) -> TokenTiming {
-        TokenTiming(token: s, tokenId: 0, startTime: start, endTime: end, confidence: 1)
+    private func tok(_ s: String, _ start: Double, _ end: Double) -> ParakeetWords.Span {
+        ParakeetWords.Span(text: s, start: start, end: end)
     }
 
     func testWordStartsAreMarkedAndSubwordsJoin() {

@@ -14,7 +14,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../CaptionCore"),
-        // Same FluidAudio as the app (CaptionCore pins 0.17.5).
+        // What the app ran on until #340, kept here to compare our own hosts with.
         .package(url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.17.5"),
         .package(url: "https://github.com/argmaxinc/argmax-oss-swift.git", from: "1.1.1"),
     ],
@@ -38,10 +38,11 @@ let package = Package(
         ),
         .executableTarget(name: "translation-eval", dependencies: ["EngineEvalKit"]),
         .testTarget(name: "EngineEvalKitTests", dependencies: ["EngineEvalKit"]),
-        // Opt-in (CAPTION_ENGINE_EVAL=1), same shape as CaptionCore's SpeakerModelComparisonTests.
+        // Opt-in (CAPTION_ENGINE_EVAL=1), like the comparisons with FluidAudio beside it (#340).
         .testTarget(
             name: "EngineEvalEnginesTests",
-            dependencies: ["EngineEvalKit", "EngineEvalEngines"],
+            dependencies: ["EngineEvalKit", "EngineEvalEngines", .product(name: "CaptionCore", package: "CaptionCore"),
+                           .product(name: "FluidAudio", package: "FluidAudio")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
     ]

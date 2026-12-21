@@ -1,5 +1,4 @@
 import AVFoundation
-import FluidAudio
 import Foundation
 
 /// Turns the committer's output into pieces CaptionStream already understands (design §2 "Mapping"). Pure.
@@ -97,8 +96,8 @@ struct SampleWindow: Sendable {
     }
 }
 
-/// Parakeet Ultra through FluidAudio's AsrManager, decoded as a committed tail window (design §2). Loads only from the
-/// bundled folder: `ModelHub.offlineMode` is on and the URL has no default (ADR 0014).
+/// Parakeet Ultra on our own host (`ParakeetHost`, #340), decoded as a committed tail window (design §2). Loads only
+/// from the folder it is given: the URL has no default and nothing here can download (ADR 0014).
 final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     static let variant = "ultra-pal6"
     let name = "parakeet-" + ParakeetBackend.variant
@@ -110,11 +109,11 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
 
     private let modelURL: URL
     private let lock = NSLock()
-    private var manager: AsrManager?
+    private var host: ParakeetHost?
     private var window = SampleWindow()
     private var gate = SpeechGate()
     /// The language whose alphabet the words are kept to (#332), or nil to let the model choose.
-    private let language: Language?
+    private let alphabet: ParakeetAlphabet?
     private var loop: Task<Void, Never>?
     private var continuation: AsyncThrowingStream<RecognizedPiece, Error>.Continuation?
     private var memorySource: DispatchSourceMemoryPressure?
@@ -126,36 +125,30 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
 
     init(modelURL: URL, locale: Locale? = nil) {
         self.modelURL = modelURL
-        self.language = locale.flatMap(Self.alphabet(for:))
-        ModelHub.offlineMode = true
+        self.alphabet = locale.flatMap(Self.alphabet(for:))
     }
 
     /// Live windows are short, and on little audio the model sometimes starts in the wrong alphabet ("Energija" for
-    /// "Энергия", "Смішай" in Polish). FluidAudio can keep it to one. Set only for the languages #332 added: the
+    /// "Энергия", "Смішай" in Polish). The decoder can keep it to one. Set only for the languages #332 added: the
     /// first six were measured without it, and an English session may hold Russian that today comes out as Russian.
-    static func alphabet(for locale: Locale) -> Language? {
+    static func alphabet(for locale: Locale) -> ParakeetAlphabet? {
         let code = locale.language.languageCode
         guard CaptionEngineRouting.sealOnlyLocales.contains(where: { $0.language.languageCode == code }) else { return nil }
-        return code.flatMap { Language(rawValue: $0.identifier) }
+        return code.flatMap { ParakeetAlphabet(languageCode: $0.identifier) }
     }
 
     func prepare() async throws {
-        if lock.withLock({ self.manager != nil }) { return }
+        if lock.withLock({ self.host != nil }) { return }
         guard FileManager.default.fileExists(atPath: modelURL.path) else { throw SpeechModelError.modelMissing(modelURL) }
         let url = modelURL
-        let models = try await Task.detached(priority: .userInitiated) {
-            try AsrModels.loadLocal(from: url, version: .ultra)
-        }.value
-        let manager = AsrManager(config: .default)
-        try await manager.loadModels(models)
+        let host = try await Task.detached(priority: .userInitiated) { try ParakeetHost(folder: url) }.value
         // One warm decode, so the first real one is not the slow one.
-        var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.ultra.decoderLayers)
-        _ = try await manager.transcribe([Float](repeating: 0, count: Int(SampleWindow.rate)), decoderState: &state)
-        lock.withLock { self.manager = manager }
+        _ = try await host.tokens([Float](repeating: 0, count: ParakeetHost.rate))
+        lock.withLock { self.host = host }
     }
 
     func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
-        guard let manager = lock.withLock({ self.manager }) else { throw ASRError.notInitialized }
+        guard let host = lock.withLock({ self.host }) else { throw SpeechModelError.notPrepared }
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: RecognizedPiece.self)
         let source = DispatchSource.makeMemoryPressureSource(eventMask: EngineFallbackPolicy.memoryPressureEvents, queue: .global(qos: .utility))
         source.setEventHandler { [weak self] in self?.onTrigger?(.memoryWarning) }
@@ -163,7 +156,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         lock.withLock {
             self.continuation = continuation
             self.memorySource = source
-            self.loop = Task.detached(priority: .userInitiated) { [weak self] in await self?.run(manager) }
+            self.loop = Task.detached(priority: .userInitiated) { [weak self] in await self?.run(host) }
         }
         return stream
     }
@@ -183,7 +176,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     /// Louder than this counts as someone talking for the watchdog: well above a quiet room.
     static let watchdogSpeechDBFS = -40.0
 
-    private func run(_ manager: AsrManager) async {
+    private func run(_ host: ParakeetHost) async {
         var hop = AdaptiveHop.floor
         var reportedCritical = false
         while !Task.isCancelled {
@@ -192,7 +185,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
             let audioEnd = lock.withLock { window.endTime }
             let shot = lock.withLock { window.take(from: committer.windowStart(audioEnd: audioEnd)) }
             if lock.withLock({ () -> Bool in defer { settleRequested = false }; return settleRequested }), !committer.isSettled {
-                let words = await decode(shot.samples, start: shot.start, manager: manager) ?? []
+                let words = await decode(shot.samples, start: shot.start, host: host) ?? []
                 let final = committer.finish(decode: words.map { TimedWord(text: $0.text, start: $0.start - shot.start, end: $0.end - shot.start) },
                                              windowStart: shot.start)
                 for piece in emitter.pieces(final: final, volatile: []) { yield(piece) }
@@ -203,7 +196,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
             if !lock.withLock({ gate.worthDecoding() }) && committer.isSettled {
                 // Silence gate: a quiet table with nothing open costs no decode.
                 _ = committer.ingest(decode: [], windowStart: shot.start, audioEnd: shot.end)
-            } else if let words = await decode(shot.samples, start: shot.start, manager: manager) {
+            } else if let words = await decode(shot.samples, start: shot.start, host: host) {
                 let out = committer.ingest(decode: words.map { TimedWord(text: $0.text, start: $0.start - shot.start, end: $0.end - shot.start) },
                                            windowStart: shot.start, audioEnd: shot.end)
                 heard = out.final.count + out.volatile.count
@@ -223,13 +216,12 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     }
 
     /// Words in session time, or nil if the decode failed (the next hop tries again).
-    private func decode(_ samples: [Float], start: Double, manager: AsrManager) async -> [TimedWord]? {
+    private func decode(_ samples: [Float], start: Double, host: ParakeetHost) async -> [TimedWord]? {
         guard !samples.isEmpty else { return [] }
-        let minimum = ASRConstants.minimumRequiredSamples(forSampleRate: Int(SampleWindow.rate))
+        let minimum = ParakeetHost.minimumSamples
         let padded = samples.count >= minimum ? samples : samples + [Float](repeating: 0, count: minimum - samples.count)
         let began = ContinuousClock.now
-        var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.ultra.decoderLayers)
-        guard let result = try? await manager.transcribe(padded, decoderState: &state, language: language) else { return nil }
+        guard let tokens = try? await host.tokens(padded, alphabet: alphabet) else { return nil }
         let d = ContinuousClock.now - began
         let seconds = Double(d.components.seconds) + Double(d.components.attoseconds) / 1e18
         decodeTimes.append(seconds)
@@ -237,7 +229,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         onDecode?(seconds)
         let end = start + Double(samples.count) / SampleWindow.rate
         // Padding is silence after the real audio: anything placed there is cut off at the real end.
-        return ParakeetWords.words(from: result.tokenTimings ?? [], windowStart: start)
+        return ParakeetWords.words(from: tokens, vocabulary: host.vocabulary, windowStart: start)
             .filter { $0.start < end }
             .map { TimedWord(text: $0.text, start: $0.start, end: min($0.end, end)) }
     }
@@ -248,14 +240,14 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     }
 
     func finish() async {
-        let (loop, manager) = lock.withLock { (self.loop, self.manager) }
+        let (loop, host) = lock.withLock { (self.loop, self.host) }
         loop?.cancel()
         await loop?.value
         lock.withLock { self.loop = nil; memorySource?.cancel(); memorySource = nil }
-        if let manager, lock.withLock({ continuation != nil }) {
+        if let host, lock.withLock({ continuation != nil }) {
             let audioEnd = lock.withLock { window.endTime }
             let shot = lock.withLock { window.take(from: committer.windowStart(audioEnd: audioEnd)) }
-            let words = await decode(shot.samples, start: shot.start, manager: manager) ?? []
+            let words = await decode(shot.samples, start: shot.start, host: host) ?? []
             let final = committer.finish(decode: words.map { TimedWord(text: $0.text, start: $0.start - shot.start, end: $0.end - shot.start) },
                                          windowStart: shot.start)
             for piece in emitter.pieces(final: final, volatile: []) { yield(piece) }
@@ -265,7 +257,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
             return continuation
         }
         c?.finish()
-        await release()
+        release()
     }
 
     func cancel() async {
@@ -278,24 +270,20 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
             return continuation
         }
         c?.finish()
-        await release()
+        release()
     }
 
-    private func release() async {
-        let manager = lock.withLock { () -> AsrManager? in
-            defer { self.manager = nil }
-            return self.manager
-        }
-        await manager?.cleanup()
-    }
+    private func release() { lock.withLock { self.host = nil } }
 }
 
 /// The bundled speech model is missing (ADR 0014): fail loudly, never download.
 public enum SpeechModelError: Error, Equatable, CustomStringConvertible {
     case modelMissing(URL)
+    case notPrepared
     public var description: String {
         switch self {
         case .modelMissing(let url): "The speech model is missing from the app (\(url.lastPathComponent))."
+        case .notPrepared: "The speech model was started before it was loaded."
         }
     }
 }

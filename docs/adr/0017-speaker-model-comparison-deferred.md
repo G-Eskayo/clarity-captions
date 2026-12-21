@@ -36,7 +36,7 @@ This session addressed **criterion 5 only** — the harness exists, is pure and 
 
 ## Implementation
 
-The benchmark lives in `Packages/CaptionCore/Tests/CaptionCoreTests/SpeakerModelComparisonTests.swift` and comprises:
+The benchmark lives in `Packages/EngineEval/Tests/EngineEvalEnginesTests/SpeakerModelComparisonTests.swift` and comprises:
 
 - **Synthetic audio:** 6 distinct voices (Samantha, Daniel, Karen, Alex, Victoria, Fred) synthesized via macOS `/usr/bin/say`, scripted turn-taking with intentional overlap, recorded at 16 kHz.
 - **Ground truth:** 6 speaker segments (0–5) plus one explicit overlap interval where two speakers mix.
@@ -70,7 +70,7 @@ Until then, the harness remains opt-in, Sortformer is the default, and the 4-spe
 ## References
 
 - `docs/perf/speaker-model-comparison.md` — benchmark harness, run instructions, and acceptance criteria status.
-- `Packages/CaptionCore/Tests/CaptionCoreTests/SpeakerModelComparisonTests.swift` — opt-in test implementation.
+- `Packages/EngineEval/Tests/EngineEvalEnginesTests/SpeakerModelComparisonTests.swift` — opt-in test implementation.
 - `Packages/CaptionCore/Tests/CaptionCoreTests/SpeakerModelComparisonReportTests.swift` — unit tests for the report type.
 - [[0014]] — offline model bundling decision.
 - [[0008]] — speaker-turn labeling (Sortformer selected).

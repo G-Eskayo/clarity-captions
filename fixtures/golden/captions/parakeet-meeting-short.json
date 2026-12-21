@@ -1,0 +1,39 @@
+{
+  "about" : "0.4 s, close to the shortest audio the model takes",
+  "audio" : {
+    "file" : "../speakers/audio/ami-ES2004a-Array1-01-08m00s-60s.wav",
+    "licence" : "CC BY 4.0",
+    "sample_rate" : 16000,
+    "sha256" : "037f2b1242e99d0e5bb9059f40bbaeb7a7974090e17f6f088c843a879d5f52c2",
+    "source" : "AMI Meeting Corpus, ES2004a, Array1-01, 08:00 to 09:00",
+    "url" : "https://groups.inf.ed.ac.uk/ami/corpus/"
+  },
+  "expected" : {
+    "ultra-pal6" : {
+      "recorded_with" : "FluidAudio 0.17.5 AsrManager, model ultra-pal6",
+      "text" : "Okay.",
+      "tokens" : [
+        [
+          6640,
+          1,
+          2
+        ],
+        [
+          7883,
+          3,
+          4
+        ]
+      ]
+    }
+  },
+  "format" : "seal-golden-window/1",
+  "name" : "meeting-short",
+  "tolerance" : {
+    "max_frame_shift" : 1,
+    "min_token_agreement" : 0.97
+  },
+  "window" : {
+    "from_sample" : 160000,
+    "to_sample" : 166400
+  }
+}

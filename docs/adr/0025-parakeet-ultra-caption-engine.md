@@ -64,3 +64,10 @@ it loads a compressed Parakeet folder from a local path with no network (`AsrMod
 - [[0015]]'s budget exempts model swaps and its baseline is still unmeasured, so the switch is judged against Apple's
   engine measured on the same phone in the same build.
 - Two engines to keep working. The seam keeps the Apple path tested with the same fakes.
+
+## Update 2026-12-21 (#340)
+
+Parakeet no longer runs through FluidAudio. Our own host (`ParakeetHost.swift`, adapted from FluidAudio 0.17.5) runs the
+same four Core ML graphs and gives the same tokens, times and confidences
+(`docs/research/evidence/2026-12-21-own-parakeet-host-matches-fluidaudio.md`). The model, the window and the committer
+are unchanged.

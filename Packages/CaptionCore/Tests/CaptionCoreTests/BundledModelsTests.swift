@@ -1,4 +1,3 @@
-import FluidAudio
 import XCTest
 @testable import CaptionCore
 
@@ -56,10 +55,17 @@ final class BundledSpeechModelTests: XCTestCase {
         }
     }
 
-    func testCreatingTheParakeetBackendTurnsOnOfflineMode() {
-        ModelHub.offlineMode = false
-        _ = ParakeetBackend(modelURL: URL(fileURLWithPath: "/x"))
-        XCTAssertTrue(ModelHub.offlineMode)
+    /// The whole app core is our own code now (#340): no FluidAudio anywhere in it, and no networking in the speech path.
+    func testTheSpeechPathHasNoDownloaderInIt() throws {
+        let sources = repo.appendingPathComponent("Packages/CaptionCore/Sources")
+        let all = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)).compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "swift" }
+        XCTAssertGreaterThan(all.count, 20)
+        for file in all { XCTAssertFalse(try String(contentsOf: file, encoding: .utf8).contains("import FluidAudio"), file.lastPathComponent) }
+        for name in ["ParakeetBackend", "ParakeetHost", "ParakeetCoreMLGraphs", "ParakeetWords"] {
+            let text = try String(contentsOf: sources.appendingPathComponent("CaptionCore/\(name).swift"), encoding: .utf8)
+            for banned in ["URLSession", "ModelHub", "http"] { XCTAssertFalse(text.contains(banned), "\(name) mentions \(banned)") }
+        }
     }
 
     func testManifestListsEveryComponentLoadLocalNeeds() throws {

@@ -1,4 +1,3 @@
-import FluidAudio
 import XCTest
 @testable import CaptionCore
 
@@ -76,7 +75,7 @@ final class GreekFinalSigmaTests: XCTestCase {
 
     // The app's path: Parakeet's sub-word tokens to caption words.
     func testParakeetWordsRestoreTheSigma() {
-        func tok(_ s: String, _ a: Double) -> TokenTiming { TokenTiming(token: s, tokenId: 0, startTime: a, endTime: a + 0.1, confidence: 1) }
+        func tok(_ s: String, _ a: Double) -> ParakeetWords.Span { ParakeetWords.Span(text: s, start: a, end: a + 0.1) }
         let words = ParakeetWords.words(from: [tok("▁τη", 0), tok("<unk>", 0.1), tok("▁εποχή", 0.3), tok("<unk>", 0.4), tok(".", 0.5)], windowStart: 0)
         XCTAssertEqual(words.map(\.text), ["της", "εποχής."])
     }
