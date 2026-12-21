@@ -1,5 +1,6 @@
 import XCTest
 @testable import CaptionCore
+import SoundAnalysis
 
 final class SoundLabelTests: XCTestCase {
     // MARK: - SoundLabelKind init from classifier identifier
@@ -13,7 +14,19 @@ final class SoundLabelTests: XCTestCase {
     }
 
     func testIdentifierMappingDoorbell() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "doorbell"), .doorbell)
+        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "door_bell"), .doorbell)
+    }
+
+    /// #370: the app matched "doorbell", a name Apple's classifier never produces, so a doorbell was never captioned.
+    /// Ask the real classifier, not a list typed in a test, for every name we match.
+    func testEveryNameWeMatchIsOneTheClassifierProduces() throws {
+        let known = Set(try SNClassifySoundRequest(classifierIdentifier: .version1).knownClassifications)
+        XCTAssertEqual(Set(SoundLabelKind.classifierIdentifiers.keys).subtracting(known), Set<String>())
+        XCTAssertEqual(Set(SoundLabelKind.classifierIdentifiers.values).count, 5, "one name for each of the five sounds")
+    }
+
+    func testTheOldMadeUpDoorbellNameMatchesNothing() {
+        XCTAssertNil(SoundLabelKind(classifierIdentifier: "doorbell"))
     }
 
     func testIdentifierMappingPhoneRinging() {

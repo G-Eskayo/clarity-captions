@@ -369,4 +369,13 @@ public enum AppleLocale {
 
     /// Apple's dictation model, for locales SpeechTranscriber lacks (Hebrew, #201).
     public static func dictationModelName(_ locale: String) -> String { "DictationTranscriber \(locale)" }
+
+    /// #318: Speech allows `maximum` reserved locales per process, so before reserving `wanted` release enough of the
+    /// others, oldest first (the order `reserved` lists them), never `wanted` itself. O(reserved).
+    public static func reservationsToRelease(reserved: [String], wanted: String, maximum: Int) -> [String] {
+        if reserved.contains(wanted) { return [] }
+        let others = reserved.filter { $0 != wanted }
+        let excess = others.count + 1 - max(maximum, 0)
+        return excess > 0 ? Array(others.prefix(excess)) : []
+    }
 }

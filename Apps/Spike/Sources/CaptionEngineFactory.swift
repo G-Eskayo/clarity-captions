@@ -10,8 +10,12 @@ enum CaptionEngineFactory {
     static var parakeetModelURL: URL? { Bundle.main.url(forResource: "ParakeetUltra", withExtension: nil) }
     /// Hebrew's engine (#220): scripts/fetch-asr-models.sh with SEAL_ASR_MODEL=hebrew.
     static var hebrewModelURL: URL? { Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) }
-    /// Caption languages Seal brings its own engine for, so they're listed and need no download from Apple (#220).
-    static var bundledLanguages: [Locale] { hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [] }
+    /// Caption languages only Seal has an engine for, so they're listed and need no download from Apple: Hebrew (#220)
+    /// and the European languages Parakeet won that Apple's live engine doesn't have (#332).
+    static var bundledLanguages: [Locale] {
+        (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
+            + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
+    }
     static func isBundled(_ locale: Locale) -> Bool {
         bundledLanguages.contains { CaptionLanguage.bcp47($0) == CaptionLanguage.bcp47(locale) }
     }

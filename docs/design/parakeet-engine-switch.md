@@ -375,6 +375,8 @@ What the build does differently from the text above, and why. Each is small and 
 - **Silence gate:** skips a decode when nothing is open and nothing louder than -50 dBFS arrived since the last one
   (the beta report's quiet line). `LoudnessBaseline` is a rolling median of recent levels, which tracks speech during
   a conversation, so it would have gated speech.
+  **Replaced 2026-12-19 (#365):** the fixed line dropped every word of a soft voice. `SpeechGate` now compares the last
+  moment with the room's quietest recent level (10 dB above it counts as possible speech).
 - **Watchdog:** trips on no words through 20 s of audio louder than -40 dBFS, or 3 failed decodes in a row (was 10 s
   of speech). A loud room where nobody has spoken yet would have sent the session to Apple for nothing.
 - **Developer picker clears the 24 h pin:** picking an engine in the developer panel forgets earlier fallbacks, so

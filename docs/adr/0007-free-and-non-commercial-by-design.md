@@ -1,4 +1,4 @@
-# 0007 — Free and non-commercial by design
+# 0007 — Free and non-commercial by design (superseded: the app is a one-time $4.99)
 
 ## Status
 

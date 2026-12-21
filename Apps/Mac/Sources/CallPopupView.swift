@@ -51,6 +51,9 @@ struct CallPopupView: View {
     var roomLevelDBFS: Double? = nil
     /// Replaces the top bar's words: "Captioning your FaceTime call" only while a call app is really in a call (#178).
     var statusOverride: String? = nil
+    /// #289: the caption language name and warning (if mismatched with device preference).
+    var languageName: String? = nil
+    var languageWarning: String? = nil
     /// #246 (owner, PR #255): translated lines are folded; these show what was said.
     @State var saidFold = SaidFold()
 
@@ -122,35 +125,53 @@ struct CallPopupView: View {
     }
 
     private var topBar: some View {
-        HStack {
-            Button(action: onGear) {
-                Image(systemName: "gearshape").font(.system(size: 17, weight: .regular)).foregroundStyle(style.gear.color)
-            }
-            .buttonStyle(PressableIconStyle(tint: style.gear.color))
-            .help(String(localized: "Settings"))
-            .accessibilityLabel(String(localized: "Settings"))
-            Spacer()
-            HStack(spacing: 6) {
-                if status == .captioning || status == .waiting {
-                    ListeningLightView(background: style.background, roomLevelDBFS: roomLevelDBFS, size: 7)
-                } else {
-                    Circle().fill(style.text.color.opacity(0.35)).frame(width: 7, height: 7)
+        VStack(spacing: 0) {
+            HStack {
+                Button(action: onGear) {
+                    Image(systemName: "gearshape").font(.system(size: 17, weight: .regular)).foregroundStyle(style.gear.color)
                 }
-                Text(topWords)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(style.text.color.opacity(0.75))
+                .buttonStyle(PressableIconStyle(tint: style.gear.color))
+                .help(String(localized: "Settings"))
+                .accessibilityLabel(String(localized: "Settings"))
+                Spacer()
+                HStack(spacing: 6) {
+                    if status == .captioning || status == .waiting {
+                        ListeningLightView(background: style.background, roomLevelDBFS: roomLevelDBFS, size: 7)
+                    } else {
+                        Circle().fill(style.text.color.opacity(0.35)).frame(width: 7, height: 7)
+                    }
+                    Text(topWords)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(style.text.color.opacity(0.75))
+                }
+                Spacer()
+                Button(action: onSaved) {
+                    Image(systemName: "list.bullet").font(.system(size: 17, weight: .regular)).foregroundStyle(style.gear.color)
+                }
+                .buttonStyle(PressableIconStyle(tint: style.gear.color))
+                .help(String(localized: "Saved conversations"))
+                .accessibilityLabel(String(localized: "Saved conversations"))
             }
-            Spacer()
-            Button(action: onSaved) {
-                Image(systemName: "list.bullet").font(.system(size: 17, weight: .regular)).foregroundStyle(style.gear.color)
+            .padding(.horizontal, 16)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+            if (status == .captioning || status == .waiting), let name = languageName {
+                HStack(spacing: 4) {
+                    Text(name)
+                    if let warning = languageWarning {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .accessibilityHidden(true)
+                            .font(.system(size: 11))
+                        Text(warning)
+                    }
+                }
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(style.text.color.opacity(0.75))
+                .padding(.horizontal, 16)
+                .padding(.bottom, 4)
+                .accessibilityElement(children: .combine)
             }
-            .buttonStyle(PressableIconStyle(tint: style.gear.color))
-            .help(String(localized: "Saved conversations"))
-            .accessibilityLabel(String(localized: "Saved conversations"))
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
     }
 
     private var captions: some View {

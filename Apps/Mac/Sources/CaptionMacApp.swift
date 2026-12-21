@@ -92,7 +92,9 @@ struct CallPopupWindow: View {
                     onNew: { withAnimation(veilAnimation) { model.requestNew() } },
                     captionsOverlay: AnyView(pauseVeil),
                     roomLevelDBFS: model.roomLevelDBFS,
-                    statusOverride: calls.statusWords(for: model.state)
+                    statusOverride: calls.statusWords(for: model.state),
+                    languageName: LanguageSettingsState.name(model.resolvedCaptionLocale),
+                    languageWarning: CaptionLanguageMatch.check(captions: model.resolvedCaptionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac")
                 )
                 .id(calls.conversationToken)   // #178: room and call conversations fade across
                 .transition(.opacity)

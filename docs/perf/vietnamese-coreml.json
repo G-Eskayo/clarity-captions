@@ -1,0 +1,494 @@
+{
+  "recommended": "pal4",
+  "sizes": {
+    "fp16": 135258525,
+    "fp32": 269447595,
+    "int8": 71703621,
+    "pal2": 23541005,
+    "pal3": 31604853,
+    "pal4": 39745107,
+    "pal6": 56629366
+  },
+  "parts": {
+    "pal6": {
+      "Encoder": 51984562,
+      "Decoder": 2589820,
+      "Joiner": 2054984
+    },
+    "fp32": {
+      "Encoder": 260172231,
+      "Decoder": 5169253,
+      "Joiner": 4106111
+    },
+    "int8": {
+      "Encoder": 67058817,
+      "Decoder": 2589820,
+      "Joiner": 2054984
+    },
+    "pal2": {
+      "Encoder": 18896201,
+      "Decoder": 2589820,
+      "Joiner": 2054984
+    },
+    "fp16": {
+      "Encoder": 130614344,
+      "Decoder": 2589197,
+      "Joiner": 2054984
+    },
+    "pal4": {
+      "Encoder": 35100303,
+      "Decoder": 2589820,
+      "Joiner": 2054984
+    },
+    "pal3": {
+      "Encoder": 26960049,
+      "Decoder": 2589820,
+      "Joiner": 2054984
+    }
+  },
+  "latency": {
+    "pal4": {
+      "variant": "pal4",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 2.249,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 57.92283301707357,
+      "chunk_compute_ms_p95": 69.22379971947521,
+      "x_realtime": 215.3553492047034,
+      "peak_rss_mb": 613.4,
+      "host": "Gils-Mac-mini.local"
+    },
+    "int8": {
+      "variant": "int8",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 5.411,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 301.7880830448121,
+      "chunk_compute_ms_p95": 305.2130254684016,
+      "x_realtime": 43.66180691371629,
+      "peak_rss_mb": 495.8,
+      "host": "Gils-Mac-mini.local"
+    },
+    "pal3": {
+      "variant": "pal3",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 1.827,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 59.590416960418224,
+      "chunk_compute_ms_p95": 63.317191624082625,
+      "x_realtime": 224.43481135949435,
+      "peak_rss_mb": 970.0,
+      "host": "Gils-Mac-mini.local"
+    },
+    "fp16": {
+      "variant": "fp16",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 16.354,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 61.5902089048177,
+      "chunk_compute_ms_p95": 71.02818379644305,
+      "x_realtime": 202.32334515955804,
+      "peak_rss_mb": 666.3,
+      "host": "Gils-Mac-mini.local"
+    },
+    "pal2": {
+      "variant": "pal2",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 1.74,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 57.64341598842293,
+      "chunk_compute_ms_p95": 64.90961683448404,
+      "x_realtime": 221.8113665952929,
+      "peak_rss_mb": 597.1,
+      "host": "Gils-Mac-mini.local"
+    },
+    "fp32": {
+      "variant": "fp32",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 28.744,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 74.6527089504525,
+      "chunk_compute_ms_p95": 83.35585838649422,
+      "x_realtime": 174.29450129285223,
+      "peak_rss_mb": 635.9,
+      "host": "Gils-Mac-mini.local"
+    },
+    "pal6": {
+      "variant": "pal6",
+      "compute_units": "CPU_AND_GPU",
+      "clips": 6,
+      "seconds_per_clip": 60.0,
+      "offline": true,
+      "window_seconds": 30.0,
+      "load_seconds": 6.844,
+      "first_word_seconds_median": null,
+      "steady_seconds_median": null,
+      "steady_seconds_p95": null,
+      "chunk_compute_ms_median": 66.24212500173599,
+      "chunk_compute_ms_p95": 72.33238276094198,
+      "x_realtime": 192.06384704615328,
+      "peak_rss_mb": 869.0,
+      "host": "Gils-Mac-mini.local"
+    }
+  },
+  "scores": {
+    "vi_vn": {
+      "DictationTranscriber vi-VN": {
+        "wer": {
+          "value": 0.09442415571702872,
+          "low": 0.08534936138241923,
+          "high": 0.10329937998228521
+        },
+        "cer": {
+          "value": 0.054475171991008785,
+          "low": 0.04887094918164839,
+          "high": 0.06024701275228437
+        },
+        "lenient_wer": {
+          "value": 0.0889650239072324,
+          "low": 0.07980157025116207,
+          "high": 0.09785547612874551
+        },
+        "lenient_cer": {
+          "value": 0.05007322389483005,
+          "low": 0.04472951589564805,
+          "high": 0.05593317212574192
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1653,
+        "dele": 286,
+        "ins": 569,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 288.1105999999999,
+        "engine_version": "macOS Version 26.7.3 (Build 25G342)"
+      },
+      "gipformer1.5-68m-vi-coreml-fp16": {
+        "wer": {
+          "value": 0.06230940100146832,
+          "low": 0.054948473653509626,
+          "high": 0.06892992738398024
+        },
+        "cer": {
+          "value": 0.035522103398951024,
+          "low": 0.031118048980218544,
+          "high": 0.04013840264371953
+        },
+        "lenient_wer": {
+          "value": 0.05937276457964685,
+          "low": 0.052059231837112446,
+          "high": 0.06587686929500874
+        },
+        "lenient_cer": {
+          "value": 0.033257271303044754,
+          "low": 0.028955012820622034,
+          "high": 0.03778599784999027
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1206,
+        "dele": 213,
+        "ins": 236,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 95.70110000000004,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-fp32": {
+        "wer": {
+          "value": 0.06215880426188773,
+          "low": 0.054850424950391254,
+          "high": 0.06885294554088144
+        },
+        "cer": {
+          "value": 0.03539438730331721,
+          "low": 0.03095597580844657,
+          "high": 0.04010436638268785
+        },
+        "lenient_wer": {
+          "value": 0.05918451865517112,
+          "low": 0.05192641946697567,
+          "high": 0.06564368122453643
+        },
+        "lenient_cer": {
+          "value": 0.03312955520741094,
+          "low": 0.028793157791615908,
+          "high": 0.037707191441590175
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1203,
+        "dele": 210,
+        "ins": 238,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 125.22670000000001,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-int8": {
+        "wer": {
+          "value": 0.062497646925944055,
+          "low": 0.05526227114455801,
+          "high": 0.06920687202904517
+        },
+        "cer": {
+          "value": 0.03543695933519515,
+          "low": 0.030913324973769737,
+          "high": 0.040147493820657236
+        },
+        "lenient_wer": {
+          "value": 0.05948571213433229,
+          "low": 0.052303860523038606,
+          "high": 0.06607644957823543
+        },
+        "lenient_cer": {
+          "value": 0.03318064164566446,
+          "low": 0.028801863806932365,
+          "high": 0.0377817644225179
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1207,
+        "dele": 212,
+        "ins": 241,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 285.9925999999997,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-pal2": {
+        "wer": {
+          "value": 0.6695154549903994,
+          "low": 0.6482177428538891,
+          "high": 0.6903553299492385
+        },
+        "cer": {
+          "value": 0.6276735236019345,
+          "low": 0.6062492466119062,
+          "high": 0.6495234655261581
+        },
+        "lenient_wer": {
+          "value": 0.6628891984488536,
+          "low": 0.6410827139393458,
+          "high": 0.6835840072556874
+        },
+        "lenient_cer": {
+          "value": 0.6166643961582998,
+          "low": 0.5950028900215438,
+          "high": 0.6386637477230569
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 2597,
+        "dele": 15021,
+        "ins": 165,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 211.03279999999987,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-pal3": {
+        "wer": {
+          "value": 0.0826399608448477,
+          "low": 0.07442684682689113,
+          "high": 0.09023987359954036
+        },
+        "cer": {
+          "value": 0.05415162454873646,
+          "low": 0.04850069735006973,
+          "high": 0.0601415199564554
+        },
+        "lenient_wer": {
+          "value": 0.07913858664959904,
+          "low": 0.07130275229357798,
+          "high": 0.08670257149359023
+        },
+        "lenient_cer": {
+          "value": 0.05131632722566583,
+          "low": 0.04580551091080808,
+          "high": 0.057080995095223366
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1428,
+        "dele": 575,
+        "ins": 192,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 63.58879999999995,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-pal4": {
+        "wer": {
+          "value": 0.06426715861601597,
+          "low": 0.0571635035941125,
+          "high": 0.070873786407767
+        },
+        "cer": {
+          "value": 0.0382637422518902,
+          "low": 0.033574612168745466,
+          "high": 0.04304916444659724
+        },
+        "lenient_wer": {
+          "value": 0.061104627084823615,
+          "low": 0.053989291998951666,
+          "high": 0.06750618560508143
+        },
+        "lenient_cer": {
+          "value": 0.03598188134323275,
+          "low": 0.03155356293730045,
+          "high": 0.040599139643764146
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1233,
+        "dele": 256,
+        "ins": 218,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 61.85679999999994,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-coreml-pal6": {
+        "wer": {
+          "value": 0.06215880426188773,
+          "low": 0.05496274663970946,
+          "high": 0.06900133550971954
+        },
+        "cer": {
+          "value": 0.03530072883318575,
+          "low": 0.030896264639899,
+          "high": 0.03987375807745541
+        },
+        "lenient_wer": {
+          "value": 0.059222167840066266,
+          "low": 0.05200945626477541,
+          "high": 0.06576131079784486
+        },
+        "lenient_cer": {
+          "value": 0.03307846876915741,
+          "low": 0.02886982596325039,
+          "high": 0.03766981389895357
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1204,
+        "dele": 209,
+        "ins": 238,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 62.44100000000003,
+        "engine_version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU"
+      },
+      "gipformer1.5-68m-vi-onnx-fp32": {
+        "wer": {
+          "value": 0.06219645344678288,
+          "low": 0.05484425759602522,
+          "high": 0.0689106297072754
+        },
+        "cer": {
+          "value": 0.03541993052244397,
+          "low": 0.03104127747780024,
+          "high": 0.03999351675513595
+        },
+        "lenient_wer": {
+          "value": 0.059222167840066266,
+          "low": 0.052022906440577124,
+          "high": 0.06576034181394445
+        },
+        "lenient_cer": {
+          "value": 0.0331550984265377,
+          "low": 0.028915747933957424,
+          "high": 0.03774020999801889
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1204,
+        "dele": 210,
+        "ins": 238,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 184.90990000000025,
+        "engine_version": "sherpa-onnx 2.0.1, 4 threads"
+      },
+      "gipformer1.5-68m-vi-onnx-int8": {
+        "wer": {
+          "value": 0.06343887654832273,
+          "low": 0.056343906510851416,
+          "high": 0.06996080729643603
+        },
+        "cer": {
+          "value": 0.036203255908998026,
+          "low": 0.03172762184592386,
+          "high": 0.04060271646859083
+        },
+        "lenient_wer": {
+          "value": 0.06035164338692067,
+          "low": 0.05318467738897887,
+          "high": 0.06695146467547386
+        },
+        "lenient_cer": {
+          "value": 0.0339043661875894,
+          "low": 0.029645026365332356,
+          "high": 0.038220436471549324
+        },
+        "words": 26561,
+        "chars": 117448,
+        "sub": 1224,
+        "dele": 215,
+        "ins": 246,
+        "clips": 857,
+        "groups": 347,
+        "audio_seconds": 10813.679999999988,
+        "processing_seconds": 212.61619999999996,
+        "engine_version": "sherpa-onnx 2.0.1, 4 threads"
+      }
+    }
+  }
+}

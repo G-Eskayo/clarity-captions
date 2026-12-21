@@ -1,5 +1,30 @@
 import Foundation
 
+/// Language match between captions and device preferences (#289). Pure: the caption language and device languages
+/// are passed in, so the check is tested without a device.
+public enum CaptionLanguageMatch: Equatable, Sendable {
+    case matches
+    case mismatched
+
+    /// Checks whether the caption language matches the device's first preferred language.
+    public static func check(captions: Locale, devicePreferred: [String]) -> CaptionLanguageMatch {
+        guard let firstID = devicePreferred.first else {
+            return .matches
+        }
+        let preferred = Locale(identifier: firstID)
+        return CaptionLanguage.sameLanguage(captions, preferred) ? .matches : .mismatched
+    }
+
+    /// User-facing warning when the caption language doesn't match the device's language.
+    /// Pass the device word (e.g. "iPhone", "iPad", "Mac") to match the actual device.
+    public func warning(deviceWord: String) -> String? {
+        switch self {
+        case .matches: nil
+        case .mismatched: String(localized: "Not your \(deviceWord)'s language")
+        }
+    }
+}
+
 /// The language captions are made in (#37) and the one they're translated into (#53). Pure: the device's preferred
 /// languages and the engine's supported list are passed in, so every rule is tested without a device.
 public enum CaptionLanguage {
