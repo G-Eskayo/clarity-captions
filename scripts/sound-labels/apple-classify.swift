@@ -2,13 +2,14 @@
 //   swiftc -O scripts/sound-labels/apple-classify.swift -o /tmp/apple-classify
 //   /tmp/apple-classify out.json <window seconds, 0 = the app's default> a.wav b.wav ...
 // Writes {file: {"window": s, "rows": [[window end in seconds, {identifier: confidence}], ...]}}, every window kept
-// (confidence >= 0.05, the identifiers below). Any file that fails stops the run with exit 1.
+// (confidence >= 0.05, the identifiers below, or every identifier with KEEP=all). Any file that fails stops the run with exit 1.
 import AVFoundation
 import Foundation
 import SoundAnalysis
 
 let wanted: Set<String> = ["laughter", "baby_laughter", "giggling", "snicker", "belly_laugh", "chuckle_chortle", "applause",
                            "clapping", "door_bell", "telephone_bell_ringing", "telephone", "ringtone", "knock"]
+let keepAll = ProcessInfo.processInfo.environment["KEEP"] == "all"     // every sound it knows (#388)
 
 final class Observer: NSObject, SNResultsObserving {
     var rows: [[Any]] = []
@@ -16,7 +17,7 @@ final class Observer: NSObject, SNResultsObserving {
     func request(_ request: SNRequest, didProduce result: SNResult) {
         guard let r = result as? SNClassificationResult else { return }
         var scores: [String: Double] = [:]
-        for c in r.classifications where c.confidence >= 0.05 && wanted.contains(c.identifier) {
+        for c in r.classifications where c.confidence >= 0.05 && (keepAll || wanted.contains(c.identifier)) {
             scores[c.identifier] = (c.confidence * 10_000).rounded() / 10_000
         }
         rows.append([(r.timeRange.end.seconds * 1000).rounded() / 1000, scores])

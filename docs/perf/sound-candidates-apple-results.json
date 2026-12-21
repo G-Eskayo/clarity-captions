@@ -1,0 +1,2846 @@
+{
+ "apple_names": {
+  "crying": [
+   "crying_sobbing",
+   "baby_crying"
+  ],
+  "coughing": [
+   "cough"
+  ],
+  "sneezing": [
+   "sneeze"
+  ],
+  "cheering": [
+   "cheering"
+  ],
+  "screaming": [
+   "screaming"
+  ],
+  "dog": [
+   "dog",
+   "dog_bark",
+   "dog_bow_wow",
+   "dog_growl",
+   "dog_howl",
+   "dog_whimper"
+  ],
+  "door_slam": [
+   "door_slam"
+  ],
+  "glass_breaking": [
+   "glass_breaking"
+  ],
+  "microwave": [
+   "microwave_oven"
+  ],
+  "running_water": [
+   "water_tap_faucet",
+   "sink_filling_washing",
+   "bathtub_filling_washing"
+  ],
+  "siren": [
+   "siren",
+   "police_siren",
+   "ambulance_siren",
+   "fire_engine_siren",
+   "emergency_vehicle",
+   "civil_defense_siren"
+  ],
+  "car_horn": [
+   "car_horn"
+  ],
+  "music": [
+   "music"
+  ],
+  "crowd": [
+   "crowd"
+  ],
+  "rain": [
+   "rain",
+   "raindrop"
+  ],
+  "thunder": [
+   "thunder",
+   "thunderstorm"
+  ],
+  "smoke_alarm": [
+   "smoke_detector"
+  ],
+  "alarm_clock": [
+   "alarm_clock"
+  ]
+ },
+ "thresholds": {
+  "0.4": {
+   "crying": {
+    "hits": 20,
+    "clips": 34,
+    "wrong_clips": 6,
+    "other_clips": 1018,
+    "wrong_on": {
+     "screaming": 4,
+     "cheering/crowd": 1,
+     "Female_singing/Human_voice/Singing": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.5,
+    "long_clips": 12
+   },
+   "coughing": {
+    "hits": 40,
+    "clips": 60,
+    "wrong_clips": 11,
+    "other_clips": 992,
+    "wrong_on": {
+     "sneezing": 9,
+     "crying": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 24,
+      "near_a_marked_cough": 9,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 20,
+      "near_a_marked_cough": 5,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3,
+    "long_clips": 5
+   },
+   "sneezing": {
+    "hits": 44,
+    "clips": 47,
+    "wrong_clips": 25,
+    "other_clips": 1005,
+    "wrong_on": {
+     "coughing": 13,
+     "crying": 5,
+     "running_water": 2,
+     "dog": 1,
+     "coughing/music": 1,
+     "coughing/screaming": 1,
+     "Burping_and_eructation/Human_voice/Sigh": 1,
+     "Respiratory_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 13,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 5,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3.5,
+    "long_clips": 2
+   },
+   "cheering": {
+    "hits": 39,
+    "clips": 63,
+    "wrong_clips": 10,
+    "other_clips": 989,
+    "wrong_on": {
+     "crowd": 5,
+     "screaming/crowd": 2,
+     "music/crowd": 2,
+     "screaming": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 17
+   },
+   "screaming": {
+    "hits": 42,
+    "clips": 61,
+    "wrong_clips": 14,
+    "other_clips": 991,
+    "wrong_on": {
+     "crying": 6,
+     "crowd": 2,
+     "coughing": 2,
+     "music": 1,
+     "door_slam": 1,
+     "dog": 1,
+     "cheering": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 5
+   },
+   "dog": {
+    "hits": 42,
+    "clips": 63,
+    "wrong_clips": 16,
+    "other_clips": 989,
+    "wrong_on": {
+     "screaming": 4,
+     "crying": 3,
+     "door_slam": 2,
+     "running_water": 1,
+     "sneezing": 1,
+     "coughing/crowd": 1,
+     "coughing": 1,
+     "Domestic_sounds_and_home_sounds/Tap/Walk_and_footsteps": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 13,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 8,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 15
+   },
+   "door_slam": {
+    "hits": 39,
+    "clips": 63,
+    "wrong_clips": 32,
+    "other_clips": 989,
+    "wrong_on": {
+     "microwave": 18,
+     "glass_breaking": 4,
+     "car_horn": 1,
+     "cheering/music/crowd": 1,
+     "running_water": 1,
+     "crowd": 1,
+     "screaming": 1,
+     "microwave/crowd": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 7,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 25,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 6
+   },
+   "glass_breaking": {
+    "hits": 38,
+    "clips": 60,
+    "wrong_clips": 3,
+    "other_clips": 992,
+    "wrong_on": {
+     "door_slam": 1,
+     "Chink_and_clink/Explosion/Glass": 1,
+     "Cutlery_and_silverware/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 5
+   },
+   "microwave": {
+    "hits": 36,
+    "clips": 60,
+    "wrong_clips": 4,
+    "other_clips": 992,
+    "wrong_on": {
+     "door_slam": 3,
+     "Mechanisms": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3,
+    "long_clips": 13
+   },
+   "running_water": {
+    "hits": 49,
+    "clips": 60,
+    "wrong_clips": 8,
+    "other_clips": 992,
+    "wrong_on": {
+     "rain/thunder": 1,
+     "coughing": 1,
+     "Boiling/Liquid": 1,
+     "Fill_(with_liquid)/Glass/Liquid": 1,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1,
+     "Liquid/Pour": 1,
+     "Bathtub_(filling_or_washing)/Domestic_sounds_and_home_sounds": 1,
+     "Drip/Liquid/Splash_and_splatter": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 2,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3.0,
+    "long_clips": 24
+   },
+   "siren": {
+    "hits": 35,
+    "clips": 48,
+    "wrong_clips": 12,
+    "other_clips": 1004,
+    "wrong_on": {
+     "smoke_alarm": 3,
+     "crowd": 2,
+     "screaming": 2,
+     "cheering/crowd": 1,
+     "glass_breaking": 1,
+     "door_slam": 1,
+     "rain/thunder": 1,
+     "crying": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 7,
+    "long_clips": 17
+   },
+   "car_horn": {
+    "hits": 39,
+    "clips": 56,
+    "wrong_clips": 10,
+    "other_clips": 996,
+    "wrong_on": {
+     "siren": 3,
+     "smoke_alarm": 2,
+     "music": 1,
+     "cheering/crowd": 1,
+     "running_water": 1,
+     "crowd": 1,
+     "siren/crowd": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 2,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 6
+   },
+   "music": {
+    "hits": 73,
+    "clips": 79,
+    "wrong_clips": 131,
+    "other_clips": 973,
+    "wrong_on": {
+     "door_slam": 14,
+     "siren": 13,
+     "car_horn": 12,
+     "microwave": 11,
+     "glass_breaking": 9,
+     "crowd": 5,
+     "coughing": 5,
+     "smoke_alarm": 5
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 530,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 954,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 7.0,
+    "long_clips": 8
+   },
+   "crowd": {
+    "hits": 40,
+    "clips": 71,
+    "wrong_clips": 20,
+    "other_clips": 981,
+    "wrong_on": {
+     "cheering": 14,
+     "cheering/screaming": 2,
+     "screaming": 2,
+     "cheering/music": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 4,
+    "long_clips": 17
+   },
+   "rain": {
+    "hits": 59,
+    "clips": 87,
+    "wrong_clips": 15,
+    "other_clips": 965,
+    "wrong_on": {
+     "running_water": 6,
+     "thunder": 5,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1,
+     "Bathtub_(filling_or_washing)/Domestic_sounds_and_home_sounds": 1,
+     "Water": 1,
+     "Stream/Water": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 4.0,
+    "long_clips": 42
+   },
+   "thunder": {
+    "hits": 58,
+    "clips": 60,
+    "wrong_clips": 13,
+    "other_clips": 992,
+    "wrong_on": {
+     "rain": 8,
+     "siren": 1,
+     "dog": 1,
+     "coughing": 1,
+     "Animal/Buzz/Insect": 1,
+     "Glass/Tap": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 4,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 8,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6.0,
+    "long_clips": 42
+   },
+   "smoke_alarm": {
+    "hits": 6,
+    "clips": 15,
+    "wrong_clips": 27,
+    "other_clips": 1037,
+    "wrong_on": {
+     "microwave": 15,
+     "alarm_clock": 3,
+     "door_slam": 3,
+     "car_horn": 2,
+     "siren": 1,
+     "microwave/music": 1,
+     "Bell/Chime/Wind_chime": 1,
+     "Mechanisms/Printer/Tearing": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.5,
+    "long_clips": 2
+   },
+   "alarm_clock": {
+    "hits": 11,
+    "clips": 12,
+    "wrong_clips": 10,
+    "other_clips": 1040,
+    "wrong_on": {
+     "microwave": 5,
+     "smoke_alarm": 4,
+     "door_slam": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6,
+    "long_clips": 5
+   }
+  },
+  "0.65": {
+   "crying": {
+    "hits": 16,
+    "clips": 34,
+    "wrong_clips": 2,
+    "other_clips": 1018,
+    "wrong_on": {
+     "screaming": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6,
+    "long_clips": 9
+   },
+   "coughing": {
+    "hits": 38,
+    "clips": 60,
+    "wrong_clips": 3,
+    "other_clips": 992,
+    "wrong_on": {
+     "sneezing": 3
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 14,
+      "near_a_marked_cough": 6,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 10,
+      "near_a_marked_cough": 4,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 4.0,
+    "long_clips": 4
+   },
+   "sneezing": {
+    "hits": 43,
+    "clips": 47,
+    "wrong_clips": 10,
+    "other_clips": 1005,
+    "wrong_on": {
+     "coughing": 5,
+     "crying": 2,
+     "dog": 1,
+     "coughing/screaming": 1,
+     "Respiratory_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 2,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2.5,
+    "long_clips": 2
+   },
+   "cheering": {
+    "hits": 21,
+    "clips": 63,
+    "wrong_clips": 2,
+    "other_clips": 989,
+    "wrong_on": {
+     "screaming/crowd": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2.5,
+    "long_clips": 8
+   },
+   "screaming": {
+    "hits": 34,
+    "clips": 61,
+    "wrong_clips": 7,
+    "other_clips": 991,
+    "wrong_on": {
+     "crying": 4,
+     "dog": 1,
+     "crowd": 1,
+     "cheering": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 2
+   },
+   "dog": {
+    "hits": 37,
+    "clips": 63,
+    "wrong_clips": 4,
+    "other_clips": 989,
+    "wrong_on": {
+     "running_water": 1,
+     "screaming": 1,
+     "coughing": 1,
+     "Animal/Cat/Domestic_animals_and_pets": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 6,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.0,
+    "long_clips": 10
+   },
+   "door_slam": {
+    "hits": 17,
+    "clips": 63,
+    "wrong_clips": 16,
+    "other_clips": 989,
+    "wrong_on": {
+     "microwave": 11,
+     "glass_breaking": 2,
+     "crowd": 1,
+     "Clock/Cupboard_open_or_close/Domestic_sounds_and_home_sounds": 1,
+     "Cutlery_and_silverware/Domestic_sounds_and_home_sounds/Human_group_actions": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 4,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 3
+   },
+   "glass_breaking": {
+    "hits": 32,
+    "clips": 60,
+    "wrong_clips": 2,
+    "other_clips": 992,
+    "wrong_on": {
+     "door_slam": 1,
+     "Cutlery_and_silverware/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 5
+   },
+   "microwave": {
+    "hits": 30,
+    "clips": 60,
+    "wrong_clips": 1,
+    "other_clips": 992,
+    "wrong_on": {
+     "door_slam": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 13
+   },
+   "running_water": {
+    "hits": 40,
+    "clips": 60,
+    "wrong_clips": 5,
+    "other_clips": 992,
+    "wrong_on": {
+     "coughing": 1,
+     "Boiling/Liquid": 1,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1,
+     "Liquid/Pour": 1,
+     "Bathtub_(filling_or_washing)/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3.0,
+    "long_clips": 18
+   },
+   "siren": {
+    "hits": 33,
+    "clips": 48,
+    "wrong_clips": 8,
+    "other_clips": 1004,
+    "wrong_on": {
+     "smoke_alarm": 3,
+     "crowd": 2,
+     "cheering/crowd": 1,
+     "crying": 1,
+     "screaming": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6.5,
+    "long_clips": 16
+   },
+   "car_horn": {
+    "hits": 32,
+    "clips": 56,
+    "wrong_clips": 5,
+    "other_clips": 996,
+    "wrong_on": {
+     "smoke_alarm": 2,
+     "music": 1,
+     "crowd": 1,
+     "siren/crowd": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.5,
+    "long_clips": 4
+   },
+   "music": {
+    "hits": 70,
+    "clips": 79,
+    "wrong_clips": 39,
+    "other_clips": 973,
+    "wrong_on": {
+     "door_slam": 7,
+     "smoke_alarm": 4,
+     "crowd": 3,
+     "siren": 3,
+     "cheering/crowd": 2,
+     "coughing": 2,
+     "glass_breaking": 2,
+     "microwave": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 63,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 102,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 7
+   },
+   "crowd": {
+    "hits": 17,
+    "clips": 71,
+    "wrong_clips": 7,
+    "other_clips": 981,
+    "wrong_on": {
+     "cheering": 5,
+     "cheering/screaming": 1,
+     "cheering/music": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3,
+    "long_clips": 7
+   },
+   "rain": {
+    "hits": 38,
+    "clips": 87,
+    "wrong_clips": 4,
+    "other_clips": 965,
+    "wrong_on": {
+     "running_water": 3,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 25
+   },
+   "thunder": {
+    "hits": 57,
+    "clips": 60,
+    "wrong_clips": 3,
+    "other_clips": 992,
+    "wrong_on": {
+     "rain": 2,
+     "Glass/Tap": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6.0,
+    "long_clips": 42
+   },
+   "smoke_alarm": {
+    "hits": 5,
+    "clips": 15,
+    "wrong_clips": 14,
+    "other_clips": 1037,
+    "wrong_on": {
+     "microwave": 8,
+     "alarm_clock": 2,
+     "car_horn": 1,
+     "siren": 1,
+     "microwave/music": 1,
+     "Bell/Chime/Wind_chime": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.0,
+    "long_clips": 2
+   },
+   "alarm_clock": {
+    "hits": 11,
+    "clips": 12,
+    "wrong_clips": 8,
+    "other_clips": 1040,
+    "wrong_on": {
+     "microwave": 4,
+     "smoke_alarm": 3,
+     "door_slam": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6,
+    "long_clips": 5
+   }
+  },
+  "0.8": {
+   "crying": {
+    "hits": 15,
+    "clips": 34,
+    "wrong_clips": 2,
+    "other_clips": 1018,
+    "wrong_on": {
+     "screaming": 2
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 9
+   },
+   "coughing": {
+    "hits": 35,
+    "clips": 60,
+    "wrong_clips": 3,
+    "other_clips": 992,
+    "wrong_on": {
+     "sneezing": 3
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 7,
+      "near_a_marked_cough": 4,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 6,
+      "near_a_marked_cough": 4,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 3
+   },
+   "sneezing": {
+    "hits": 42,
+    "clips": 47,
+    "wrong_clips": 3,
+    "other_clips": 1005,
+    "wrong_on": {
+     "coughing/screaming": 1,
+     "coughing": 1,
+     "Respiratory_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 3,
+    "long_clips": 1
+   },
+   "cheering": {
+    "hits": 11,
+    "clips": 63,
+    "wrong_clips": 1,
+    "other_clips": 989,
+    "wrong_on": {
+     "screaming/crowd": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.5,
+    "long_clips": 4
+   },
+   "screaming": {
+    "hits": 25,
+    "clips": 61,
+    "wrong_clips": 3,
+    "other_clips": 991,
+    "wrong_on": {
+     "crying": 2,
+     "dog": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": null,
+    "long_clips": 0
+   },
+   "dog": {
+    "hits": 30,
+    "clips": 63,
+    "wrong_clips": 2,
+    "other_clips": 989,
+    "wrong_on": {
+     "running_water": 1,
+     "screaming": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 3,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 1,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.0,
+    "long_clips": 8
+   },
+   "door_slam": {
+    "hits": 6,
+    "clips": 63,
+    "wrong_clips": 9,
+    "other_clips": 989,
+    "wrong_on": {
+     "microwave": 5,
+     "glass_breaking": 2,
+     "Clock/Cupboard_open_or_close/Domestic_sounds_and_home_sounds": 1,
+     "Cutlery_and_silverware/Domestic_sounds_and_home_sounds/Human_group_actions": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 2,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.5,
+    "long_clips": 2
+   },
+   "glass_breaking": {
+    "hits": 24,
+    "clips": 60,
+    "wrong_clips": 0,
+    "other_clips": 992,
+    "wrong_on": {},
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 3
+   },
+   "microwave": {
+    "hits": 25,
+    "clips": 60,
+    "wrong_clips": 0,
+    "other_clips": 992,
+    "wrong_on": {},
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 13
+   },
+   "running_water": {
+    "hits": 35,
+    "clips": 60,
+    "wrong_clips": 5,
+    "other_clips": 992,
+    "wrong_on": {
+     "coughing": 1,
+     "Boiling/Liquid": 1,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1,
+     "Liquid/Pour": 1,
+     "Bathtub_(filling_or_washing)/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 2.0,
+    "long_clips": 14
+   },
+   "siren": {
+    "hits": 26,
+    "clips": 48,
+    "wrong_clips": 5,
+    "other_clips": 1004,
+    "wrong_on": {
+     "smoke_alarm": 3,
+     "crowd": 1,
+     "crying": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 13
+   },
+   "car_horn": {
+    "hits": 24,
+    "clips": 56,
+    "wrong_clips": 1,
+    "other_clips": 996,
+    "wrong_on": {
+     "smoke_alarm": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 3
+   },
+   "music": {
+    "hits": 65,
+    "clips": 79,
+    "wrong_clips": 19,
+    "other_clips": 973,
+    "wrong_on": {
+     "siren": 3,
+     "glass_breaking": 2,
+     "door_slam": 2,
+     "car_horn": 1,
+     "door_slam/car_horn": 1,
+     "cheering/crowd": 1,
+     "coughing": 1,
+     "crowd": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 12,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 13,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.5,
+    "long_clips": 6
+   },
+   "crowd": {
+    "hits": 6,
+    "clips": 71,
+    "wrong_clips": 4,
+    "other_clips": 981,
+    "wrong_on": {
+     "cheering": 3,
+     "cheering/music": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.5,
+    "long_clips": 2
+   },
+   "rain": {
+    "hits": 13,
+    "clips": 87,
+    "wrong_clips": 1,
+    "other_clips": 965,
+    "wrong_on": {
+     "running_water": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 8
+   },
+   "thunder": {
+    "hits": 56,
+    "clips": 60,
+    "wrong_clips": 2,
+    "other_clips": 992,
+    "wrong_on": {
+     "rain": 1,
+     "Glass/Tap": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 41
+   },
+   "smoke_alarm": {
+    "hits": 5,
+    "clips": 15,
+    "wrong_clips": 9,
+    "other_clips": 1037,
+    "wrong_on": {
+     "microwave": 8,
+     "Bell/Chime/Wind_chime": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 5.0,
+    "long_clips": 2
+   },
+   "alarm_clock": {
+    "hits": 10,
+    "clips": 12,
+    "wrong_clips": 4,
+    "other_clips": 1040,
+    "wrong_on": {
+     "smoke_alarm": 2,
+     "door_slam": 1,
+     "microwave": 1
+    },
+    "meetings": {
+     "Mix-Headset": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062184826388886
+     },
+     "Array1-01": {
+      "captions": 0,
+      "near_a_marked_cough": 0,
+      "hours": 9.062306666666665
+     }
+    },
+    "median_lines_on_a_long_clip": 6.0,
+    "long_clips": 4
+   }
+  },
+  "0.65, over talk": {
+   "crying": {
+    "hits": 14,
+    "clips": 34,
+    "wrong_clips": 3,
+    "other_clips": 1018,
+    "wrong_on": {
+     "screaming": 3
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 5.5,
+    "long_clips": 8
+   },
+   "coughing": {
+    "hits": 31,
+    "clips": 60,
+    "wrong_clips": 8,
+    "other_clips": 992,
+    "wrong_on": {
+     "sneezing": 7,
+     "car_horn": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 3.0,
+    "long_clips": 4
+   },
+   "sneezing": {
+    "hits": 30,
+    "clips": 47,
+    "wrong_clips": 2,
+    "other_clips": 1005,
+    "wrong_on": {
+     "Respiratory_sounds": 1,
+     "Domestic_sounds_and_home_sounds/Packing_tape_and_duct_tape": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 4,
+    "long_clips": 1
+   },
+   "cheering": {
+    "hits": 15,
+    "clips": 63,
+    "wrong_clips": 1,
+    "other_clips": 989,
+    "wrong_on": {
+     "screaming/crowd": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 2.0,
+    "long_clips": 4
+   },
+   "screaming": {
+    "hits": 24,
+    "clips": 61,
+    "wrong_clips": 3,
+    "other_clips": 991,
+    "wrong_on": {
+     "crying": 2,
+     "dog": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": null,
+    "long_clips": 0
+   },
+   "dog": {
+    "hits": 31,
+    "clips": 63,
+    "wrong_clips": 3,
+    "other_clips": 989,
+    "wrong_on": {
+     "running_water": 1,
+     "sneezing": 1,
+     "coughing": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 5.5,
+    "long_clips": 8
+   },
+   "door_slam": {
+    "hits": 13,
+    "clips": 63,
+    "wrong_clips": 9,
+    "other_clips": 989,
+    "wrong_on": {
+     "microwave": 7,
+     "glass_breaking": 1,
+     "Clock/Cupboard_open_or_close/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 2.0,
+    "long_clips": 2
+   },
+   "glass_breaking": {
+    "hits": 28,
+    "clips": 60,
+    "wrong_clips": 2,
+    "other_clips": 992,
+    "wrong_on": {
+     "door_slam": 1,
+     "microwave": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 3
+   },
+   "microwave": {
+    "hits": 17,
+    "clips": 60,
+    "wrong_clips": 0,
+    "other_clips": 992,
+    "wrong_on": {},
+    "meetings": {},
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 8
+   },
+   "running_water": {
+    "hits": 25,
+    "clips": 60,
+    "wrong_clips": 4,
+    "other_clips": 992,
+    "wrong_on": {
+     "coughing": 1,
+     "Domestic_sounds_and_home_sounds/Sink_(filling_or_washing)": 1,
+     "Liquid/Pour": 1,
+     "Bathtub_(filling_or_washing)/Domestic_sounds_and_home_sounds": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 2.5,
+    "long_clips": 12
+   },
+   "siren": {
+    "hits": 30,
+    "clips": 48,
+    "wrong_clips": 6,
+    "other_clips": 1004,
+    "wrong_on": {
+     "smoke_alarm": 3,
+     "crowd": 1,
+     "crying": 1,
+     "screaming": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 4.0,
+    "long_clips": 16
+   },
+   "car_horn": {
+    "hits": 24,
+    "clips": 56,
+    "wrong_clips": 1,
+    "other_clips": 996,
+    "wrong_on": {
+     "crowd": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 1,
+    "long_clips": 3
+   },
+   "music": {
+    "hits": 67,
+    "clips": 79,
+    "wrong_clips": 53,
+    "other_clips": 973,
+    "wrong_on": {
+     "door_slam": 6,
+     "microwave": 4,
+     "glass_breaking": 4,
+     "car_horn": 3,
+     "siren": 3,
+     "cheering/crowd": 3,
+     "screaming": 3,
+     "running_water": 3
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 3.5,
+    "long_clips": 6
+   },
+   "crowd": {
+    "hits": 7,
+    "clips": 71,
+    "wrong_clips": 6,
+    "other_clips": 981,
+    "wrong_on": {
+     "cheering": 4,
+     "cheering/screaming": 1,
+     "cheering/music": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 2,
+    "long_clips": 1
+   },
+   "rain": {
+    "hits": 39,
+    "clips": 87,
+    "wrong_clips": 3,
+    "other_clips": 965,
+    "wrong_on": {
+     "running_water": 3
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 1.0,
+    "long_clips": 28
+   },
+   "thunder": {
+    "hits": 57,
+    "clips": 60,
+    "wrong_clips": 4,
+    "other_clips": 992,
+    "wrong_on": {
+     "rain": 2,
+     "dog": 1,
+     "Animal/Bird/Bird_vocalization_and_bird_call_and_bird_song": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 3.0,
+    "long_clips": 42
+   },
+   "smoke_alarm": {
+    "hits": 7,
+    "clips": 15,
+    "wrong_clips": 6,
+    "other_clips": 1037,
+    "wrong_on": {
+     "microwave": 2,
+     "alarm_clock": 1,
+     "microwave/music": 1,
+     "Alarm/Bell/Bicycle": 1,
+     "Bell/Chime/Wind_chime": 1
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 4.5,
+    "long_clips": 2
+   },
+   "alarm_clock": {
+    "hits": 11,
+    "clips": 12,
+    "wrong_clips": 4,
+    "other_clips": 1040,
+    "wrong_on": {
+     "smoke_alarm": 2,
+     "microwave": 2
+    },
+    "meetings": {},
+    "median_lines_on_a_long_clip": 5,
+    "long_clips": 5
+   }
+  }
+ },
+ "music_only_after_n_windows": {
+  "1": {
+   "hits": 70,
+   "clips": 79,
+   "wrong_clips": 39,
+   "other_clips": 973,
+   "per_hour": {
+    "Mix-Headset": 6.84,
+    "Array1-01": 10.92
+   }
+  },
+  "2": {
+   "hits": 64,
+   "clips": 79,
+   "wrong_clips": 19,
+   "other_clips": 973,
+   "per_hour": {
+    "Mix-Headset": 0.44,
+    "Array1-01": 0.88
+   }
+  },
+  "3": {
+   "hits": 55,
+   "clips": 79,
+   "wrong_clips": 7,
+   "other_clips": 973,
+   "per_hour": {
+    "Mix-Headset": 0.11,
+    "Array1-01": 0.33
+   }
+  },
+  "4": {
+   "hits": 47,
+   "clips": 79,
+   "wrong_clips": 0,
+   "other_clips": 973,
+   "per_hour": {
+    "Mix-Headset": 0.0,
+    "Array1-01": 0.0
+   }
+  }
+ },
+ "files": [
+{"clip": "37199", "set": "eval", "labels": ["music"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "175151", "set": "eval", "labels": ["music"], "by": "MinigunFiend", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "329838", "set": "eval", "labels": ["music"], "by": "deerstalking", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "1277", "set": "eval", "labels": ["music"], "by": "plagasul", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "30149", "set": "eval", "labels": ["music"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "331398", "set": "eval", "labels": ["music"], "by": "Satrianizado", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "333246", "set": "eval", "labels": ["music"], "by": "alexnekita", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "42378", "set": "eval", "labels": ["music"], "by": "crescendo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "168741", "set": "eval", "labels": ["music"], "by": "Khoon", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235579", "set": "eval", "labels": ["music"], "by": "SkeetMasterFunk69", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "321709", "set": "eval", "labels": ["music"], "by": "kroshe", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "271639", "set": "eval", "labels": ["music"], "by": "Rgoldkind", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "60696", "set": "eval", "labels": ["music"], "by": "alextundra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "63890", "set": "eval", "labels": ["music"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "1283", "set": "eval", "labels": ["music"], "by": "plagasul", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "317001", "set": "eval", "labels": ["music"], "by": "abett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "60697", "set": "eval", "labels": ["music"], "by": "alextundra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "15753", "set": "eval", "labels": ["music"], "by": "eriatarka", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "334086", "set": "eval", "labels": ["music"], "by": "madnessxd", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "63883", "set": "eval", "labels": ["music"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "321267", "set": "eval", "labels": ["music"], "by": "Rgoldkind", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47864", "set": "eval", "labels": ["music"], "by": "godlesswonder", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "334089", "set": "eval", "labels": ["music"], "by": "madnessxd", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "44532", "set": "eval", "labels": ["music"], "by": "debudding", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "330901", "set": "eval", "labels": ["music"], "by": "shadowcast303", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "175152", "set": "eval", "labels": ["music"], "by": "MinigunFiend", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "60137", "set": "eval", "labels": ["music"], "by": "uzerx", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "42373", "set": "eval", "labels": ["music"], "by": "crescendo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "364119", "set": "eval", "labels": ["music"], "by": "Zoro_ezo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47852", "set": "eval", "labels": ["music"], "by": "godlesswonder", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "333632", "set": "eval", "labels": ["music"], "by": "jgreer", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "277592", "set": "eval", "labels": ["music"], "by": "spidervis", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "71134", "set": "eval", "labels": ["music"], "by": "HolyGhostParty", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "45584", "set": "eval", "labels": ["music"], "by": "walkerbelm", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "114026", "set": "eval", "labels": ["music"], "by": "tgfcoder", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "336258", "set": "eval", "labels": ["music"], "by": "Digital_DJ_Tools", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "104616", "set": "eval", "labels": ["music"], "by": "crescendo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "317000", "set": "eval", "labels": ["music"], "by": "abett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "255721", "set": "eval", "labels": ["music"], "by": "jlevenfeld", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "44298", "set": "eval", "labels": ["music"], "by": "wakey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "328666", "set": "eval", "labels": ["music"], "by": "bzamecnik", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "175196", "set": "eval", "labels": ["music"], "by": "MinigunFiend", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "321708", "set": "eval", "labels": ["music"], "by": "kroshe", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47848", "set": "eval", "labels": ["music"], "by": "godlesswonder", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "401144", "set": "eval", "labels": ["music"], "by": "FullMetalJedi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "331397", "set": "eval", "labels": ["music"], "by": "Satrianizado", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "336255", "set": "eval", "labels": ["music"], "by": "Digital_DJ_Tools", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "265318", "set": "eval", "labels": ["music"], "by": "madnessxd", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "16773", "set": "eval", "labels": ["music"], "by": "brucie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "63884", "set": "eval", "labels": ["music"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "63885", "set": "eval", "labels": ["music"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "63892", "set": "eval", "labels": ["music"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "316995", "set": "eval", "labels": ["music"], "by": "abett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "259663", "set": "eval", "labels": ["music"], "by": "FrankyBoomer", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "330925", "set": "eval", "labels": ["music"], "by": "Satrianizado", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "336246", "set": "eval", "labels": ["music"], "by": "Digital_DJ_Tools", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "256506", "set": "eval", "labels": ["music"], "by": "smart61", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "151006", "set": "eval", "labels": ["music"], "by": "Khoon", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "368313", "set": "eval", "labels": ["music"], "by": "buenchaval", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171353", "set": "eval", "labels": ["music"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "432641", "set": "eval", "labels": ["car_horn"], "by": "DigPro120", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "28165", "set": "eval", "labels": ["car_horn"], "by": "Heigh-hoo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "83465", "set": "eval", "labels": ["car_horn"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "118807", "set": "eval", "labels": ["car_horn"], "by": "lmbubec", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "166441", "set": "eval", "labels": ["car_horn"], "by": "ultradust", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "196139", "set": "eval", "labels": ["car_horn"], "by": "BiblicalBricksProductions", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "72240", "set": "eval", "labels": ["car_horn"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "34865", "set": "eval", "labels": ["car_horn"], "by": "grololo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "217138", "set": "eval", "labels": ["car_horn"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "209970", "set": "eval", "labels": ["car_horn"], "by": "jrosin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "423990", "set": "eval", "labels": ["car_horn"], "by": "AmishRob", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "392257", "set": "eval", "labels": ["car_horn"], "by": "Viliguis", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "325701", "set": "eval", "labels": ["car_horn", "music"], "by": "__O", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "382572", "set": "eval", "labels": ["car_horn"], "by": "schmutz", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "180339", "set": "eval", "labels": ["car_horn"], "by": "sankalp", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "342656", "set": "eval", "labels": ["car_horn"], "by": "thiagoriedel", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "94868", "set": "eval", "labels": ["car_horn"], "by": "tm1000", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "424601", "set": "eval", "labels": ["car_horn"], "by": "Daniela-Santos", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "198844", "set": "eval", "labels": ["door_slam", "car_horn"], "by": "bone666138", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59587", "set": "eval", "labels": ["car_horn"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "217806", "set": "eval", "labels": ["car_horn"], "by": "eaglechopper", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "154840", "set": "eval", "labels": ["dog", "car_horn"], "by": "pawsound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "349922", "set": "eval", "labels": ["car_horn"], "by": "bigmanjoe", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "17124", "set": "eval", "labels": ["car_horn"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "87275", "set": "eval", "labels": ["car_horn"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "44791", "set": "eval", "labels": ["car_horn"], "by": "gezortenplotz", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "338168", "set": "eval", "labels": ["car_horn"], "by": "edranil", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "371450", "set": "eval", "labels": ["car_horn"], "by": "redafs", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "271110", "set": "eval", "labels": ["car_horn"], "by": "mshahen", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "144137", "set": "eval", "labels": ["car_horn"], "by": "alukahn", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "431396", "set": "eval", "labels": ["car_horn"], "by": "mariadrrs", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "100647", "set": "eval", "labels": ["car_horn"], "by": "Unice.ys", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "362799", "set": "eval", "labels": ["car_horn"], "by": "ikbenraar", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "118577", "set": "eval", "labels": ["dog", "car_horn"], "by": "antwash", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "118070", "set": "eval", "labels": ["car_horn"], "by": "ipears1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347964", "set": "eval", "labels": ["car_horn"], "by": "Nkzdra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "118078", "set": "eval", "labels": ["car_horn"], "by": "ipears1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "54086", "set": "eval", "labels": ["car_horn"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210254", "set": "eval", "labels": ["car_horn"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "58202", "set": "eval", "labels": ["car_horn"], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "170848", "set": "eval", "labels": ["car_horn"], "by": "eliasheuninck", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "235363", "set": "eval", "labels": ["car_horn"], "by": "3863", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "380772", "set": "eval", "labels": ["car_horn"], "by": "cosmo235", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "394655", "set": "eval", "labels": ["car_horn"], "by": "DigPro120", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340898", "set": "eval", "labels": ["car_horn"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "340905", "set": "eval", "labels": ["car_horn"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "100265", "set": "eval", "labels": ["car_horn"], "by": "2hear", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "54187", "set": "eval", "labels": ["car_horn"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "235962", "set": "eval", "labels": ["car_horn"], "by": "mffm", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "156091", "set": "eval", "labels": ["car_horn"], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "136642", "set": "eval", "labels": ["car_horn"], "by": "smmassuda", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "399828", "set": "eval", "labels": ["car_horn"], "by": "Radio_fragola_gorizia", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "420830", "set": "eval", "labels": ["car_horn"], "by": "IsaacRoman", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "153057", "set": "eval", "labels": ["car_horn"], "by": "Xampi8", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "276965", "set": "eval", "labels": ["car_horn"], "by": "odilonmarcenaro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "235506", "set": "eval", "labels": ["car_horn"], "by": "ceberation", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "58368", "set": "eval", "labels": ["siren"], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "117120", "set": "eval", "labels": ["siren"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "117121", "set": "eval", "labels": ["siren"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "58371", "set": "eval", "labels": ["siren"], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "58369", "set": "eval", "labels": ["siren"], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "378257", "set": "eval", "labels": ["siren"], "by": "13GPanska_Kubinova_Karolina", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "238228", "set": "eval", "labels": ["siren"], "by": "eaglechopper", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "70936", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "70938", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "70939", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "43806", "set": "eval", "labels": ["siren"], "by": "daveincamas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "58014", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "58015", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "431651", "set": "eval", "labels": ["siren"], "by": "blukotek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "348325", "set": "eval", "labels": ["siren"], "by": "BlackNeon1234", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "135718", "set": "eval", "labels": ["siren"], "by": "ikbenraar", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "135717", "set": "eval", "labels": ["siren"], "by": "ikbenraar", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "392881", "set": "eval", "labels": ["siren"], "by": "sebbas414", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "242101", "set": "eval", "labels": ["siren"], "by": "Julien Nicolas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "117181", "set": "eval", "labels": ["siren"], "by": "drewkelly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "52286", "set": "eval", "labels": ["door_slam"], "by": "trip2000", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "123085", "set": "eval", "labels": ["sneezing", "siren"], "by": "extrafonia", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "321753", "set": "eval", "labels": ["siren", "rain"], "by": "Skjor1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "133473", "set": "eval", "labels": ["siren"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "188004", "set": "eval", "labels": ["siren"], "by": "Motion_S", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "30823", "set": "eval", "labels": ["siren"], "by": "Heigh-hoo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "380664", "set": "eval", "labels": ["siren", "rain"], "by": "kristynavom98", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "178398", "set": "eval", "labels": ["microwave"], "by": "madumcc", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "15473", "set": "eval", "labels": ["running_water"], "by": "laurent", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "264842", "set": "eval", "labels": ["crying", "dog"], "by": "arcanekids", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "62327", "set": "eval", "labels": ["dog", "door_slam"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "397034", "set": "eval", "labels": ["cheering"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "234247", "set": "eval", "labels": ["alarm_clock"], "by": "rivernile7", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "266184", "set": "eval", "labels": ["cheering"], "by": "pan14", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "194460", "set": "eval", "labels": ["cheering"], "by": "Mafon2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "153185", "set": "eval", "labels": ["door_slam"], "by": "noemicp", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "423119", "set": "eval", "labels": ["dog", "crowd"], "by": "OGsoundFX", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "200809", "set": "eval", "labels": ["cheering", "crowd"], "by": "WebbFilmsUK", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "355063", "set": "eval", "labels": ["screaming"], "by": "ImLaxolotl", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "397010", "set": "eval", "labels": ["cheering"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "52053", "set": "eval", "labels": ["alarm_clock"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "411451", "set": "eval", "labels": ["sneezing"], "by": "jimmyfisher", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "400589", "set": "eval", "labels": ["cheering", "crowd"], "by": "misjoc", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "98650", "set": "eval", "labels": ["glass_breaking"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "84718", "set": "eval", "labels": ["crowd"], "by": "xserra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "242861", "set": "eval", "labels": ["cheering", "crowd"], "by": "HarryPeeks", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210314", "set": "eval", "labels": ["rain"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "316869", "set": "eval", "labels": ["cheering", "music", "crowd"], "by": "barcelonetasonora", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "209965", "set": "eval", "labels": ["coughing"], "by": "jrosin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25293", "set": "eval", "labels": ["cheering", "screaming"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "141684", "set": "eval", "labels": ["sneezing"], "by": "thomasevd", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "62457", "set": "eval", "labels": ["door_slam"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "131239", "set": "eval", "labels": ["crowd"], "by": "Heigh-hoo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "147692", "set": "eval", "labels": ["crowd"], "by": "ATG142", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "62478", "set": "eval", "labels": ["coughing"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25314", "set": "eval", "labels": ["crowd"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "199340", "set": "eval", "labels": ["crowd"], "by": "s9ames", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209990", "set": "eval", "labels": ["cheering", "crowd"], "by": "kellieskitchen", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "341568", "set": "eval", "labels": ["crowd"], "by": "dggrunzweig", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "328087", "set": "eval", "labels": ["dog"], "by": "btherad2000", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "68272", "set": "eval", "labels": ["coughing"], "by": "rychc", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "62329", "set": "eval", "labels": ["microwave"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "328813", "set": "eval", "labels": ["screaming"], "by": "SAMAMM101", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "266185", "set": "eval", "labels": ["cheering"], "by": "pan14", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "156098", "set": "eval", "labels": ["crying"], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "97756", "set": "eval", "labels": ["dog"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320167", "set": "eval", "labels": ["glass_breaking"], "by": "joshs", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "238209", "set": "eval", "labels": ["coughing"], "by": "IESPAUCLARIS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "116163", "set": "eval", "labels": ["dog"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "145364", "set": "eval", "labels": ["coughing"], "by": "kleanthism", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "232176", "set": "eval", "labels": ["glass_breaking"], "by": "nick121087", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235620", "set": "eval", "labels": ["door_slam"], "by": "vmgraw", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "48052", "set": "eval", "labels": ["screaming"], "by": "JohnnyDiamond", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "79598", "set": "eval", "labels": ["crying"], "by": "telesik", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "166436", "set": "eval", "labels": ["cheering", "crowd"], "by": "ultradust", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "44476", "set": "eval", "labels": ["crowd"], "by": "sidewerm", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "181187", "set": "eval", "labels": ["crowd"], "by": "Ears68", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "62522", "set": "eval", "labels": ["running_water"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425662", "set": "eval", "labels": ["dog"], "by": "Rebecca_f", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "49520", "set": "eval", "labels": ["dog"], "by": "BoilingSand", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "266186", "set": "eval", "labels": ["cheering"], "by": "pan14", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "186475", "set": "eval", "labels": ["door_slam"], "by": "jar jar vince", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "395124", "set": "eval", "labels": ["screaming", "crowd"], "by": "ptrflr", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "424295", "set": "eval", "labels": ["cheering", "crowd"], "by": "Douglas711", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "131199", "set": "eval", "labels": ["dog"], "by": "TheGertz", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "60162", "set": "eval", "labels": ["cheering"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115537", "set": "eval", "labels": ["dog"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "41328", "set": "eval", "labels": ["crying", "screaming"], "by": "Sumanguru Gyra Jones", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59512", "set": "eval", "labels": ["siren"], "by": "zeshoog", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "100904", "set": "eval", "labels": ["cheering", "screaming"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "320234", "set": "eval", "labels": ["door_slam"], "by": "Kukensius", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "336425", "set": "eval", "labels": ["glass_breaking"], "by": "221Beimesche", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "343756", "set": "eval", "labels": ["glass_breaking"], "by": "Brokenphono", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "98054", "set": "eval", "labels": ["glass_breaking"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "392319", "set": "eval", "labels": ["glass_breaking"], "by": "Viliguis", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "315647", "set": "eval", "labels": ["glass_breaking"], "by": "TheSoundcatcher", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "144115", "set": "eval", "labels": ["glass_breaking"], "by": "avakas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "356312", "set": "eval", "labels": ["glass_breaking"], "by": "esmayorga", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "29712", "set": "eval", "labels": ["glass_breaking"], "by": "Glaneur de sons", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "330800", "set": "eval", "labels": ["glass_breaking"], "by": "Czarcazas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "386906", "set": "eval", "labels": ["glass_breaking"], "by": "hatchetgirl", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "378568", "set": "eval", "labels": ["glass_breaking"], "by": "ToxicFilmzSRsounds", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171998", "set": "eval", "labels": ["glass_breaking"], "by": "drewkelly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "78484", "set": "eval", "labels": ["glass_breaking"], "by": "1sticky8", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "204185", "set": "eval", "labels": ["glass_breaking"], "by": "reg7783", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "341070", "set": "eval", "labels": ["glass_breaking"], "by": "hifijohn", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "172000", "set": "eval", "labels": ["glass_breaking"], "by": "drewkelly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "257642", "set": "eval", "labels": ["glass_breaking"], "by": "speedygonzo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "112213", "set": "eval", "labels": ["glass_breaking"], "by": "m1a2t3z4", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "376462", "set": "eval", "labels": ["glass_breaking"], "by": "Mystikuum", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "177959", "set": "eval", "labels": ["glass_breaking"], "by": "Sclolex", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "978", "set": "eval", "labels": ["glass_breaking"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "33629", "set": "eval", "labels": ["glass_breaking"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "34201", "set": "eval", "labels": ["glass_breaking"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "136629", "set": "eval", "labels": ["glass_breaking"], "by": "smmassuda", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "406112", "set": "eval", "labels": ["glass_breaking"], "by": "Yin_Yang_Jake007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "267889", "set": "eval", "labels": ["glass_breaking"], "by": "wjl", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "422633", "set": "eval", "labels": ["glass_breaking"], "by": "Aurelon", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "20133", "set": "eval", "labels": ["glass_breaking"], "by": "gezortenplotz", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "155620", "set": "eval", "labels": ["glass_breaking"], "by": "samueljustice00", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347648", "set": "eval", "labels": ["glass_breaking"], "by": "fennelliott", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "141563", "set": "eval", "labels": ["glass_breaking"], "by": "avrahamy", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171996", "set": "eval", "labels": ["glass_breaking"], "by": "drewkelly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "267573", "set": "eval", "labels": ["glass_breaking"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "208656", "set": "eval", "labels": ["glass_breaking"], "by": "philippe b", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "315648", "set": "eval", "labels": ["glass_breaking"], "by": "TheSoundcatcher", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "342568", "set": "eval", "labels": ["glass_breaking"], "by": "Sllarson", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "217172", "set": "eval", "labels": ["crying", "screaming", "door_slam", "glass_breaking", "crowd"], "by": "arcanekids", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "186767", "set": "eval", "labels": ["glass_breaking"], "by": "mshahen", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "182896", "set": "eval", "labels": ["glass_breaking"], "by": "aktinium", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "98055", "set": "eval", "labels": ["glass_breaking"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "98378", "set": "eval", "labels": ["glass_breaking"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "34202", "set": "eval", "labels": ["glass_breaking"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "980", "set": "eval", "labels": ["glass_breaking"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "361341", "set": "eval", "labels": ["glass_breaking"], "by": "spoonsandlessspoons", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "106881", "set": "eval", "labels": ["glass_breaking"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "385946", "set": "eval", "labels": ["glass_breaking"], "by": "DudeAwesome", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "404923", "set": "eval", "labels": ["glass_breaking"], "by": "squidge316", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "37789", "set": "eval", "labels": ["glass_breaking"], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "981", "set": "eval", "labels": ["glass_breaking"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "209996", "set": "eval", "labels": ["glass_breaking"], "by": "creapersound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "382732", "set": "eval", "labels": ["glass_breaking"], "by": "schots", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "343391", "set": "eval", "labels": ["glass_breaking"], "by": "Sllarson", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "977", "set": "eval", "labels": ["glass_breaking"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "346173", "set": "eval", "labels": ["glass_breaking"], "by": "VSokorelos", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "367448", "set": "eval", "labels": ["glass_breaking"], "by": "lluiset7", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189575", "set": "eval", "labels": ["glass_breaking"], "by": "Unopiate", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171994", "set": "eval", "labels": ["glass_breaking"], "by": "drewkelly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "266767", "set": "eval", "labels": ["door_slam"], "by": "athenspublic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "51055", "set": "eval", "labels": ["door_slam"], "by": "ingsey101", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "99565", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "126045", "set": "eval", "labels": ["door_slam"], "by": "mhtaylor67", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "26766", "set": "eval", "labels": ["running_water"], "by": "Walter_Odington", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "110107", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "171455", "set": "eval", "labels": ["running_water"], "by": "hinzebeat", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "352379", "set": "eval", "labels": ["door_slam"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "62335", "set": "eval", "labels": ["dog"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "62601", "set": "eval", "labels": ["door_slam"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209964", "set": "eval", "labels": ["dog", "door_slam"], "by": "jrosin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "31768", "set": "eval", "labels": ["door_slam"], "by": "Slanesh", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383816", "set": "eval", "labels": ["door_slam"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "52154", "set": "eval", "labels": ["door_slam"], "by": "wogelife", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "117620", "set": "eval", "labels": ["door_slam"], "by": "soundmary", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403512", "set": "eval", "labels": ["running_water"], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "352386", "set": "eval", "labels": ["door_slam"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "69387", "set": "eval", "labels": ["door_slam"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425676", "set": "eval", "labels": ["door_slam"], "by": "Camo1018", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "361172", "set": "eval", "labels": ["door_slam", "crowd"], "by": "quattrostagii", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "259331", "set": "eval", "labels": ["door_slam"], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "388022", "set": "eval", "labels": ["door_slam"], "by": "saturdaysoundguy", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "159729", "set": "eval", "labels": ["door_slam"], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "339988", "set": "eval", "labels": ["door_slam"], "by": "IESP", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "52158", "set": "eval", "labels": ["running_water"], "by": "wogelife", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "388030", "set": "eval", "labels": ["door_slam"], "by": "saturdaysoundguy", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "98152", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "160362", "set": "eval", "labels": ["door_slam"], "by": "laurent", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "418277", "set": "eval", "labels": ["door_slam"], "by": "alberto96", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "52161", "set": "eval", "labels": ["door_slam"], "by": "wogelife", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "379088", "set": "eval", "labels": ["door_slam"], "by": "13GPanska_Vrastil_Josef", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340919", "set": "eval", "labels": ["running_water"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "218842", "set": "eval", "labels": ["running_water"], "by": "kellyconidi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "83507", "set": "eval", "labels": ["door_slam", "music"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "205658", "set": "eval", "labels": ["door_slam"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "245969", "set": "eval", "labels": ["door_slam"], "by": "Paul368", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "153231", "set": "eval", "labels": ["door_slam"], "by": "noemicp", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "393326", "set": "eval", "labels": ["dog"], "by": "valibuck", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "240267", "set": "eval", "labels": ["door_slam"], "by": "kgatto", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "397917", "set": "eval", "labels": ["door_slam"], "by": "nozefian", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "368094", "set": "eval", "labels": ["door_slam"], "by": "ahubbar1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "400391", "set": "eval", "labels": ["door_slam"], "by": "chromakei", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "257430", "set": "eval", "labels": ["door_slam"], "by": "bormane", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "110106", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "85303", "set": "eval", "labels": ["door_slam"], "by": "smokeyvw", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "257434", "set": "eval", "labels": ["running_water"], "by": "bormane", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "148905", "set": "eval", "labels": ["door_slam"], "by": "timgormly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "348323", "set": "eval", "labels": ["door_slam"], "by": "BlackNeon1234", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "55824", "set": "eval", "labels": ["door_slam"], "by": "Sergenious", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "98151", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "207135", "set": "eval", "labels": ["door_slam"], "by": "ahill86", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "109710", "set": "eval", "labels": ["door_slam"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "433735", "set": "eval", "labels": ["screaming"], "by": "Voices_Of_Marz", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82175", "set": "eval", "labels": ["door_slam"], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "222763", "set": "eval", "labels": ["door_slam"], "by": "producerdan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209534", "set": "eval", "labels": ["door_slam"], "by": "jackjames_tomknevitt", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "234735", "set": "eval", "labels": ["door_slam"], "by": "FenrirFangs", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "158458", "set": "eval", "labels": ["door_slam"], "by": "davilca", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "73373", "set": "eval", "labels": ["dog"], "by": "sofajoe", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "22693", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "425904", "set": "eval", "labels": ["dog"], "by": "NatalieTre", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "396977", "set": "eval", "labels": ["cheering", "crowd"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "105276", "set": "eval", "labels": ["cheering", "music"], "by": "E330", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115536", "set": "eval", "labels": ["dog"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "263680", "set": "eval", "labels": ["cheering", "crowd"], "by": "avakas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "209969", "set": "eval", "labels": ["door_slam"], "by": "jrosin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405585", "set": "eval", "labels": ["siren"], "by": "JohnLaVine333", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210513", "set": "eval", "labels": ["smoke_alarm"], "by": "nigelcoop", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405590", "set": "eval", "labels": ["siren"], "by": "JohnLaVine333", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405592", "set": "eval", "labels": ["siren"], "by": "JohnLaVine333", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "369250", "set": "eval", "labels": ["alarm_clock"], "by": "Dinky_Mixy", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "181363", "set": "eval", "labels": ["alarm_clock"], "by": "AldebaranCW", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "403575", "set": "eval", "labels": ["alarm_clock"], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "182401", "set": "eval", "labels": ["smoke_alarm"], "by": "taurindb", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209536", "set": "eval", "labels": ["alarm_clock"], "by": "jackjames_tomknevitt", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "409230", "set": "eval", "labels": ["crowd"], "by": "mariana045", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "115869", "set": "eval", "labels": ["door_slam"], "by": "nigelcoop", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "264863", "set": "eval", "labels": ["alarm_clock"], "by": "GowlerMusic", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "323238", "set": "eval", "labels": ["smoke_alarm"], "by": "jameswrowles", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47276", "set": "eval", "labels": ["door_slam"], "by": "impy4ever", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "210612", "set": "eval", "labels": ["alarm_clock"], "by": "mefrancis13", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "198841", "set": "eval", "labels": ["alarm_clock"], "by": "bone666138", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "53448", "set": "eval", "labels": ["siren"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "78562", "set": "eval", "labels": ["alarm_clock"], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119523", "set": "eval", "labels": ["alarm_clock"], "by": "vrodge", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "329978", "set": "eval", "labels": ["rain", "thunder"], "by": "jrosin", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "361333", "set": "eval", "labels": ["siren"], "by": "spoonsandlessspoons", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "137134", "set": "eval", "labels": ["microwave"], "by": "VibeEnterprise", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "22457", "set": "eval", "labels": ["smoke_alarm"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "380398", "set": "eval", "labels": ["cheering", "crowd"], "by": "Avantdebris", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "155639", "set": "eval", "labels": ["cheering", "crowd"], "by": "poorenglishjuggler", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "207871", "set": "eval", "labels": ["alarm_clock"], "by": "Crater RF", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "110103", "set": "eval", "labels": ["running_water"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "377889", "set": "eval", "labels": ["running_water"], "by": "almalaut", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "22694", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "26217", "set": "eval", "labels": ["siren"], "by": "Walter_Odington", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "398885", "set": "eval", "labels": ["dog"], "by": "PHetish", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "413758", "set": "eval", "labels": ["dog"], "by": "lala_davis554", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425905", "set": "eval", "labels": ["dog"], "by": "NatalieTre", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "146432", "set": "eval", "labels": ["crowd"], "by": "splewis1977", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "105277", "set": "eval", "labels": ["cheering", "music", "crowd"], "by": "E330", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "367078", "set": "eval", "labels": ["coughing"], "by": "edzie777", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "203164", "set": "eval", "labels": ["crowd"], "by": "fkunze", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "263079", "set": "eval", "labels": ["rain"], "by": "SoundProject123456789", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "211528", "set": "eval", "labels": ["crying"], "by": "the_yura", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82322", "set": "eval", "labels": ["crowd"], "by": "IEDlabs", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59586", "set": "eval", "labels": ["crying", "screaming"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "386902", "set": "eval", "labels": ["cheering"], "by": "hatchetgirl", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "220835", "set": "eval", "labels": ["coughing"], "by": "BritG", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "275353", "set": "eval", "labels": ["dog"], "by": "sonsbcnintercultural", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "146926", "set": "eval", "labels": ["crying"], "by": "mushroomjesus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "26922", "set": "eval", "labels": ["rain"], "by": "roscoetoon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "159568", "set": "eval", "labels": ["dog"], "by": "stephb123", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "359120", "set": "eval", "labels": ["dog"], "by": "robinsonwill", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "414292", "set": "eval", "labels": ["cheering", "music"], "by": "giovannapaludetto", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "406587", "set": "eval", "labels": ["running_water"], "by": "_stubb", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "94775", "set": "eval", "labels": ["coughing"], "by": "taylorsyoung@gmail.com", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "185057", "set": "eval", "labels": ["running_water"], "by": "justeluis", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "343771", "set": "eval", "labels": ["screaming"], "by": "SamsterBirdies", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119112", "set": "eval", "labels": ["running_water"], "by": "domrodrig", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "30216", "set": "eval", "labels": ["rain", "thunder"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "321594", "set": "eval", "labels": ["dog"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "26189", "set": "eval", "labels": ["rain"], "by": "Walter_Odington", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "121943", "set": "eval", "labels": ["thunder"], "by": "hantorio", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "121945", "set": "eval", "labels": ["rain", "thunder"], "by": "hantorio", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "170107", "set": "eval", "labels": ["coughing"], "by": "RackhamsReverse", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "127119", "set": "eval", "labels": ["rain", "thunder"], "by": "westernsynthetics", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "127120", "set": "eval", "labels": ["rain", "thunder"], "by": "westernsynthetics", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "127121", "set": "eval", "labels": ["thunder"], "by": "westernsynthetics", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "127126", "set": "eval", "labels": ["rain"], "by": "westernsynthetics", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "127127", "set": "eval", "labels": ["thunder"], "by": "westernsynthetics", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "396984", "set": "eval", "labels": ["thunder"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "396995", "set": "eval", "labels": ["rain", "thunder"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "396485", "set": "eval", "labels": ["rain", "thunder"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "198857", "set": "eval", "labels": ["thunder"], "by": "bone666138", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "198858", "set": "eval", "labels": ["thunder"], "by": "bone666138", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "393442", "set": "eval", "labels": ["rain"], "by": "moscaproducao", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "354025", "set": "eval", "labels": ["rain", "thunder"], "by": "stondi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "199926", "set": "eval", "labels": ["rain", "thunder"], "by": "thedapperdan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "168730", "set": "eval", "labels": ["rain"], "by": "murkertrer", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "424740", "set": "eval", "labels": ["dog"], "by": "Joaofmms", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119634", "set": "eval", "labels": ["siren", "crowd"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "24952", "set": "eval", "labels": ["thunder"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "117625", "set": "eval", "labels": ["rain"], "by": "soundmary", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "239492", "set": "eval", "labels": ["rain", "thunder"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "37774", "set": "eval", "labels": ["thunder"], "by": "swuing", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "16783", "set": "eval", "labels": ["rain", "thunder"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "87963", "set": "eval", "labels": ["rain", "thunder"], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "122808", "set": "eval", "labels": ["rain"], "by": "geodylabs", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "2531", "set": "eval", "labels": ["rain", "thunder"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "56306", "set": "eval", "labels": ["rain"], "by": "Q.K.", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "102547", "set": "eval", "labels": ["dog"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "260776", "set": "eval", "labels": ["dog"], "by": "Jaylew1987", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "31840", "set": "eval", "labels": ["dog"], "by": "gurdonark", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "364993", "set": "eval", "labels": ["dog"], "by": "forfie", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "113785", "set": "eval", "labels": ["dog", "music"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "110389", "set": "eval", "labels": ["dog"], "by": "soundscalpel.com", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "434049", "set": "eval", "labels": ["dog"], "by": "klangfabrik", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "115535", "set": "eval", "labels": ["dog"], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "89213", "set": "eval", "labels": ["dog"], "by": "smokum", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "98843", "set": "eval", "labels": ["dog"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "166489", "set": "eval", "labels": ["dog"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "58382", "set": "eval", "labels": ["dog"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "182501", "set": "eval", "labels": ["dog"], "by": "swiftoid", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "394223", "set": "eval", "labels": ["dog"], "by": "mikewest", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "185951", "set": "eval", "labels": ["dog"], "by": "moonfisher", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "379170", "set": "eval", "labels": ["dog"], "by": "13GPanska_Dubnova_Magdalena", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "338322", "set": "eval", "labels": ["dog"], "by": "Lubini", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "57596", "set": "eval", "labels": ["dog"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "103076", "set": "eval", "labels": ["dog"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "348129", "set": "eval", "labels": ["dog"], "by": "NikoMyth", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "338326", "set": "eval", "labels": ["dog"], "by": "Wanderklasse", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "400994", "set": "eval", "labels": ["dog"], "by": "electronpink", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "411664", "set": "eval", "labels": ["dog"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "31615", "set": "eval", "labels": ["dog"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "424593", "set": "eval", "labels": ["dog"], "by": "Daniela-Santos", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "328076", "set": "eval", "labels": ["dog"], "by": "GuntherDorksen", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "91113", "set": "eval", "labels": ["dog", "rain"], "by": "Fasolt", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "402568", "set": "eval", "labels": ["dog"], "by": "justbradford", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "382736", "set": "eval", "labels": ["dog"], "by": "schots", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "361544", "set": "eval", "labels": ["dog"], "by": "josepharaoh99", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "154757", "set": "eval", "labels": ["dog"], "by": "jpkweli", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "427152", "set": "eval", "labels": ["dog"], "by": "Caap", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403207", "set": "eval", "labels": ["dog"], "by": "cdangels", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "393694", "set": "eval", "labels": ["dog"], "by": "vdr3", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "38272", "set": "eval", "labels": ["dog", "rain"], "by": "Heigh-hoo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "64460", "set": "eval", "labels": ["dog", "rain", "thunder"], "by": "nicStage", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "26720", "set": "eval", "labels": ["screaming", "dog"], "by": "Leady", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "122804", "set": "eval", "labels": ["rain"], "by": "geodylabs", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "153196", "set": "eval", "labels": ["crowd"], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119633", "set": "eval", "labels": ["siren", "crowd"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "338321", "set": "eval", "labels": ["screaming"], "by": "Lubini", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383021", "set": "eval", "labels": ["siren", "music"], "by": "fennelliott", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "334084", "set": "eval", "labels": ["siren", "music"], "by": "madnessxd", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "420661", "set": "eval", "labels": ["siren", "music"], "by": "Kinoton", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "242856", "set": "eval", "labels": ["siren", "music"], "by": "plasterbrain", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "233473", "set": "eval", "labels": ["microwave"], "by": "dmadridp", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "186427", "set": "eval", "labels": ["microwave"], "by": "calopa310", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "209539", "set": "eval", "labels": ["microwave"], "by": "jackjames_tomknevitt", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425111", "set": "eval", "labels": ["microwave"], "by": "mariaverissimo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "66717", "set": "eval", "labels": ["microwave"], "by": "CJ4096", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "26271", "set": "eval", "labels": ["music", "crowd"], "by": "daveincamas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "135873", "set": "eval", "labels": ["microwave"], "by": "crz1990", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "185048", "set": "eval", "labels": ["microwave"], "by": "justeluis", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "377112", "set": "eval", "labels": ["microwave"], "by": "almalaut", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "185629", "set": "eval", "labels": ["microwave"], "by": "Sergsil", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "426784", "set": "eval", "labels": ["microwave"], "by": "cMilan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347956", "set": "eval", "labels": ["microwave"], "by": "Nkzdra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "424773", "set": "eval", "labels": ["microwave"], "by": "barbara.raposo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "210308", "set": "eval", "labels": ["microwave"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171450", "set": "eval", "labels": ["microwave"], "by": "hinzebeat", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "85458", "set": "eval", "labels": ["microwave"], "by": "JasonElrod", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "131237", "set": "eval", "labels": ["crowd"], "by": "Heigh-hoo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "1001", "set": "eval", "labels": ["running_water"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "345155", "set": "eval", "labels": ["coughing"], "by": "KuoShu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "245434", "set": "eval", "labels": ["crowd"], "by": "hendricbona", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "321578", "set": "eval", "labels": ["music", "crowd"], "by": "fredzed", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "365132", "set": "eval", "labels": ["cheering", "music"], "by": "SoundsExciting", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "395314", "set": "eval", "labels": ["music", "crowd"], "by": "soundhunterjulie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "135191", "set": "eval", "labels": ["cheering"], "by": "makosan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25270", "set": "eval", "labels": ["screaming", "crowd"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "264377", "set": "eval", "labels": ["cheering", "screaming", "crowd"], "by": "HowardV", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "321785", "set": "eval", "labels": ["screaming"], "by": "Skjor1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189773", "set": "eval", "labels": ["rain"], "by": "sangtao", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "45907", "set": "eval", "labels": ["crowd"], "by": "daveincamas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "353185", "set": "eval", "labels": ["cheering"], "by": "josepharaoh99", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "421832", "set": "eval", "labels": ["screaming"], "by": "rivercold", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "332162", "set": "eval", "labels": ["crying"], "by": "monotraum", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189843", "set": "eval", "labels": ["crying"], "by": "barcelonetasonora", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "351770", "set": "eval", "labels": ["crying"], "by": "kennysvoice", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "402729", "set": "eval", "labels": ["crying"], "by": "samwd", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "408621", "set": "eval", "labels": ["crying"], "by": "poderarcano", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "404142", "set": "eval", "labels": ["crying"], "by": "Topschool", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "257711", "set": "eval", "labels": ["crying"], "by": "vmgraw", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425776", "set": "eval", "labels": ["crying"], "by": "thatkellytrna", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "59578", "set": "eval", "labels": ["crying"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59579", "set": "eval", "labels": ["crying"], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59453", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59454", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59455", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59457", "set": "eval", "labels": ["crying"], "by": "Erdie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "172738", "set": "eval", "labels": ["crying"], "by": "AlucardsBride", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "154834", "set": "eval", "labels": ["crying"], "by": "pawsound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "180180", "set": "eval", "labels": ["crying"], "by": "Gvido", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "272093", "set": "eval", "labels": ["crying"], "by": "AderuMoro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "244456", "set": "eval", "labels": ["crying"], "by": "milton.", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "50665", "set": "eval", "labels": ["crying"], "by": "BoilingSand", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "50666", "set": "eval", "labels": ["crying"], "by": "BoilingSand", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "271601", "set": "eval", "labels": ["crying"], "by": "montblanccandies", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "271602", "set": "eval", "labels": ["crying"], "by": "montblanccandies", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "359154", "set": "eval", "labels": ["crying"], "by": "DissingCreeps", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "72843", "set": "eval", "labels": ["crowd"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "99635", "set": "eval", "labels": ["crowd"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "89285", "set": "eval", "labels": ["crowd"], "by": "uair01", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "72840", "set": "eval", "labels": ["cheering", "crowd"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "72577", "set": "eval", "labels": ["cheering"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "219450", "set": "eval", "labels": ["crowd"], "by": "eksaa", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "371602", "set": "eval", "labels": ["cheering", "crowd"], "by": "JacksonMiller0", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119025", "set": "eval", "labels": ["cheering", "crowd"], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "192001", "set": "eval", "labels": ["crowd"], "by": "VlatkoBlazek", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "360620", "set": "eval", "labels": ["cheering", "crowd"], "by": "Ev-Dawg", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340173", "set": "eval", "labels": ["cheering", "crowd"], "by": "Cell31_Sound_Productions", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "376006", "set": "eval", "labels": ["cheering"], "by": "Kinoton", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47339", "set": "eval", "labels": ["coughing"], "by": "gelo_papas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119030", "set": "eval", "labels": ["cheering", "crowd"], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "33564", "set": "eval", "labels": ["cheering"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "388423", "set": "eval", "labels": ["cheering", "crowd"], "by": "molkko", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "72836", "set": "eval", "labels": ["cheering", "crowd"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "72846", "set": "eval", "labels": ["cheering", "crowd"], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "192002", "set": "eval", "labels": ["cheering"], "by": "VlatkoBlazek", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "410868", "set": "eval", "labels": ["cheering"], "by": "djnicke", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "268103", "set": "eval", "labels": ["cheering", "crowd"], "by": "ohmygod327", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "417554", "set": "eval", "labels": ["cheering"], "by": "Wakerone", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "386764", "set": "eval", "labels": ["coughing"], "by": "ken788", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "50291", "set": "eval", "labels": ["cheering"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "161491", "set": "eval", "labels": ["cheering", "thunder"], "by": "daveincamas", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "400587", "set": "eval", "labels": ["cheering", "screaming", "crowd"], "by": "misjoc", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "429149", "set": "eval", "labels": ["cheering"], "by": "FoxZine", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "16672", "set": "eval", "labels": ["cheering", "crowd"], "by": "man", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119032", "set": "eval", "labels": ["coughing"], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "429422", "set": "eval", "labels": ["cheering", "crowd"], "by": "FoxZine", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119024", "set": "eval", "labels": ["cheering", "crowd"], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "414985", "set": "eval", "labels": ["cheering"], "by": "Riancodgamer", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "99633", "set": "eval", "labels": ["cheering", "crowd"], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "72578", "set": "eval", "labels": ["cheering"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "340361", "set": "eval", "labels": ["cheering"], "by": "daehedon", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "166434", "set": "eval", "labels": ["cheering", "crowd"], "by": "ultradust", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "412162", "set": "eval", "labels": ["cheering", "crowd"], "by": "phillyfan972", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "350714", "set": "eval", "labels": ["cheering", "music", "crowd"], "by": "Veridiansunrise", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "430046", "set": "eval", "labels": ["cheering", "crowd"], "by": "BeeProductive", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "166433", "set": "eval", "labels": ["cheering", "crowd"], "by": "ultradust", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "400590", "set": "eval", "labels": ["cheering", "screaming", "crowd"], "by": "misjoc", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "214989", "set": "eval", "labels": ["cheering", "screaming", "crowd"], "by": "AmishRob", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "340940", "set": "eval", "labels": ["screaming"], "by": "Chesshunter", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25713", "set": "eval", "labels": ["screaming"], "by": "Wolfsinger", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "168419", "set": "eval", "labels": ["screaming", "door_slam"], "by": "Zepp2010", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "427812", "set": "eval", "labels": ["microwave"], "by": "seenms", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "242498", "set": "eval", "labels": ["coughing"], "by": "uair01", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "331396", "set": "eval", "labels": ["sneezing"], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "187979", "set": "eval", "labels": ["sneezing"], "by": "fliegermatze", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "256570", "set": "eval", "labels": ["sneezing"], "by": "sjnewton", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "413715", "set": "eval", "labels": ["sneezing"], "by": "SeriousFeather", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "250382", "set": "eval", "labels": ["sneezing"], "by": "lostphosphene", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383788", "set": "eval", "labels": ["sneezing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "118104", "set": "eval", "labels": ["sneezing"], "by": "Ndheger", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "349902", "set": "eval", "labels": ["sneezing"], "by": "Trogg", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "418335", "set": "eval", "labels": ["sneezing"], "by": "DeezSoundzTho", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383786", "set": "eval", "labels": ["sneezing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82538", "set": "eval", "labels": ["sneezing"], "by": "Electron John", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "412535", "set": "eval", "labels": ["sneezing"], "by": "twilkosta", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "93030", "set": "eval", "labels": ["sneezing"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "221518", "set": "eval", "labels": ["sneezing"], "by": "Danieka", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "57773", "set": "eval", "labels": ["sneezing"], "by": "uair01", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119102", "set": "eval", "labels": ["sneezing"], "by": "domrodrig", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "180924", "set": "eval", "labels": ["sneezing"], "by": "sbarncar", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "128893", "set": "eval", "labels": ["sneezing"], "by": "joshenanigans", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "369297", "set": "eval", "labels": ["sneezing"], "by": "georgisound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383787", "set": "eval", "labels": ["sneezing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "201274", "set": "eval", "labels": ["sneezing"], "by": "chrisbrowne626", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "246190", "set": "eval", "labels": ["sneezing"], "by": "AndreAngelo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "246192", "set": "eval", "labels": ["sneezing"], "by": "AndreAngelo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "339414", "set": "eval", "labels": ["sneezing"], "by": "robiso32", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "399660", "set": "eval", "labels": ["sneezing"], "by": "GentlemanWalrus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "361135", "set": "eval", "labels": ["sneezing"], "by": "SkibkaMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383785", "set": "eval", "labels": ["sneezing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "370761", "set": "eval", "labels": ["sneezing"], "by": "jes5ika", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "391301", "set": "eval", "labels": ["sneezing"], "by": "fernandesbljr", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "238432", "set": "eval", "labels": ["sneezing"], "by": "AderuMoro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "57774", "set": "eval", "labels": ["sneezing"], "by": "uair01", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "156558", "set": "eval", "labels": ["sneezing"], "by": "bennyConsulting", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "399287", "set": "eval", "labels": ["sneezing"], "by": "chestnutjam", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171519", "set": "eval", "labels": ["sneezing"], "by": "Zajjman", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "59324", "set": "eval", "labels": ["sneezing"], "by": "transitking", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "344692", "set": "eval", "labels": ["sneezing"], "by": "simonjeffery13", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "411548", "set": "eval", "labels": ["sneezing"], "by": "nicolepiedrahita", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "150231", "set": "eval", "labels": ["sneezing"], "by": "domvoice", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "237468", "set": "eval", "labels": ["sneezing"], "by": "AderuMoro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "81883", "set": "eval", "labels": ["sneezing"], "by": "stevenpam", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "380121", "set": "eval", "labels": ["sneezing"], "by": "sqeeeek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "144692", "set": "eval", "labels": ["sneezing"], "by": "tekgnosis", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "109505", "set": "eval", "labels": ["sneezing"], "by": "jeanorwin", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "143119", "set": "eval", "labels": ["sneezing"], "by": "1pjladd2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189971", "set": "eval", "labels": ["running_water"], "by": "sangtao", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "120027", "set": "eval", "labels": ["running_water"], "by": "kklab5050", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "340026", "set": "eval", "labels": ["running_water"], "by": "IESP", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "395079", "set": "eval", "labels": ["running_water"], "by": "sgcardinal", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "402166", "set": "eval", "labels": ["running_water"], "by": "Mickael_Leroi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "268128", "set": "eval", "labels": ["microwave"], "by": "Annerie", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "378252", "set": "eval", "labels": ["siren"], "by": "13GPanska_Kubinova_Karolina", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "389518", "set": "eval", "labels": ["siren"], "by": "APallot", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "414494", "set": "eval", "labels": ["siren"], "by": "Mr_KeybOred", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "253605", "set": "eval", "labels": ["siren"], "by": "m.newlove", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115239", "set": "eval", "labels": ["siren", "music"], "by": "xserra", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "369202", "set": "eval", "labels": ["siren"], "by": "Dinky_Mixy", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119635", "set": "eval", "labels": ["siren", "crowd"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "345813", "set": "eval", "labels": ["siren"], "by": "Vendarro", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "371179", "set": "eval", "labels": ["siren"], "by": "SamsterBirdies", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "413211", "set": "eval", "labels": ["coughing", "music"], "by": "joepayne", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "114503", "set": "eval", "labels": ["rain"], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "16782", "set": "eval", "labels": ["rain", "thunder"], "by": "jppi_Stu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "396483", "set": "eval", "labels": ["rain"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "37618", "set": "eval", "labels": ["rain"], "by": "aesqe", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "23442", "set": "eval", "labels": ["rain"], "by": "Percy Duke", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "343168", "set": "eval", "labels": ["rain"], "by": "theatertech455", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "195522", "set": "eval", "labels": ["rain", "thunder"], "by": "sarson", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "377329", "set": "eval", "labels": ["rain"], "by": "Mystikuum", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "17083", "set": "eval", "labels": ["rain", "thunder"], "by": "lgarrett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "110612", "set": "eval", "labels": ["rain"], "by": "soundscalpel.com", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "240230", "set": "eval", "labels": ["rain", "thunder"], "by": "the_yura", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "34267", "set": "eval", "labels": ["rain"], "by": "Dalibor", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320062", "set": "eval", "labels": ["rain"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "414393", "set": "eval", "labels": ["rain", "thunder"], "by": "samwd", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "249324", "set": "eval", "labels": ["rain"], "by": "blukotek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "240228", "set": "eval", "labels": ["rain", "thunder"], "by": "the_yura", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "95085", "set": "eval", "labels": ["rain"], "by": "nicStage", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "123396", "set": "eval", "labels": ["rain", "thunder"], "by": "tommygoogle", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "102684", "set": "eval", "labels": ["rain"], "by": "fastson", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "400077", "set": "eval", "labels": ["rain", "thunder"], "by": "harrietniamh", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "347854", "set": "eval", "labels": ["rain", "thunder"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "379168", "set": "eval", "labels": ["rain"], "by": "13GPanska_Dubnova_Magdalena", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "95086", "set": "eval", "labels": ["rain"], "by": "nicStage", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "400384", "set": "eval", "labels": ["rain", "thunder"], "by": "tomattka", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "402549", "set": "eval", "labels": ["rain"], "by": "DrMaysta", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320063", "set": "eval", "labels": ["rain"], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "369989", "set": "eval", "labels": ["rain"], "by": "northern87", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "342660", "set": "eval", "labels": ["rain"], "by": "thiagoriedel", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "273331", "set": "eval", "labels": ["rain"], "by": "acmkyne", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47050", "set": "eval", "labels": ["rain"], "by": "gelo_papas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "96079", "set": "eval", "labels": ["rain", "thunder"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "101934", "set": "eval", "labels": ["rain", "thunder"], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115256", "set": "eval", "labels": ["rain", "thunder"], "by": "matucha", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "178632", "set": "eval", "labels": ["rain", "thunder"], "by": "obhas", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "316849", "set": "eval", "labels": ["rain", "thunder"], "by": "gezortenplotz", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347853", "set": "eval", "labels": ["rain", "thunder"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "400076", "set": "eval", "labels": ["rain", "thunder"], "by": "harrietniamh", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "96078", "set": "eval", "labels": ["rain", "thunder"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "240229", "set": "eval", "labels": ["rain", "thunder"], "by": "the_yura", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "155147", "set": "eval", "labels": ["rain", "thunder"], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320014", "set": "eval", "labels": ["rain", "thunder"], "by": "gblanke", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "431639", "set": "eval", "labels": ["rain", "thunder"], "by": "blukotek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "35366", "set": "eval", "labels": ["rain", "thunder"], "by": "fresco", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "35367", "set": "eval", "labels": ["rain", "thunder"], "by": "fresco", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "35368", "set": "eval", "labels": ["rain", "thunder"], "by": "fresco", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "101933", "set": "eval", "labels": ["rain", "thunder"], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115251", "set": "eval", "labels": ["rain", "thunder"], "by": "matucha", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "115253", "set": "eval", "labels": ["rain", "thunder"], "by": "matucha", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "35385", "set": "eval", "labels": ["rain", "thunder"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "35386", "set": "eval", "labels": ["rain", "thunder"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "101948", "set": "eval", "labels": ["rain", "thunder"], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "256093", "set": "eval", "labels": ["rain", "thunder"], "by": "SoundEffectsPodcast_com", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "397408", "set": "eval", "labels": ["rain", "thunder"], "by": "edsward", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "197738", "set": "eval", "labels": ["rain", "thunder"], "by": "ragamuffin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "402547", "set": "eval", "labels": ["rain", "thunder"], "by": "DrMaysta", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "264826", "set": "eval", "labels": ["rain", "thunder"], "by": "Martineerok", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "101509", "set": "eval", "labels": ["rain", "thunder"], "by": "earthsounds", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "132828", "set": "eval", "labels": ["screaming"], "by": "rogueturtle", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "264918", "set": "eval", "labels": ["screaming"], "by": "AderuMoro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "107032", "set": "eval", "labels": ["screaming"], "by": "thebardofblasphemy", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "370136", "set": "eval", "labels": ["screaming"], "by": "EagleClaw", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "243376", "set": "eval", "labels": ["screaming"], "by": "JohnsonBrandEditing", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "220646", "set": "eval", "labels": ["screaming"], "by": "ritola27", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "26728", "set": "eval", "labels": ["screaming"], "by": "Leady", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "203594", "set": "eval", "labels": ["screaming"], "by": "insanity54", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340889", "set": "eval", "labels": ["screaming"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "19345", "set": "eval", "labels": ["screaming"], "by": "martian", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "220045", "set": "eval", "labels": ["screaming"], "by": "clavellmorenet", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82418", "set": "eval", "labels": ["screaming"], "by": "Vampirella17", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235595", "set": "eval", "labels": ["screaming"], "by": "tcrocker68", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "219856", "set": "eval", "labels": ["screaming"], "by": "claracarpintero", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "398007", "set": "eval", "labels": ["screaming"], "by": "Rickplayer", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "220049", "set": "eval", "labels": ["screaming"], "by": "clavellmorenet", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "77148", "set": "eval", "labels": ["screaming"], "by": "DjCHAOS", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "400183", "set": "eval", "labels": ["screaming"], "by": "tomattka", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "367307", "set": "eval", "labels": ["screaming"], "by": "themfish", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "321230", "set": "eval", "labels": ["screaming"], "by": "UniqueMAX", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "84353", "set": "eval", "labels": ["screaming"], "by": "creativeheroes", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "32983", "set": "eval", "labels": ["screaming"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "50156", "set": "eval", "labels": ["screaming"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "159460", "set": "eval", "labels": ["screaming"], "by": "GR3AVE5Y", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "360465", "set": "eval", "labels": ["screaming"], "by": "Topschool", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "30988", "set": "eval", "labels": ["screaming"], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "173088", "set": "eval", "labels": ["screaming"], "by": "Vitouliss", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171765", "set": "eval", "labels": ["screaming"], "by": "looser99", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "56579", "set": "eval", "labels": ["screaming"], "by": "atomwrath", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "220306", "set": "eval", "labels": ["screaming"], "by": "Ellenskellington", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "336841", "set": "eval", "labels": ["screaming"], "by": "borQue", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "219867", "set": "eval", "labels": ["screaming"], "by": "estefaniabonnin", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "382991", "set": "eval", "labels": ["screaming"], "by": "JúliaLN", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "420015", "set": "eval", "labels": ["screaming"], "by": "albertgrinyo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "196117", "set": "eval", "labels": ["cheering", "screaming", "crowd"], "by": "martinstoppacher", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "381951", "set": "eval", "labels": ["screaming"], "by": "ngrib", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "415352", "set": "eval", "labels": ["screaming"], "by": "prucanada", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "415995", "set": "eval", "labels": ["coughing", "screaming"], "by": "dbbaker01", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "429400", "set": "eval", "labels": ["running_water"], "by": "jacklmurr27", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "266191", "set": "eval", "labels": ["coughing", "crowd"], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25301", "set": "eval", "labels": ["coughing", "crowd"], "by": "freesound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "153149", "set": "eval", "labels": ["microwave", "crowd"], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "180532", "set": "eval", "labels": ["coughing"], "by": "Suz_Soundcreations", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "41325", "set": "eval", "labels": ["coughing"], "by": "Sumanguru Gyra Jones", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "173933", "set": "eval", "labels": ["coughing"], "by": "JohnsonBrandEditing", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "263992", "set": "eval", "labels": ["coughing"], "by": "Vospi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "360460", "set": "eval", "labels": ["coughing"], "by": "Topschool", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "342587", "set": "eval", "labels": ["coughing"], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "371360", "set": "eval", "labels": ["coughing"], "by": "goldkelchen", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "350373", "set": "eval", "labels": ["coughing"], "by": "GentlemanWalrus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "390317", "set": "eval", "labels": ["coughing"], "by": "pflanigan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "205012", "set": "eval", "labels": ["coughing"], "by": "thedapperdan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405206", "set": "eval", "labels": ["coughing"], "by": "drotzruhn", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "85292", "set": "eval", "labels": ["coughing"], "by": "smokeyvw", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "218411", "set": "eval", "labels": ["coughing"], "by": "kokopetiyot", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "425777", "set": "eval", "labels": ["coughing"], "by": "thatkellytrna", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "234858", "set": "eval", "labels": ["coughing"], "by": "mlsulli", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "171378", "set": "eval", "labels": ["microwave"], "by": "JakIsDead", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "234867", "set": "eval", "labels": ["coughing"], "by": "mlsulli", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "259512", "set": "eval", "labels": ["coughing"], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "259513", "set": "eval", "labels": ["coughing"], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "214344", "set": "eval", "labels": ["running_water"], "by": "edhutschek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "317333", "set": "eval", "labels": ["running_water"], "by": "Peacewaves", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "271667", "set": "eval", "labels": ["running_water"], "by": "HonorHunter", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235775", "set": "eval", "labels": ["running_water"], "by": "Lex777", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "395077", "set": "eval", "labels": ["running_water"], "by": "sgcardinal", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347038", "set": "eval", "labels": ["running_water"], "by": "caculo", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "121546", "set": "eval", "labels": ["running_water"], "by": "odilonmarcenaro", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210390", "set": "eval", "labels": ["running_water"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "206167", "set": "eval", "labels": ["running_water"], "by": "ahill86", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "267495", "set": "eval", "labels": ["running_water"], "by": "rcproductions54", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "117304", "set": "eval", "labels": ["running_water"], "by": "swiftoid", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "184293", "set": "eval", "labels": ["running_water"], "by": "Suz_Soundcreations", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "178417", "set": "eval", "labels": ["running_water"], "by": "Motion_S", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "206142", "set": "eval", "labels": ["running_water"], "by": "ahill86", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "205088", "set": "eval", "labels": ["running_water"], "by": "jadend2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82414", "set": "eval", "labels": ["running_water"], "by": "Vampirella17", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "157835", "set": "eval", "labels": ["coughing"], "by": "Tonsofpaperbrokenpen", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "395084", "set": "eval", "labels": ["running_water"], "by": "sgcardinal", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "345984", "set": "eval", "labels": ["running_water"], "by": "PhilllChabbb", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "196144", "set": "eval", "labels": ["running_water"], "by": "BiblicalBricksProductions", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "351927", "set": "eval", "labels": ["running_water"], "by": "MegamanXstream", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "108678", "set": "eval", "labels": ["running_water"], "by": "Hotlavaman", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "206168", "set": "eval", "labels": ["running_water"], "by": "ahill86", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "386750", "set": "eval", "labels": ["running_water"], "by": "ken788", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "424501", "set": "eval", "labels": ["running_water"], "by": "bolkmar", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "83467", "set": "eval", "labels": ["running_water"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "121545", "set": "eval", "labels": ["running_water"], "by": "odilonmarcenaro", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "137167", "set": "eval", "labels": ["running_water"], "by": "mwirth", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "171456", "set": "eval", "labels": ["running_water"], "by": "hinzebeat", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "205087", "set": "eval", "labels": ["running_water"], "by": "jadend2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "35622", "set": "eval", "labels": ["running_water"], "by": "fresco", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "386746", "set": "eval", "labels": ["running_water"], "by": "ken788", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "317338", "set": "eval", "labels": ["running_water"], "by": "Peacewaves", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "117303", "set": "eval", "labels": ["running_water"], "by": "swiftoid", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "214343", "set": "eval", "labels": ["running_water"], "by": "edhutschek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189669", "set": "eval", "labels": ["running_water"], "by": "sangtao", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "118082", "set": "eval", "labels": ["running_water"], "by": "ipears1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "189672", "set": "eval", "labels": ["running_water"], "by": "sangtao", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "379507", "set": "eval", "labels": ["running_water"], "by": "redafs", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "54276", "set": "eval", "labels": ["running_water"], "by": "jaava73", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "434034", "set": "eval", "labels": ["coughing"], "by": "hatchetgirl", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "196142", "set": "eval", "labels": ["coughing"], "by": "BiblicalBricksProductions", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "155650", "set": "eval", "labels": ["coughing"], "by": "poorenglishjuggler", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "393733", "set": "eval", "labels": ["coughing"], "by": "jacklmurr27", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "201262", "set": "eval", "labels": ["coughing"], "by": "chrisbrowne626", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "256567", "set": "eval", "labels": ["coughing"], "by": "sjnewton", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "251489", "set": "eval", "labels": ["coughing"], "by": "AderuMoro", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "391284", "set": "eval", "labels": ["coughing"], "by": "Igor1998", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "154766", "set": "eval", "labels": ["coughing"], "by": "jpkweli", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "369295", "set": "eval", "labels": ["coughing"], "by": "georgisound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "240276", "set": "eval", "labels": ["coughing"], "by": "kgatto", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "258256", "set": "eval", "labels": ["coughing"], "by": "joedeshon", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405205", "set": "eval", "labels": ["coughing"], "by": "drotzruhn", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "159455", "set": "eval", "labels": ["coughing"], "by": "GR3AVE5Y", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "159456", "set": "eval", "labels": ["coughing"], "by": "GR3AVE5Y", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "369905", "set": "eval", "labels": ["coughing"], "by": "soundsforunianimation", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383781", "set": "eval", "labels": ["coughing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "271654", "set": "eval", "labels": ["coughing"], "by": "HonorHunter", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383783", "set": "eval", "labels": ["coughing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383782", "set": "eval", "labels": ["coughing"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "262459", "set": "eval", "labels": ["coughing"], "by": "sim2710", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "204604", "set": "eval", "labels": ["coughing"], "by": "pikachu09", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "93029", "set": "eval", "labels": ["coughing"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "131597", "set": "eval", "labels": ["door_slam", "microwave"], "by": "LoafDV", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "154440", "set": "eval", "labels": ["door_slam", "microwave"], "by": "lucaslara", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235558", "set": "eval", "labels": ["microwave"], "by": "simosco", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340917", "set": "eval", "labels": ["microwave"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "340920", "set": "eval", "labels": ["microwave"], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "83184", "set": "eval", "labels": ["microwave"], "by": "kfargo22", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "218839", "set": "eval", "labels": ["microwave"], "by": "kellyconidi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "178413", "set": "eval", "labels": ["microwave"], "by": "Motion_S", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "344600", "set": "eval", "labels": ["microwave"], "by": "vcspran", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "56258", "set": "eval", "labels": ["microwave"], "by": "Q.K.", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "257435", "set": "eval", "labels": ["microwave"], "by": "bormane", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "397920", "set": "eval", "labels": ["microwave"], "by": "nozefian", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "324775", "set": "eval", "labels": ["microwave"], "by": "Cris22c", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "94213", "set": "eval", "labels": ["microwave"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "144178", "set": "eval", "labels": ["microwave"], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "257436", "set": "eval", "labels": ["microwave"], "by": "bormane", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "197130", "set": "eval", "labels": ["microwave"], "by": "neix", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "171451", "set": "eval", "labels": ["microwave"], "by": "hinzebeat", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "389214", "set": "eval", "labels": ["microwave"], "by": "joe_anderson22", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210296", "set": "eval", "labels": ["microwave"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "108469", "set": "eval", "labels": ["microwave"], "by": "rpew1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235694", "set": "eval", "labels": ["microwave"], "by": "danehager", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383839", "set": "eval", "labels": ["microwave"], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "119093", "set": "eval", "labels": ["microwave"], "by": "domrodrig", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "128867", "set": "eval", "labels": ["microwave", "music"], "by": "1pjladd2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235551", "set": "eval", "labels": ["microwave"], "by": "SkeetMasterFunk69", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "242006", "set": "eval", "labels": ["microwave"], "by": "photogtony", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "94214", "set": "eval", "labels": ["microwave"], "by": "higginsdj", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "210311", "set": "eval", "labels": ["microwave"], "by": "Soundscape_Leuphana", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "108470", "set": "eval", "labels": ["microwave"], "by": "rpew1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "388044", "set": "eval", "labels": ["microwave"], "by": "Sami_Kullström", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "1028", "set": "eval", "labels": ["microwave"], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "378654", "set": "eval", "labels": ["microwave"], "by": "13FPanska_Ecerova_Katerina", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209487", "set": "eval", "labels": ["microwave"], "by": "jackjames_tomknevitt", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "144181", "set": "eval", "labels": ["microwave"], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "426785", "set": "eval", "labels": ["microwave"], "by": "cMilan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "81404", "set": "eval", "labels": ["microwave"], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "56257", "set": "eval", "labels": ["microwave"], "by": "Q.K.", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "22848", "set": "eval", "labels": [], "by": "iktinus", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "17150", "set": "eval", "labels": [], "by": "lgarrett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "144172", "set": "eval", "labels": [], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "386006", "set": "eval", "labels": [], "by": "THPSounds", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "415928", "set": "eval", "labels": [], "by": "amy2018", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "191901", "set": "eval", "labels": [], "by": "BiblicalBricksProductions", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "345181", "set": "eval", "labels": [], "by": "KuoShu", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "401763", "set": "eval", "labels": [], "by": "dbbaker01", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "432210", "set": "eval", "labels": [], "by": "mushino", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "106240", "set": "eval", "labels": [], "by": "gibranst", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "65306", "set": "eval", "labels": [], "by": "Halima Ahkdar", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "182871", "set": "eval", "labels": [], "by": "FableVision_Studios", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "209977", "set": "eval", "labels": [], "by": "RaygunGoth", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "260218", "set": "eval", "labels": [], "by": "laura222", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "329785", "set": "eval", "labels": [], "by": "visualasylum", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "240377", "set": "eval", "labels": [], "by": "tehlordoswag420", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "403931", "set": "eval", "labels": [], "by": "arundasstp", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "38117", "set": "eval", "labels": [], "by": "swuing", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "78201", "set": "eval", "labels": [], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "120026", "set": "eval", "labels": [], "by": "kklab5050", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "420718", "set": "eval", "labels": [], "by": "Timbre", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235708", "set": "eval", "labels": [], "by": "danehager", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "222672", "set": "eval", "labels": [], "by": "Mir_Francs", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "381410", "set": "eval", "labels": [], "by": "fattirewhitey", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "198403", "set": "eval", "labels": [], "by": "ani_music", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "194675", "set": "eval", "labels": [], "by": "javetakami", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "260217", "set": "eval", "labels": [], "by": "laura222", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "422145", "set": "eval", "labels": [], "by": "14G_Panska_Niklova_Michaela", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "187463", "set": "eval", "labels": [], "by": "DrZoom", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "218386", "set": "eval", "labels": [], "by": "Motion_S", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "205103", "set": "eval", "labels": [], "by": "jadend2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "194123", "set": "eval", "labels": [], "by": "potentjello", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "376647", "set": "eval", "labels": [], "by": "scogs_0451", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "251904", "set": "eval", "labels": [], "by": "OnlyTheGhosts", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "221791", "set": "eval", "labels": [], "by": "Puniho", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "234237", "set": "eval", "labels": [], "by": "ProductionNow", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "388772", "set": "eval", "labels": [], "by": "ThatMisfit", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "344149", "set": "eval", "labels": [], "by": "Brokenphono", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "383740", "set": "eval", "labels": [], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "218463", "set": "eval", "labels": [], "by": "Yap_Audio_Production", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "34544", "set": "eval", "labels": [], "by": "juju_beats", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "403230", "set": "eval", "labels": [], "by": "JonasTisell", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403541", "set": "eval", "labels": [], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "275955", "set": "eval", "labels": [], "by": "copyc4t", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "387992", "set": "eval", "labels": [], "by": "monotraum", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "124287", "set": "eval", "labels": [], "by": "alienistcog", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "131267", "set": "eval", "labels": [], "by": "bettsashl", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "39539", "set": "eval", "labels": [], "by": "THE_bizniss", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "235519", "set": "eval", "labels": [], "by": "ceberation", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "162804", "set": "eval", "labels": [], "by": "timgormly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "132894", "set": "eval", "labels": [], "by": "northern87", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "125379", "set": "eval", "labels": [], "by": "thegoose09", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "54047", "set": "eval", "labels": [], "by": "guitarguy1985", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "340861", "set": "eval", "labels": [], "by": "passAirmangrace", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "276577", "set": "eval", "labels": [], "by": "MickBoere", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "50661", "set": "eval", "labels": [], "by": "BoilingSand", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "402773", "set": "eval", "labels": [], "by": "DRFX", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "345258", "set": "eval", "labels": [], "by": "kulppari", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "59659", "set": "eval", "labels": [], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "425208", "set": "eval", "labels": [], "by": "ljcool2006", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "145383", "set": "eval", "labels": [], "by": "timgormly", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "427772", "set": "eval", "labels": [], "by": "Mega-X-stream", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "405426", "set": "eval", "labels": [], "by": "joseph.larralde", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "23444", "set": "eval", "labels": [], "by": "Percy Duke", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "26216", "set": "eval", "labels": [], "by": "Walter_Odington", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320660", "set": "eval", "labels": [], "by": "rhodesmas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "96138", "set": "eval", "labels": [], "by": "BMacZero", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "56531", "set": "eval", "labels": [], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "381948", "set": "eval", "labels": [], "by": "maker666", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "417228", "set": "eval", "labels": [], "by": "TheLukasBanana", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "367823", "set": "eval", "labels": [], "by": "shutup_outcast", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235706", "set": "eval", "labels": [], "by": "danehager", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "125299", "set": "eval", "labels": [], "by": "alienistcog", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "218848", "set": "eval", "labels": [], "by": "kellyconidi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "429396", "set": "eval", "labels": [], "by": "jacklmurr27", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "216501", "set": "eval", "labels": [], "by": "tweedledee3", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "329974", "set": "eval", "labels": [], "by": "jrosin", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "90796", "set": "eval", "labels": [], "by": "kMoon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "240120", "set": "eval", "labels": [], "by": "pedrotasio", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "121558", "set": "eval", "labels": [], "by": "sbarncar", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "117420", "set": "eval", "labels": [], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "277044", "set": "eval", "labels": [], "by": "bnabors1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "325157", "set": "eval", "labels": [], "by": "DLTBGYD", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "97333", "set": "eval", "labels": [], "by": "Tomlija", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "159772", "set": "eval", "labels": [], "by": "davilca", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "427683", "set": "eval", "labels": [], "by": "efsdcnveoi", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "153389", "set": "eval", "labels": [], "by": "pboix", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "327996", "set": "eval", "labels": [], "by": "fyac44", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "317664", "set": "eval", "labels": [], "by": "Peacewaves", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "196255", "set": "eval", "labels": [], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "144200", "set": "eval", "labels": [], "by": "lolamadeus", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "391917", "set": "eval", "labels": [], "by": "Trancox", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "153167", "set": "eval", "labels": [], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "316797", "set": "eval", "labels": [], "by": "dimbark1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "75195", "set": "eval", "labels": [], "by": "nigelcoop", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403878", "set": "eval", "labels": [], "by": "kellyn_lyn", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "390171", "set": "eval", "labels": [], "by": "megashroom", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "418786", "set": "eval", "labels": [], "by": "mushino", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "243479", "set": "eval", "labels": [], "by": "Julien Nicolas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "391296", "set": "eval", "labels": [], "by": "fernandesbljr", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "272387", "set": "eval", "labels": [], "by": "danhelbling", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "381783", "set": "eval", "labels": [], "by": "ghostlung", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "1949", "set": "eval", "labels": [], "by": "nicStage", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119558", "set": "eval", "labels": [], "by": "vrodge", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "141268", "set": "eval", "labels": [], "by": "escortmarius", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "220028", "set": "eval", "labels": [], "by": "andrescompovigo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "424619", "set": "eval", "labels": [], "by": "Claudia96", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "433725", "set": "eval", "labels": [], "by": "Disagree", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "197980", "set": "eval", "labels": [], "by": "ejgvibes", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "250122", "set": "eval", "labels": [], "by": "Ninafoletti", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "249321", "set": "eval", "labels": [], "by": "blukotek", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "31489", "set": "eval", "labels": [], "by": "daveincamas", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "91558", "set": "eval", "labels": [], "by": "polymorpheva", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "320273", "set": "eval", "labels": [], "by": "Vihaleipa", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "117131", "set": "eval", "labels": [], "by": "joedeshon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "395829", "set": "eval", "labels": [], "by": "Wakerone", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "199888", "set": "eval", "labels": [], "by": "Gvido", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "334393", "set": "eval", "labels": [], "by": "Markozz", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "413035", "set": "eval", "labels": [], "by": "Z_er0", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "350712", "set": "eval", "labels": [], "by": "RP1312", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "423005", "set": "eval", "labels": [], "by": "OGsoundFX", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "87717", "set": "eval", "labels": [], "by": "pierosacco", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "360717", "set": "eval", "labels": [], "by": "josepharaoh99", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "376825", "set": "eval", "labels": [], "by": "felix.blume", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "20352", "set": "eval", "labels": [], "by": "cognito perceptu", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "335015", "set": "eval", "labels": [], "by": "HeraclitoPD", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "31633", "set": "eval", "labels": [], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "106020", "set": "eval", "labels": [], "by": "Christoff45", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "71523", "set": "eval", "labels": [], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "265109", "set": "eval", "labels": [], "by": "nickrave", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "120471", "set": "eval", "labels": [], "by": "the_bakerloo_files", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "178751", "set": "eval", "labels": [], "by": "forestclay", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "378366", "set": "eval", "labels": [], "by": "13GPanska_Lakota_Jan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "256642", "set": "eval", "labels": [], "by": "JomelleJager", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "130794", "set": "eval", "labels": [], "by": "juskiddink", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "389651", "set": "eval", "labels": [], "by": "_stubb", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "118817", "set": "eval", "labels": [], "by": "lmbubec", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "409254", "set": "eval", "labels": [], "by": "rosmerypillcofarfan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "216659", "set": "eval", "labels": [], "by": "ptp8ss", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "323553", "set": "eval", "labels": [], "by": "jameswrowles", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "323564", "set": "eval", "labels": [], "by": "jameswrowles", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "21711", "set": "eval", "labels": [], "by": "matiasromero", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "347709", "set": "eval", "labels": [], "by": "desdur", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "38690", "set": "eval", "labels": [], "by": "metamorphmuses", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "172743", "set": "eval", "labels": [], "by": "coldwellw", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "17138", "set": "eval", "labels": [], "by": "lgarrett", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "424600", "set": "eval", "labels": [], "by": "Daniela-Santos", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "82083", "set": "eval", "labels": [], "by": "bsumusictech", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "319395", "set": "eval", "labels": [], "by": "Tito Lahaye", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "330956", "set": "eval", "labels": [], "by": "nikiforov5000", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "422262", "set": "eval", "labels": [], "by": "seenms", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "423767", "set": "eval", "labels": [], "by": "SomeoneCool14", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "369968", "set": "eval", "labels": [], "by": "eneibol", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "24582", "set": "eval", "labels": [], "by": "sazman", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "383895", "set": "eval", "labels": [], "by": "deleted_user_7146007", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "1010", "set": "eval", "labels": [], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "330312", "set": "eval", "labels": [], "by": "diniunicorn", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "396489", "set": "eval", "labels": [], "by": "macdaddyno1", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "41296", "set": "eval", "labels": [], "by": "mkoenig", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "394185", "set": "eval", "labels": [], "by": "saturdaysoundguy", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "47045", "set": "eval", "labels": [], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "118767", "set": "eval", "labels": [], "by": "thedapperdan", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "32653", "set": "eval", "labels": [], "by": "UncleSigmund", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "172550", "set": "eval", "labels": [], "by": "Yoram", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "89290", "set": "eval", "labels": [], "by": "uair01", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59301", "set": "eval", "labels": [], "by": "laurent", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "47048", "set": "eval", "labels": [], "by": "lonemonk", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "56274", "set": "eval", "labels": [], "by": "Q.K.", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "60910", "set": "eval", "labels": [], "by": "nicStage", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "403578", "set": "eval", "labels": [], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "104965", "set": "eval", "labels": [], "by": "Glaneur de sons", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "277032", "set": "eval", "labels": [], "by": "Headphaze", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "324990", "set": "eval", "labels": [], "by": "PapercutterJohn", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "405212", "set": "eval", "labels": [], "by": "crowcube2", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "51058", "set": "eval", "labels": [], "by": "fastson", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "136469", "set": "eval", "labels": [], "by": "m1a2t3z4", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "235956", "set": "eval", "labels": [], "by": "mffm", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "25907", "set": "eval", "labels": [], "by": "Percy Duke", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "119501", "set": "eval", "labels": [], "by": "ingudios", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403564", "set": "eval", "labels": [], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "90797", "set": "eval", "labels": [], "by": "kMoon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "349896", "set": "eval", "labels": [], "by": "martian", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "89446", "set": "eval", "labels": [], "by": "btowles", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "89944", "set": "eval", "labels": [], "by": "mwirth", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "156089", "set": "eval", "labels": [], "by": "marcolo91", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "993", "set": "eval", "labels": [], "by": "RHumphries", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "59658", "set": "eval", "labels": [], "by": "morgantj", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "135850", "set": "eval", "labels": [], "by": "JoelAudio", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "235511", "set": "eval", "labels": [], "by": "ceberation", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "157157", "set": "eval", "labels": [], "by": "muaB", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "178612", "set": "eval", "labels": [], "by": "AldebaranCW", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "389", "set": "eval", "labels": [], "by": "plagasul", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "182236", "set": "eval", "labels": [], "by": "martian", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "90794", "set": "eval", "labels": [], "by": "kMoon", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "275582", "set": "eval", "labels": [], "by": "hinzebeat", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "403573", "set": "eval", "labels": [], "by": "LamaMakesMusic", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "188627", "set": "eval", "labels": [], "by": "Suz_Soundcreations", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "71218", "set": "eval", "labels": [], "by": "adegenerate", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "198846", "set": "eval", "labels": [], "by": "bone666138", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "368013", "set": "eval", "labels": [], "by": "TRNGLE", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "393524", "set": "dev", "labels": ["smoke_alarm"], "by": "consto", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "82797", "set": "dev", "labels": ["smoke_alarm"], "by": "payattention", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "336896", "set": "dev", "labels": ["smoke_alarm"], "by": "Lalks", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "121908", "set": "dev", "labels": ["smoke_alarm"], "by": "1jmorrisoncafe291", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "369847", "set": "dev", "labels": ["smoke_alarm"], "by": "SpliceSound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "372087", "set": "dev", "labels": ["smoke_alarm"], "by": "PostYourOwnBalls", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "345497", "set": "dev", "labels": ["smoke_alarm"], "by": "wjoojoo", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "316843", "set": "dev", "labels": ["smoke_alarm"], "by": "Lalks", "licence": "http://creativecommons.org/licenses/by/3.0/"},
+{"clip": "388709", "set": "dev", "labels": ["smoke_alarm"], "by": "totalcult", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "382614", "set": "dev", "labels": ["smoke_alarm"], "by": "dsfgshfdh", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"clip": "165542", "set": "dev", "labels": ["smoke_alarm"], "by": "wrdSound", "licence": "http://creativecommons.org/publicdomain/zero/1.0/"},
+{"licence": "CC BY 4.0", "meeting": "EN2002a", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "EN2002a", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "EN2002b", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "EN2002b", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "EN2002c", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "EN2002c", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "EN2002d", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "EN2002d", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "ES2004a", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "ES2004a", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "ES2004b", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "ES2004b", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "ES2004c", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "ES2004c", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "ES2004d", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "ES2004d", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "IS1009a", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "IS1009a", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "IS1009b", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "IS1009b", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "IS1009c", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "IS1009c", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "IS1009d", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "IS1009d", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "TS3003a", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "TS3003a", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "TS3003b", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "TS3003b", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "TS3003c", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "TS3003c", "mic": "Array1-01"},
+{"licence": "CC BY 4.0", "meeting": "TS3003d", "mic": "Mix-Headset"},
+{"licence": "CC BY 4.0", "meeting": "TS3003d", "mic": "Array1-01"}
+]}
