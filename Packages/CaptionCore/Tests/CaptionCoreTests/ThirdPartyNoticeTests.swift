@@ -52,6 +52,22 @@ final class ThirdPartyNoticeTests: XCTestCase {
         }
     }
 
+    func testTheShippedSortformerIsCreditedAsOurChangedBuild() throws {
+        // #271: the app ships pal6, a Derivative Model (6-bit weights), so every notice says what was changed, the
+        // way the Parakeet credit does, and none still says the model is bundled unchanged.
+        let notice = try XCTUnwrap(ThirdPartyNotice.all.first { $0.id == "sortformer" })
+        XCTAssertTrue(notice.note.contains("compressed to 6 bits"), "in-app credit notes the change")
+        XCTAssertTrue(notice.note.contains("FluidInference"))
+        let notices = try String(contentsOf: repo.appendingPathComponent("NOTICE.md"), encoding: .utf8)
+        let start = try XCTUnwrap(notices.range(of: "## Sortformer\n"))
+        let rest = notices[start.upperBound...]
+        let section = rest.range(of: "\n### ").map { rest[..<$0.lowerBound] } ?? rest
+        XCTAssertTrue(section.contains("compressed to 6 bits"), "NOTICE.md notes the change")
+        XCTAssertFalse(section.contains("unchanged"), "the fp16 wording is gone")
+        let file = try String(contentsOf: repo.appendingPathComponent("Licenses/Sortformer/NOTICE.txt"), encoding: .utf8)
+        XCTAssertTrue(file.contains("compressed to 6 bits"), "the Notice file beside the model notes it too")
+    }
+
     func testFluidAudioNoticeExists() {
         let fluidAudio = ThirdPartyNotice.all.first { $0.id == "fluidaudio" }
         XCTAssertNotNil(fluidAudio, "FluidAudio notice must be present")
