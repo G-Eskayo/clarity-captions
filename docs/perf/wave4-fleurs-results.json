@@ -1,0 +1,868 @@
+{
+  "hi": {
+    "language": "hi",
+    "headline": "wer",
+    "models": {
+      "ai4bharat-indicconformer-hi-onnx": {
+        "clips": 100,
+        "wer": 0.09188955996548749,
+        "wer_ci": [
+          0.07071583514099783,
+          0.11578449905482041
+        ],
+        "cer": 0.032054605149472955,
+        "cer_ci": [
+          0.020803137522380423,
+          0.047070470704707046
+        ],
+        "wer_accent_blind": null,
+        "engine": "onnx-asr",
+        "x_realtime": 46.75041381699668,
+        "version": "onnx-asr 0.13.0"
+      },
+      "artpark-iisc-vaani-fastconformer-hi-onnx": {
+        "clips": 100,
+        "wer": 0.22260569456427956,
+        "wer_ci": [
+          0.18739130434782608,
+          0.2617753623188406
+        ],
+        "cer": 0.12718161396232935,
+        "cer_ci": [
+          0.1008094186902134,
+          0.15948887837198297
+        ],
+        "wer_accent_blind": null,
+        "engine": "onnx-asr",
+        "x_realtime": 49.76347982863102,
+        "version": "onnx-asr 0.13.0"
+      },
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.3572044866264021,
+        "wer_ci": [
+          0.31125049000392,
+          0.4087171052631579
+        ],
+        "cer": 0.18757560048384309,
+        "cer_ci": [
+          0.1503948312993539,
+          0.2308728707535367
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 35.458420653097775,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.3787748058671268,
+        "wer_ci": [
+          0.32172701949860727,
+          0.43370053039575684
+        ],
+        "cer": 0.24330395714532574,
+        "cer_ci": [
+          0.1914593259220046,
+          0.29651787083908576
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 15.239590420844817,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "wer": 0.11130284728213978,
+        "wer_ci": [
+          0.08516707416462918,
+          0.14279319606087734
+        ],
+        "cer": 0.05097632624848799,
+        "cer_ci": [
+          0.033571622477603834,
+          0.07417604664345291
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.0280145785291377,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.32916307161345987,
+        "wer_ci": [
+          0.26756985605419137,
+          0.4019319613607728
+        ],
+        "cer": 0.16260584067738035,
+        "cer_ci": [
+          0.11300785250938887,
+          0.22572178477690288
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 9.701065322565617,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.3127696289905091,
+        "wer_ci": [
+          0.25795644891122277,
+          0.3769161406672678
+        ],
+        "cer": 0.14463452566096424,
+        "cer_ci": [
+          0.09798699772851883,
+          0.19989992494370779
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.6175106818866323,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": {
+      "clips": 100,
+      "wer": 0.27696289905090593,
+      "wer_ci": [
+        0.24325539568345322,
+        0.31752988047808767
+      ],
+      "cer": 0.1554345947814066,
+      "cer_ci": [
+        0.1275712398565767,
+        0.19217391304347825
+      ],
+      "wer_accent_blind": null,
+      "engine": "apple-dictation",
+      "x_realtime": 34.70268313823353,
+      "version": "macOS Version 26.7.3 (Build 25G342)",
+      "model": "DictationTranscriber hi-IN"
+    },
+    "vs_apple": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.08024158757549615,
+        "ci": [
+          0.03140293637846653,
+          0.1310924369747899
+        ],
+        "winner": "Apple",
+        "reason": "+8.0 points (95% CI +3.1 to +13.1)"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.10181190681622088,
+        "ci": [
+          0.038189533239038176,
+          0.16611433305716655
+        ],
+        "winner": "Apple",
+        "reason": "+10.2 points (95% CI +3.8 to +16.6)"
+      },
+      "ai4bharat-indicconformer-hi-onnx": {
+        "clips": 100,
+        "diff": -0.18507333908541845,
+        "ci": [
+          -0.21197119711971196,
+          -0.15785019043588658
+        ],
+        "winner": "ours",
+        "reason": "-18.5 points (95% CI -21.2 to -15.8)"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "diff": -0.16566005176876614,
+        "ci": [
+          -0.19272727272727275,
+          -0.13644067796610168
+        ],
+        "winner": "ours",
+        "reason": "-16.6 points (95% CI -19.3 to -13.6)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "diff": 0.035806729939603155,
+        "ci": [
+          -0.023448275862068935,
+          0.10390804597701148
+        ],
+        "winner": "tie",
+        "reason": "+3.6 points (95% CI -2.3 to +10.4)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "diff": 0.05220017256255394,
+        "ci": [
+          -0.008695652173913049,
+          0.12286090390522159
+        ],
+        "winner": "tie",
+        "reason": "+5.2 points (95% CI -0.9 to +12.3)"
+      },
+      "artpark-iisc-vaani-fastconformer-hi-onnx": {
+        "clips": 100,
+        "diff": -0.05435720448662637,
+        "ci": [
+          -0.08952057700466695,
+          -0.021598272138228958
+        ],
+        "winner": "ours",
+        "reason": "-5.4 points (95% CI -9.0 to -2.2)"
+      }
+    }
+  },
+  "id": {
+    "language": "id",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.2507598784194529,
+        "wer_ci": [
+          0.21688093907210731,
+          0.2877384196185286
+        ],
+        "cer": 0.11334145816904438,
+        "cer_ci": [
+          0.08754633646186608,
+          0.1407496612976065
+        ],
+        "wer_accent_blind": 0.2507598784194529,
+        "engine": "sherpa-onnx",
+        "x_realtime": 39.9008997261703,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.1529888551165147,
+        "wer_ci": [
+          0.12023000522739154,
+          0.1922675026123302
+        ],
+        "cer": 0.06387554663416732,
+        "cer_ci": [
+          0.040757665094339625,
+          0.09307303152159813
+        ],
+        "wer_accent_blind": 0.1524822695035461,
+        "engine": "sherpa-onnx",
+        "x_realtime": 15.975795638172293,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "wer": 0.9898682877406282,
+        "wer_ci": [
+          0.9799216454456415,
+          1.000943841434639
+        ],
+        "cer": 0.7904509283819628,
+        "cer_ci": [
+          0.7370876149269876,
+          0.853667366591847
+        ],
+        "wer_accent_blind": 0.9888551165146909,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.4472469010223046,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.21428571428571427,
+        "wer_ci": [
+          0.18360995850622408,
+          0.24579831932773108
+        ],
+        "cer": 0.03935766004731522,
+        "cer_ci": [
+          0.032452999104744855,
+          0.04707851269737321
+        ],
+        "wer_accent_blind": 0.21428571428571427,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.961403939743466,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.2006079027355623,
+        "wer_ci": [
+          0.1703967446592065,
+          0.2325
+        ],
+        "cer": 0.03878414223241809,
+        "cer_ci": [
+          0.031234293099734328,
+          0.047148400322131925
+        ],
+        "wer_accent_blind": 0.2006079027355623,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.3024514898146786,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": {
+      "clips": 100,
+      "wer": 0.07852077001013172,
+      "wer_ci": [
+        0.05837004405286344,
+        0.10029498525073746
+      ],
+      "cer": 0.0498960498960499,
+      "cer_ci": [
+        0.035271826264392944,
+        0.06560717196414018
+      ],
+      "wer_accent_blind": 0.07852077001013172,
+      "engine": "apple-dictation",
+      "x_realtime": 29.47658272755894,
+      "version": "macOS Version 26.7.3 (Build 25G342)",
+      "model": "DictationTranscriber id-ID"
+    },
+    "vs_apple": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.1722391084093212,
+        "ci": [
+          0.1421188630490956,
+          0.20768431983385252
+        ],
+        "winner": "Apple",
+        "reason": "+17.2 points (95% CI +14.2 to +20.8)"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.07446808510638298,
+        "ci": [
+          0.045604395604395595,
+          0.109895337773549
+        ],
+        "winner": "Apple",
+        "reason": "+7.4 points (95% CI +4.6 to +11.0)"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "diff": 0.9113475177304965,
+        "ci": [
+          0.8873508353221957,
+          0.9340659340659341
+        ],
+        "winner": "Apple",
+        "reason": "+91.1 points (95% CI +88.7 to +93.4)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "diff": 0.12208713272543059,
+        "ci": [
+          0.09628120224146713,
+          0.14990138067061143
+        ],
+        "winner": "Apple",
+        "reason": "+12.2 points (95% CI +9.6 to +15.0)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "diff": 0.13576494427558256,
+        "ci": [
+          0.10970677451971687,
+          0.16254602840610205
+        ],
+        "winner": "Apple",
+        "reason": "+13.6 points (95% CI +11.0 to +16.3)"
+      }
+    }
+  },
+  "tr": {
+    "language": "tr",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.9772063120981882,
+        "wer_ci": [
+          0.9658018867924528,
+          0.987410071942446
+        ],
+        "cer": 0.7319351009101701,
+        "cer_ci": [
+          0.6844137704379262,
+          0.7750509580105993
+        ],
+        "wer_accent_blind": 0.9742840444184687,
+        "engine": "sherpa-onnx",
+        "x_realtime": 42.71806742977251,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 0.983635300993571,
+        "wer_ci": [
+          0.9761499148211243,
+          0.9901162790697674
+        ],
+        "cer": 0.8576177285318559,
+        "cer_ci": [
+          0.8164189304630104,
+          0.8916395408600308
+        ],
+        "wer_accent_blind": 0.9830508474576272,
+        "engine": "sherpa-onnx",
+        "x_realtime": 17.138827953619554,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "wer": 0.17182933956750437,
+        "wer_ci": [
+          0.14037192561487702,
+          0.20482573726541556
+        ],
+        "cer": 0.041946972694895134,
+        "cer_ci": [
+          0.03125518156193003,
+          0.05345448592010478
+        ],
+        "wer_accent_blind": 0.1712448860315605,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.29831646545743,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.2659263588544711,
+        "wer_ci": [
+          0.23101467772814294,
+          0.3050647820965842
+        ],
+        "cer": 0.0520775623268698,
+        "cer_ci": [
+          0.04151922623260203,
+          0.06535051640617859
+        ],
+        "wer_accent_blind": 0.2635885447106955,
+        "engine": "sherpa-onnx",
+        "x_realtime": 10.094342392831823,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.2630040911747516,
+        "wer_ci": [
+          0.22865671641791044,
+          0.30329195898542904
+        ],
+        "cer": 0.04859517214087851,
+        "cer_ci": [
+          0.04041004308423711,
+          0.058407223623200194
+        ],
+        "wer_accent_blind": 0.26066627703097606,
+        "engine": "sherpa-onnx",
+        "x_realtime": 5.5425828257231355,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": {
+      "clips": 100,
+      "wer": 0.13325540619520748,
+      "wer_ci": [
+        0.10427135678391959,
+        0.16971125515615793
+      ],
+      "cer": 0.029362880886426593,
+      "cer_ci": [
+        0.021114106019766397,
+        0.03998118532455315
+      ],
+      "wer_accent_blind": 0.12741087083576855,
+      "engine": "apple-dictation",
+      "x_realtime": 26.48140526335483,
+      "version": "macOS Version 26.7.3 (Build 25G342)",
+      "model": "DictationTranscriber tr-TR"
+    },
+    "vs_apple": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.8439509059029807,
+        "ci": [
+          0.8074285714285714,
+          0.875
+        ],
+        "winner": "Apple",
+        "reason": "+84.4 points (95% CI +80.7 to +87.5)"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.8503798947983635,
+        "ci": [
+          0.8131130614352091,
+          0.8803363518758085
+        ],
+        "winner": "Apple",
+        "reason": "+85.0 points (95% CI +81.3 to +88.0)"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "diff": 0.03857393337229689,
+        "ci": [
+          0.01148105625717566,
+          0.06530612244897958
+        ],
+        "winner": "Apple",
+        "reason": "+3.9 points (95% CI +1.1 to +6.5)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "diff": 0.12974868497954412,
+        "ci": [
+          0.10061832490163011,
+          0.15828220858895709
+        ],
+        "winner": "Apple",
+        "reason": "+13.0 points (95% CI +10.1 to +15.8)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "diff": 0.1326709526592636,
+        "ci": [
+          0.1019718309859155,
+          0.16322701688555344
+        ],
+        "winner": "Apple",
+        "reason": "+13.3 points (95% CI +10.2 to +16.3)"
+      }
+    }
+  },
+  "th": {
+    "language": "th",
+    "headline": "cer",
+    "models": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 6.16711590296496,
+        "wer_ci": [
+          5.257847533632287,
+          7.218068535825545
+        ],
+        "cer": 0.12905167225518013,
+        "cer_ci": [
+          0.10121751771760858,
+          0.1577537869277764
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 41.988966597000164,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "wer": 5.09433962264151,
+        "wer_ci": [
+          4.349397590361446,
+          5.986970684039088
+        ],
+        "cer": 0.10953486372624882,
+        "cer_ci": [
+          0.08534704370179949,
+          0.13440691280439906
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 17.90590706602441,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "wer": 1.0242587601078168,
+        "wer_ci": [
+          1.0,
+          1.0621301775147929
+        ],
+        "cer": 1.373656607342447,
+        "cer_ci": [
+          1.106259487454237,
+          1.6708903531001857
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 5.286112611603304,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 1.0,
+        "wer_ci": [
+          0.9795918367346939,
+          1.022099447513812
+        ],
+        "cer": 0.11366176597025192,
+        "cer_ci": [
+          0.09882903981264637,
+          0.12794801861062088
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 11.039657020364418,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 1.54177897574124,
+        "wer_ci": [
+          1.3694581280788178,
+          1.7701863354037266
+        ],
+        "cer": 0.1291376493852635,
+        "cer_ci": [
+          0.11627106983144135,
+          0.14139233675121424
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 5.316007253690776,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": {
+      "clips": 100,
+      "wer": 0.9919137466307277,
+      "wer_ci": [
+        0.9748603351955307,
+        1.0096852300242132
+      ],
+      "cer": 0.05536927177370819,
+      "cer_ci": [
+        0.04226468257462358,
+        0.0699406081021186
+      ],
+      "wer_accent_blind": null,
+      "engine": "apple-dictation",
+      "x_realtime": 33.94286737709325,
+      "version": "macOS Version 26.7.3 (Build 25G342)",
+      "model": "DictationTranscriber th-TH"
+    },
+    "vs_apple": {
+      "sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.07368240048147194,
+        "ci": [
+          0.0499469675055443,
+          0.09965942264028543
+        ],
+        "winner": "Apple",
+        "reason": "+7.4 points (95% CI +5.0 to +10.0)"
+      },
+      "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02": {
+        "clips": 100,
+        "diff": 0.05416559195254063,
+        "ci": [
+          0.03288031565103025,
+          0.07724798960279426
+        ],
+        "winner": "Apple",
+        "reason": "+5.4 points (95% CI +3.3 to +7.7)"
+      },
+      "sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-560ms-int8-2026-06-11": {
+        "clips": 100,
+        "diff": 1.3182873355687388,
+        "ci": [
+          1.0482782488319777,
+          1.6595538312318139
+        ],
+        "winner": "Apple",
+        "reason": "+131.8 points (95% CI +104.8 to +166.0)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "diff": 0.07376837761155532,
+        "ci": [
+          0.05927009969816153,
+          0.08647882332092857
+        ],
+        "winner": "Apple",
+        "reason": "+7.4 points (95% CI +5.9 to +8.6)"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "diff": 0.058292494196543726,
+        "ci": [
+          0.047907390917186106,
+          0.068499837292548
+        ],
+        "winner": "Apple",
+        "reason": "+5.8 points (95% CI +4.8 to +6.8)"
+      }
+    }
+  },
+  "sw": {
+    "language": "sw",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.21905247070809986,
+        "wer_ci": [
+          0.1925498426023085,
+          0.24390243902439024
+        ],
+        "cer": 0.0478925653264299,
+        "cer_ci": [
+          0.040775517301338896,
+          0.05553656869446343
+        ],
+        "wer_accent_blind": 0.21905247070809986,
+        "engine": "sherpa-onnx",
+        "x_realtime": 10.253193646912306,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.20784513499745289,
+        "wer_ci": [
+          0.18168533852898197,
+          0.23286384976525823
+        ],
+        "cer": 0.04554647682226357,
+        "cer_ci": [
+          0.03824091778202677,
+          0.05264799937602371
+        ],
+        "wer_accent_blind": 0.20784513499745289,
+        "engine": "sherpa-onnx",
+        "x_realtime": 4.279252686601226,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": null,
+    "vs_apple": {}
+  },
+  "am": {
+    "language": "am",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.37507827175954916,
+        "wer_ci": [
+          0.32961992136304064,
+          0.41536614645858344
+        ],
+        "cer": 0.09258318516637033,
+        "cer_ci": [
+          0.07676428847890594,
+          0.10655433031842398
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 5.449104939891859,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.5103318722604884,
+        "wer_ci": [
+          0.4638436482084691,
+          0.554823247453565
+        ],
+        "cer": 0.10655321310642621,
+        "cer_ci": [
+          0.09251546131515839,
+          0.1199298948422634
+        ],
+        "wer_accent_blind": null,
+        "engine": "sherpa-onnx",
+        "x_realtime": 4.485303316630563,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": null,
+    "vs_apple": {}
+  },
+  "ha": {
+    "language": "ha",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.31539074960127594,
+        "wer_ci": [
+          0.28777274598600244,
+          0.34168012924071084
+        ],
+        "cer": 0.07468605419695969,
+        "cer_ci": [
+          0.06727904667328699,
+          0.08271062271062271
+        ],
+        "wer_accent_blind": 0.31539074960127594,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.9679009414408113,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.2942583732057416,
+        "wer_ci": [
+          0.26885245901639343,
+          0.32050274941084056
+        ],
+        "cer": 0.07079386061540721,
+        "cer_ci": [
+          0.06310403638430927,
+          0.07903170814865326
+        ],
+        "wer_accent_blind": 0.2942583732057416,
+        "engine": "sherpa-onnx",
+        "x_realtime": 4.754823962097902,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": null,
+    "vs_apple": {}
+  },
+  "yo": {
+    "language": "yo",
+    "headline": "wer",
+    "models": {
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+        "clips": 100,
+        "wer": 0.5872093023255814,
+        "wer_ci": [
+          0.5454186413902053,
+          0.6338144329896908
+        ],
+        "cer": 0.18672451193058567,
+        "cer_ci": [
+          0.16868236791852323,
+          0.20682469393071112
+        ],
+        "wer_accent_blind": 0.3384551495016611,
+        "engine": "sherpa-onnx",
+        "x_realtime": 3.7921581727807325,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      },
+      "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+        "clips": 100,
+        "wer": 0.5519102990033222,
+        "wer_ci": [
+          0.5062972292191436,
+          0.5977337110481586
+        ],
+        "cer": 0.17535791757049893,
+        "cer_ci": [
+          0.15679034582132564,
+          0.19542190305206464
+        ],
+        "wer_accent_blind": 0.3085548172757475,
+        "engine": "sherpa-onnx",
+        "x_realtime": 5.363588044690123,
+        "version": "sherpa-onnx 1.13.8, 4 threads"
+      }
+    },
+    "apple": null,
+    "vs_apple": {}
+  }
+}
