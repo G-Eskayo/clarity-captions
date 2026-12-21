@@ -38,7 +38,7 @@ final class CaptionLanguageCenter: ObservableObject {
         if let id = DemoMode.language { saved = Locale(identifier: id) }
         #endif
         #if os(macOS)
-        let start = saved ?? MacCaptionLanguage.beforeListed(preferred: preferred, hebrewBundled: !CaptionEngineFactory.bundledLanguages.isEmpty)
+        let start = saved ?? MacCaptionLanguage.beforeListed(preferred: preferred, bundled: CaptionEngineFactory.bundledLanguages)
         #else
         let start = saved ?? Locale(identifier: Locale(identifier: preferred.first ?? "en-US").identifier(.bcp47))
         #endif

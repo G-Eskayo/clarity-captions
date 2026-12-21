@@ -35,6 +35,8 @@ targets:
       - path: ../Spike/Sources/CaptionLanguagePage.swift
       # #378: the caption language itself: what's chosen, saved, downloading, and what the engine is made with.
       - path: ../Spike/Sources/CaptionLanguageCenter.swift
+      # #380: which engine captions a language, the same rules as the iPhone's.
+      - path: ../Spike/Sources/CaptionEngineFactory.swift
       # #178: Stop becomes the iPhone's small X with the iPhone's shrink animation, the same control.
       - path: ../Spike/Sources/MorphingControl.swift
       # #238 put "Speak it in my ear" in the shared Settings page; its rows live here (the Mac build broke without it).
@@ -53,6 +55,11 @@ targets:
         type: folder
         buildPhase: resources
       - path: Resources/Models/Sortformer_v2.1.mlmodelc
+        type: folder
+        buildPhase: resources
+      # Parakeet Ultra 6-bit (#380, owner 2026-12-21), the iPhone's copy:
+      # SEAL_MODEL_DEST=Apps/Mac/Resources/Models/ParakeetUltra scripts/fetch-asr-models.sh. Generation fails without it.
+      - path: Resources/Models/ParakeetUltra
         type: folder
         buildPhase: resources
     # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST=Apps/Mac/Resources/Models/HebrewZipformer scripts/fetch-asr-models.sh. Copied in when it has been fetched, not a required

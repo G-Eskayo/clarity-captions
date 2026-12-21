@@ -4,6 +4,13 @@ import XCTest
 /// When the app leaves Parakeet for Apple's engine (design §5, test 5). The rule: captions keep flowing, the user
 /// never sees an error they can't act on.
 final class EngineFallbackPolicyTests: XCTestCase {
+    #if os(macOS)
+    /// #380: a Mac short of memory because of other apps must not lose Seal's engine mid-conversation.
+    func testOnAMacOnlyCriticalMemoryPressureStopsSealsEngine() {
+        XCTAssertEqual(EngineFallbackPolicy.memoryPressureEvents, [.critical])
+    }
+    #endif
+
     private let now = Date(timeIntervalSince1970: 2_000_000_000)
     private let plenty: UInt64 = 2_000_000_000
     private let en = Locale(identifier: "en-US")

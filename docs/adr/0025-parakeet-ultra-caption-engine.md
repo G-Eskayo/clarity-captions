@@ -50,7 +50,7 @@ it loads a compressed Parakeet folder from a local path with no network (`AsrMod
 7. **Hosting:** the compressed model is a GitHub Release asset on this repo, pinned by a per-file sha256 manifest in
    the repo, with the Mac mini's copy as a fallback source. Two fetch scripts (diarizer, speech model). Apple's
    speech asset still installs in first run so the fallback works offline. The Mac app stays on Apple's engine in
-   1.1. Decoding starts at a 0.5 s adaptive hop.
+   1.1. (Replaced by the owner on 2026-12-21, #380: the Mac uses Seal's own engines in 1.1.) Decoding starts at a 0.5 s adaptive hop.
 
 ## Consequences
 

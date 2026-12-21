@@ -24,6 +24,10 @@ IDENTITY=$(security find-identity -v -p codesigning | sed -n "s/.*\"\(Developer 
 [ -n "$IDENTITY" ] || fail "no Developer ID Application certificate for team $TEAM in the keychain"
 xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || fail "no notary login stored as '$PROFILE'"
 [ -d "$ROOT/Apps/Mac/Resources/Models/Sortformer_v2.1.mlmodelc" ] || fail "speaker model missing from Apps/Mac/Resources/Models"
+# #380: Seal's own caption engines. Each check verifies every file's sha256 and fetches only what's missing.
+SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/ParakeetUltra" sh "$ROOT/scripts/fetch-asr-models.sh" || fail "Parakeet missing"
+SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/HebrewZipformer" sh "$ROOT/scripts/fetch-asr-models.sh" \
+  || fail "Hebrew engine missing (from this Mac's copy: SEAL_ASR_MODEL=hebrew SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 cd "$ROOT/Apps/Mac" && xcodegen generate --quiet
