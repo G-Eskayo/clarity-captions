@@ -36,7 +36,7 @@ final class FirstRunV1LookTests: XCTestCase {
     }
 
     func testDownloadStoppedIsOneScreenWithTheReasonOnTheSecondLine() {
-        for problem in [DownloadProblem.offline, .stalled, .failed] {
+        for problem in [DownloadProblem.offline, .stalled, .failed, .noSpace] {
             let c = FirstRunCopy.downloadStopped(problem)
             XCTAssertEqual(c.title, "The download didn't finish.")
             XCTAssertEqual(c.message, problem.message)
@@ -54,7 +54,7 @@ final class FirstRunV1LookTests: XCTestCase {
             let c = FirstRunCopy.for(s)
             return [c.title, c.message, c.button ?? ""].joined(separator: " ")
         }
-        words += [DownloadProblem.offline, .stalled, .failed].map(\.message)
+        words += [DownloadProblem.offline, .stalled, .failed, .noSpace].map(\.message)
         for text in words {
             XCTAssertFalse(text.contains("voices apart"), "overclaims telling voices apart: \(text)")
             XCTAssertFalse(text.lowercased().contains("never wait"), "promises no waiting: \(text)")

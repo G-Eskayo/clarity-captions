@@ -29,12 +29,13 @@ public enum ModelPackError: Error, Equatable, Sendable {
     /// The pack has no readable `pack.json`.
     case noManifest
 
-    /// The words the existing download line shows (ADR 0013). Low disk and a bad pack read as the general failure, so
-    /// no new message is shown until the owner approves one.
+    /// The words the existing download line shows (ADR 0013). Low disk says so (the owner's
+    /// words, PR #376); a bad pack or one for a newer app reads as the general failure.
     public var problem: DownloadProblem {
         switch self {
         case .offline: .offline
-        case .lowDisk, .corrupt, .needsNewerApp, .noManifest: .failed
+        case .lowDisk: .noSpace
+        case .corrupt, .needsNewerApp, .noManifest: .failed
         }
     }
 }

@@ -426,7 +426,7 @@ final class LanguagePackBuildsTests: XCTestCase {
 
     func testDownloadProblemReadsPackErrors() {
         XCTAssertEqual(DownloadProblem.from(ModelPackError.offline), .offline)
-        XCTAssertEqual(DownloadProblem.from(ModelPackError.lowDisk(needed: 2, free: 1)), .failed)
+        XCTAssertEqual(DownloadProblem.from(ModelPackError.lowDisk(needed: 2, free: 1)), .noSpace)
         XCTAssertEqual(DownloadProblem.from(ModelPackError.corrupt(problems: [])), .failed)
     }
 }

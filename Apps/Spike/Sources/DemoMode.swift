@@ -52,7 +52,7 @@ import Foundation
 ///   -ClarityDemoFaceToFaceHung   the split's engines never finish starting or stopping (#245, the owner's iPad)
 ///   -ClarityDemoFaceToFaceReady one   only one language is ready: Face to face opens Settings' setup (#245)
 ///   -ClarityDemoIntoSpeechProgress 0.4   Into's speech model mid-download in Settings (#245)
-///   -ClarityDemoPack hold|done|offline|corrupt   a pretend Apple pack store (#337, DemoPackSource.swift): Hebrew downloads
+///   -ClarityDemoPack hold|done|offline|lowdisk|corrupt   a pretend Apple pack store (#337, DemoPackSource.swift): Hebrew downloads
 ///                     through the real pack path; with -ClarityDemoPackChoose he-IL launch picks Hebrew as a tap would
 ///   -ClarityDemoLanguageRow he-IL   with -ClarityDemoSettingsPush language: the list scrolled to that language (#337)
 ///   -ClarityDemoDeveloperPanel  opens the developer panel (mic mode, Engine picker, #150): simctl can't do the 1.5 s hold

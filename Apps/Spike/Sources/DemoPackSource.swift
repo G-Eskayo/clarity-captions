@@ -3,10 +3,10 @@ import CaptionCore
 import CryptoKit
 import Foundation
 
-/// `-ClarityDemoPack hold|done|offline|corrupt` (#337): a pretend Apple pack store for the simulator, which can't
+/// `-ClarityDemoPack hold|done|offline|lowdisk|corrupt` (#337): a pretend Apple pack store for the simulator, which can't
 /// reach Apple's pack servers. It runs the real ModelPacks path (progress, sha256 check, delete) on a copy of the
 /// Hebrew model the Debug build carries, kept in Caches/DemoPacks. `hold` stops at 42% for a still screenshot; `done`
-/// finishes in about four seconds; `offline` has no network; `corrupt` delivers a damaged pack once, then a good one.
+/// finishes in about four seconds; `offline` has no network; `lowdisk` is a full phone; `corrupt` delivers a damaged pack once, then a good one.
 /// With `-ClarityDemoPackChoose he-IL`, launch picks that caption language, as a tap in the list would.
 final class DemoPackSource: ModelPackSource, @unchecked Sendable {
     let mode: String
@@ -31,6 +31,7 @@ final class DemoPackSource: ModelPackSource, @unchecked Sendable {
 
     func download(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         if mode == "offline" { throw URLError(.notConnectedToInternet) }
+        if mode == "lowdisk" { throw ModelPackError.lowDisk(needed: 2, free: 1) }
         for step in 1...20 {
             let p = Double(step) / 20
             if mode == "hold" && p > 0.42 {
