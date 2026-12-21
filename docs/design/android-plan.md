@@ -54,7 +54,7 @@ Android runs that same code or a Kotlin copy is settled by a one-day test alread
 | Hebrew captions | Our zipformer, ONNX | The iPhone uses the same model in Core ML form | Phone speed; the Android build's own score |
 | Vietnamese captions | Our VietASR fine-tune, ONNX int8 | 5.6% word errors on FLEURS, 5.7% on VIVOS (PR #377) | Phone speed. The owner hasn't picked this model yet |
 | Speaker labels | Sortformer, ONNX | v2 is level with the iPhone's on meetings (−1.0 points, −3.2 to +1.0) and 2.3 points worse in noisy homes (+0.9 to +3.8). An int8 version is 142 MB | Phone speed. int8's full score is still being measured (PR #354) |
-| Sound labels | YAMNet, 4.1 MB | At its own threshold it caught 55% of sounds against Apple's 49%, with more wrong labels (19 clips against 2) (PR #307) | Phone microphones across a room |
+| Sound labels | YAMNet, 4.1 MB | At its own threshold it caught 55% of sounds against Apple's 49%, with more wrong labels (19 clips against 2) (PR #307). It has a class for each of the 13 sounds the iPhone captions from #394: Laughter, Applause, Doorbell, Telephone bell ringing, Knock, Music, Thunder, Dog (and Bark), Crying (and Baby cry), Shatter, Water tap (and Sink), Cough, Sneeze | Phone microphones across a room. The eight new sounds and the stop lines haven't been scored on YAMNet |
 
 Where Ultra has been scored in ONNX form, it is close to the iPhone but not always level: Spanish 3.2% word errors against 2.8%,
 French 6.2% against 4.5%, German 5.3% against 4.4%. That is a community export, so #333 makes our own.

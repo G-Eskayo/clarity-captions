@@ -256,7 +256,12 @@ func replay(audio: URL, options o: Options) async -> SessionLog {
         if s == .idle, sawListening { finish() }
     }
     controller.onStartup = { log.startupReport = $0 }
+    #if SOUNDS_SHOWN_AT_ONCE   // builds before #394
     controller.onSoundLabel = { stream.insertSoundLabel($0) }
+    #else
+    controller.onSoundLabel = { stream.hearSound($0) }
+    controller.onAudioLevel = { _ in if stream.hasWaitingSounds { stream.settleSounds() } }
+    #endif
     controller.onUpdate = { u in
         apply(u, to: &stream)
         let e = engineOf(u)

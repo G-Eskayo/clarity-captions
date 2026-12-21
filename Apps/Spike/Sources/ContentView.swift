@@ -117,10 +117,12 @@ final class CaptionModel: ObservableObject {
 
         controller.onStateChange = { [weak self] in self?.handleCaptionStateChange($0) }
         controller.onStartup = { [weak self] in self?.startup = $0 }
-        controller.onSoundLabel = { [weak self] in self?.stream.insertSoundLabel($0) }
+        controller.onSoundLabel = { [weak self] in self?.stream.hearSound($0) }
         controller.onAudioLevel = { [weak self] level in
             guard let self else { return }
             self.roomLevelDBFS = level
+            // Comes several times a second: a sound heard mid-sentence shows at the next break (#394).
+            if self.stream.hasWaitingSounds { self.stream.settleSounds() }
             self.beta.audioLevel(self.session, level)
         }
         controller.onUpdate = { [weak self] u in
@@ -199,6 +201,7 @@ final class CaptionModel: ObservableObject {
                                    chosen: !CaptionLanguageCenter.shared.followsDevice,
                                    faceToFace: faceToFace ? (split.language(of: .owner), split.language(of: .partner)) : nil)
         case .idle, .failed, .pausedQuiet:
+            stream.releaseSounds()
             if faceToFace {
                 // #208: the session's lines keep their halves. Captions that stopped on their own (the quiet stop, an
                 // error) leave the split open, paused, with Start in her half; only Stop leaves it.
@@ -240,6 +243,7 @@ final class CaptionModel: ObservableObject {
 
     /// [ Save ]: writes the conversation to the saved list (kept 30 days). Saving again updates the same one.
     func save() {
+        stream.releaseSounds()
         let before = session
         guard let conversation = session.makeSaved(lines: stream.lines, names: speakerNames, now: Date()) else { return }
         tour.did(.tappedSave)
@@ -267,6 +271,7 @@ final class CaptionModel: ObservableObject {
 
     /// [ New ]: asks first if the conversation isn't saved as it stands.
     func requestNew() {
+        stream.releaseSounds()
         let unsaved = session.hasUnsavedChanges(lines: stream.lines, names: speakerNames)
         if NewConversationQuestion.request(hasUnsavedChanges: unsaved, question: &newQuestion) == .startNow { startNew() }
     }
@@ -317,6 +322,7 @@ final class CaptionModel: ObservableObject {
         switch phase {
         case .background:
             if state == .listening { beta.leftApp(session) }
+            stream.releaseSounds()
             if hasConversation {
                 try? currentStore?.save(CurrentConversationSnapshot(lines: stream.lines, names: speakerNames, session: session, leftAt: Date()))
             } else {
@@ -1145,7 +1151,7 @@ struct ContentView: View {
                             if line.isSoundLabel {
                                 Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass).italic()).opacity(line.isFinal ? 1 : style.volatileOpacity)
                                     .textRenderer(renderer)
-                                    .accessibilityLabel(line.soundLabel.map { soundLabelA11yLabel(for: $0) } ?? "")
+                                    .accessibilityLabel(line.soundLabel?.accessibilityText ?? "")
                                     .trackWords(in: textFrames, key: "text-\(line.id)")
                             } else if translation.isActive,
                                       let translated = translation.translations.translation(for: line) ?? ear.spokenTranslations[line.id] {
@@ -1789,16 +1795,6 @@ struct ContentView: View {
                     .font(.headline)
                     .foregroundStyle(placeholderColor)
             )
-        }
-    }
-
-    private func soundLabelA11yLabel(for label: SoundLabelKind) -> String {
-        switch label {
-        case .laughter: "Laughter sound"
-        case .applause: "Applause sound"
-        case .doorbell: "Doorbell sound"
-        case .phoneRinging: "Phone ringing sound"
-        case .knock: "Knock sound"
         }
     }
 

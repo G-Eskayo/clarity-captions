@@ -224,6 +224,22 @@ final class PauseSaveNewTests: XCTestCase {
 
     // MARK: Current-conversation snapshot (kept across app switches and cold launches)
 
+    func testEverySoundAndStopComesBackFromTheSnapshotAndAnUnknownOneKeepsItsWords() throws {
+        var s = CaptionStream()
+        for kind in SoundLabelKind.allCases { s.insertSoundLabel(kind) }
+        let snapshot = CurrentConversationSnapshot(lines: s.lines, names: SpeakerNames(), session: ConversationSession(), leftAt: Date())
+        let data = try JSONEncoder().encode(snapshot)
+        let back = try JSONDecoder().decode(CurrentConversationSnapshot.self, from: data).restore()
+        XCTAssertEqual(back.stream.lines.map(\.soundLabel), SoundLabelKind.allCases)
+
+        // Written by a later version, opened by this one.
+        let later = String(decoding: data, as: UTF8.self)
+            .replacingOccurrences(of: "\"thunder\"", with: "\"volcano\"").replacingOccurrences(of: "[Thunder]", with: "[Volcano]")
+        let unknown = try JSONDecoder().decode(CurrentConversationSnapshot.self, from: Data(later.utf8)).restore()
+        XCTAssertEqual(unknown.stream.lines.count, SoundLabelKind.allCases.count)
+        XCTAssertTrue(unknown.stream.lines.map(\.text).contains("[Volcano]"))
+    }
+
     func testSnapshotRoundTripsLinesNamesSoundsAndSavedState() throws {
         var s = CaptionStream()
         s.apply(text: "hi mom", isFinal: true, speaker: 0)

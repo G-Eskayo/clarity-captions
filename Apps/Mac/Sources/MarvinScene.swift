@@ -6,7 +6,7 @@ import SwiftUI
 /// `-MarvinScene <scene> -MarvinScreenshot <png> -MarvinAppearance light|dark`, the app opens on that page with a demo
 /// conversation, snapshots its own window and quits. Captioning never starts, the look isn't saved, and saved
 /// conversations go to a throwaway folder. Scenes: veil, newquestion, settings, languages, saved, conversation,
-/// credits. `-MarvinChooseLanguage <id>` really chooses that caption language first (#378), downloading it if needed.
+/// credits, sounds (#394). `-MarvinChooseLanguage <id>` really chooses that caption language first (#378), downloading it if needed.
 /// With `settings`, `-MarvinSettingsSection <id>` (translation, language, about...) scrolls Settings to that section.
 @MainActor
 enum MarvinScene {
@@ -28,7 +28,13 @@ enum MarvinScene {
             (0, "Sunday still works for dinner."),
         ]
         for (speaker, text) in demo {
+            if scene == "sounds", speaker == 1 { model.stream.hearSound(.music) }
             model.stream.apply(text: text, isFinal: true, speaker: speaker, range: nil, wordEmphasis: [])
+        }
+        if scene == "sounds" {
+            model.stream.hearSound(.musicStops)
+            model.stream.releaseSounds()
+            model.state = .listening
         }
         Task {
             if ["saved", "conversation"].contains(scene) {

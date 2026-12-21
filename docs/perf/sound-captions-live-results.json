@@ -1,0 +1,163 @@
+{
+ "clips": {
+  "music": {
+   "caught": 55,
+   "clips": 79,
+   "wrong": 7,
+   "others": 973
+  },
+  "thunder": {
+   "caught": 57,
+   "clips": 60,
+   "wrong": 3,
+   "others": 992
+  },
+  "dogBarking": {
+   "caught": 37,
+   "clips": 63,
+   "wrong": 4,
+   "others": 989
+  },
+  "crying": {
+   "caught": 16,
+   "clips": 34,
+   "wrong": 2,
+   "others": 1018
+  },
+  "glassBreaking": {
+   "caught": 32,
+   "clips": 60,
+   "wrong": 2,
+   "others": 992
+  },
+  "runningWater": {
+   "caught": 40,
+   "clips": 60,
+   "wrong": 4,
+   "others": 992
+  },
+  "coughing": {
+   "caught": 38,
+   "clips": 60,
+   "wrong": 3,
+   "others": 992
+  },
+  "sneezing": {
+   "caught": 43,
+   "clips": 47,
+   "wrong": 10,
+   "others": 1005
+  }
+ },
+ "meetings": {
+  "Mix-Headset": {
+   "hours": 9.06,
+   "coughing": 14,
+   "coughing, near a marked cough": 6,
+   "dogBarking": 3,
+   "doorbell": 1,
+   "knock": 2,
+   "laughter": 127,
+   "music": 1,
+   "musicStops": 1,
+   "sneezing": 2
+  },
+  "Array1-01": {
+   "hours": 9.06,
+   "coughing": 10,
+   "coughing, near a marked cough": 4,
+   "dogBarking": 1,
+   "laughter": 144,
+   "music": 3,
+   "musicStops": 3,
+   "sneezing": 1,
+   "thunder": 1
+  }
+ },
+ "long": {
+  "music, dev": {
+   "files": 12,
+   "shown": 10,
+   "start lines while it plays": 10,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 0,
+   "stopped after it ended": 9,
+   "median seconds to the stop line": 12
+  },
+  "runningWater, dev": {
+   "files": 12,
+   "shown": 10,
+   "start lines while it plays": 10,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 1,
+   "stopped after it ended": 9,
+   "median seconds to the stop line": 22.5
+  },
+  "crying, dev": {
+   "files": 12,
+   "shown": 8,
+   "start lines while it plays": 8,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 0,
+   "stopped after it ended": 8,
+   "median seconds to the stop line": 25.5
+  },
+  "dogBarking, dev": {
+   "files": 12,
+   "shown": 7,
+   "start lines while it plays": 10,
+   "start lines after it ended": 0
+  },
+  "thunder, dev": {
+   "files": 12,
+   "shown": 11,
+   "start lines while it plays": 11,
+   "start lines after it ended": 0
+  },
+  "music, test": {
+   "files": 12,
+   "shown": 10,
+   "start lines while it plays": 10,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 0,
+   "stopped after it ended": 9,
+   "median seconds to the stop line": 30
+  },
+  "runningWater, test": {
+   "files": 12,
+   "shown": 10,
+   "start lines while it plays": 10,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 0,
+   "stopped after it ended": 10,
+   "median seconds to the stop line": 25.5
+  },
+  "crying, test": {
+   "files": 12,
+   "shown": 9,
+   "start lines while it plays": 9,
+   "start lines after it ended": 0,
+   "false stops alone": 0,
+   "false stops under talk": 1,
+   "stopped after it ended": 8,
+   "median seconds to the stop line": 24.0
+  },
+  "dogBarking, test": {
+   "files": 12,
+   "shown": 8,
+   "start lines while it plays": 8,
+   "start lines after it ended": 0
+  },
+  "thunder, test": {
+   "files": 12,
+   "shown": 12,
+   "start lines while it plays": 15,
+   "start lines after it ended": 0
+  }
+ }
+}

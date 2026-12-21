@@ -5,6 +5,7 @@ import Foundation
 /// launched with a flag, so it can never run in a shipped app:
 ///   -ClarityDemo          plays the conversation at speaking pace, words firming up as they would live
 ///   -ClarityDemoStatic    shows the whole conversation at once, for repeatable screenshots
+///   -ClarityDemoSounds    with -ClarityDemoStatic: music, a doorbell heard mid-sentence, and the music stopping (#394)
 ///   -ClarityDemoSettings  also opens the appearance settings
 ///   -ClarityDemoSettingsSection idleStop   scrolls those settings to a section (simctl can't scroll)
 ///   -ClarityDemoTheme night  -ClarityDemoFont serif   start with this look
@@ -63,6 +64,7 @@ import Foundation
 enum DemoMode {
     static var isOn: Bool { flag("-ClarityDemo") || isStatic || tour != nil || show != nil }
     static var isStatic: Bool { flag("-ClarityDemoStatic") }
+    static var sounds: Bool { flag("-ClarityDemoSounds") }
     static var opensSettings: Bool { flag("-ClarityDemoSettings") }
     static var opensDeveloperPanel: Bool { flag("-ClarityDemoDeveloperPanel") }
     /// The section id to scroll Settings to, from `-ClarityDemoSettingsSection <id>`. Debug builds only.
@@ -325,6 +327,7 @@ extension CaptionModel {
     /// mid-sentence.
     func runDemo() {
         state = .listening
+        if DemoMode.sounds { showSounds(); return }
         for (speaker, name) in DemoMode.speakers { speakerNames.apply(name, to: speaker) }
         let steps = DemoMode.activeScript
         captionNote = DemoMode.note
@@ -355,6 +358,24 @@ extension CaptionModel {
                 try? await Task.sleep(nanoseconds: 900_000_000)
             }
         }
+    }
+
+    /// `-ClarityDemoSounds` (#394): the calls the live engine makes, in its order and at its times. The doorbell rings while
+    /// "Did you want more coffee" is still being said.
+    private func showSounds() {
+        func at(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
+        func say(_ speaker: Int, _ text: String, _ from: Double, _ to: Double, isFinal: Bool = true) {
+            stream.apply(text: text, isFinal: isFinal, speaker: speaker, range: from...to, at: at(to))
+        }
+        stream.hearSound(.music, at: at(0))
+        say(0, "Oh, I love this one.", 1, 2.5)
+        say(1, "We danced to it at your wedding.", 3, 5)
+        say(0, "Did you want more coffee,", 6, 8, isFinal: false)
+        stream.hearSound(.doorbell, at: at(8.2))
+        say(0, "Did you want more coffee, or are you all right for now?", 6, 10)
+        say(1, "I'm fine. Who's at the door?", 10.5, 12)
+        stream.hearSound(.musicStops, at: at(15))
+        say(0, "I'll go and see", 16, 17, isFinal: false)
     }
 
     /// `-ClarityDemoFaceToFace` (#208): the taps two people make, through the same calls the split's buttons make.
