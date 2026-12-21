@@ -65,6 +65,7 @@ struct SettingsPage: View {
                             if let missing = style.font.missingLettersNote(for: shownAlphabet) {
                                 Text(missing).font(scaled(13)).foregroundStyle(muted).lineSpacing(2)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .id("letteringNote")
                             }
                         }
                             .id("lettering")
