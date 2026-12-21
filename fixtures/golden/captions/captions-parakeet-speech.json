@@ -1,0 +1,25 @@
+{
+  "about" : "English speech recognized end-to-end via Parakeet",
+  "audio" : {
+    "file" : "audio/parakeet-en-speech.wav",
+    "licence" : "ours",
+    "sample_rate" : 16000,
+    "sha256" : "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+    "source" : "Generated via scripts/generate-caption-goldens-audio.sh using macOS say command with Samantha voice",
+    "url" : ""
+  },
+  "expected" : {
+
+  },
+  "format" : "seal-golden-captions/1",
+  "input" : {
+    "feed_samples" : 1365,
+    "leading_silence_s" : 0.5,
+    "trailing_silence_s" : 0.5
+  },
+  "name" : "captions-parakeet-speech",
+  "tolerance" : {
+    "max_word_error_rate" : 0.1,
+    "max_word_time_drift_s" : 0.1
+  }
+}

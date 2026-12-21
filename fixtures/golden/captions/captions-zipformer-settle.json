@@ -1,0 +1,26 @@
+{
+  "about" : "Zipformer handles settle() correctly - open words are committed and decoding continues",
+  "audio" : {
+    "file" : "audio/zipformer-he-speech.wav",
+    "licence" : "ours",
+    "sample_rate" : 16000,
+    "sha256" : "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+    "source" : "Same as captions-zipformer-speech.json",
+    "url" : ""
+  },
+  "expected" : {
+
+  },
+  "format" : "seal-golden-captions/1",
+  "input" : {
+    "feed_samples" : 1365,
+    "leading_silence_s" : 0.5,
+    "settle_at_s" : 1.5,
+    "trailing_silence_s" : 0.5
+  },
+  "name" : "captions-zipformer-settle",
+  "tolerance" : {
+    "max_word_error_rate" : 0.15,
+    "max_word_time_drift_s" : 0.1
+  }
+}

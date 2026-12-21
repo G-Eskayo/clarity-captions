@@ -4,8 +4,8 @@ Real audio in, the result today's engine gave out, stored as JSON so the Apple a
 check against the same files (#361, ADR 0033). An engine change that moves the result past the stated tolerance fails
 a test instead of reaching users. #340 uses them to replace FluidAudio with Seal's own hosts.
 
-So far only speaker labels have goldens (`speakers/`, built for #340 step 1). Captions goldens (#361) go in
-`captions/` with the same layout.
+Speaker labels have goldens (`speakers/`, built for #340 step 1). Captions goldens (#361) go in `captions/`
+with the same layout.
 
 ## Speaker labels: `seal-golden-speakers/1`
 
@@ -61,3 +61,65 @@ SEAL_RECORD_SPEAKER_GOLDENS=1 CAPTION_DIARIZER_MODEL=/path/Sortformer_v2.1.mlmod
 
 The Swift check is `SpeakerGoldenTests`. It runs wherever `scripts/fetch-diarizer-models.sh` has put the model in the
 app, or with `CAPTION_DIARIZER_MODEL` set.
+
+## Captions: `seal-golden-captions/1`
+
+One file per case. Every field is required.
+
+| Field | Meaning |
+|---|---|
+| `format` | `seal-golden-captions/1` |
+| `name`, `about` | The case's name and what it checks, in plain words |
+| `audio.file` | Path from this folder to a 16 kHz mono WAV (16-bit or float) |
+| `audio.sha256` | sha256 of that file: a changed recording fails, never passes silently |
+| `audio.sample_rate` | Always 16000 |
+| `audio.source`, `audio.url` | Where the audio comes from, exactly enough to cut it again |
+| `audio.licence` | Only licences that let it live in this public repo: `CC BY 4.0`, `CC0 1.0`, `public domain`, `ours` |
+| `input.leading_silence_s`, `input.trailing_silence_s` | Digital silence (zeros) fed before and after the audio |
+| `input.feed_samples` | Buffer size the audio is fed in |
+| `input.stop_at_s` | Stop feeding here (may fall mid-buffer), or `null` for the whole input |
+| `input.settle_at_s` | Optional: call `settle()` at this time (commits open words, keeps decoding), or `null` |
+| `input.cancel_at_s` | Optional: call `cancel()` at this time (stops decoding), or `null` |
+| `tolerance.max_word_error_rate` | Maximum fraction of words that can mismatch (typos, splits, misheard) |
+| `tolerance.max_word_time_drift_s` | Maximum allowed drift in word timing from golden |
+| `expected` | One result per engine and model build, keyed by engine name (`zipformer`, `parakeet`) with build; a build without a key is skipped, never compared to another build's result |
+| `expected.<engine-build>.recorded_with` | The engine and model that produced it |
+| `expected.<engine-build>.pieces` | Words as the engine recognized them: `{text, is_final, start, end}` where times are session seconds |
+
+Word times are measured from the start of feeding (session time 0.0), including silence. Words may be final (committed
+and will not change) or volatile (open, may still be edited or finalized later). The engine runs continuously:
+feeding silence before and after tests that silence is handled correctly, and feeding/stopping/settling/canceling at
+the input's schedule tests that the engine responds correctly to those signals.
+
+How a suite runs a case: feed `leading_silence_s` of zeros, the audio, `trailing_silence_s` of zeros, in buffers of
+`feed_samples`, calling `settle()` at `settle_at_s` and `cancel()` at `cancel_at_s`; wait for every buffer to be
+processed; call `finish()` or rely on `cancel()` to end; collect `RecognizedPiece` stream into pieces.
+
+| File | Checks | Audio |
+|---|---|---|
+| `captions-zipformer-speech.json` | Hebrew speech recognized end-to-end | Carmit voice (built-in macOS, the voice used in Seal for Hebrew captions) |
+| `captions-parakeet-speech.json` | English speech recognized end-to-end | Samantha voice (English, Parakeet's training language) |
+| `captions-zipformer-settle.json` | Zipformer handles `settle()` correctly (open words committed and decoding continues) | Same Carmit audio, `settle_at_s` set |
+| `captions-parakeet-cancel.json` | Parakeet handles `cancel()` correctly (stops decoding, no more words after cancel) | Same Samantha audio, `cancel_at_s` set |
+
+Generated via `scripts/generate-caption-goldens-audio.sh` (record WAV files via `say` command), then filled by running
+the engines and recording their output. Record:
+
+```bash
+cd Packages/CaptionCore
+# Generate the audio WAVs (once per machine)
+../../scripts/generate-caption-goldens-audio.sh
+
+# Fetch the caption model(s)
+# For Zipformer (Hebrew):
+SEAL_ASR_MODEL=hebrew ../../scripts/fetch-asr-models.sh
+# For Parakeet (already bundled):
+# (no fetch needed)
+
+# Record the golden results (requires models in place)
+SEAL_RECORD_CAPTION_GOLDENS=1 swift test --filter CaptionGoldenTests/testRecordCaptionGoldensFromOurEngines
+```
+
+The Swift check is `CaptionGoldenTests`. It runs where the caption models are present (Parakeet bundled, Zipformer
+via `scripts/fetch-asr-models.sh SEAL_ASR_MODEL=hebrew`), or with `CAPTION_ZIPFORMER_MODEL` / `CAPTION_PARAKEET_MODEL`
+set to override model paths.
