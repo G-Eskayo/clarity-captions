@@ -1,5 +1,11 @@
 # Vietnamese: licence-clean alternatives to gipformer (#319)
 
+## Decision (owner, 2026-12-19)
+
+Seal's Vietnamese pack will use VietASR 4-bit (Apache-2.0, 39.7 MB). gipformer's build and its manifest `scripts/models/vi-gipformer-pal4.sha256` (from PR #334) are superseded and must not ship. The actual VietASR pack + manifest still needs building from the cold-drive artifacts as part of #319's remaining "pack built" criterion, not part of ticket #353.
+
+---
+
 gipformer 1.5, the model [`vietnamese-coreml-design.md`](vietnamese-coreml-design.md) built Seal's Vietnamese pack
 from, moved from MIT to CC BY-NC 4.0 on 2026-12-17 (evidence
 `2026-12-18-gipformer-licence-switched-to-non-commercial`). PR #334 built from the last MIT revision. This tests the
@@ -15,7 +21,7 @@ translator and compression, same Apple run; results in
 | **viet-asr** 85.8M, int8 only | [`dangvansam/viet-asr`](https://huggingface.co/dangvansam/viet-asr) at `fe418359` (mirror `coflar-ai/viet-asr` `49150f8a`, same files); SDK [github.com/dangvansam/viet-asr](https://github.com/dangvansam/viet-asr) | Card metadata `license: apache-2.0`; card text "Apache 2.0 for the SDK code and the viet-asr model" and "License: Apache-2.0 (SDK and model)". GitHub's `LICENSE` is the Apache 2.0 header with "(Full Apache 2.0 license text to be inserted at release time.)", so GitHub shows "Other". | Yes. Training data is not disclosed. Only the model is used: not the SDK's TEN-VAD backend, which is "Apache-2.0 with additional conditions" (a no-compete clause). |
 | **VietASR** 68M (zzasdf), packaged by sherpa-onnx as `sherpa-onnx-zipformer-vi-2025-04-20` | [`zzasdf/viet_iter3_pseudo_label`](https://huggingface.co/zzasdf/viet_iter3_pseudo_label) at `e827965a`; training code [github.com/zzasdf/VietASR](https://github.com/zzasdf/VietASR) | Card metadata `license: apache-2.0` (the whole card), since the upload (`850df64f`, 2025-04-20). Code repo: "licensed under the Apache License 2.0" (GitHub: Apache-2.0). sherpa-onnx's README: "Models in this directory are from https://huggingface.co/zzasdf/viet_iter3_pseudo_label which are trained on about 70k hours of data." | Yes. 70,000 h of pseudo-labelled audio, sources not listed. |
 | **Zipformer-30M-6000h** (hynt), packaged as `sherpa-onnx-zipformer-vi-30M-int8-2026-02-09` | [`hynt/Zipformer-30M-RNNT-6000h`](https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h) at `ad6f873b` | sherpa-onnx's README: "Model files are from https://huggingface.co/hynt/Zipformer-30M-RNNT-6000h". That card: `license: cc-by-nc-nd-4.0`, also at `24ed3024` (2026-02-01, before sherpa-onnx packaged it). The sherpa-onnx release (Apache-2.0 code) adds no licence of its own. | **No**: non-commercial, and no derivatives (a Core ML or 4-bit build is one). Its card lists **FLEURS among its training sets**, so its FLEURS score is not a fair test either. Scored for reference only. |
-| gipformer 1.5 68M (PR #334) | `g-group-ai-lab/gipformer1.5-68M-rnnt` | MIT at `dd9227dc`, CC BY-NC 4.0 from `c9afce3d` (2026-12-17) | The owner's call (PR #334) |
+| gipformer 1.5 68M (PR #334) | `g-group-ai-lab/gipformer1.5-68M-rnnt` | MIT at `dd9227dc` only, CC BY-NC 4.0 from `c9afce3d` (2026-12-17) | No. Switched to non-commercial after the MIT-licensed build was measured. |
 
 gipformer and VietASR share the same 2,000-token SentencePiece vocabulary (`tokens.txt` byte for byte, md5
 `759677eb`), so gipformer looks like a fine-tune of VietASR; the weights differ.
