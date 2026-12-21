@@ -3,32 +3,32 @@ import Foundation
 import SoundAnalysis
 
 /// On-device ambient sound recognition (ADR 0016) using the system-provided SNClassifySoundRequest.
-/// Runs on its own serial queue, never blocks the audio thread. Emits SoundLabelKind events
-/// through an async stream, applying confidence threshold and debounce before yielding.
+/// Runs on its own serial queue, never blocks the audio thread. Emits each caption as it is due (`SoundLabelDetector`).
 final class SoundLabeler: NSObject, @unchecked Sendable, SNResultsObserving {
+    private static let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
+
     private let queue = DispatchQueue(label: "caption.sound-labeler")
-    private let lock = NSLock()
+    // Only on `queue`. `framesFed` is each buffer's place in the audio: without it every window claims to end at zero, and
+    // nothing can tell a sound that goes on from one that stopped (#394).
     private var analyzer: SNAudioStreamAnalyzer?
+    private var framesFed: AVAudioFramePosition = 0
+
+    private let lock = NSLock()   // everything below; never held while the analyzer runs, which calls back into it
     private var detector = SoundLabelDetector()
     private var continuation: AsyncStream<SoundLabelKind>.Continuation?
     private var failure: Error?
-    private var audioTimeAtLastSample = 0.0
+    private var heardTo = 0.0
 
     /// Prepare the sound classifier. Must be called before feed().
     func prepare() throws {
-        let audioFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)
-        guard let audioFormat else { throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "audio-format")) }
-
         queue.async { [self] in
-            self.lock.lock()
-            defer { self.lock.unlock() }
             do {
                 let request = try SNClassifySoundRequest(classifierIdentifier: .version1)
-                let newAnalyzer = SNAudioStreamAnalyzer(format: audioFormat)
-                try newAnalyzer.add(request, withObserver: self)
-                self.analyzer = newAnalyzer
+                let analyzer = SNAudioStreamAnalyzer(format: Self.format)
+                try analyzer.add(request, withObserver: self)
+                self.analyzer = analyzer
             } catch {
-                self.failure = error
+                lock.withLock { failure = error }
             }
         }
     }
@@ -37,69 +37,50 @@ final class SoundLabeler: NSObject, @unchecked Sendable, SNResultsObserving {
 
     func request(_ request: SNRequest, didProduce result: SNResult) {
         guard let result = result as? SNClassificationResult else { return }
-        processClassification(result)
+        let scores = result.classifications.map { (identifier: $0.identifier, confidence: $0.confidence) }
+        lock.withLock {
+            heardTo = result.timeRange.end.seconds
+            for label in detector.heard(scores, at: heardTo) { continuation?.yield(label) }
+        }
     }
 
     func requestDidComplete(_ request: SNRequest) {}
 
     func request(_ request: SNRequest, didFailWithError error: Error) {
-        lock.lock(); failure = error; lock.unlock()
+        lock.withLock { failure = error }
     }
 
     /// Consume audio and emit recognized sounds through an async stream.
     /// The stream is non-throwing and never closes due to internal errors (errors are logged but don't terminate).
     func stream() -> AsyncStream<SoundLabelKind> {
-        AsyncStream { [weak self] continuation in
-            self?.lock.lock()
-            self?.continuation = continuation
-            self?.lock.unlock()
-        }
+        AsyncStream { continuation in lock.withLock { self.continuation = continuation } }
     }
 
-    /// Never blocks the audio thread: feed runs on its own serial queue.
-    func feed(_ samples: [Float], atAudioTime audioTime: Double) {
-        audioTimeAtLastSample = audioTime
+    /// 16 kHz mono samples. Never blocks the audio thread: the classifier runs on its own serial queue.
+    func feed(_ samples: [Float]) {
         queue.async { [self] in
-            self.lock.lock()
-            guard let analyzer = self.analyzer else { self.lock.unlock(); return }
-            self.lock.unlock()
-            let audioFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)
-            guard let audioFormat else { return }
-            let buffer = AVAudioPCMBuffer(pcmFormat: audioFormat, frameCapacity: AVAudioFrameCount(samples.count))
-            guard let buffer else { return }
-            guard let channel = buffer.floatChannelData else { return }
+            guard let analyzer, !samples.isEmpty,
+                  let buffer = AVAudioPCMBuffer(pcmFormat: Self.format, frameCapacity: AVAudioFrameCount(samples.count)),
+                  let channel = buffer.floatChannelData else { return }
             channel[0].update(from: samples, count: samples.count)
             buffer.frameLength = AVAudioFrameCount(samples.count)
-            analyzer.analyze(buffer, atAudioFramePosition: 0)
+            analyzer.analyze(buffer, atAudioFramePosition: framesFed)
+            framesFed += AVAudioFramePosition(samples.count)
         }
     }
 
     /// One line for dev diagnostics.
     var diagnostics: String {
-        lock.lock(); defer { lock.unlock() }
-        let err = failure.map { " ERR \($0)" } ?? ""
-        return "sound: heard to \(String(format: "%.1f", audioTimeAtLastSample))s\(err)"
+        lock.withLock {
+            "sound: heard to \(String(format: "%.1f", heardTo))s" + (failure.map { " ERR \($0)" } ?? "")
+        }
     }
 
     func finish() {
-        queue.sync { [self] in
-            self.lock.lock()
-            defer { self.lock.unlock() }
-            self.analyzer?.completeAnalysis()
-            self.analyzer = nil
-            self.continuation?.finish()
+        queue.sync {
+            analyzer?.completeAnalysis()
+            analyzer = nil
         }
-    }
-
-    private func processClassification(_ result: SNClassificationResult) {
-        lock.lock()
-        defer { lock.unlock() }
-        for classification in result.classifications {
-            let identifier = classification.identifier
-            let confidence = classification.confidence
-            if let label = detector.label(identifier: identifier, confidence: Double(confidence), at: audioTimeAtLastSample) {
-                continuation?.yield(label)
-            }
-        }
+        lock.withLock { continuation?.finish() }
     }
 }

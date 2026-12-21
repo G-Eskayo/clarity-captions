@@ -3,159 +3,214 @@ import XCTest
 import SoundAnalysis
 
 final class SoundLabelTests: XCTestCase {
-    // MARK: - SoundLabelKind init from classifier identifier
+    private let sounds = SoundLabelKind.allCases.filter { !$0.isStop }
 
-    func testIdentifierMappingLaughter() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "laughter"), .laughter)
-    }
-
-    func testIdentifierMappingApplause() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "applause"), .applause)
-    }
-
-    func testIdentifierMappingDoorbell() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "door_bell"), .doorbell)
-    }
+    // MARK: - Names
 
     /// #370: the app matched "doorbell", a name Apple's classifier never produces, so a doorbell was never captioned.
     /// Ask the real classifier, not a list typed in a test, for every name we match.
     func testEveryNameWeMatchIsOneTheClassifierProduces() throws {
         let known = Set(try SNClassifySoundRequest(classifierIdentifier: .version1).knownClassifications)
-        XCTAssertEqual(Set(SoundLabelKind.classifierIdentifiers.keys).subtracting(known), Set<String>())
-        XCTAssertEqual(Set(SoundLabelKind.classifierIdentifiers.values).count, 5, "one name for each of the five sounds")
+        XCTAssertEqual(sounds.count, 13)
+        for kind in sounds {
+            XCTAssertEqual(kind.classifierIdentifiers.filter { !known.contains($0) }, [], "\(kind)")
+        }
     }
 
-    func testTheOldMadeUpDoorbellNameMatchesNothing() {
-        XCTAssertNil(SoundLabelKind(classifierIdentifier: "doorbell"))
+    func testNoNameBelongsToTwoSounds() {
+        let names = SoundLabelKind.allCases.flatMap(\.classifierIdentifiers)
+        XCTAssertEqual(names.count, Set(names).count)
     }
 
-    func testIdentifierMappingPhoneRinging() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "telephone_bell_ringing"), .phoneRinging)
+    func testNamesMapToTheirSound() {
+        let expected: [String: SoundLabelKind] = [
+            "laughter": .laughter, "applause": .applause, "door_bell": .doorbell, "telephone_bell_ringing": .phoneRinging, "knock": .knock,
+            "music": .music, "thunder": .thunder, "dog_bark": .dogBarking, "baby_crying": .crying, "crying_sobbing": .crying,
+            "glass_breaking": .glassBreaking, "water_tap_faucet": .runningWater, "cough": .coughing, "sneeze": .sneezing,
+        ]
+        for (name, kind) in expected { XCTAssertEqual(SoundLabelKind(classifierIdentifier: name), kind, name) }
     }
 
-    func testIdentifierMappingKnock() {
-        XCTAssertEqual(SoundLabelKind(classifierIdentifier: "knock"), .knock)
+    func testUnknownAndMadeUpNamesMatchNothing() {
+        for name in ["", "unknown_sound", "doorbell", "Music", "speech", "silence", "musicStops"] {
+            XCTAssertNil(SoundLabelKind(classifierIdentifier: name), name)
+        }
     }
 
-    func testUnknownIdentifierReturnsNil() {
-        XCTAssertNil(SoundLabelKind(classifierIdentifier: "unknown_sound"))
-        XCTAssertNil(SoundLabelKind(classifierIdentifier: ""))
-        XCTAssertNil(SoundLabelKind(classifierIdentifier: "glass_breaking"))
+    /// ADR 0016: Seal must never be someone's only alarm, and these were missed too often to show (#388).
+    func testAlarmsSirensAndHornsAreNotCaptioned() {
+        for name in ["smoke_detector", "siren", "police_siren", "ambulance_siren", "fire_engine_siren", "civil_defense_siren",
+                     "emergency_vehicle", "car_horn", "alarm_clock"] {
+            XCTAssertNil(SoundLabelKind(classifierIdentifier: name), name)
+        }
     }
 
-    // MARK: - Display text
+    // MARK: - What it says
 
-    func testDisplayTextLaughter() {
-        XCTAssertEqual(SoundLabelKind.laughter.displayText, "Laughter")
+    func testCaptions() {
+        XCTAssertEqual(SoundLabelKind.allCases.map(SoundLabelFormatter.caption(for:)),
+                       ["[Laughter]", "[Applause]", "[Doorbell]", "[Phone ringing]", "[Knocking]",
+                        "[Music]", "[Thunder]", "[Dog barking]", "[Crying]", "[Glass breaking]", "[Running water]", "[Coughing]", "[Sneezing]",
+                        "[Music stops]", "[Crying stops]", "[Running water stops]"])
     }
 
-    func testDisplayTextApplause() {
-        XCTAssertEqual(SoundLabelKind.applause.displayText, "Applause")
+    func testVoiceOverSaysItIsASound() {
+        XCTAssertEqual(SoundLabelKind.laughter.accessibilityText, "Laughter sound")
+        XCTAssertEqual(SoundLabelKind.musicStops.accessibilityText, "Sound: Music stops")
+        XCTAssertEqual(Set(SoundLabelKind.allCases.map(\.accessibilityText)).count, SoundLabelKind.allCases.count)
     }
 
-    func testDisplayTextDoorbell() {
-        XCTAssertEqual(SoundLabelKind.doorbell.displayText, "Doorbell")
+    /// Written into the conversation file on the phone: a changed name would lose the sound when it is opened again.
+    func testSavedNamesNeverChange() {
+        XCTAssertEqual(SoundLabelKind.allCases.map(\.rawValue),
+                       ["laughter", "applause", "doorbell", "phoneRinging", "knock",
+                        "music", "thunder", "dogBarking", "crying", "glassBreaking", "runningWater", "coughing", "sneezing",
+                        "musicStops", "cryingStops", "runningWaterStops"])
     }
 
-    func testDisplayTextPhoneRinging() {
-        XCTAssertEqual(SoundLabelKind.phoneRinging.displayText, "Phone ringing")
+    func testOnlySoundsThatGoOnHaveAStop() {
+        XCTAssertEqual(sounds.filter { $0.stopLabel != nil }, [.music, .crying, .runningWater])
+        XCTAssertEqual(sounds.compactMap(\.stopLabel), SoundLabelKind.allCases.filter(\.isStop), "every stop belongs to a sound")
     }
 
-    func testDisplayTextKnock() {
-        XCTAssertEqual(SoundLabelKind.knock.displayText, "Knocking")
+    // MARK: - When it says it
+
+    /// Feeds one-sound windows 1.5 s apart, like the classifier's, and returns what was written and when.
+    private func play(_ name: String, _ confidences: [Double]) -> [String] {
+        var detector = SoundLabelDetector()
+        return confidences.enumerated().flatMap { i, c in
+            let t = 3 + Double(i) * 1.5
+            return detector.heard([(name, c)], at: t).map { "\($0) \(t)" }
+        }
+    }
+    private func loud(_ n: Int, _ c: Double = 0.9) -> [Double] { Array(repeating: c, count: n) }
+    private func quiet(_ n: Int) -> [Double] { Array(repeating: 0, count: n) }
+
+    func testThresholdIsInclusive() {
+        XCTAssertEqual(play("laughter", [0.649]), [])
+        XCTAssertEqual(play("laughter", [0.65]), ["laughter 3.0"])
     }
 
-    // MARK: - Formatter
-
-    func testFormatterBracketsOutput() {
-        XCTAssertEqual(SoundLabelFormatter.caption(for: .laughter), "[Laughter]")
-        XCTAssertEqual(SoundLabelFormatter.caption(for: .applause), "[Applause]")
-        XCTAssertEqual(SoundLabelFormatter.caption(for: .doorbell), "[Doorbell]")
-        XCTAssertEqual(SoundLabelFormatter.caption(for: .phoneRinging), "[Phone ringing]")
-        XCTAssertEqual(SoundLabelFormatter.caption(for: .knock), "[Knocking]")
+    func testAMinuteOfBarkingIsOneLine() {
+        XCTAssertEqual(play("dog_bark", loud(40)), ["dogBarking 3.0"])
+        XCTAssertEqual(play("dog_bark", (0..<60).map { $0 % 4 == 0 ? 0.9 : 0.5 }), ["dogBarking 3.0"])
     }
 
-    // MARK: - SoundLabelDetector: threshold
-
-    func testThresholdRejectsBelowThreshold() {
-        var detector = SoundLabelDetector(threshold: 0.65)
-        let result = detector.label(identifier: "laughter", confidence: 0.64, at: 1.0)
-        XCTAssertNil(result)
+    /// Today's rule showed a lasting sound again every 3 s: applause filled the screen.
+    func testLongApplauseIsOneLine() {
+        XCTAssertEqual(play("applause", loud(20)), ["applause 3.0"])
     }
 
-    func testThresholdAcceptsAtThreshold() {
-        var detector = SoundLabelDetector(threshold: 0.65)
-        let result = detector.label(identifier: "laughter", confidence: 0.65, at: 1.0)
-        XCTAssertEqual(result, .laughter)
+    func testSoundsWithNoStopLineNeverWriteOne() {
+        for kind in sounds where kind.stopLabel == nil {
+            let got = play(kind.classifierIdentifiers[0], loud(20) + quiet(100))
+            XCTAssertEqual(got.count, 1, "\(kind)")
+        }
     }
 
-    func testThresholdAcceptsAboveThreshold() {
-        var detector = SoundLabelDetector(threshold: 0.65)
-        let result = detector.label(identifier: "laughter", confidence: 0.90, at: 1.0)
-        XCTAssertEqual(result, .laughter)
+    func testMusicStartsAfterThreeWindowsAndStopsAfterNineQuietSeconds() {
+        XCTAssertEqual(play("music", [0.9, 0.9] + quiet(40)), [], "not long enough to be music")
+        XCTAssertEqual(play("music", loud(10) + quiet(40)), ["music 6.0", "musicStops 25.5"])
+        XCTAssertEqual(play("music", (0..<30).map { $0 % 3 == 2 ? 0.1 : 0.9 }), [], "never three in a row")
     }
 
-    // MARK: - SoundLabelDetector: debouncing
-
-    func testDebounceSuppressionWithinWindow() {
-        var detector = SoundLabelDetector(threshold: 0.65, debounceSeconds: 3.0)
-        let first = detector.label(identifier: "laughter", confidence: 0.8, at: 1.0)
-        let second = detector.label(identifier: "laughter", confidence: 0.8, at: 2.5)
-        XCTAssertEqual(first, .laughter)
-        XCTAssertNil(second)
+    func testABriefDipInMusicWritesNothing() {
+        XCTAssertEqual(play("music", loud(5) + quiet(4) + loud(5) + quiet(4) + loud(5)), ["music 6.0"])
     }
 
-    func testDebounceAllowsAfterWindowExpires() {
-        var detector = SoundLabelDetector(threshold: 0.65, debounceSeconds: 3.0)
-        let first = detector.label(identifier: "laughter", confidence: 0.8, at: 1.0)
-        let second = detector.label(identifier: "laughter", confidence: 0.8, at: 4.1)
-        XCTAssertEqual(first, .laughter)
-        XCTAssertEqual(second, .laughter)
+    /// Talk over music hides it from the 0.65 bar for minutes, but a trace is left: it hasn't stopped.
+    func testMusicUnderTalkHasNotStopped() {
+        XCTAssertEqual(play("music", loud(5) + loud(200, 0.2)), ["music 6.0"])
+        XCTAssertEqual(play("music", loud(5) + loud(200, 0.149)).last, "musicStops 18.0")
     }
 
-    func testDebounceAllowsDifferentSounds() {
-        var detector = SoundLabelDetector(threshold: 0.65, debounceSeconds: 3.0)
-        let first = detector.label(identifier: "laughter", confidence: 0.8, at: 1.0)
-        let second = detector.label(identifier: "applause", confidence: 0.8, at: 1.5)
-        XCTAssertEqual(first, .laughter)
-        XCTAssertEqual(second, .applause)
+    func testAStopIsNeverWrittenWithoutItsStart() {
+        for name in ["music", "crying_sobbing", "water_tap_faucet"] {
+            XCTAssertEqual(play(name, loud(20, 0.6) + quiet(40)), [], name)
+        }
     }
 
-    func testDebounceStateIsUpdatedOnEmission() {
-        var detector = SoundLabelDetector(threshold: 0.65, debounceSeconds: 3.0)
-        detector.label(identifier: "laughter", confidence: 0.8, at: 1.0)
-        detector.label(identifier: "laughter", confidence: 0.8, at: 2.0)
-        let third = detector.label(identifier: "laughter", confidence: 0.8, at: 2.5)
-        XCTAssertNil(third)
-
-        let fourth = detector.label(identifier: "laughter", confidence: 0.8, at: 5.1)
-        XCTAssertEqual(fourth, .laughter)
+    func testAShortCryHasNoStopLine() {
+        XCTAssertEqual(play("baby_crying", loud(2) + quiet(40)), ["crying 3.0"])
     }
 
-    func testDebounceExactWindowBoundary() {
-        var detector = SoundLabelDetector(threshold: 0.65, debounceSeconds: 3.0)
-        detector.label(identifier: "laughter", confidence: 0.8, at: 1.0)
-        // At exactly 4.0s (3.0s after 1.0s), the debounce window has elapsed: 4.0 - 1.0 = 3.0, and 3.0 < 3.0 is false
-        let second = detector.label(identifier: "laughter", confidence: 0.8, at: 4.0)
-        XCTAssertEqual(second, .laughter)
-        // Any sound within the next 3s is suppressed
-        let third = detector.label(identifier: "laughter", confidence: 0.8, at: 6.5)
-        XCTAssertNil(third)
-        let fourth = detector.label(identifier: "laughter", confidence: 0.8, at: 7.1)
-        XCTAssertEqual(fourth, .laughter)
+    func testStartAndStopTakeTurnsHoweverItFlickers() {
+        var rng = SplitMix(seed: 394)
+        for name in ["music", "crying_sobbing", "water_tap_faucet"] {
+            for _ in 0..<200 {
+                var c: [Double] = []
+                while c.count < 200 { c += Array(repeating: Double(rng.next() % 100) / 100, count: Int(rng.next() % 15) + 1) }
+                let got = play(name, c).map { $0.contains("Stops") }
+                // A short cry may show again with no stop between; a stop always follows a start.
+                XCTAssertNotEqual(got.first, true)
+                XCTAssertFalse(zip(got, got.dropFirst()).contains { $0 && $1 }, "two stops in a row")
+            }
+        }
     }
 
-    // MARK: - Unknown identifier in detector
-
-    func testDetectorRejectsUnknownIdentifier() {
-        var detector = SoundLabelDetector(threshold: 0.65)
-        let result = detector.label(identifier: "glass_breaking", confidence: 0.9, at: 1.0)
-        XCTAssertNil(result)
+    func testMusicStoppingAndStartingAgainSaysSo() {
+        XCTAssertEqual(play("music", loud(5) + quiet(10) + loud(5)).map { $0.split(separator: " ")[0] }, ["music", "musicStops", "music"])
     }
 
-    func testDetectorRejectsUnknownEvenWithHighConfidence() {
-        var detector = SoundLabelDetector(threshold: 0.65)
-        let result = detector.label(identifier: "unknown", confidence: 0.99, at: 1.0)
-        XCTAssertNil(result)
+    func testALastingSoundWithNoStopShowsAgainAfterItsQuietGap() {
+        var d = SoundLabelDetector()
+        XCTAssertEqual(d.heard([("dog", 0.9)], at: 3), [.dogBarking])
+        XCTAssertEqual(d.heard([("dog", 0.9)], at: 32.9), [], "still the same dog")
+        XCTAssertEqual(d.heard([("dog", 0.9)], at: 63), [.dogBarking], "30 s after it was last heard")
+    }
+
+    /// A visitor who rings, waits and rings again must not be missed because the first ring was shown.
+    func testASecondDoorbellOrKnockIsNew() {
+        for name in ["door_bell", "knock"] {
+            var d = SoundLabelDetector()
+            XCTAssertEqual(d.heard([(name, 0.9)], at: 3).count, 1)
+            XCTAssertEqual(d.heard([(name, 0.9)], at: 4.5), [], "the same ring, in the next overlapping window")
+            XCTAssertEqual(d.heard([(name, 0.9)], at: 10.5).count, 1, name)
+        }
+    }
+
+    /// Two sounds taking turns used to clear each other's memory, so both repeated with no limit.
+    func testAlternatingSoundsShowOnceEach() {
+        var d = SoundLabelDetector(), got: [SoundLabelKind] = []
+        for i in 0..<40 { got += d.heard([(i % 2 == 0 ? "dog" : "applause", 0.9)], at: Double(i) * 1.5) }
+        XCTAssertEqual(got, [.dogBarking, .applause])
+    }
+
+    func testTwoSoundsInOneWindowBothShowAndTwoNamesOfOneShowOnce() {
+        var d = SoundLabelDetector()
+        XCTAssertEqual(Set(d.heard([("laughter", 0.7), ("applause", 0.8), ("speech", 0.99)], at: 3)), [.laughter, .applause])
+        XCTAssertEqual(d.heard([("dog", 0.9), ("dog_bark", 0.9)], at: 4.5), [.dogBarking])
+    }
+
+    func testAClockThatRestartsNeverSilencesASoundOrInventsAStop() {
+        var d = SoundLabelDetector()
+        for i in 0..<5 { _ = d.heard([("water_tap_faucet", 0.9)], at: 500 + Double(i) * 1.5) }
+        XCTAssertEqual(d.heard([], at: 3), [], "a new session doesn't know when the water stopped")
+        XCTAssertEqual(d.heard([("water_tap_faucet", 0.9)], at: 4.5), [.runningWater])
+    }
+
+    func testANotANumberConfidenceIsIgnored() {
+        XCTAssertEqual(play("knock", [.nan]), [])
+    }
+
+    // MARK: - The real classifier, fed as the app feeds it
+
+    /// Every buffer used to be fed at frame position 0, so every window claimed to end at zero seconds and no rule about
+    /// time could work. Scores were the same either way.
+    func testTheLabelersClockFollowsTheAudio() throws {
+        let labeler = SoundLabeler()
+        try labeler.prepare()
+        for _ in 0..<130 { labeler.feed([Float](repeating: 0, count: 1365)) }   // 11.1 s, in microphone-sized pieces
+        labeler.finish()
+        XCTAssertEqual(labeler.diagnostics, "sound: heard to 10.5s")
+    }
+
+    func testFinishTwiceAndFeedingAfterwardsAreSafe() async throws {
+        let labeler = SoundLabeler()
+        try labeler.prepare()
+        let stream = labeler.stream()
+        labeler.feed([]); labeler.feed([0.1])
+        labeler.finish(); labeler.finish(); labeler.feed([Float](repeating: 0.1, count: 100_000))
+        for await _ in stream { XCTFail("nothing was heard") }
     }
 }

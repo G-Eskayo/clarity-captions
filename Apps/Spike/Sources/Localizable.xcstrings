@@ -232,17 +232,6 @@
         }
       }
     },
-    "Applause sound" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Applause sound"
-          }
-        }
-      }
-    },
     ", selected" : {
       "extractionState": "manual",
       "localizations": {
@@ -624,17 +613,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Doorbell"
-          }
-        }
-      }
-    },
-    "Doorbell sound" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Doorbell sound"
           }
         }
       }
@@ -1046,17 +1024,6 @@
         }
       }
     },
-    "Knock sound" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Knock sound"
-          }
-        }
-      }
-    },
     "Larger text" : {
       "extractionState": "manual",
       "localizations": {
@@ -1079,6 +1046,149 @@
         }
       }
     },
+    "Music" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
+    "Thunder" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder"
+          }
+        }
+      }
+    },
+    "Dog barking" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dog barking"
+          }
+        }
+      }
+    },
+    "Crying" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crying"
+          }
+        }
+      }
+    },
+    "Glass breaking" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass breaking"
+          }
+        }
+      }
+    },
+    "Running water" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running water"
+          }
+        }
+      }
+    },
+    "Coughing" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coughing"
+          }
+        }
+      }
+    },
+    "Sneezing" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sneezing"
+          }
+        }
+      }
+    },
+    "Music stops" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music stops"
+          }
+        }
+      }
+    },
+    "Crying stops" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crying stops"
+          }
+        }
+      }
+    },
+    "Running water stops" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running water stops"
+          }
+        }
+      }
+    },
+    "%@ sound" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sound"
+          }
+        }
+      }
+    },
+    "Sound: %@" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound: %@"
+          }
+        }
+      }
+    },
     "Laughter" : {
       "extractionState": "manual",
       "localizations": {
@@ -1086,17 +1196,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laughter"
-          }
-        }
-      }
-    },
-    "Laughter sound" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laughter sound"
           }
         }
       }
@@ -1416,17 +1515,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone ringing"
-          }
-        }
-      }
-    },
-    "Phone ringing sound" : {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phone ringing sound"
           }
         }
       }

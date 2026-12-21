@@ -203,7 +203,7 @@ final class TailCommitterTests: XCTestCase {
 }
 
 /// Deterministic generator so a failure reproduces.
-struct SplitMix {
+struct SplitMix: RandomNumberGenerator {
     private var state: UInt64
     init(seed: UInt64) { state = seed }
     mutating func next() -> UInt64 {

@@ -49,15 +49,15 @@ final class CaptionStreamTests: XCTestCase {
         XCTAssertNil(s.lines[0].tail)
     }
 
-    func testInsertSoundLabelClosesOpenTail() {
+    /// Closing the open words here used to show them twice, once cut short and once revised (#394).
+    func testInsertSoundLabelKeepsOpenWordsBelowIt() {
         var s = CaptionStream()
         s.apply(text: "hel", isFinal: false)
         XCTAssertTrue(s.lines[0].tail != nil)
         s.insertSoundLabel(.doorbell)
-        XCTAssertEqual(s.lines.count, 2)
-        XCTAssertTrue(s.lines[0].isFinal)
-        XCTAssertEqual(s.lines[0].text, "hel")
-        XCTAssertEqual(s.lines[1].soundLabel, .doorbell)
+        XCTAssertEqual(s.lines.map(\.text), ["[Doorbell]", "hel"])
+        s.apply(text: "hello", isFinal: true)
+        XCTAssertEqual(s.lines.map(\.text), ["[Doorbell]", "hello"])
     }
 
     func testSpeechAfterSoundLabelStartsNewLine() {

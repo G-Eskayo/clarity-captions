@@ -43,3 +43,24 @@ This must follow the same on-device-only guarantee as speech (CONTEXT.md, [[0001
 - ADR 0001: On-device-only guarantee
 - ADR 0014: Speaker-diarization models bundled in the app (for contrast: SoundAnalysis needs no bundling)
 - ADR 0015: Latency budget (sound recognition is off the critical path)
+
+## Update 2026-12-21 (#394)
+
+The owner chose, on PR #389:
+
+1. **Eight more sounds:** music, thunder, dog barking, crying, glass breaking, running water, coughing, sneezing. **Not** smoke
+   or fire alarms, sirens or car horns: a third to two thirds were missed, and Seal must never be someone's only alarm.
+2. **A lasting sound shows when it starts and again when it stops**, like `[Music stops]`. This replaces decision 6: each sound
+   is remembered on its own and shows once however long it goes on. Only music, crying and running water get a stop line; the
+   measurements behind that, and the times, are in `docs/perf/sound-captions-live.md`.
+   - A stop is written only after its start was, and only if the sound lasted.
+   - When captions stop, pause or fail, nothing is written: nobody knows when the sound ended. If it is still going at the
+     next Start, it shows again.
+   - Audio that never arrived (a call, a route change) doesn't count as quiet.
+3. **A sound heard mid-sentence waits for the next break in the talking**: a new line, or 2 s with nobody talking. After 5 s the
+   end of a sentence will do, and after 10 s it shows wherever the talk is, so somebody who never pauses can't hide a
+   doorbell. Stop lines wait the same way, in the order heard. Stop, Save, New and leaving the app show whatever is waiting.
+   Words are never held back. If a label must go in while words are still being revised, those words move below it: closing
+   them, as before, showed them twice.
+
+Decision 3 (0.65), 5 (never replaces speech), 7 (off the speech path) and 8 (not an alert) stand.
