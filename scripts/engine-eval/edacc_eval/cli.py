@@ -34,6 +34,25 @@ def main(argv: list[str] | None = None) -> int:
                     help="#318: one shard of this many digit-free clips per language (europe.select_clips)")
     fl.add_argument("--target-hours", type=float, default=1.0)
 
+    srs = sub.add_parser("sr-shards", help="#204: one shard of digit-free FLEURS sr_rs clips")
+    srs.add_argument("--corpus", type=Path, required=True, help="directory with sr_rs/test.tsv and test.tar.gz")
+    srs.add_argument("--out", type=Path, required=True)
+    srs.add_argument("--max-clips", type=int, default=300)
+
+    srn = sub.add_parser("serbian-run", help="#204: one Serbian ONNX candidate over one shard")
+    srn.add_argument("--engine", required=True, help="fastconformer-hr, nemotron-hr, whisper-turbo-sr or juznevesti-sr")
+    srn.add_argument("--shard-dir", type=Path, required=True)
+    srn.add_argument("--results", type=Path, required=True)
+    srn.add_argument("--models-dir", type=Path, required=True)
+    srn.add_argument("--threads", type=int, default=8)
+    srn.add_argument("--status", type=Path)
+
+    srr = sub.add_parser("report-serbian", help="#204: score Serbian results script-independently")
+    srr.add_argument("--shard-dir", type=Path, required=True)
+    srr.add_argument("--results", type=Path, required=True, help="directory of sr-*.jsonl result files")
+    srr.add_argument("--out", type=Path, required=True)
+    srr.add_argument("--json-out", type=Path)
+
     iv = sub.add_parser("ivrit-shards", help="cut one ivrit.ai eval set (eval-d1, eval-whatsapp) into a shard (#201)")
     iv.add_argument("--parquet", type=Path, required=True)
     iv.add_argument("--out", type=Path, required=True)
@@ -161,6 +180,18 @@ def main(argv: list[str] | None = None) -> int:
         from .fleurs import build_fleurs_shards
         print(json.dumps(build_fleurs_shards(a.corpus, a.out, a.languages.split(","), a.target_hours, a.max_clips),
                          indent=2, ensure_ascii=False))
+    elif a.cmd == "sr-shards":
+        from .serbian import build_shard
+        print(json.dumps(build_shard(a.corpus, a.out, a.max_clips), indent=2, ensure_ascii=False))
+    elif a.cmd == "serbian-run":
+        from .serbian_run import run_engine as run_serbian
+        r = run_serbian(a.engine, a.shard_dir, a.results, a.models_dir, a.threads, a.status)
+        print(f"SERBIAN-RUN {a.engine} done {r['done']}/{r['total']} errors {r['errors']}")
+        return 1 if r["errors"] else 0
+    elif a.cmd == "report-serbian":
+        from .serbian import write_report as write_serbian
+        for s in write_serbian(a.shard_dir, a.results, a.out, a.json_out):
+            print(f"{s.label}: WER {100 * s.wer_latin.rate:.1f}% CER {100 * s.cer_latin.rate:.1f}% ({s.clips} clips)")
     elif a.cmd == "ivrit-shards":
         from .ivrit import build_ivrit_shards
         print(json.dumps(build_ivrit_shards(a.parquet, a.out, a.set_name), indent=2))

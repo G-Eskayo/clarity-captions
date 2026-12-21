@@ -1,0 +1,62 @@
+# Serbian Cyrillic <-> Latin, the one table for every platform (#204). Swift: CaptionCore/SerbianScript.swift (a test
+# checks it matches this file). Android/Kotlin: read this file as is. Python scoring: scripts/engine-eval/edacc_eval/serbian.py.
+# Lines starting with # are comments. Columns are tab-separated, lowercase only; case is applied by the rules below.
+#
+# kind    cyrillic  latin
+# letter  one Cyrillic letter = one Latin letter or digraph (lj, nj, dž). Cyrillic -> Latin needs nothing else.
+# split   a Latin word start where lj/nj/dž is two letters, not one (prefix + root): "nadživeti" = надживети, not наџивети ("nadžak" stays наџак).
+#         Matched against the lowercased word's start; the longest match wins. Case: an all-caps match stays
+#         all caps, a capital first letter stays capital, else lowercase; the rest of the word goes on by the letter rows.
+#
+# Rules (the same on every platform):
+# 1. Cyrillic -> Latin: letter by letter. Љ Њ Џ become "Lj Nj Dž", or "LJ NJ DŽ" when the next letter is uppercase,
+#    or when there is no next letter and the previous one is uppercase (an all-caps word).
+# 2. Latin -> Cyrillic, per token (whitespace to whitespace): a token with any letter outside this table (q w x y, ä,
+#    another script) stays Latin whole ("Wi-Fi", "New York"); so do tokens with "@", "://" or starting "www." (email,
+#    links). Otherwise each word (a run of letters) on its own: the
+#    longest match at each position: lj nj dž (any case: Lj LJ lJ) -> Љ Њ Џ, except where a split row matches the word
+#    start. "dj" is never đ (одјећа is "odjeća"). Latin is lossy here: д+ж н+ј л+ј outside the split rows come back
+#    as џ њ љ. Foreign words made only of Serbian letters ("Hello") are transliterated like any word (no dictionary).
+# 3. Anything else (digits, punctuation, spaces, other scripts) is copied unchanged.
+letter	а	a
+letter	б	b
+letter	в	v
+letter	г	g
+letter	д	d
+letter	ђ	đ
+letter	е	e
+letter	ж	ž
+letter	з	z
+letter	и	i
+letter	ј	j
+letter	к	k
+letter	л	l
+letter	љ	lj
+letter	м	m
+letter	н	n
+letter	њ	nj
+letter	о	o
+letter	п	p
+letter	р	r
+letter	с	s
+letter	т	t
+letter	ћ	ć
+letter	у	u
+letter	ф	f
+letter	х	h
+letter	ц	c
+letter	ч	č
+letter	џ	dž
+letter	ш	š
+split	наджив	nadživ
+split	наджњ	nadžnj
+split	поджуп	podžup
+split	поджив	podživ
+split	поджанр	podžanr
+split	оджал	odžal
+split	оджив	odživ
+split	преджел	predžel
+split	инјек	injek
+split	конјуг	konjug
+split	конјунк	konjunk
+split	ванјез	vanjez
