@@ -18,18 +18,23 @@ struct CaptionLanguagePage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             PageHeader(style: style, title: String(localized: "Caption language"), backTitle: String(localized: "Settings"), onBack: onBack)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(intro)
-                        .font(.body)
-                        .foregroundStyle(mutedColor(style))
-                        .padding(.top, 18)
-                        .padding(.bottom, 10)
-                    CaptionLanguageDownloadLine(style: style, phase: language.captionDownload)
-                    CaptionLanguageRows(style: style, rows: rows, translatingInto: translatingInto, onChoose: onChoose)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(intro)
+                            .font(.body)
+                            .foregroundStyle(mutedColor(style))
+                            .padding(.top, 18)
+                            .padding(.bottom, 10)
+                        CaptionLanguageDownloadLine(style: style, phase: language.captionDownload)
+                        CaptionLanguageRows(style: style, rows: rows, translatingInto: translatingInto, onChoose: onChoose)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 40)
+                #if DEBUG
+                .onChange(of: rows.count) { if let id = DemoMode.languageRow { proxy.scrollTo(id, anchor: .center) } }
+                #endif
             }
         }
         .foregroundStyle(style.text.color)
