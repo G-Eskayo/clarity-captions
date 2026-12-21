@@ -88,6 +88,13 @@ public enum CaptionLanguage {
         Locale.Language(identifier: l.language.maximalIdentifier).script?.identifier
     }
 
+    /// Languages Seal captions with clearly more mistakes than the rest, until they get a model of their own. The list
+    /// says so (owner, 2026-12-21). Serbian: about one word in five wrong on read speech (#204, docs/perf/shipped-path-languages.md).
+    static let early: Set<Locale.LanguageCode> = [.serbian]
+
+    /// Whether the language list calls this one early. By language, whatever the script or region.
+    public static func isEarly(_ l: Locale) -> Bool { l.language.languageCode.map(early.contains) ?? false }
+
     public static func bcp47(_ l: Locale) -> String { l.identifier(.bcp47) }
 
     /// The speech engine's list plus the languages Seal captions with its own bundled model (#220: Hebrew, which
@@ -131,6 +138,8 @@ public enum CaptionLanguageList {
         /// False only for a chosen language the engine no longer lists, kept so she can see what's set.
         public let supported: Bool
         public var id: String { CaptionLanguage.bcp47(locale) }
+        /// Captions in it have more mistakes than the rest: the list says so.
+        public var isEarly: Bool { CaptionLanguage.isEarly(locale) }
     }
 
     /// The chosen language first, then every language the engine has, in a fixed order, grouped by `listGroup`.

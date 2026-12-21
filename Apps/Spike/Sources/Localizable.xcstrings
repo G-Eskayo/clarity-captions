@@ -23,6 +23,17 @@
         }
       }
     },
+    "early: more mistakes" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "early: more mistakes"
+          }
+        }
+      }
+    },
     "Cyrillic" : {
       "extractionState": "manual",
       "localizations": {

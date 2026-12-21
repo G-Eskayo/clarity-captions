@@ -222,6 +222,7 @@ struct CaptionLanguageRows: View {
             parts.append(row.onDevice ? String(format: String(localized: "On this %@"), LanguageSettingsState.deviceWord)
                                       : String(localized: "Downloads once"))
         }
+        if row.isEarly { parts.append(String(localized: "early: more mistakes")) }
         switch row.translation {
         case .off, .translates: break
         case .captionsOnly:

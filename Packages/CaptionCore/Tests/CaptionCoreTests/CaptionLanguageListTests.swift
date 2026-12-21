@@ -113,4 +113,22 @@ final class CaptionLanguageListTests: XCTestCase {
         let r = TranslationTargetList.rows(supported: translation.map(Locale.Language.init(identifier:)), from: l("en-US"), current: nil)
         XCTAssertEqual(r.filter { $0.locale.language.languageCode?.identifier == "zh" }.count, 2)
     }
+
+    // MARK: Early languages (#204, owner 2026-12-21)
+
+    func testOnlySerbianIsEarlyInAnyScriptOrRegion() {
+        for id in ["sr", "sr-RS", "sr-Cyrl-RS", "sr-Latn-RS", "sr-Latn-ME", "sr_RS"] { XCTAssertTrue(CaptionLanguage.isEarly(l(id)), id) }
+        for id in ["hr-HR", "bs-BA", "ru-RU", "he-IL", "en-US", "es-RS", ""] { XCTAssertFalse(CaptionLanguage.isEarly(l(id)), id) }
+    }
+
+    func testARowSaysItsLanguageIsEarlyWhereverItSits() {
+        func early(current: String, installed: [String], into: String?) -> [String] {
+            CaptionLanguageList.rows(speech: ["en-US", "hr-HR", "sr-RS"].map(l), installed: installed.map(l), current: l(current),
+                                     translation: into.map { (into: l($0), supported: []) }).filter(\.isEarly).map(\.id)
+        }
+        XCTAssertEqual(early(current: "en-US", installed: [], into: nil), ["sr-RS"], "before it is downloaded")
+        XCTAssertEqual(early(current: "sr-RS", installed: ["sr-RS"], into: "en-US"), ["sr-RS"], "chosen, on the device, translating")
+        XCTAssertEqual(CaptionLanguageList.rows(speech: [l("en-US")], installed: [], current: l("sr-RS"), translation: nil).filter(\.isEarly).map(\.id),
+                       ["sr-RS"], "chosen but no longer offered")
+    }
 }
