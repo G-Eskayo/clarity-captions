@@ -178,6 +178,10 @@ _LANGS = {
                 frozenset("eh ehm hum hmm mm mmm ahn".split()),
                 {"óptico": "ótico", "óptica": "ótica", "ópticos": "óticos", "ópticas": "óticas", "singapura": "cingapura"},
                 num2words="pt_BR"),
+    # #319. Vietnamese groups thousands with "." and writes decimals with ",", as Spanish does. Only hums are fillers:
+    # "ừ" (yes), "à", "ạ" are words. Tone marks are kept (NFC); strip_accents gives the tone-blind secondary score.
+    "vi": _Lang("phẩy", "phần trăm", {"€": "euro", "$": "đô la", "£": "bảng"},
+                frozenset("ừm ờm hừm hmm mm mmm".split())),
 }
 LANGUAGES = ("en",) + tuple(_LANGS) + ("he",)
 

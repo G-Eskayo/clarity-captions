@@ -20,14 +20,23 @@ from pathlib import Path
 import numpy as np
 
 from . import onnx_mil
-from .decode import CONTEXT_SIZE, WINDOW
+from .decode import CONTEXT_SIZE, OFFLINE_FRAMES, WINDOW
 
 VARIANTS = ("fp32", "fp16", "int8", "pal6", "pal4", "pal3", "pal2")
 GROUP = 16  # output channels per palettization lookup table
 
 
-def encoder_inputs(config: dict) -> dict:
-    """{name: (shape, dtype)} with batch 1: x, every state from config.json, then processed_lens."""
+def is_offline(config: dict) -> bool:
+    """A streaming export lists its encoder states in config.json (ivrit.ai's Hebrew); an offline one has none
+    (gipformer, #319)."""
+    return "states" not in config
+
+
+def encoder_inputs(config: dict, frames: int = OFFLINE_FRAMES) -> dict:
+    """{name: (shape, dtype)} with batch 1. Streaming: x, every state from config.json, then processed_lens.
+    Offline: one fixed window of `frames` fbank frames and its true length."""
+    if is_offline(config):
+        return {"x": ((1, frames, config.get("feature_dim", 80)), np.float32), "x_lens": ((1,), np.int64)}
     shapes = {"x": ((1, WINDOW, config["feature_dim"]), np.float32)}
     for s in config["states"]:
         shape = tuple(1 if d in ("N", -1) else int(d) for d in s["shape"])
@@ -75,13 +84,15 @@ def compress(model, variant: str):
     raise ValueError(variant)
 
 
-def build(onnx_dir: Path, out: Path, variants=("fp16",)) -> dict:
-    """Returns {variant: {part: bytes on disk}}."""
+def build(onnx_dir: Path, out: Path, variants=("fp16",), frames: int = OFFLINE_FRAMES) -> dict:
+    """Returns {variant: {part: bytes on disk}}. `frames` is the encoder window of an offline export."""
     import onnx
     onnx_dir, out = Path(onnx_dir), Path(out)
     config = json.loads((onnx_dir / "config.json").read_text())
     enc = onnx.load(str(onnx_dir / "encoder.onnx"))
-    enc_prog = onnx_mil.to_program(enc, encoder_inputs(config))
+    # An offline window's true length is at most the window: the bound a pad mask built from max(x_lens) needs (#319)
+    bounds = {"x_lens": np.array([frames], np.int64)} if is_offline(config) else None
+    enc_prog = onnx_mil.to_program(enc, encoder_inputs(config, frames), upper_bounds=bounds)
     dec_prog = onnx_mil.to_program(onnx.load(str(onnx_dir / "decoder.onnx")), {"y": ((1, CONTEXT_SIZE), np.int64)})
     join_prog = onnx_mil.to_program(onnx.load(str(onnx_dir / "joiner.onnx")),
                                     {"encoder_out": ((1, 512), np.float32), "decoder_out": ((1, 512), np.float32)})
@@ -114,8 +125,9 @@ def main(argv=None):
     ap.add_argument("--onnx-dir", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--variants", nargs="+", default=["fp16"], choices=VARIANTS)
+    ap.add_argument("--frames", type=int, default=OFFLINE_FRAMES, help="encoder window of an offline export")
     a = ap.parse_args(argv)
-    print(json.dumps(build(a.onnx_dir, a.out, a.variants), indent=2))
+    print(json.dumps(build(a.onnx_dir, a.out, a.variants, a.frames), indent=2))
 
 
 if __name__ == "__main__":

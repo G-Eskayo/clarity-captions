@@ -46,6 +46,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--repeats", type=int, default=1)
     s.add_argument("--threads", type=int, default=4)
     s.add_argument("--status", type=Path)
+    s.add_argument("--model-type", default="nemo_transducer", help='"" reads it from the export (zipformers, #319)')
+    s.add_argument("--precision", choices=["int8", "fp32"], default="int8")
+    s.add_argument("--streaming", action="store_true", help="a streaming export, through OnlineRecognizer (#342)")
+    s.add_argument("--model-name", help="the result lines' model field (default: the model folder's name)")
 
     r = sub.add_parser("report", help="score every result so far and write the markdown report")
     r.add_argument("--shards", type=Path, required=True, help="directory with index.json and shard-NNN/")
@@ -194,7 +198,8 @@ def main(argv: list[str] | None = None) -> int:
                           f"vs {a.ref}: {d[0]*100:+.2f} ({d[1]*100:+.2f} to {d[2]*100:+.2f})  {c['clips']} clips")
     elif a.cmd == "sherpa":
         from .sherpa_run import run_shard
-        run_shard(a.shard_dir, a.results, a.model_dir, a.repeats, a.threads, a.status)
+        run_shard(a.shard_dir, a.results, a.model_dir, a.repeats, a.threads, a.status, a.model_type, a.precision,
+                  a.model_name, a.streaming)
     elif a.cmd == "report":
         from .report import write_report
         write_report(a.shards, a.results, a.out, a.json_out)
