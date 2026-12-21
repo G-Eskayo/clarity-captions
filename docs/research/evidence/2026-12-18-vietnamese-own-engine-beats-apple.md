@@ -11,3 +11,7 @@
 - **Drives:** #319 (the Vietnamese pack), ADR 0032's rule (own engine beats Apple's in every language), #317.
 - **Public use:** Careful (read speech only; the model's licence question is open, see evidence
   `2026-12-18-gipformer-licence-switched-to-non-commercial`).
+
+## Amendment (2026-12-19)
+
+Seal's Vietnamese pack will use VietASR (Apache-2.0, 39.7 MB) instead of gipformer. gipformer's measurement in this entry stands as historical record, but the pack choice is superseded by PR #350's owner decision: VietASR is licence-clean (Apache-2.0); gipformer relicensed to CC BY-NC 4.0 (non-commercial) on 2026-12-17; `docs/perf/vietnamese-alternatives.md` documents the technical comparison. VietASR 4-bit (39.7 MB, 5.5% CER / 8.2% WER) ties Apple on CER and beats it on WER by 1.2 points; gipformer's build and manifest `scripts/models/vi-gipformer-pal4.sha256` (from PR #334) are superseded and must not ship.

@@ -1,0 +1,1903 @@
+{
+  "ru": {
+    "language": "ru",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -7.1 points (95% CI -8.2 to -5.9)",
+    "parakeet_wer": {
+      "wer": 0.03882457702582369,
+      "ci_low": 0.03168831168831169,
+      "ci_high": 0.04610257359748195,
+      "sub": 182,
+      "dele": 26,
+      "ins": 10,
+      "n": 5615,
+      "clips": 300,
+      "speakers": 206
+    },
+    "parakeet_cer": {
+      "wer": 0.010691179776684236,
+      "ci_low": 0.00793263363436661,
+      "ci_high": 0.013328612256253319,
+      "sub": 245,
+      "dele": 100,
+      "ins": 83,
+      "n": 40033,
+      "clips": 300,
+      "speakers": 206
+    },
+    "apple_wer": {
+      "wer": 0.10970614425645592,
+      "ci_low": 0.096415770609319,
+      "ci_high": 0.12340503098796937,
+      "sub": 465,
+      "dele": 84,
+      "ins": 67,
+      "n": 5615,
+      "clips": 300,
+      "speakers": 206
+    },
+    "apple_cer": {
+      "wer": 0.027976919041790522,
+      "ci_low": 0.02378872732877768,
+      "ci_high": 0.03250449370880767,
+      "sub": 557,
+      "dele": 372,
+      "ins": 191,
+      "n": 40033,
+      "clips": 300,
+      "speakers": 206
+    },
+    "apple_label": "DictationTranscriber ru-RU",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.07088156723063223,
+      -0.082404181184669,
+      -0.05940413087186987
+    ],
+    "cer_diff": [
+      -0.017285739265106286,
+      -0.021041557075223566,
+      -0.013744534911118676
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3353.64,
+    "accent_blind": {
+      "parakeet": 0.03882457702582369,
+      "apple": 0.10899376669634907
+    },
+    "speed": {
+      "parakeet": 92.09299260211229,
+      "apple": 37.9666097974331
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.05271593944790739,
+        "ci_low": 0.04467041946613401,
+        "ci_high": 0.06191027975500745,
+        "sub": 236,
+        "dele": 43,
+        "ins": 17,
+        "n": 5615,
+        "clips": 300,
+        "speakers": 206
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.05699020480854853,
+        -0.06897169473307058,
+        -0.04595715272978576
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber ru-RU": {
+        "wer": 0.10970614425645592,
+        "ci_low": 0.096415770609319,
+        "ci_high": 0.12340503098796937,
+        "sub": 465,
+        "dele": 84,
+        "ins": 67,
+        "n": 5615,
+        "clips": 300,
+        "speakers": 206
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build",
+      "DictationTranscriber ru-RU": "macOS Version 26.7.3 (Build 25G342)"
+    }
+  },
+  "uk": {
+    "language": "uk",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -5.5 points (95% CI -6.8 to -4.3)",
+    "parakeet_wer": {
+      "wer": 0.05393505778756191,
+      "ci_low": 0.04601673335758458,
+      "ci_high": 0.06301267710663684,
+      "sub": 243,
+      "dele": 30,
+      "ins": 21,
+      "n": 5451,
+      "clips": 300,
+      "speakers": 203
+    },
+    "parakeet_cer": {
+      "wer": 0.012391104377468752,
+      "ci_low": 0.009885153914730715,
+      "ci_high": 0.015160418380538254,
+      "sub": 220,
+      "dele": 133,
+      "ins": 105,
+      "n": 36962,
+      "clips": 300,
+      "speakers": 203
+    },
+    "apple_wer": {
+      "wer": 0.10897083104017612,
+      "ci_low": 0.09613914373088685,
+      "ci_high": 0.12289957014458773,
+      "sub": 381,
+      "dele": 192,
+      "ins": 21,
+      "n": 5451,
+      "clips": 300,
+      "speakers": 203
+    },
+    "apple_cer": {
+      "wer": 0.046399004382879715,
+      "ci_low": 0.03910661847752428,
+      "ci_high": 0.054843466424682394,
+      "sub": 291,
+      "dele": 1311,
+      "ins": 113,
+      "n": 36962,
+      "clips": 300,
+      "speakers": 203
+    },
+    "apple_label": "DictationTranscriber uk-UA",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.055035773252614203,
+      -0.06795408999817817,
+      -0.0431572038070233
+    ],
+    "cer_diff": [
+      -0.034007900005410964,
+      -0.041507620097831315,
+      -0.027725962353739187
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3062.3400000000033,
+    "accent_blind": {
+      "parakeet": 0.05393505778756191,
+      "apple": 0.10897083104017612
+    },
+    "speed": {
+      "parakeet": 86.8015124802295,
+      "apple": 45.37868920234549
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.0761328196661163,
+        "ci_low": 0.06608005521049,
+        "ci_high": 0.08671750310338712,
+        "sub": 341,
+        "dele": 51,
+        "ins": 23,
+        "n": 5451,
+        "clips": 300,
+        "speakers": 203
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.03283801137405981,
+        -0.04572925060435133,
+        -0.020738933426280942
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber uk-UA": {
+        "wer": 0.10897083104017612,
+        "ci_low": 0.09613914373088685,
+        "ci_high": 0.12289957014458773,
+        "sub": 381,
+        "dele": 192,
+        "ins": 21,
+        "n": 5451,
+        "clips": 300,
+        "speakers": 203
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber uk-UA": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "pl": {
+    "language": "pl",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -6.6 points (95% CI -7.9 to -5.4)",
+    "parakeet_wer": {
+      "wer": 0.05987376014427412,
+      "ci_low": 0.05039129604886429,
+      "ci_high": 0.07011747430249633,
+      "sub": 285,
+      "dele": 32,
+      "ins": 15,
+      "n": 5545,
+      "clips": 300,
+      "speakers": 204
+    },
+    "parakeet_cer": {
+      "wer": 0.014880647474643991,
+      "ci_low": 0.012331644631162732,
+      "ci_high": 0.017907840139768507,
+      "sub": 290,
+      "dele": 167,
+      "ins": 124,
+      "n": 39044,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_wer": {
+      "wer": 0.1260595130748422,
+      "ci_low": 0.10967153284671532,
+      "ci_high": 0.14404145077720207,
+      "sub": 389,
+      "dele": 285,
+      "ins": 25,
+      "n": 5545,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_cer": {
+      "wer": 0.061008093433049894,
+      "ci_low": 0.05173322971885321,
+      "ci_high": 0.07089434063390747,
+      "sub": 317,
+      "dele": 1899,
+      "ins": 166,
+      "n": 39044,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_label": "DictationTranscriber pl-PL",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.06618575293056808,
+      -0.07889247107908212,
+      -0.0538116591928251
+    ],
+    "cer_diff": [
+      -0.0461274459584059,
+      -0.05433178752107926,
+      -0.03836948391922214
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 2798.94,
+    "accent_blind": {
+      "parakeet": 0.05807033363390442,
+      "apple": 0.12281334535617673
+    },
+    "speed": {
+      "parakeet": 71.85428593433117,
+      "apple": 42.81119080067362
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.07826871055004508,
+        "ci_low": 0.0668693009118541,
+        "ci_high": 0.09041999305796598,
+        "sub": 360,
+        "dele": 52,
+        "ins": 22,
+        "n": 5545,
+        "clips": 300,
+        "speakers": 204
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.047790802524797116,
+        -0.06042632066728451,
+        -0.03568335354235233
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber pl-PL": {
+        "wer": 0.1260595130748422,
+        "ci_low": 0.10967153284671532,
+        "ci_high": 0.14404145077720207,
+        "sub": 389,
+        "dele": 285,
+        "ins": 25,
+        "n": 5545,
+        "clips": 300,
+        "speakers": 204
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber pl-PL": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "nl": {
+    "language": "nl",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -9.8 points (95% CI -11.3 to -8.4)",
+    "parakeet_wer": {
+      "wer": 0.06149732620320856,
+      "ci_low": 0.052769357949848446,
+      "ci_high": 0.07156173813279794,
+      "sub": 314,
+      "dele": 49,
+      "ins": 51,
+      "n": 6732,
+      "clips": 292,
+      "speakers": 198
+    },
+    "parakeet_cer": {
+      "wer": 0.016014739229024945,
+      "ci_low": 0.013560270696585762,
+      "ci_high": 0.018475811101210757,
+      "sub": 247,
+      "dele": 212,
+      "ins": 219,
+      "n": 42336,
+      "clips": 292,
+      "speakers": 198
+    },
+    "apple_wer": {
+      "wer": 0.15938799762329173,
+      "ci_low": 0.14183291770573567,
+      "ci_high": 0.17733990147783252,
+      "sub": 759,
+      "dele": 146,
+      "ins": 168,
+      "n": 6732,
+      "clips": 292,
+      "speakers": 198
+    },
+    "apple_cer": {
+      "wer": 0.05905139833711262,
+      "ci_low": 0.05190217391304348,
+      "ci_high": 0.06676192012536585,
+      "sub": 877,
+      "dele": 1146,
+      "ins": 477,
+      "n": 42336,
+      "clips": 292,
+      "speakers": 198
+    },
+    "apple_label": "DictationTranscriber nl-NL",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.09789067142008318,
+      -0.11328885182096193,
+      -0.08424336973478938
+    ],
+    "cer_diff": [
+      -0.043036659108087676,
+      -0.04968669197978057,
+      -0.03707629613925989
+    ],
+    "clips_compared": 292,
+    "audio_seconds": 2778.480000000001,
+    "accent_blind": {
+      "parakeet": 0.060754604872251934,
+      "apple": 0.15834818775995246
+    },
+    "speed": {
+      "parakeet": 84.09723084000986,
+      "apple": 31.373239794449315
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.07115270350564468,
+        "ci_low": 0.0618822518263859,
+        "ci_high": 0.08080966577749882,
+        "sub": 359,
+        "dele": 72,
+        "ins": 48,
+        "n": 6732,
+        "clips": 292,
+        "speakers": 198
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.08823529411764705,
+        -0.1047716328615205,
+        -0.07401388683705126
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber nl-BE": {
+        "wer": 0.17052881758764113,
+        "ci_low": 0.1539583029596151,
+        "ci_high": 0.18982511923688394,
+        "sub": 820,
+        "dele": 140,
+        "ins": 188,
+        "n": 6732,
+        "clips": 292,
+        "speakers": 198
+      },
+      "DictationTranscriber nl-NL": {
+        "wer": 0.15938799762329173,
+        "ci_low": 0.14183291770573567,
+        "ci_high": 0.17733990147783252,
+        "sub": 759,
+        "dele": 146,
+        "ins": 168,
+        "n": 6732,
+        "clips": 292,
+        "speakers": 198
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber nl-NL": "macOS Version 26.7.3 (Build 25G342)",
+      "DictationTranscriber nl-BE": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "ro": {
+    "language": "ro",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -7.5 points (95% CI -9.1 to -6.0)",
+    "parakeet_wer": {
+      "wer": 0.09238249594813615,
+      "ci_low": 0.0823876197494473,
+      "ci_high": 0.10319810482676932,
+      "sub": 502,
+      "dele": 86,
+      "ins": 39,
+      "n": 6787,
+      "clips": 300,
+      "speakers": 201
+    },
+    "parakeet_cer": {
+      "wer": 0.024975868725868725,
+      "ci_low": 0.021642833068515575,
+      "ci_high": 0.028459674129532313,
+      "sub": 400,
+      "dele": 437,
+      "ins": 198,
+      "n": 41440,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_wer": {
+      "wer": 0.16752615293944306,
+      "ci_low": 0.15032482248073728,
+      "ci_high": 0.18492586490939045,
+      "sub": 423,
+      "dele": 698,
+      "ins": 16,
+      "n": 6787,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_cer": {
+      "wer": 0.11686776061776062,
+      "ci_low": 0.1019346528276648,
+      "ci_high": 0.13254896776610042,
+      "sub": 297,
+      "dele": 4458,
+      "ins": 88,
+      "n": 41440,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_label": "DictationTranscriber ro-RO",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.07514365699130691,
+      -0.09058421379738969,
+      -0.06035242290748899
+    ],
+    "cer_diff": [
+      -0.0918918918918919,
+      -0.10453648915187377,
+      -0.07959388317874155
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 2953.199999999997,
+    "accent_blind": {
+      "parakeet": 0.08943568587004568,
+      "apple": 0.16428466185354354
+    },
+    "speed": {
+      "parakeet": 61.91610338639059,
+      "apple": 37.811220452782045
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.12700751436569913,
+        "ci_low": 0.1152161214953271,
+        "ci_high": 0.1403083071652869,
+        "sub": 708,
+        "dele": 110,
+        "ins": 44,
+        "n": 6787,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.04051863857374394,
+        -0.05448462641389197,
+        -0.027588344699318035
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber ro-RO": {
+        "wer": 0.16752615293944306,
+        "ci_low": 0.15032482248073728,
+        "ci_high": 0.18492586490939045,
+        "sub": 423,
+        "dele": 698,
+        "ins": 16,
+        "n": 6787,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber ro-RO": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "el": {
+    "language": "el",
+    "winner": "Apple",
+    "follow_up": true,
+    "reason": "Parakeet minus Apple +18.3 points (95% CI +16.2 to +20.5): Apple is clearly ahead",
+    "parakeet_wer": {
+      "wer": 0.31090276727657645,
+      "ci_low": 0.29227623092653765,
+      "ci_high": 0.32856006364359586,
+      "sub": 1924,
+      "dele": 81,
+      "ins": 51,
+      "n": 6613,
+      "clips": 300,
+      "speakers": 208
+    },
+    "parakeet_cer": {
+      "wer": 0.08409999070718335,
+      "ci_low": 0.07741583430211868,
+      "ci_high": 0.09019451768568727,
+      "sub": 1339,
+      "dele": 1892,
+      "ins": 389,
+      "n": 43044,
+      "clips": 300,
+      "speakers": 208
+    },
+    "apple_wer": {
+      "wer": 0.12777861787388478,
+      "ci_low": 0.11197488413813723,
+      "ci_high": 0.14274958590573708,
+      "sub": 446,
+      "dele": 386,
+      "ins": 13,
+      "n": 6613,
+      "clips": 300,
+      "speakers": 208
+    },
+    "apple_cer": {
+      "wer": 0.07445869342997863,
+      "ci_low": 0.0625694187338023,
+      "ci_high": 0.08608146873207115,
+      "sub": 507,
+      "dele": 2611,
+      "ins": 87,
+      "n": 43044,
+      "clips": 300,
+      "speakers": 208
+    },
+    "apple_label": "DictationTranscriber el-GR",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      0.18312414940269167,
+      0.1624670377966598,
+      0.20542082738944367
+    ],
+    "cer_diff": [
+      0.009641297277204725,
+      -0.001378344179320326,
+      0.020603659247173986
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3009.059999999999,
+    "accent_blind": {
+      "parakeet": 0.30576137910176926,
+      "apple": 0.12112505670648722
+    },
+    "speed": {
+      "parakeet": 52.51844392122914,
+      "apple": 36.8316817140283
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.3555118705579918,
+        "ci_low": 0.33434881949733436,
+        "ci_high": 0.37744067287473715,
+        "sub": 2116,
+        "dele": 178,
+        "ins": 57,
+        "n": 6613,
+        "clips": 300,
+        "speakers": 208
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        0.22773325268410705,
+        0.20827586206896553,
+        0.2478267500381272
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Apple"
+    },
+    "apple_locales": {
+      "DictationTranscriber el-GR": {
+        "wer": 0.12777861787388478,
+        "ci_low": 0.11197488413813723,
+        "ci_high": 0.14274958590573708,
+        "sub": 446,
+        "dele": 386,
+        "ins": 13,
+        "n": 6613,
+        "clips": 300,
+        "speakers": 208
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber el-GR": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "cs": {
+    "language": "cs",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -4.4 points (95% CI -5.8 to -2.9)",
+    "parakeet_wer": {
+      "wer": 0.10689846495283892,
+      "ci_low": 0.09323308270676692,
+      "ci_high": 0.12098123025459952,
+      "sub": 499,
+      "dele": 47,
+      "ins": 32,
+      "n": 5407,
+      "clips": 300,
+      "speakers": 202
+    },
+    "parakeet_cer": {
+      "wer": 0.025783002527188573,
+      "ci_low": 0.022058614514340942,
+      "ci_high": 0.030212127705163915,
+      "sub": 476,
+      "dele": 225,
+      "ins": 207,
+      "n": 35217,
+      "clips": 300,
+      "speakers": 202
+    },
+    "apple_wer": {
+      "wer": 0.1512853708156094,
+      "ci_low": 0.13407134071340712,
+      "ci_high": 0.16976384049554782,
+      "sub": 508,
+      "dele": 275,
+      "ins": 35,
+      "n": 5407,
+      "clips": 300,
+      "speakers": 202
+    },
+    "apple_cer": {
+      "wer": 0.06533776301218161,
+      "ci_low": 0.056434290177699666,
+      "ci_high": 0.07502717311477336,
+      "sub": 433,
+      "dele": 1752,
+      "ins": 116,
+      "n": 35217,
+      "clips": 300,
+      "speakers": 202
+    },
+    "apple_label": "DictationTranscriber cs-CZ",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.04438690586277047,
+      -0.05813136635054443,
+      -0.029187333078977487
+    ],
+    "cer_diff": [
+      -0.03955476048499304,
+      -0.04771778257739381,
+      -0.03134561161437399
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3420.120000000001,
+    "accent_blind": {
+      "parakeet": 0.09080821157758462,
+      "apple": 0.13556500832254484
+    },
+    "speed": {
+      "parakeet": 72.7743945255148,
+      "apple": 38.784873976262666
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.12909191788422417,
+        "ci_low": 0.11210353627415238,
+        "ci_high": 0.1475817923186344,
+        "sub": 584,
+        "dele": 80,
+        "ins": 34,
+        "n": 5407,
+        "clips": 300,
+        "speakers": 202
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.02219345293138522,
+        -0.03562768140272338,
+        -0.007528703180877089
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber cs-CZ": {
+        "wer": 0.1512853708156094,
+        "ci_low": 0.13407134071340712,
+        "ci_high": 0.16976384049554782,
+        "sub": 508,
+        "dele": 275,
+        "ins": 35,
+        "n": 5407,
+        "clips": 300,
+        "speakers": 202
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber cs-CZ": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "hu": {
+    "language": "hu",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -7.9 points (95% CI -9.4 to -6.4)",
+    "parakeet_wer": {
+      "wer": 0.12314730100640439,
+      "ci_low": 0.10947649980894153,
+      "ci_high": 0.13684771033013846,
+      "sub": 550,
+      "dele": 63,
+      "ins": 60,
+      "n": 5465,
+      "clips": 300,
+      "speakers": 201
+    },
+    "parakeet_cer": {
+      "wer": 0.02831043138472686,
+      "ci_low": 0.024322276933066392,
+      "ci_high": 0.03248484214927869,
+      "sub": 495,
+      "dele": 326,
+      "ins": 273,
+      "n": 38643,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_wer": {
+      "wer": 0.2020128087831656,
+      "ci_low": 0.18231640482279868,
+      "ci_high": 0.22281167108753316,
+      "sub": 601,
+      "dele": 461,
+      "ins": 42,
+      "n": 5465,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_cer": {
+      "wer": 0.11647646404264679,
+      "ci_low": 0.10160667301125231,
+      "ci_high": 0.1322343037530691,
+      "sub": 359,
+      "dele": 4008,
+      "ins": 134,
+      "n": 38643,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_label": "DictationTranscriber hu-HU",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.07886550777676121,
+      -0.09442870632672333,
+      -0.0643206256109482
+    ],
+    "cer_diff": [
+      -0.08816603265791993,
+      -0.10077179215817868,
+      -0.07630982399836989
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3568.800000000001,
+    "accent_blind": {
+      "parakeet": 0.12076852698993595,
+      "apple": 0.1990850869167429
+    },
+    "speed": {
+      "parakeet": 72.13340070742801,
+      "apple": 48.751634138711566
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.15626715462031107,
+        "ci_low": 0.14053854666174842,
+        "ci_high": 0.17409649605576957,
+        "sub": 695,
+        "dele": 93,
+        "ins": 66,
+        "n": 5465,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.04574565416285453,
+        -0.061894882434301524,
+        -0.031920851222699276
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber hu-HU": {
+        "wer": 0.2020128087831656,
+        "ci_low": 0.18231640482279868,
+        "ci_high": 0.22281167108753316,
+        "sub": 601,
+        "dele": 461,
+        "ins": 42,
+        "n": 5465,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber hu-HU": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "sv": {
+    "language": "sv",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -3.7 points (95% CI -5.2 to -2.2)",
+    "parakeet_wer": {
+      "wer": 0.12040816326530612,
+      "ci_low": 0.10483469014786509,
+      "ci_high": 0.13754266211604096,
+      "sub": 574,
+      "dele": 85,
+      "ins": 49,
+      "n": 5880,
+      "clips": 300,
+      "speakers": 201
+    },
+    "parakeet_cer": {
+      "wer": 0.02956437141930602,
+      "ci_low": 0.025541380789022298,
+      "ci_high": 0.03375599725839616,
+      "sub": 435,
+      "dele": 362,
+      "ins": 297,
+      "n": 37004,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_wer": {
+      "wer": 0.15697278911564627,
+      "ci_low": 0.13830325518637207,
+      "ci_high": 0.17581641659311562,
+      "sub": 647,
+      "dele": 141,
+      "ins": 135,
+      "n": 5880,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_cer": {
+      "wer": 0.052507836990595615,
+      "ci_low": 0.044674183785521064,
+      "ci_high": 0.061567318566739304,
+      "sub": 700,
+      "dele": 862,
+      "ins": 381,
+      "n": 37004,
+      "clips": 300,
+      "speakers": 201
+    },
+    "apple_label": "DictationTranscriber sv-SE",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.03656462585034015,
+      -0.05170575692963751,
+      -0.02186098654708521
+    ],
+    "cer_diff": [
+      -0.022943465571289595,
+      -0.030793181698242647,
+      -0.015942272193321026
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3185.039999999997,
+    "accent_blind": {
+      "parakeet": 0.11972789115646258,
+      "apple": 0.15629251700680272
+    },
+    "speed": {
+      "parakeet": 90.41833212209289,
+      "apple": 34.380049675039714
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.1522108843537415,
+        "ci_low": 0.1353927625772286,
+        "ci_high": 0.17052023121387283,
+        "sub": 714,
+        "dele": 129,
+        "ins": 52,
+        "n": 5880,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.004761904761904773,
+        -0.019803656059580232,
+        0.010373096871340137
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "tie"
+    },
+    "apple_locales": {
+      "DictationTranscriber sv-SE": {
+        "wer": 0.15697278911564627,
+        "ci_low": 0.13830325518637207,
+        "ci_high": 0.17581641659311562,
+        "sub": 647,
+        "dele": 141,
+        "ins": 135,
+        "n": 5880,
+        "clips": 300,
+        "speakers": 201
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber sv-SE": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "sk": {
+    "language": "sk",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -3.5 points (95% CI -4.7 to -2.3)",
+    "parakeet_wer": {
+      "wer": 0.06628448584736654,
+      "ci_low": 0.05778011942395504,
+      "ci_high": 0.07472903593839134,
+      "sub": 316,
+      "dele": 31,
+      "ins": 23,
+      "n": 5582,
+      "clips": 300,
+      "speakers": 205
+    },
+    "parakeet_cer": {
+      "wer": 0.014140701335359896,
+      "ci_low": 0.012085375658082419,
+      "ci_high": 0.01656036046579671,
+      "sub": 292,
+      "dele": 141,
+      "ins": 88,
+      "n": 36844,
+      "clips": 300,
+      "speakers": 205
+    },
+    "apple_wer": {
+      "wer": 0.1008599068434253,
+      "ci_low": 0.08746458923512748,
+      "ci_high": 0.1152271034996277,
+      "sub": 344,
+      "dele": 199,
+      "ins": 20,
+      "n": 5582,
+      "clips": 300,
+      "speakers": 205
+    },
+    "apple_cer": {
+      "wer": 0.04448485506459668,
+      "ci_low": 0.03743737747767371,
+      "ci_high": 0.05225494646337882,
+      "sub": 301,
+      "dele": 1293,
+      "ins": 45,
+      "n": 36844,
+      "clips": 300,
+      "speakers": 205
+    },
+    "apple_label": "DictationTranscriber sk-SK",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.03457542099605876,
+      -0.04721753794266442,
+      -0.02343476740118923
+    ],
+    "cer_diff": [
+      -0.03034415372923678,
+      -0.037871125126435416,
+      -0.02414742639271341
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3480.72,
+    "accent_blind": {
+      "parakeet": 0.055714797563597276,
+      "apple": 0.0915442493729846
+    },
+    "speed": {
+      "parakeet": 107.87745424679616,
+      "apple": 53.61420544164042
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.10139734862056611,
+        "ci_low": 0.08751334044823907,
+        "ci_high": 0.11437677053824363,
+        "sub": 484,
+        "dele": 62,
+        "ins": 20,
+        "n": 5582,
+        "clips": 300,
+        "speakers": 205
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        0.0005374417771408097,
+        -0.011643192488262913,
+        0.012459016393442615
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "tie"
+    },
+    "apple_locales": {
+      "DictationTranscriber sk-SK": {
+        "wer": 0.1008599068434253,
+        "ci_low": 0.08746458923512748,
+        "ci_high": 0.1152271034996277,
+        "sub": 344,
+        "dele": 199,
+        "ins": 20,
+        "n": 5582,
+        "clips": 300,
+        "speakers": 205
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber sk-SK": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "da": {
+    "language": "da",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -2.6 points (95% CI -4.1 to -0.9)",
+    "parakeet_wer": {
+      "wer": 0.1513581409954467,
+      "ci_low": 0.13754275940706956,
+      "ci_high": 0.16579804560260586,
+      "sub": 780,
+      "dele": 120,
+      "ins": 64,
+      "n": 6369,
+      "clips": 298,
+      "speakers": 205
+    },
+    "parakeet_cer": {
+      "wer": 0.04554710658590024,
+      "ci_low": 0.041226160862354894,
+      "ci_high": 0.05012834063113393,
+      "sub": 646,
+      "dele": 693,
+      "ins": 428,
+      "n": 38795,
+      "clips": 298,
+      "speakers": 205
+    },
+    "apple_wer": {
+      "wer": 0.1769508557073324,
+      "ci_low": 0.15929616941762692,
+      "ci_high": 0.19630337794773742,
+      "sub": 778,
+      "dele": 184,
+      "ins": 165,
+      "n": 6369,
+      "clips": 298,
+      "speakers": 205
+    },
+    "apple_cer": {
+      "wer": 0.0750869957468746,
+      "ci_low": 0.0626910548734653,
+      "ci_high": 0.09099007695924377,
+      "sub": 734,
+      "dele": 1552,
+      "ins": 627,
+      "n": 38795,
+      "clips": 298,
+      "speakers": 205
+    },
+    "apple_label": "DictationTranscriber da-DK",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.025592714711885706,
+      -0.04141914191419141,
+      -0.008512688724702844
+    ],
+    "cer_diff": [
+      -0.02953988916097435,
+      -0.045501523784285146,
+      -0.017989474814735264
+    ],
+    "clips_compared": 298,
+    "audio_seconds": 3336.24,
+    "accent_blind": {
+      "parakeet": 0.15041607787721778,
+      "apple": 0.17616580310880828
+    },
+    "speed": {
+      "parakeet": 119.26380368098158,
+      "apple": 41.893037290408614
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.18031765805045158,
+        "ci_low": 0.16422379826635145,
+        "ci_high": 0.19758192809417754,
+        "sub": 932,
+        "dele": 137,
+        "ins": 89,
+        "n": 6422,
+        "clips": 300,
+        "speakers": 207
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        0.004396294551734958,
+        -0.01156255018467961,
+        0.020143445750038153
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "tie"
+    },
+    "apple_locales": {
+      "DictationTranscriber da-DK": {
+        "wer": 0.1769508557073324,
+        "ci_low": 0.15929616941762692,
+        "ci_high": 0.19630337794773742,
+        "sub": 778,
+        "dele": 184,
+        "ins": 165,
+        "n": 6369,
+        "clips": 298,
+        "speakers": 205
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber da-DK": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "hr": {
+    "language": "hr",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -7.8 points (95% CI -9.4 to -6.0)",
+    "parakeet_wer": {
+      "wer": 0.12478062478062478,
+      "ci_low": 0.11085159899389148,
+      "ci_high": 0.13982899893124331,
+      "sub": 591,
+      "dele": 76,
+      "ins": 44,
+      "n": 5698,
+      "clips": 300,
+      "speakers": 204
+    },
+    "parakeet_cer": {
+      "wer": 0.03088824122245526,
+      "ci_low": 0.02656985343552508,
+      "ci_high": 0.03511362704077447,
+      "sub": 460,
+      "dele": 409,
+      "ins": 265,
+      "n": 36713,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_wer": {
+      "wer": 0.20252720252720252,
+      "ci_low": 0.18605466012613875,
+      "ci_high": 0.21911739649003237,
+      "sub": 597,
+      "dele": 531,
+      "ins": 26,
+      "n": 5698,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_cer": {
+      "wer": 0.1049764388636178,
+      "ci_low": 0.09292781039356382,
+      "ci_high": 0.1172082271664609,
+      "sub": 436,
+      "dele": 3293,
+      "ins": 125,
+      "n": 36713,
+      "clips": 300,
+      "speakers": 204
+    },
+    "apple_label": "DictationTranscriber hr-HR",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.07774657774657774,
+      -0.09387679822943562,
+      -0.0602161605764282
+    ],
+    "cer_diff": [
+      -0.07408819764116253,
+      -0.08494755993150685,
+      -0.06353135313531354
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 2916.899999999998,
+    "accent_blind": {
+      "parakeet": 0.12197262197262197,
+      "apple": 0.20217620217620216
+    },
+    "speed": {
+      "parakeet": 79.40967486381193,
+      "apple": 34.88630764152342
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.13987363987363988,
+        "ci_low": 0.12568596211718888,
+        "ci_high": 0.15397923875432526,
+        "sub": 664,
+        "dele": 82,
+        "ins": 51,
+        "n": 5698,
+        "clips": 300,
+        "speakers": 204
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.06265356265356264,
+        -0.07627573858549688,
+        -0.0473225404732254
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber hr-HR": {
+        "wer": 0.20252720252720252,
+        "ci_low": 0.18605466012613875,
+        "ci_high": 0.21911739649003237,
+        "sub": 597,
+        "dele": 531,
+        "ins": 26,
+        "n": 5698,
+        "clips": 300,
+        "speakers": 204
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber hr-HR": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "fi": {
+    "language": "fi",
+    "winner": "Parakeet",
+    "follow_up": false,
+    "reason": "Parakeet minus Apple -6.0 points (95% CI -8.3 to -4.1)",
+    "parakeet_wer": {
+      "wer": 0.10513337816633042,
+      "ci_low": 0.09099371654642774,
+      "ci_high": 0.11951059646056368,
+      "sub": 394,
+      "dele": 37,
+      "ins": 38,
+      "n": 4461,
+      "clips": 292,
+      "speakers": 195
+    },
+    "parakeet_cer": {
+      "wer": 0.016349560425141057,
+      "ci_low": 0.014029700611483177,
+      "ci_high": 0.0189713869903064,
+      "sub": 260,
+      "dele": 195,
+      "ins": 168,
+      "n": 38105,
+      "clips": 292,
+      "speakers": 195
+    },
+    "apple_wer": {
+      "wer": 0.16476126429051782,
+      "ci_low": 0.14302191464821223,
+      "ci_high": 0.1887925283522348,
+      "sub": 506,
+      "dele": 87,
+      "ins": 142,
+      "n": 4461,
+      "clips": 292,
+      "speakers": 195
+    },
+    "apple_cer": {
+      "wer": 0.04387875606875738,
+      "ci_low": 0.03215696602580985,
+      "ci_high": 0.059753679156664234,
+      "sub": 357,
+      "dele": 1009,
+      "ins": 306,
+      "n": 38105,
+      "clips": 292,
+      "speakers": 195
+    },
+    "apple_label": "DictationTranscriber fi-FI",
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      -0.0596278861241874,
+      -0.08317046688382193,
+      -0.04106180008295314
+    ],
+    "cer_diff": [
+      -0.027529195643616323,
+      -0.04208350347080441,
+      -0.01635438972162741
+    ],
+    "clips_compared": 292,
+    "audio_seconds": 3543.6600000000026,
+    "accent_blind": {
+      "parakeet": 0.10289172831203766,
+      "apple": 0.16364043936337144
+    },
+    "speed": {
+      "parakeet": 93.68618643612061,
+      "apple": 45.93428330328227
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.1390526086007422,
+        "ci_low": 0.12038244241634072,
+        "ci_high": 0.1597036427248405,
+        "sub": 525,
+        "dele": 74,
+        "ins": 38,
+        "n": 4581,
+        "clips": 300,
+        "speakers": 197
+      }
+    },
+    "onnx_diff": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": [
+        -0.02914144810580588,
+        -0.05139468482319351,
+        -0.009433962264150941
+      ]
+    },
+    "onnx_winner": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "Parakeet"
+    },
+    "apple_locales": {
+      "DictationTranscriber fi-FI": {
+        "wer": 0.16476126429051782,
+        "ci_low": 0.14302191464821223,
+        "ci_high": 0.1887925283522348,
+        "sub": 506,
+        "dele": 87,
+        "ins": 142,
+        "n": 4461,
+        "clips": 292,
+        "speakers": 195
+      }
+    },
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "DictationTranscriber fi-FI": "macOS Version 26.7.3 (Build 25G342)",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "bg": {
+    "language": "bg",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.10536649214659685,
+      "ci_low": 0.09437327712015567,
+      "ci_high": 0.11806395851339671,
+      "sub": 505,
+      "dele": 89,
+      "ins": 50,
+      "n": 6112,
+      "clips": 300,
+      "speakers": 216
+    },
+    "parakeet_cer": {
+      "wer": 0.027669524551831644,
+      "ci_low": 0.024087101344801014,
+      "ci_high": 0.03179423291546627,
+      "sub": 436,
+      "dele": 381,
+      "ins": 248,
+      "n": 38490,
+      "clips": 300,
+      "speakers": 216
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 2870.9400000000005,
+    "accent_blind": {
+      "parakeet": 0.1043848167539267
+    },
+    "speed": {
+      "parakeet": 96.37746110076039
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.131217277486911,
+        "ci_low": 0.11805315843976527,
+        "ci_high": 0.14606189618470608,
+        "sub": 626,
+        "dele": 116,
+        "ins": 60,
+        "n": 6112,
+        "clips": 300,
+        "speakers": 216
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "lt": {
+    "language": "lt",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.16288175411119812,
+      "ci_low": 0.14795190544120643,
+      "ci_high": 0.17764882066641707,
+      "sub": 764,
+      "dele": 43,
+      "ins": 25,
+      "n": 5108,
+      "clips": 300,
+      "speakers": 211
+    },
+    "parakeet_cer": {
+      "wer": 0.03623169283546642,
+      "ci_low": 0.03206195649300875,
+      "ci_high": 0.04026897912555821,
+      "sub": 677,
+      "dele": 402,
+      "ins": 294,
+      "n": 37895,
+      "clips": 300,
+      "speakers": 211
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3115.920000000001,
+    "accent_blind": {
+      "parakeet": 0.14291307752545027
+    },
+    "speed": {
+      "parakeet": 72.58360956656036
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.22611589663273296,
+        "ci_low": 0.20853960396039603,
+        "ci_high": 0.24328264944803166,
+        "sub": 1051,
+        "dele": 78,
+        "ins": 26,
+        "n": 5108,
+        "clips": 300,
+        "speakers": 211
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "sl": {
+    "language": "sl",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.18563709255708558,
+      "ci_low": 0.1681266846361186,
+      "ci_high": 0.20428015564202334,
+      "sub": 841,
+      "dele": 113,
+      "ins": 111,
+      "n": 5737,
+      "clips": 300,
+      "speakers": 205
+    },
+    "parakeet_cer": {
+      "wer": 0.05219337755575574,
+      "ci_low": 0.04246001014767538,
+      "ci_high": 0.06512329302689268,
+      "sub": 665,
+      "dele": 603,
+      "ins": 644,
+      "n": 36633,
+      "clips": 300,
+      "speakers": 205
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 2827.140000000001,
+    "accent_blind": {
+      "parakeet": 0.18459124978211608
+    },
+    "speed": {
+      "parakeet": 62.26165779146131
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.2930102841206205,
+        "ci_low": 0.26580310880829017,
+        "ci_high": 0.3208822483102099,
+        "sub": 1372,
+        "dele": 168,
+        "ins": 141,
+        "n": 5737,
+        "clips": 300,
+        "speakers": 205
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "lv": {
+    "language": "lv",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.16859472785890384,
+      "ci_low": 0.15173237753882915,
+      "ci_high": 0.18688925081433225,
+      "sub": 805,
+      "dele": 33,
+      "ins": 51,
+      "n": 5273,
+      "clips": 300,
+      "speakers": 197
+    },
+    "parakeet_cer": {
+      "wer": 0.03244028405422853,
+      "ci_low": 0.02880722114764668,
+      "ci_high": 0.0360596126828462,
+      "sub": 598,
+      "dele": 348,
+      "ins": 260,
+      "n": 37176,
+      "clips": 300,
+      "speakers": 197
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3459.9600000000023,
+    "accent_blind": {
+      "parakeet": 0.15949175042670208
+    },
+    "speed": {
+      "parakeet": 85.71874512252232
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.23933244832163852,
+        "ci_low": 0.21923707957342084,
+        "ci_high": 0.2597428288822948,
+        "sub": 1136,
+        "dele": 81,
+        "ins": 45,
+        "n": 5273,
+        "clips": 300,
+        "speakers": 197
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "et": {
+    "language": "et",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.14065040650406505,
+      "ci_low": 0.1248697102355639,
+      "ci_high": 0.15695159629248198,
+      "sub": 500,
+      "dele": 71,
+      "ins": 121,
+      "n": 4920,
+      "clips": 300,
+      "speakers": 193
+    },
+    "parakeet_cer": {
+      "wer": 0.025216450216450217,
+      "ci_low": 0.020737736088224108,
+      "ci_high": 0.029924709103353868,
+      "sub": 266,
+      "dele": 351,
+      "ins": 315,
+      "n": 36960,
+      "clips": 300,
+      "speakers": 193
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 3533.7000000000003,
+    "accent_blind": {
+      "parakeet": 0.13963414634146343
+    },
+    "speed": {
+      "parakeet": 120.47539658999094
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.17215447154471544,
+        "ci_low": 0.1545939763629432,
+        "ci_high": 0.1904193997217253,
+        "sub": 649,
+        "dele": 93,
+        "ins": 105,
+        "n": 4920,
+        "clips": 300,
+        "speakers": 193
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  },
+  "mt": {
+    "language": "mt",
+    "winner": "Parakeet (Apple has no model)",
+    "follow_up": false,
+    "reason": "Apple has no on-device model for this language",
+    "parakeet_wer": {
+      "wer": 0.17957897751682658,
+      "ci_low": 0.1628123544932485,
+      "ci_high": 0.1973519163763066,
+      "sub": 1052,
+      "dele": 120,
+      "ins": 82,
+      "n": 6983,
+      "clips": 300,
+      "speakers": 200
+    },
+    "parakeet_cer": {
+      "wer": 0.05039743344186937,
+      "ci_low": 0.044995785204930173,
+      "ci_high": 0.05609588867162701,
+      "sub": 902,
+      "dele": 749,
+      "ins": 454,
+      "n": 41768,
+      "clips": 300,
+      "speakers": 200
+    },
+    "apple_wer": null,
+    "apple_cer": null,
+    "apple_label": null,
+    "parakeet_model": "ultra-pal6",
+    "wer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "cer_diff": [
+      NaN,
+      NaN,
+      NaN
+    ],
+    "clips_compared": 300,
+    "audio_seconds": 4034.099999999997,
+    "accent_blind": {
+      "parakeet": 0.17771731347558356
+    },
+    "speed": {
+      "parakeet": 99.20958920280164
+    },
+    "onnx": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": {
+        "wer": 0.27294858943147643,
+        "ci_low": 0.24684239428885227,
+        "ci_high": 0.30067966903073284,
+        "sub": 1513,
+        "dele": 302,
+        "ins": 91,
+        "n": 6983,
+        "clips": 300,
+        "speakers": 200
+      }
+    },
+    "onnx_diff": {},
+    "onnx_winner": {},
+    "apple_locales": {},
+    "versions": {
+      "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8": "sherpa-onnx 1.13.8, 8 threads",
+      "ultra-pal6": "FluidAudio 0.17.5, local build"
+    }
+  }
+}

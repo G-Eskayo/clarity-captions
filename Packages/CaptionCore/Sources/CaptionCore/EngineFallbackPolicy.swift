@@ -30,7 +30,8 @@ public enum SealModel: String, Sendable, Equatable {
 
 /// Which caption languages run on Parakeet (ADR 0029 decision 2): every language where Parakeet Ultra matched or beat
 /// Apple's best locale on FLEURS (#158, #234; docs/perf/language-accuracy-comparison.md), and English (#145). Every
-/// other language runs Apple's engine in that language. Parakeet takes no language setting (it hears the language),
+/// other language runs Apple's engine in that language. #332 adds the 12 European languages it won against Apple's
+/// DictationTranscriber (#318); Apple's live engine has none of them, so Seal lists them itself. Parakeet takes no language setting (it hears the language),
 /// so the table is by language, and every region of a won language goes to it. Each new win is one line here. Since #234
 /// that is every language both engines caption; Apple keeps Japanese, Korean, Chinese and Cantonese, which Parakeet
 /// doesn't cover.
@@ -42,7 +43,33 @@ public enum CaptionEngineRouting {
         "de",  // #158, FLEURS: 4.4% vs 7.2%
         "it",  // #234, FLEURS: 2.2% vs 3.6%
         "pt",  // #234, FLEURS (Brazilian): 3.9% vs 5.3%
+        // #318, FLEURS, against DictationTranscriber (docs/perf/europe-gap-languages-results.json)
+        "ru",  // 3.9% vs 11.0%
+        "uk",  // 5.4% vs 10.9%
+        "pl",  // 6.0% vs 12.6%
+        "nl",  // 6.1% vs 15.9%
+        "sk",  // 6.6% vs 10.1%
+        "ro",  // 9.2% vs 16.8%
+        "fi",  // 10.5% vs 16.5%
+        "cs",  // 10.7% vs 15.1%
+        "sv",  // 12.0% vs 15.7%
+        "hu",  // 12.3% vs 20.2%
+        "hr",  // 12.5% vs 20.3%
+        "da",  // 15.1% vs 17.7%
     ]
+
+    /// Won languages Apple's live engine (SpeechTranscriber) doesn't have at all (#332): the app lists them when
+    /// Parakeet is in the bundle. Checked against docs/research/apple-speech-locales-macos-26.5.1.json by a test.
+    public static let sealOnlyLocales: [Locale] = [
+        "cs-CZ", "da-DK", "fi-FI", "hr-HR", "hu-HU", "nl-NL", "pl-PL", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "uk-UA",
+    ].map(Locale.init(identifier:))
+
+    /// Whether Apple's engine could take over a session in this language. False for the languages only Seal captions
+    /// (these and Hebrew): switching to Apple there would end the captions, not save them.
+    public static func appleCaptionsLive(_ locale: Locale) -> Bool {
+        let code = locale.language.languageCode
+        return code != .hebrew && !sealOnlyLocales.contains { $0.language.languageCode == code }
+    }
 
     public static func parakeetWins(_ locale: Locale) -> Bool {
         locale.language.languageCode.map { parakeetLanguages.contains($0.identifier) } ?? false
@@ -91,14 +118,26 @@ public enum EngineFallbackPolicy {
         guard choice == .parakeet else { return EngineSelection(engine: .apple, reason: nil) }
         if SealModel.forLanguage(locale) == nil { return EngineSelection(engine: .apple, reason: .locale) }
         if !modelPresent { return EngineSelection(engine: .apple, reason: .modelMissing) }
+        // Nothing to fall back to: Seal's engine, short of memory or not.
+        if !CaptionEngineRouting.appleCaptionsLive(locale) { return EngineSelection(engine: .parakeet, reason: nil) }
         let inWindow = recentFallbacks.filter { $0 <= now && now.timeIntervalSince($0) <= pinWindow }
         if inWindow.count >= 2 { return EngineSelection(engine: .apple, reason: .repeatedFallbacks) }
         if availableMemory < memoryFloor { return EngineSelection(engine: .apple, reason: .lowMemory) }
         return EngineSelection(engine: .parakeet, reason: nil)
     }
 
-    public static func action(for trigger: FallbackTrigger, running: CaptionEngineChoice) -> FallbackAction {
+    /// `appleAvailable`: Apple's engine has the caption language. Without it there is nothing to switch to, so the session
+    /// stays on Seal's engine, at the slower hop when the phone is critically hot (AdaptiveHop does the slowing).
+    public static func action(for trigger: FallbackTrigger, running: CaptionEngineChoice,
+                              appleAvailable: Bool = true) -> FallbackAction {
         guard running == .parakeet else { return .none }
+        guard appleAvailable else {
+            switch trigger {
+            case .loadFailed, .noWordsFromSpeech, .memoryWarning: return .none
+            case .thermal(.serious), .thermal(.critical): return .doubleHop
+            case .thermal: return .normalHop
+            }
+        }
         switch trigger {
         case .loadFailed, .noWordsFromSpeech, .memoryWarning: return .switchToApple
         case .thermal(.serious): return .doubleHop

@@ -1,0 +1,11 @@
+{
+  "name": "tiny-finetune",
+  "script": "job.py",
+  "accelerator": "NvidiaTeslaT4",
+  "needs_gpu": true,
+  "checkpoint_interval_min": 2,
+  "max_run_hours": 0.5,
+  "slice_gpu_hours": 0.5,
+  "max_resumes": 3,
+  "datasets": []
+}

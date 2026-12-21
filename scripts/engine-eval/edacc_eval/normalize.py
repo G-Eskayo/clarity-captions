@@ -311,5 +311,8 @@ def normalize(text: str | None, language: str | None = None) -> str:
     if language == "he":
         return normalize_he(text)
     if language not in _LANGS:
+        from .europe import GAP_LANGUAGES, normalize_gap  # lazy: europe imports this module
+        if language in GAP_LANGUAGES:
+            return normalize_gap(text, language)
         raise ValueError(f"no normalizer for language {language!r}; have {', '.join(LANGUAGES)}")
     return _normalize_lang(text, language)
