@@ -81,6 +81,8 @@ A memory warning no longer goes straight to Apple's engine (owner on #296: Apple
 - **A further warning:** Apple's engine. Within 3 s of the last step it counts only if the system hasn't said memory is
   fine again.
 - **Never Apple's** where it can't caption the language, or its model isn't on the phone: switching would end captions.
+- **Apple's engine runs before Seal's lets go.** If it won't start (its speech service refused under memory pressure in
+  our replay), Seal's carries on, and nothing said during the warm-up is lost. Heat switches the same way.
 - A step that frees nothing is never counted as done. 1.2 adds the in-ear voice between the two, when one is playing.
 - Every downgrade shows one line under the status, and every step is in the beta report (`memorySteps`).
 

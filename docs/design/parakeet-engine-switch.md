@@ -238,10 +238,9 @@ offline too (D4).
 | 2 Parakeet fallbacks in 24 h on this device | launch | stay on Apple for 24 h, then try again |
 
 **Mid-session switch.** The microphone tap, the diarizer, the sound labeler and the clock all stay up; only the
-backend changes. The old backend's `finish()` emits its remaining words as final; the new one starts on the next
-buffer. Apple's analyzer warm-up (about 1 s with the asset installed) is the gap; the volatile tail shows nothing
-new during it, so no words are invented or lost from the screen. A gap of up to 1 s of audio may go uncaptioned in
-the switch, which is accepted for a rare event and logged.
+backend changes. **Since #284** Apple's engine is prepared and started first, while the old one keeps captioning; the
+next buffer then goes to Apple's, and the old backend's `finish()` emits its remaining words as final ahead of them. If
+Apple's won't start, the old engine carries on (it is only taken away when it was hearing speech and writing nothing).
 
 ## 6. License and NOTICE (CC BY 4.0)
 
