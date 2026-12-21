@@ -1,13 +1,15 @@
 import Foundation
 
 /// Parakeet's sub-word tokens to words (`▁` starts one), shifted from window time to session time. Greek final sigma
-/// is written back here (`GreekFinalSigma`, #331).
+/// is written back here (`GreekFinalSigma`, #331) for a model whose vocabulary doesn't have it.
 enum ParakeetWords {
     /// A token is written about one frame after its sound, so every time moves back one.
     static let writingDelay = 1
 
-    static func words(from tokens: [ParakeetToken], vocabulary: [String], windowStart: Double) -> [TimedWord] {
-        words(from: spans(tokens, vocabulary: vocabulary), windowStart: windowStart)
+    static func lacksFinalSigma(_ vocabulary: [String]) -> Bool { !vocabulary.contains { $0.contains("ς") } }
+
+    static func words(from tokens: [ParakeetToken], vocabulary: [String], windowStart: Double, restoresSigma: Bool = true) -> [TimedWord] {
+        words(from: spans(tokens, vocabulary: vocabulary), windowStart: windowStart, restoresSigma: restoresSigma)
     }
 
     struct Span: Equatable, Sendable { var text: String; var start: Double; var end: Double }
@@ -25,12 +27,14 @@ enum ParakeetWords {
         }
     }
 
-    static func words(from spans: [Span], windowStart: Double) -> [TimedWord] {
+    static func words(from spans: [Span], windowStart: Double, restoresSigma: Bool = true) -> [TimedWord] {
         var out: [TimedWord] = []
         var word = "", from = 0.0, to = 0.0
         func flush() {
             let text = word.trimmingCharacters(in: .whitespaces)
-            if !text.isEmpty { out.append(TimedWord(text: GreekFinalSigma.restore(text), start: windowStart + from, end: windowStart + to)) }
+            if !text.isEmpty {
+                out.append(TimedWord(text: restoresSigma ? GreekFinalSigma.restore(text) : text, start: windowStart + from, end: windowStart + to))
+            }
         }
         for s in spans where !s.text.isEmpty && s.text != "<blank>" && s.text != "<pad>" {
             let marked = s.text.hasPrefix("▁") || s.text.hasPrefix(" ")

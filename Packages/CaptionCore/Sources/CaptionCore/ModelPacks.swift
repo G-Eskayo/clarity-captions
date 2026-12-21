@@ -66,6 +66,10 @@ public struct ModelPackID: Sendable, Equatable {
     public static let hebrew = ModelPackID(id: "speech-he-zipformer-pal4-v1", model: .hebrewZipformer,
                                            languages: ["he-IL"], expectedBytes: 38_698_050)
 
+    /// Greek captions (#331): the Greek fine-tune of Parakeet v3, 6-bit Core ML.
+    public static let greek = ModelPackID(id: "speech-el-parakeet-pal6-v1", model: .parakeetGreek,
+                                          languages: ["el-GR"], expectedBytes: 498_328_364)
+
     /// Parakeet Ultra, 6-bit (#387): one pack for every language it won (`CaptionEngineRouting.parakeetLanguages`).
     public static let parakeet = ModelPackID(id: "speech-parakeet-ultra-pal6-v1", model: .parakeetUltra,
                                              languages: CaptionEngineRouting.sealOnlyLocales.map { $0.identifier(.bcp47) },
@@ -76,7 +80,7 @@ public struct ModelPackID: Sendable, Equatable {
                                                   expectedBytes: 97_094_254)
 
     /// Every pack the app can ask Apple for. Each later language is one line here plus its pack folder.
-    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew]
+    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew, .greek]
 
     /// What a phone captioning in this language should hold (ADR 0029 §4): the speaker labels, then its engine if Seal
     /// has one. One caption engine at a time (ADR 0033 §4.2).

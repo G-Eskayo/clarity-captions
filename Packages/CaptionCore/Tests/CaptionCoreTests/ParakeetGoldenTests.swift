@@ -48,10 +48,14 @@ final class ParakeetGoldenTests: XCTestCase {
     }
 
     /// Words right on real clips with their transcripts, one language: SEAL_WORDS_RIGHT=el=/folder/with/manifest.jsonl
+    /// SEAL_PARAKEET=/model/folder: another model than Ultra (#331). SEAL_WORDS_OUT=/file.jsonl: the lines kept to the
+    /// alphabet, as edacc_eval result rows.
     func testWordsRight() async throws {
         guard let e = ProcessInfo.processInfo.environment["SEAL_WORDS_RIGHT"]?.split(separator: "=", maxSplits: 1).map(String.init) else { throw XCTSkip("opt-in") }
-        struct Clip: Decodable { let file: String, reference: String, audio_seconds: Double }
-        let folder = URL(fileURLWithPath: e[1]), host = try ParakeetHost(folder: Self.model)
+        let env = ProcessInfo.processInfo.environment
+        struct Clip: Decodable { let clip_id: String, file: String, reference: String, audio_seconds: Double }
+        let folder = URL(fileURLWithPath: e[1]), host = try ParakeetHost(folder: env["SEAL_PARAKEET"].map { URL(fileURLWithPath: $0) } ?? Self.model)
+        var lines: [String] = []
         let clips = try String(contentsOf: folder.appendingPathComponent("manifest.jsonl"), encoding: .utf8).split(separator: "\n")
             .map { try JSONDecoder().decode(Clip.self, from: Data($0.utf8)) }.filter { $0.audio_seconds <= 14.5 }
         func key(_ s: String) -> [String] {
@@ -62,7 +66,13 @@ final class ParakeetGoldenTests: XCTestCase {
             let audio = try ParakeetGoldenAudio.samples(folder.appendingPathComponent(c.file)), want = key(c.reference)
             total += want.count
             for (i, a) in [nil, ParakeetAlphabet(languageCode: e[0])].enumerated() {
-                let got = key(ParakeetWords.words(from: try await host.tokens(audio, alphabet: a), vocabulary: host.vocabulary, windowStart: 0).map(\.text).joined(separator: " "))
+                let text = ParakeetWords.words(from: try await host.tokens(audio, alphabet: a), vocabulary: host.vocabulary, windowStart: 0,
+                                               restoresSigma: host.lacksFinalSigma).map(\.text).joined(separator: " ")
+                if i == 1 {
+                    let row: [String: Any] = ["clip_id": c.clip_id, "engine": "seal-host", "model": "alphabet", "hypothesis": text, "audio_seconds": c.audio_seconds]
+                    lines.append(String(decoding: try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self))
+                }
+                let got = key(text)
                 var row = Array(0...want.count)
                 for (n, g) in got.enumerated() {
                     var d = row[0]; row[0] = n + 1
@@ -71,6 +81,7 @@ final class ParakeetGoldenTests: XCTestCase {
                 wrong[i] += row.last!
             }
         }
+        if let out = env["SEAL_WORDS_OUT"] { try (lines.joined(separator: "\n") + "\n").write(toFile: out, atomically: true, encoding: .utf8) }
         print(String(format: "WORDS %@ %d clips, %d words: %.1f%% wrong without the alphabet, %.1f%% kept to it", e[0], clips.count, total,
                      100 * Double(wrong[0]) / Double(total), 100 * Double(wrong[1]) / Double(total)))
     }
