@@ -124,6 +124,9 @@ Settings (`SerbianScript.standard`).
    exactly what a fine-tune fixes. Ship it as a Serbian language pack (#221).
 3. Don't ship Whisper or a dedicated third-party model for Serbian captions.
 
+**Built (2026-12-21):** option 1. Through the app's own path it scores 21.8% on 60 clips
+([`shipped-path-languages.md`](shipped-path-languages.md)); the script choice sits under the caption language in Settings.
+
 ## For step 2: accent data that exist
 
 Checked 2026-12-19; licences from the publishers' pages, to re-check before any training run.

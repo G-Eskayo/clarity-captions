@@ -24,3 +24,19 @@ fails unless every session stays on Parakeet from start to end.
 
 The two fixes ran together, so the table can't split their effect; the alphabet's own is measured in
 [apple-less-languages.md](apple-less-languages.md).
+
+## Serbian (#204, 2026-12-21)
+
+The same 60-recording run, with captions written in Cyrillic by `SerbianScript` as the app does it, scored in Latin on both
+sides so only words count.
+
+| Language | App | Parakeet alone, whole file | Apple's Croatian dictation, whole file | App minus Apple (95%) | App minus Parakeet alone (95%) |
+|---|---:|---:|---:|---|---|
+| Serbian | **21.8%** | 18.5% | 25.9% | -4.1 (-8.1 to -0.1) | +3.3 (+0.8 to +5.5) |
+
+- **About one word in five is wrong**, on read speech in quiet rooms. It is ahead of the nearest thing Apple has (Croatian;
+  Apple has no Serbian), but it is the weakest caption language in the app. A Serbian fine-tune is step 2 of #204.
+- 7 of the words stayed in Latin letters: names (`Washingtona`) and words the model wrote in Czech or Polish
+  (`školských`). `SerbianScript` leaves a word alone when it has a letter Serbian doesn't use.
+- The Mini's Neural Engine was shared with other runs, and some sessions hit a Core ML time-out. Those were run again until
+  every session was clean, a rule set before any score was read.
