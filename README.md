@@ -6,9 +6,9 @@ Live captions of the conversation around you, on an iPhone, with no network once
 model is installed. Built for a deaf mother who should not need a service connection to follow
 dinner. The App Store and home-screen name is **Seal Speak** ([ADR 0011](docs/adr/0011-working-name-vs-store-name.md)).
 
-**Status: working spike, not released.** Runs on an iPhone 17 Pro; target is the intended user's
-iPhone 17 by **2026-10-25**; TestFlight first ([ADR 0009](docs/adr/0009-testflight-then-app-store-distribution.md)).
-It is free and non-commercial by design ([ADR 0007](docs/adr/0007-free-and-non-commercial-by-design.md)).
+**Status: on the App Store since 2026-10-28**, for a one-time $4.99
+([ADR 0007](docs/adr/0007-free-and-non-commercial-by-design.md), as changed on 2026-10-10). Version 1.1 is in progress
+([ADR 0034](docs/adr/0034-1-1-is-base-captions-on-our-own-engines-everywhere.md)).
 
 ## How it works
 

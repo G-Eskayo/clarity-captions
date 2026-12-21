@@ -724,7 +724,7 @@ def _bound(node, ins, a, bounds):
     """The node's value with every bounded run-time input at its bound, or None (#319). Bounds start at the inputs
     `to_program` is given (x_lens = the window) and follow only through ops whose run-time inputs are all bounded:
     the integer arithmetic on lengths, never the activations."""
-    if bounds is None or node.op_type not in NUMPY:
+    if bounds is None or node.op_type not in NUMPY or node.op_type in MULTI_OUTPUT:
         return None
     vals = []
     for n, v in zip(node.input, ins):

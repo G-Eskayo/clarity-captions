@@ -44,6 +44,8 @@ struct CaptionMacApp: App {
 struct CallPopupWindow: View {
     @ObservedObject var model: CaptionMacModel
     @ObservedObject var calls: CallFlow
+    /// #378: the caption language, shared with the iPhone's Settings and list.
+    @ObservedObject private var languages = CaptionLanguageCenter.shared
     @State private var window: NSWindow?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -66,6 +68,7 @@ struct CallPopupWindow: View {
         .onChange(of: window) { _, _ in keepOnTop() }
         // No start on open (#188): captions start on Start captions. Only a screenshot scene acts on appear.
         .onAppear { if MarvinScene.isOn { MarvinScene.run(model) } else { calls.start() } }   // #178: watch for calls
+        .task { await languages.refresh() }   // #378: what this Mac can caption in, and its own language if none is chosen
         .onChange(of: model.state) { _, state in NSLog("[calls] state %@", "\(state)") }
     }
 
@@ -93,8 +96,8 @@ struct CallPopupWindow: View {
                     captionsOverlay: AnyView(pauseVeil),
                     roomLevelDBFS: model.roomLevelDBFS,
                     statusOverride: calls.statusWords(for: model.state),
-                    languageName: LanguageSettingsState.name(model.resolvedCaptionLocale),
-                    languageWarning: CaptionLanguageMatch.check(captions: model.resolvedCaptionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac")
+                    languageName: LanguageSettingsState.name(model.captionLocale),
+                    languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac")
                 )
                 .id(calls.conversationToken)   // #178: room and call conversations fade across
                 .transition(.opacity)
@@ -159,7 +162,9 @@ struct CallPopupWindow: View {
         case .settings:
             SettingsPage(style: $model.style, idleStop: $model.idleStop, store: model.store,
                          onGear: { model.go { $0.gearTapped() } },
-                         onOpen: { screen in model.go { $0.open(screen) } })
+                         onOpen: { screen in model.go { $0.open(screen) } },
+                         language: .current(),
+                         onChooseCaptionLanguage: { model.go { $0.open(.captionLanguage) } })
         case .saved:
             if let store = model.store {
                 SavedConversationsPage(backTitle: model.nav.savedOpenedFromCaptions ? String(localized: "Captions") : String(localized: "Settings"),
@@ -180,8 +185,12 @@ struct CallPopupWindow: View {
                 .padding(.horizontal, 16)
         case .feedbackPreview:
             EmptyView()   // beta feedback is iPhone-only
-        case .captionLanguage, .translationTarget:
-            EmptyView()   // #209: the Mac's language rows don't open their lists yet; #213 wires them
+        case .captionLanguage:
+            CaptionLanguagePage(style: style, language: .current(), onBack: { model.go { $0.back() } },
+                                onChoose: { locale in Task { await languages.choose(locale) } })
+                .padding(.horizontal, 16)
+        case .translationTarget:
+            EmptyView()   // translation comes to the Mac with #213
         }
     }
 

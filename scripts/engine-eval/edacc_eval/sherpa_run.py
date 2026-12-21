@@ -42,12 +42,36 @@ def make_transcriber(model_dir: Path, threads: int, model_type: str = "nemo_tran
     return transcribe, sherpa_onnx.__version__
 
 
+def make_streaming_transcriber(model_dir: Path, threads: int, precision: str = "int8", chunk_seconds: float = 0.64):
+    """A streaming export (#342): the clip plus two chunks of trailing silence, so the last words come out (#217)."""
+    import sherpa_onnx
+    from .hebrew_run import SR, _load, padded_for_streaming
+
+    f = model_files(model_dir, precision)
+    rec = sherpa_onnx.OnlineRecognizer.from_transducer(
+        encoder=str(f["encoder"]), decoder=str(f["decoder"]), joiner=str(f["joiner"]),
+        tokens=str(Path(model_dir) / "tokens.txt"), num_threads=threads, decoding_method="greedy_search")
+
+    def transcribe(path: Path) -> str:
+        stream = rec.create_stream()
+        stream.accept_waveform(SR, padded_for_streaming(_load(path), chunk_seconds))
+        stream.input_finished()
+        while rec.is_ready(stream):
+            rec.decode_stream(stream)
+        return rec.get_result(stream).strip()
+
+    return transcribe, f"{sherpa_onnx.__version__}, streaming"
+
+
 def run_shard(shard_dir: Path, results: Path, model_dir: Path, repeats: int, threads: int,
               status: Path | None = None, model_type: str = "nemo_transducer", precision: str = "int8",
-              model_name: str | None = None) -> dict:
+              model_name: str | None = None, streaming: bool = False) -> dict:
     shard_dir = Path(shard_dir)
     manifest = read_manifest(shard_dir)
-    transcribe, version = make_transcriber(model_dir, threads, model_type, precision)
+    if streaming:
+        transcribe, version = make_streaming_transcriber(model_dir, threads, precision)
+    else:
+        transcribe, version = make_transcriber(model_dir, threads, model_type, precision)
     shard_number = int(shard_dir.name.split("-")[-1])
 
     def progress(done: int, total: int, eta: float | None) -> None:

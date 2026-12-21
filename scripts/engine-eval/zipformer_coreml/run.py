@@ -35,7 +35,10 @@ CHUNK_SECONDS = zd.SHIFT / 100
 PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml",  # = report.PROFILES' prefixes
             # #319 licence-clean alternatives to gipformer (vi_alternatives.MODELS)
             "vi-vietasr": "viet-asr-86m-vi-coreml", "vi-zzasdf": "zzasdf-vietasr-68m-vi-coreml",
-            "vi-hynt": "hynt-zipformer-30m-vi-coreml"}
+            "vi-hynt": "hynt-zipformer-30m-vi-coreml",
+            # #342 small open Russian models against Parakeet
+            "ru-vosk-big": "vosk-big-ru-coreml", "ru-vosk-small": "vosk-small-ru-coreml",
+            "ru-vosk-small-streaming": "vosk-small-streaming-ru-coreml"}
 
 
 def model_name(variant: str, language: str = "he") -> str:

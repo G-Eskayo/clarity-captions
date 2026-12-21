@@ -20,7 +20,10 @@ case "${SEAL_ASR_MODEL:-parakeet}" in
     parakeet) VARIANT="ultra-pal6"; NAME="ParakeetUltra" ;;
     # Built by scripts/engine-eval/zipformer_coreml (docs/perf/hebrew-coreml-design.md), compiled with coremlcompiler.
     hebrew) VARIANT="he-zipformer-pal4"; NAME="HebrewZipformer" ;;
-    *) echo "SEAL_ASR_MODEL must be parakeet or hebrew" >&2; exit 2 ;;
+    # The speaker-labelling model (#271): our scored 6-bit Sortformer v2.1 (docs/perf/speaker-scoreboard.md, step 2).
+    # Called through scripts/fetch-diarizer-models.sh. Not repeatable from its recipe, so only these files ship.
+    sortformer) VARIANT="sortformer-pal6"; NAME="Sortformer_v2.1.mlmodelc" ;;
+    *) echo "SEAL_ASR_MODEL must be parakeet, hebrew or sortformer" >&2; exit 2 ;;
 esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/scripts/models/$VARIANT.sha256"
