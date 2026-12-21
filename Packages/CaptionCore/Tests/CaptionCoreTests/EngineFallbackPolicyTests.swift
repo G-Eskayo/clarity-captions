@@ -77,6 +77,12 @@ final class EngineFallbackPolicyTests: XCTestCase {
         XCTAssertEqual(choose(locale: Locale(identifier: "he-IL"), modelPresent: false).reason, .modelMissing)
     }
 
+    func testAppleCaptionsAreNotAvailableForHebrew() {
+        XCTAssertFalse(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "he-IL")))
+        XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "en-US")))
+        XCTAssertTrue(CaptionEngineRouting.appleCaptionsLive(Locale(identifier: "fr-FR")))
+    }
+
     func testTwoFallbacksInADayPinAppleForTwentyFourHours() {
         let pinned = choose(fallbacks: [now.addingTimeInterval(-3_600), now.addingTimeInterval(-60)])
         XCTAssertEqual(pinned, EngineSelection(engine: .apple, reason: .repeatedFallbacks))
