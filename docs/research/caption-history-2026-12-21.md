@@ -10,6 +10,10 @@ can't copy the advance editing, because nobody can edit a dinner conversation be
 jumping. The best first step is small. Seal fades a whole paragraph while someone is talking, including words it has
 already settled; it could fade only the words still being worked out.
 
+**On sound effects** (added after the owner's note): see [section 8](#8-sound-effects-in-seals-captions). Seal can add six
+sounds with the classifier it already uses: music, thunder, dogs, crying, breaking glass and running water. It should not
+add fire or smoke alarms.
+
 2026-12-21. Desk research from public sources plus a read of Seal's code at `06369f8`. Nothing was built, and nothing
 was tested with users or on a phone.
 
@@ -215,13 +219,123 @@ All links were checked on 2026-12-21. Which ones the owner actually sent is **Un
 
 - Which videos were sent, or what was said about them.
 - Ofcom's four reports at the source: its site refused automated reading, so those figures come from a press release
-  copy and two news summaries. The BBC's subtitle guidelines couldn't be read either, so nothing here rests on them.
+  copy and two news summaries. The BBC's subtitle guidelines couldn't be read for sections 1 to 6; section 8 uses them.
 - The full text of [14] (article) and [18]; we read abstracts, slides or later papers that describe them. The often
   quoted "88% against 67%" figure for scrolling against block subtitles was not found in anything we could open.
 - A peer-reviewed figure for how accurate CART is today, or any head-to-head of CART and a current phone app.
 - Any study of stable against changing captions with deaf or hard-of-hearing people **in face-to-face talk**. Ideas 1, 4
   and 7 rest on studies of video.
 - How visible the fade in idea 1 is on a real phone.
+
+## 8. Sound effects in Seal's captions
+
+### How TV and video caption sounds
+
+| Question | What the rule books say | Label |
+|---|---|---|
+| **Which sounds?** | Only those that matter. The DCMP Key captions a sound if it's needed to understand or enjoy the program, and background sounds only if essential. The BBC says not every "creak and gurgle". US rules require captions to convey sounds as well as words. | Established [15][24][25] |
+| **What wording?** | Short, present tense, and it names **what made the sound**: `[dog barking]`, not "noise". Specific beats vague. | Established [24] |
+| **A lasting sound or a sudden one?** | DCMP: `[dog barking]` if it goes on, `[dog barks]` if it's sudden. The BBC and Netflix mostly use the short verb form (`FLOORBOARDS CREAK`, `[horse neighs]`). The books disagree. | Established [24][25][26] |
+| **When it carries on?** | Don't name it again: `[pig squealing]`, then `[squealing continues]`. | Established [24] |
+| **Music?** | Describe it in brackets if it matters, or show a ♪ in the corner. Skip music under 5 seconds, and never caption it at the cost of speech. | Established [24] |
+| **Off screen?** | DCMP uses italics; Netflix forbids them for sounds. | Established [24][26] |
+| **On its own line?** | Yes, apart from speech. The BBC uses capitals, DCMP and Netflix square brackets. | Established [24][25][26] |
+
+We found no separate rules for VHS or DVD: both mostly carried the TV captions (section 1). **Likely**. Automatic captions are
+where sounds get lost: in one sample of YouTube videos, 4% had any sound captions. **Likely** [27].
+
+**One big difference.** TV rules skip a sound the viewer can see. Seal has no picture, so it can't know that. It also can't
+judge whether a sound "matters", so the choice of sounds has to do that job.
+
+### What deaf and hard-of-hearing people ask for
+
+- **Alarms and voices first.** In a survey of 201 people, urgent alerts and being spoken to rated highest, then signs of people
+  nearby. Nature and outdoor background sounds rated lowest. **Established** [28].
+- **Not everything.** 63% wanted some sounds filtered out, mostly background noise. Some asked to choose which. **Established** [28].
+- **Wrong labels wear people out.** In homes, a fan kept showing as a microwave, so one person kept going to check. Worse was
+  a sound caught only *sometimes*: a family trusted it for knocks, and a visitor was left at the door. **Likely** [29] (few homes).
+- **How good is good enough?** Of eight people trying a watch app, six wanted at least 80% right and five accepted a 5-second
+  delay. For urgent sounds they would take mistakes to get speed; for everyday sounds, seven found repeated mistakes
+  annoying. **Likely** [30] (eight people).
+- **On video,** 57% of 168 viewers wanted sounds that matter to the story or set the mood; 14% wanted every sound. Several
+  worried about clutter. **Likely** [27].
+
+By that 80% wish, only thunder, sneezing and music pass in our test. Nothing we could add is dependable enough to *rely* on.
+
+### What the phones already do
+
+| | Sounds | How it shows | What the maker says |
+|---|---|---|---|
+| **iPhone Sound Recognition** | A list you turn on: doorbell, siren, crying baby and more, plus your own | A notification | "Don't rely on your iPhone" for sounds where you may be harmed, or in an emergency [31] |
+| **Android Sound Notifications** | Smoke and fire alarms, sirens, baby, dog, knocking, doorbell, appliance, phone, water | A notification | We didn't find a matching warning on its help page [32] |
+| **Google Live Transcribe** | Sounds such as "Laughing", "Doorbell" or "Music" beside the words | In the text, with a switch to hide them | [33] |
+| **Seal today** | Laughter, applause, doorbell, phone ringing, knocking | `[Laughter]` on its own line | "Not a safety alert" (ADR 0016) |
+
+Live Transcribe is the closest match to what the owner asked for. **Established** (each maker's help page).
+
+### How well Seal would hear them
+
+We ran 18 more sounds through the classifier Seal already uses: 1,052 open clips and 9 hours of meetings. Full table:
+[`docs/perf/sound-candidates-apple.md`](../perf/sound-candidates-apple.md).
+
+| | Sounds, with how many were caught alone and over talk |
+|---|---|
+| **Good** | Thunder 95% / 95%, music 89% / 85% (needs the "lasting" rule), sneezing 91% / 64% |
+| **About like today's five (49%)** | Siren 69 / 62, running water 67 / 42, coughing 63 / 52, dog 59 / 49, car horn 57 / 43, screaming 56 / 39, glass 53 / 47, crying 47 / 41 |
+| **Not good enough** | Microwave 50 / 28, rain 44 / 45, cheering 33 / 24, door slam 27 / 21, crowd 24 / 10 |
+| **Too few clips to judge** | Smoke or fire alarm 5 of 15, alarm clock 11 of 12 |
+
+### Recommended list and behavior
+
+**Add six:** `[Music]`, `[Thunder]`, `[Dog barking]`, `[Crying]`, `[Glass breaking]`, `[Running water]`. Each tells you
+something about the room that the words don't, and each was rarely wrong.
+
+- **Coughing and sneezing: optional.** They're heard well, but they add a line about somebody's body mid-conversation and
+  the listener can often see it.
+- **Siren and car horn: hold.** They're heard fairly well, but they're the sounds people act on. In our
+  test 31% to 57% were missed.
+- **Fire and smoke alarms: don't add.** Two in three were missed, and microwaves set the label off. **Seal must never be
+  someone's only smoke alarm.** If any alert sound is ever added, Settings and the store page need plain words such as
+  "Seal can miss sounds. Don't rely on it for alarms", as Apple does. That wording is the owner's to approve.
+
+How it should behave, from the rule books and the measurements:
+
+1. **Say a lasting sound once, when it starts.** Show it again only after it has been quiet for a while (30 seconds is our
+   starting guess, not measured). Today a long sound adds a line every few seconds.
+2. **Music counts only after about 6 seconds.** That cut captions in meetings from 11 an hour to about one in three hours.
+3. **Remember each sound separately,** so music and a barking dog can't take turns filling the screen.
+4. **Speech always wins.** A sound never replaces or hides words. Today a sound also closes the paragraph being spoken; it
+   would read better if the label waited for the next natural break. *Look choice: the owner should see it first.*
+5. **Plain words, no alarm styling,** as ADR 0016 already says.
+
+Three examples, as text only:
+
+```
+Speaker 1: Did you want more coffee, or are you
+           [Dog barking]
+           all right for now?
+```
+Today's style: the label lands where the sound happens and splits the sentence.
+
+```
+Speaker 1: Did you want more coffee, or are you all right for now?
+[Dog barking]
+Speaker 2: Who's at the door?
+```
+Recommended: the label waits for the break. It arrives a little later.
+
+```
+[Music]
+Speaker 1: Oh, I love this one.
+Speaker 2: We danced to it at your wedding.
+```
+Lasting sound: shown once, with nothing repeated under it.
+
+*Look choices for the owner:* whether labels wait for a break, whether music shows as `[Music]` or ♪, and whether there's a
+switch to hide sounds, as Live Transcribe has. Mock-ups come before any of these is built.
+
+**Not confirmed:** how any of this does with a real phone in a real room, whether Seal's first user wants these six, and how
+Android's classifier does on them. No study we found tested sound labels inside live captions of a face-to-face talk.
 
 ## Sources
 
@@ -248,6 +362,16 @@ All links were checked on 2026-12-21. Which ones the owner actually sent is **Un
 21. Jensema 1998, [Viewer reaction to different captioned television speeds](https://dcmp.org/learn/30-viewer-reaction-to-different-captioned-television-speeds); Szarkowska and Gerber-Morón 2018, [Viewers can keep up with fast subtitles](https://doi.org/10.1371/journal.pone.0199331) (abstract).
 22. Berke, Caulfield and Huenerfauth 2017, [Deaf and Hard-of-Hearing Perspectives on Imperfect Automatic Speech Recognition](https://doi.org/10.1145/3132525.3132541) (abstract).
 23. Kuhn et al. 2024, [Measuring the Accuracy of Automatic Speech Recognition Solutions](https://arxiv.org/abs/2408.16287).
+24. DCMP Captioning Key: [Sound effects and music](https://dcmp.org/learn/602).
+25. BBC, [Subtitle Guidelines](https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/), sections 16 and 17.
+26. Netflix, [English (USA) Timed Text Style Guide](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide), section I.16.
+27. May et al. 2025, [review, survey and interviews on non-speech captions](https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2025.1575176/full), Frontiers in Computer Science. The 4% figure is its account of an earlier 2024 study.
+28. Findlater et al. 2019, [survey of 201 people on wearable sound awareness](https://par.nsf.gov/servlets/purl/10106042), CHI '19.
+29. Jain et al. 2020, [HomeSound](https://par.nsf.gov/servlets/purl/10172668), CHI '20.
+30. Jain et al. 2020, [SoundWatch](https://soundability.eecs.umich.edu/img/portfolio/Jain_SoundWatch_ASSETS2020.pdf), ASSETS '20.
+31. Apple, [Recognize sounds using iPhone](https://support.apple.com/guide/iphone/iphf2dc33312/ios).
+32. Google, [Sound Notifications](https://support.google.com/accessibility/android/answer/10092548).
+33. Google, [Live Transcribe](https://support.google.com/accessibility/android/answer/9158064).
 
 **For the evidence log.** `docs/research/evidence/` holds one entry per finding *that informs a decision*. Nothing has
 been decided here, so no entry was added. If the owner picks an idea, its entry should take the matching source above.

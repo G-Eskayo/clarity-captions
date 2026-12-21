@@ -6,9 +6,10 @@ import io
 import json
 import zipfile
 
+import numpy as np
 import pytest
 
-from sound_eval import LABELS, MAPS, mapping
+from sound_eval import LABELS, MAPS, candidates, mapping
 from sound_eval.data import MEETINGS, laughs, pick
 from sound_eval.score import best_threshold, captions, evaluate, is_real_laugh, main, paired_difference, wilson
 
@@ -103,3 +104,47 @@ def test_the_paired_difference_is_zero_against_itself_and_one_when_only_one_side
     clips, r = [f for f in _files() if f["split"] == "test"], _result("apple", 0.2)
     assert paired_difference(clips, (r, NAMES, 0.4), (r, NAMES, 0.4), 50) == (0, 0, 0)
     assert paired_difference(clips, (r, NAMES, 0.65), (r, NAMES, 0.4), 50) == (1, 1, 1)
+
+
+def test_candidate_sounds_come_from_apples_list_once_each_and_never_touch_the_five():
+    names = [a for _, apple in candidates.CANDIDATES.values() for a in apple]
+    assert len(names) == len(set(names))
+    assert not set(names) & set(mapping("apple", "wide"))
+
+
+def test_a_fire_alarm_is_found_by_its_title_but_a_siren_or_a_ticking_clock_is_not():
+    info = lambda title, *tags: {"title": title, "tags": list(tags)}  # noqa: E731
+    assert candidates.labels_of({"Alarm"}, info("office_fire_alarm.wav")) == ["smoke_alarm"]
+    assert candidates.labels_of({"Alarm"}, info("morning", "alarm-clock")) == ["alarm_clock"]
+    assert candidates.labels_of({"Alarm", "Siren"}, info("siren", "fire-alarm")) == ["siren"]
+    assert candidates.labels_of({"Clock"}, info("alarm clock ticking")) == []
+
+
+def test_a_candidate_counts_as_caught_wrong_or_neither_and_meetings_are_kept_by_microphone():
+    clip = {"kind": "clip", "seconds": 5, "classes": ["X"]}
+    meeting = {"kind": "meeting", "seconds": 1800, "coughs": [(9.5, 9.9)]}
+    files = [{**clip, "file": "a", "labels": ["dog"]}, {**clip, "file": "b", "labels": ["dog"]}, {**clip, "file": "c", "labels": []},
+             {**meeting, "file": "m", "mic": "Mix-Headset"}, {**meeting, "file": "n", "mic": "Array1-01"}]
+    result = {"a": [[3, {"dog_bark": 0.65}]], "b": [[3, {"dog_bark": 0.64}]], "c": [[3, {"dog": 0.9, "rain": 0.9}]],
+              "m": [[12, {"cough": 0.9}], [100, {"cough": 0.9}]], "n": [[12, {"speech": 1.0}]]}
+    e = candidates.evaluate(files, {k: {"window": 3, "rows": v} for k, v in result.items()}, 0.65)
+    assert (e["dog"]["hits"], e["dog"]["clips"], e["dog"]["wrong_clips"], e["dog"]["other_clips"]) == (1, 2, 1, 1)
+    assert e["rain"]["wrong_clips"] == 1
+    assert e["coughing"]["meetings"]["Mix-Headset"] == {"captions": 2, "near_a_marked_cough": 1, "hours": 0.5}
+    assert e["coughing"]["meetings"]["Array1-01"]["captions"] == 0
+    with pytest.raises(KeyError):
+        candidates.evaluate(files, {}, 0.65)        # a file the classifier skipped is an error, never a miss
+
+
+def test_talk_is_as_loud_as_the_clip_and_nothing_overflows():
+    pad = lambda x: np.concatenate([np.zeros(16000), x, np.zeros(48000)])  # noqa: E731
+    clip, talk = pad(np.full(16000, 1000.0)), np.full(80000, 50.0)
+    out = candidates.over_talk(clip, talk)
+    assert out[0] == 1000 and out[20000] == 2000
+    loud = candidates.over_talk(pad(np.full(16000, 32000.0)), talk)
+    assert loud.max() == 32000 and loud.min() >= 0
+
+
+def test_a_lasting_sound_starts_once_and_a_blip_never_counts():
+    rows = [[i, {"music": c}] for i, c in enumerate([0.7, 0.1, 0.7, 0.7, 0.7, 0.65, 0.64, 0.9, 0.9])]
+    assert [candidates.lasting(rows, ["music"], 0.65, n) for n in (1, 2, 4, 5)] == [3, 2, 1, 0]
