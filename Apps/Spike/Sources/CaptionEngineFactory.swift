@@ -6,17 +6,21 @@ import os
 /// (Parakeet where it won, #234; the zipformer for Hebrew, #220) unless the developer flag says Apple, the model is missing,
 /// memory is short, or it fell back twice in the last day (EngineFallbackPolicy).
 enum CaptionEngineFactory {
-    static var speakerModelURL: URL? { Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") }
-    static var parakeetModelURL: URL? { Bundle.main.url(forResource: "ParakeetUltra", withExtension: nil) }
-    /// Hebrew's engine (#220) inside the app: only Debug and simulator runs with it fetched (scripts/fetch-asr-models.sh
-    /// with SEAL_ASR_MODEL=hebrew). App Store and TestFlight archives leave it out; they get it from Apple (#337). The
-    /// pack demo ignores this copy so the download is what's on screen.
-    static var bundledHebrewURL: URL? {
-        #if DEBUG
-        if DemoMode.pack != nil { return nil }
-        #endif
-        return Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil)
+    /// The speaker labels' model and Parakeet: the copy in the app (Debug, simulator, evaluation and the Mac), else the
+    /// Apple-hosted pack once it is downloaded and checked (#387). Until then nil: Apple's engine captions, unlabelled.
+    static var speakerModelURL: URL? {
+        bundled("Sortformer_v2.1", "mlmodelc") ?? SealPacks.shared.readyURL(.speakerLabels)
     }
+    static var parakeetModelURL: URL? { bundled("ParakeetUltra") ?? SealPacks.shared.readyURL(.parakeet) }
+    private static func bundled(_ name: String, _ ext: String? = nil) -> URL? {
+        #if DEBUG
+        if DemoMode.pack != nil { return nil }   // the pack demo shows the download
+        #endif
+        return Bundle.main.url(forResource: name, withExtension: ext)
+    }
+    /// Hebrew's engine (#220) inside the app: only Debug and simulator runs with it fetched (scripts/fetch-asr-models.sh
+    /// with SEAL_ASR_MODEL=hebrew). App Store and TestFlight archives leave it out; they get it from Apple (#337).
+    static var bundledHebrewURL: URL? { bundled("HebrewZipformer") }
     /// Hebrew's engine: the copy in the app, else the Apple-hosted pack once it is downloaded and checked (#337).
     static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
     /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
@@ -39,12 +43,14 @@ enum CaptionEngineFactory {
     static func isSealLanguage(_ locale: Locale) -> Bool {
         sealLanguages.contains { CaptionLanguage.bcp47($0) == CaptionLanguage.bcp47(locale) }
     }
-    /// The Apple-hosted pack to download before this language can caption, or nil (in the app, already here, or
-    /// Apple's engine).
+    /// The Apple-hosted pack to download before this language can caption, or nil: it's here, or Apple's engine captions
+    /// the language meanwhile and the pack comes in the background (`PackKeeper`, #387).
     static func packToDownload(for locale: Locale) -> ModelPackID? {
-        guard !isBundled(locale), let pack = ModelPackID.forLanguage(locale), SealPacks.shared.offers(pack) else { return nil }
+        guard !CaptionEngineRouting.appleCaptionsLive(locale), !isBundled(locale), let pack = ModelPackID.forLanguage(locale), SealPacks.shared.offers(pack) else { return nil }
         return pack
     }
+    /// The pack's model, in the app or downloaded.
+    static func modelURL(_ pack: ModelPackID) -> URL? { pack.model.map { modelURL($0) } ?? speakerModelURL }
     static func modelURL(_ model: SealModel) -> URL? {
         switch model {
         case .parakeetUltra: parakeetModelURL
@@ -101,9 +107,7 @@ enum CaptionEngineFactory {
     /// on the Mac (#172), else the microphone.
     static func make(micMode: MicMode, locale: Locale? = nil, speechModel: SpeechModelPolicy = .downloadIfNeeded,
                      audioSource: AudioSource? = nil) throws -> TranscriptionEngine {
-        guard let speakerModel = speakerModelURL else {
-            throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
-        }
+        let speakerModel = try sessionSpeakerModel()
         let plan = Self.plan(for: locale ?? captionLocale)
         let selection = plan.selection
         let recognizer = Self.recognizer(for: plan)
@@ -126,14 +130,22 @@ enum CaptionEngineFactory {
     /// each half's language is the one its list picked. No engine loaded ahead is used: it was made for one-way captions.
     /// #245: never downloads a speech model.
     static func makeFaceToFace(micMode: MicMode, ownerLocale: Locale, partnerLocale: Locale) throws -> TranscriptionEngine {
-        guard let speakerModel = speakerModelURL else {
-            throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
-        }
+        let speakerModel = try sessionSpeakerModel()
         func recognizer(_ locale: Locale) -> SpeechRecognizerSetup { Self.recognizer(for: plan(for: locale)) }
         let setup = FaceToFaceSetup(ownerLocale: ownerLocale, ownerRecognizer: recognizer(ownerLocale),
                                     partnerLocale: partnerLocale, partnerRecognizer: recognizer(partnerLocale))
         return TranscriptionEngine(locale: partnerLocale, micMode: micMode, diarizerModelURL: speakerModel, faceToFace: setup,
                                    speechModel: .mustBeOnDevice)
+    }
+
+    /// Nil while the speaker labels are still on their way (#387): captions start without them. A build that can't download
+    /// them (the Mac, a build without the models fetched) must carry them, so there it's an error.
+    private static func sessionSpeakerModel() throws -> URL? {
+        if let url = speakerModelURL { return url }
+        guard SealPacks.shared.offers(.speakerLabels) else {
+            throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
+        }
+        return nil
     }
 
     /// First run (on the Mac, app launch): Core ML compiles Parakeet for this device once (35 s on a Mac), so it happens

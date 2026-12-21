@@ -46,9 +46,10 @@ struct FirstRunSystem {
             },
             hasSeenWelcome: { store.hasSeenWelcome },
             markWelcomeSeen: { store.markWelcomeSeen() },
-            speakerModelWarm: { store.isSpeakerModelWarm(forBuild: buildKey) },
+            // Not here yet (#387): it downloads in the background and first run doesn't wait for it.
+            speakerModelWarm: { CaptionEngineFactory.speakerModelURL == nil || store.isSpeakerModelWarm(forBuild: buildKey) },
             warmUpSpeakerModel: {
-                guard let url = Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc") else {
+                guard let url = CaptionEngineFactory.speakerModelURL else {
                     throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
                 }
                 try await TranscriptionEngine.warmUp(diarizerModelURL: url)
@@ -163,7 +164,11 @@ final class FirstRunModel: ObservableObject {
         Task { await refresh() }
     }
 
-    func retry() { problem = nil; downloadProblem = nil; Task { await refresh() } }
+    func retry() {
+        if case .mobileData = downloadProblem { CaptionLanguageCenter.shared.useMobileData() }
+        problem = nil; downloadProblem = nil
+        Task { await refresh() }
+    }
 }
 
 /// First run in the v1 look (#122, approved in #120, mock-up round3/03): the chosen theme's background, plain words,
@@ -246,7 +251,7 @@ struct FirstRunView: View {
             }
             Spacer(minLength: compact ? 16 : 40)
             if model.problem != nil {
-                bigButton(String(localized: "Try again")) { model.retry() }
+                bigButton(model.downloadProblem?.button ?? String(localized: "Try again")) { model.retry() }
             } else if let button = copy.button {
                 bigButton(button) { model.primaryTapped() }
             }

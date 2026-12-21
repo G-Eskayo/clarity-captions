@@ -26,7 +26,7 @@ struct CaptionLanguagePage: View {
                             .foregroundStyle(mutedColor(style))
                             .padding(.top, 18)
                             .padding(.bottom, 10)
-                        CaptionLanguageDownloadLine(style: style, phase: language.captionDownload)
+                        CaptionLanguageDownloadLine(style: style, phase: language.captionDownload, packs: language.packs, captions: language.captions)
                         CaptionLanguageRows(style: style, rows: rows, translatingInto: translatingInto, onChoose: onChoose)
                     }
                     .padding(.horizontal, 8)
@@ -237,23 +237,60 @@ struct CaptionLanguageRows: View {
 struct CaptionLanguageDownloadLine: View {
     let style: CaptionStyle
     let phase: CaptionLanguageSwitch.Phase
+    /// Parakeet or the speaker labels coming in the background (#387), for `captions`. A language being switched to is
+    /// what the user just asked for, so its line comes first.
+    var packs: PackKeeper.Line?
+    var captions: Locale?
 
     var body: some View {
         switch phase {
-        case .ready: EmptyView()
-        case .downloading(let locale, let p):
-            VStack(alignment: .leading, spacing: 6) {
-                ProgressView(value: p).tint(style.gear.color)
-                Text(String(format: String(localized: "Downloading %@ · %lld%%"), LanguageSettingsState.name(locale), Int(p * 100)))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(mutedColor(style))
-            }
-            .padding(.vertical, 8)
-            .accessibilityElement(children: .combine)
-        case .failed(let locale, let why):
-            Text(why.message(language: LanguageSettingsState.name(locale)))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(mutedColor(style))
-                .padding(.vertical, 8)
+        case .ready: background
+        case .downloading(let locale, let p): progress(LanguageSettingsState.name(locale), p)
+        case .failed(let locale, let why): stopped(why, LanguageSettingsState.name(locale))
         }
+    }
+
+    @ViewBuilder private var background: some View {
+        switch packs {
+        case nil: EmptyView()
+        case .downloading(let pack, let p): progress(name(pack), p)
+        case .waitingForWiFi(let bytes): stopped(.mobileData(bytes: bytes), "")
+        case .noSpace(let pack): stopped(.noSpace, name(pack))
+        }
+    }
+
+    private func name(_ pack: ModelPackID) -> String {
+        guard pack != .speakerLabels, let captions else { return String(localized: "speaker labels") }
+        // One pack for the whole language, so no region: "English", not "English (United States)" (owner, 2026-12-21).
+        return captions.language.languageCode.flatMap { Locale.current.localizedString(forLanguageCode: $0.identifier) }
+            ?? LanguageSettingsState.name(captions)
+    }
+
+    private func progress(_ name: String, _ p: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ProgressView(value: p).tint(style.gear.color)
+            Text(String(format: String(localized: "Downloading %@ · %lld%%"), name, Int(p * 100)))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(mutedColor(style))
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stopped(_ why: DownloadProblem, _ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(why.message(language: name))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(mutedColor(style))
+            if case .mobileData = why {
+                Button { CaptionLanguageCenter.shared.useMobileData() } label: {
+                    RetroWordsText(word: why.button, color: style.gear.color, background: .clear, size: .subheadline)
+                        .padding(.leading, -14)   // its bracket lines up with the words above
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(why.button)
+            }
+        }
+        .padding(.vertical, 8)
     }
 }
 

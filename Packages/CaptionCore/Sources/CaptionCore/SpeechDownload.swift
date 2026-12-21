@@ -8,6 +8,19 @@ public enum DownloadProblem: Equatable, Sendable {
     case failed
     /// The device is too full for the download (#337).
     case noSpace
+    /// A big download on mobile data: it waits for Wi-Fi unless the user says otherwise (#387; owner, #200 `cellular`).
+    case mobileData(bytes: Int64)
+
+    /// What the button under it does.
+    public var button: String {
+        if case .mobileData = self { return String(localized: "Use mobile data") }
+        return String(localized: "Try again")
+    }
+
+    /// Whole megabytes: "595 MB", not "595.1 MB".
+    static func size(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: max(1, (bytes + 500_000) / 1_000_000) * 1_000_000, countStyle: .file)
+    }
 
     public var message: String { message(language: String(localized: "English")) }
 
@@ -18,6 +31,7 @@ public enum DownloadProblem: Equatable, Sendable {
         case .stalled: String(localized: "The download stopped moving. Check that Wi-Fi is on and try again.")
         case .failed: String(localized: "Seal couldn't finish the download. Check that Wi-Fi is on and try again.")
         case .noSpace: String(format: String(localized: "Not enough space for %@. Free up some space and try again."), language)
+        case .mobileData(let bytes): String(format: String(localized: "Waiting for Wi-Fi · %@"), Self.size(bytes))
         }
     }
 

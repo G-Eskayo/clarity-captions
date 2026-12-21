@@ -1,5 +1,8 @@
 # 0014 — Speaker-diarization models ship inside the app
 
+> On iPhone and iPad this no longer holds for App Store and TestFlight builds: the model is an Apple-hosted pack
+> ([[0029]], #387). Debug and simulator builds and the Mac app still carry it.
+
 ## Status
 
 Accepted (2026-10-02).

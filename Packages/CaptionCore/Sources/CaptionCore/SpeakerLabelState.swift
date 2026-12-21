@@ -13,10 +13,12 @@ public enum SpeakerLabelState: Equatable, Sendable {
 }
 
 public enum SpeakerLabeling {
-    /// Derive the speaker label state purely from a line's own fields.
-    public static func state(for line: CaptionLine) -> SpeakerLabelState {
+    /// Derive the speaker label state from a line's own fields. `available`: the speaker model is on this phone (#387).
+    /// Until it has downloaded, a line without a speaker shows no label, not "Speaker unknown".
+    public static func state(for line: CaptionLine, available: Bool = true) -> SpeakerLabelState {
         if line.isSoundLabel { return .none }
         if let s = line.speaker { return .resolved(s) }
+        if !available { return .none }
         return line.isFinal ? .unknown : .pending
     }
 }

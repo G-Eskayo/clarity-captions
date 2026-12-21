@@ -74,6 +74,27 @@ final class ParakeetIntegrationTests: XCTestCase {
         XCTAssertTrue(text.lowercased().contains("captions"), text)
     }
 
+    /// #387: a new phone before its speaker labels arrive, and one whose downloaded model won't load. Captions either way.
+    func testCaptionsWithoutTheSpeakerModel() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        let audio = try speech("Captions keep flowing without the speaker labels.", name: "unlabelled")
+        let broken = FileManager.default.temporaryDirectory.appendingPathComponent("broken-\(UUID().uuidString).mlmodelc")
+        try FileManager.default.createDirectory(at: broken, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: broken) }
+        for model in [nil, broken, URL(fileURLWithPath: "/nonexistent/Sortformer_v2.1.mlmodelc")] {
+            let engine = TranscriptionEngine(diarizerModelURL: model,
+                recognizer: .parakeet(modelURL: repo.appendingPathComponent("Apps/Spike/Resources/Models/ParakeetUltra")))
+            var text = ""
+            for try await u in try await engine.startReplaying(fileURL: audio) {
+                XCTAssertNil(u.speaker)
+                if u.isFinal { text += " " + u.text }
+            }
+            XCTAssertTrue(text.lowercased().contains("captions"), "\(String(describing: model)): \(text)")
+            XCTAssertFalse(engine.labelsSpeakers)
+            XCTAssertNil(engine.fallbackReason, "the caption engine is fine")
+        }
+    }
+
     func testAMemoryWarningMidSessionSwitchesToAppleAndCaptionsKeepFlowing() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
         let said = "The birch canoe slid on the smooth planks. Glue the sheet to the dark blue background. "
@@ -204,7 +225,7 @@ final class ParakeetIntegrationTests: XCTestCase {
 
     func testRussianUkrainianAndPolishCaptionOnTheShippedPath() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
-        for (id, voice, said) in [("ru-RU", "Milena (Russian (Russia))", Self.russian), ("uk-UA", "Lesya", Self.ukrainian),
+        for (id, voice, said) in [("ru-RU", "Milena", Self.russian), ("uk-UA", "Lesya", Self.ukrainian),
                                   ("pl-PL", "Zosia", Self.polish)] {
             let rate = try await errorRate(id, try speech(said, name: id, voice: voice), said)
             XCTAssertLessThanOrEqual(rate, 0.15, id)
@@ -213,7 +234,7 @@ final class ParakeetIntegrationTests: XCTestCase {
 
     func testAMemoryWarningInRussianKeepsCaptioning() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
-        let audio = try speech(Self.russian, name: "ru-memory", voice: "Milena (Russian (Russia))")
+        let audio = try speech(Self.russian, name: "ru-memory", voice: "Milena")
         let rate = try await errorRate("ru-RU", audio, Self.russian, memoryWarningAt: 4)
         XCTAssertLessThanOrEqual(rate, 0.15)
     }

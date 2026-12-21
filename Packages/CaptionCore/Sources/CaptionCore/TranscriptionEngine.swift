@@ -97,7 +97,8 @@ public final class TranscriptionEngine {
     private let setup: SpeechRecognizerSetup
     /// #245: the split's engines never download a speech model.
     private let speechModel: SpeechModelPolicy
-    private let diarizer: LiveDiarizer
+    /// Nil when the speaker model isn't on this phone yet (#387): captions run without labels.
+    private let diarizer: LiveDiarizer?
     private let soundLabeler = SoundLabeler()
     private var soundLabelerStream: AsyncStream<SoundLabelKind>?
     private var audioLevelStreamValue: AsyncStream<Double>?
@@ -157,10 +158,14 @@ public final class TranscriptionEngine {
     /// Called once when Parakeet falls back to Apple, so the app can count it toward the daily pin.
     public var onFallback: (@Sendable (FallbackReason) -> Void)?
     private var fallbackCounted = false
+    private var speakerLabelsFailed = false
+    /// Whether this session can say who spoke: false without the speaker model (#387) or when it didn't load.
+    public var labelsSpeakers: Bool { diarizer != nil && !speakerLabelsFailed }
 
     /// `diarizerModelURL` has no default on purpose: the app must say where its bundled speaker model
-    /// lives, so there is no accidental network path (ADR 0014). The same goes for Parakeet's folder.
-    public init(locale: Locale = Locale(identifier: "en-US"), micMode: MicMode = .standard, diarizerModelURL: URL,
+    /// lives, so there is no accidental network path (ADR 0014). The same goes for Parakeet's folder. Nil: the model hasn't
+    /// downloaded yet (#387), so captions run without speaker labels.
+    public init(locale: Locale = Locale(identifier: "en-US"), micMode: MicMode = .standard, diarizerModelURL: URL?,
                 recognizer: SpeechRecognizerSetup = .apple, startReason: FallbackReason? = nil, audioSource: AudioSource? = nil,
                 faceToFace: FaceToFaceSetup? = nil, speechModel: SpeechModelPolicy = .downloadIfNeeded) {
         self.fallbackReason = startReason
@@ -169,7 +174,7 @@ public final class TranscriptionEngine {
         self.source = audioSource ?? MicAudioSource(micMode: micMode)
         self.setup = recognizer
         self.speechModel = speechModel
-        self.diarizer = LiveDiarizer(modelURL: diarizerModelURL)
+        self.diarizer = diarizerModelURL.map { LiveDiarizer(modelURL: $0) }
         self.faceToFace = faceToFace.map { FaceToFaceRouting(setup: $0) { setup, locale in
             switch setup {
             case .apple: return AppleSpeechBackend(locale: locale, model: speechModel)
@@ -257,7 +262,11 @@ public final class TranscriptionEngine {
         }
         // Ready before the first audio, so both clocks start at the same first sample.
         do {
-            try await diarizer.prepare()
+            // Captions matter more than labels: a speaker model that won't load (a downloaded one, #387) doesn't stop them.
+            do { try await diarizer?.prepare() } catch {
+                speakerLabelsFailed = true
+                NSLog("TranscriptionEngine: no speaker labels, the speaker model didn't load: %@", String(describing: error))
+            }
             lap("speaker model"); onStep(2)
             try await soundLabelerAsync { try self.soundLabeler.prepare() }
             lap("sound classifier")
@@ -475,11 +484,11 @@ public final class TranscriptionEngine {
            let dOut = convert(buffer, with: diarConverter(from: inFormat, to: diarFormat), to: diarFormat),
            let ch = dOut.floatChannelData {
             let samples = Array(UnsafeBufferPointer(start: ch[0], count: Int(dOut.frameLength)))
-            diarizer.feed(samples)
+            diarizer?.feed(samples)
             soundLabeler.feed(samples, atAudioTime: fed.seconds)
             let level = recordLoudness(samples: samples, atAudioTime: fed.seconds)
             if let faceToFace {
-                faceToFace.feed(samples, at: fed.seconds, level: level, segments: diarizer.segments)
+                faceToFace.feed(samples, at: fed.seconds, level: level, segments: diarizer?.segments ?? [])
             } else {
                 voiceRecorder.feed(samples, at: fed.seconds)
                 if format == nil { backend?.feed(samples16k: samples, level: level) }
@@ -523,7 +532,7 @@ public final class TranscriptionEngine {
                         for try await piece in stream {
                             guard let self else { break }
                             let speaker = (piece.start.flatMap { st in piece.end.map { (st, $0) } })
-                                .flatMap { labels.label(start: $0.0, end: $0.1, segments: self.diarizer.segments, isFinal: piece.isFinal) }
+                                .flatMap { labels.label(start: $0.0, end: $0.1, segments: self.diarizer?.segments ?? [], isFinal: piece.isFinal) }
                             let lag = wallTime.elapsedSinceStart().flatMap { lagTracker.sample(elapsed: $0, audioEnds: piece.wordEnds) }
                             var update = CaptionUpdate(text: piece.text, isFinal: piece.isFinal, lagSeconds: lag, speaker: speaker,
                                                        startSeconds: piece.start, endSeconds: piece.end,
@@ -567,7 +576,7 @@ public final class TranscriptionEngine {
                 do {
                     for try await (half, piece) in merged {
                         guard let self else { break }
-                        let segments = self.diarizer.segments
+                        let segments = self.diarizer?.segments ?? []
                         let r = routing.receive(piece, from: half, segments: segments, elapsed: wallTime.elapsedSinceStart())
                         var update = CaptionUpdate(text: r.piece.text, isFinal: r.piece.isFinal, lagSeconds: r.lag, speaker: r.speaker,
                                                    startSeconds: r.piece.start, endSeconds: r.piece.end,
@@ -591,7 +600,7 @@ public final class TranscriptionEngine {
         if let faceToFace { parts.append(faceToFace.diagnostics) }
         if let fallbackReason { parts.append("fallback: \(fallbackReason.rawValue)" + (fallbackDetail.map { " (\($0))" } ?? "")) }
         if let last = decodeLock.withLock({ lastDecodeSeconds }) { parts.append(String(format: "decode %.2fs", last)) }
-        parts.append(diarizer.diagnostics)
+        parts.append(diarizer?.diagnostics ?? "diarizer: not on this phone yet")
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
@@ -645,7 +654,7 @@ public final class TranscriptionEngine {
             await unstarted.cancel()   // loaded ahead but never started (#119)
         }
         await finishRecognizer()
-        diarizer.finish()
+        diarizer?.finish()
         soundLabeler.finish()
         audioLevelContinuation?.finish()   // left open, it kept the session waiting after Stop (#89)
         audioLevelContinuation = nil

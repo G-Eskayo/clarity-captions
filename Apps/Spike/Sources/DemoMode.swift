@@ -24,6 +24,7 @@ import Foundation
 ///   -ClarityDemoLaunch ordinary|first|fail   runs the real launch animation and first-run flow with a pretend system
 ///                         (#104): ordinary = everything ready; first = a slow speech download, then the warm-up,
 ///                         through the real SpeechDownload path; fail = the download stops partway, for Try again;
+///                         mobile = a big engine on mobile data, waiting for Wi-Fi (#387);
 ///                         welcome / microphone / micdenied / unsupported open on that first-run screen; firstrun taps
 ///                         through welcome and microphone by itself, then setup runs behind the launch (#122)
 ///   -ClarityDemoBeta      behave as a TestFlight install (ADR 0023): rating card, Settings' Test version section
@@ -52,7 +53,7 @@ import Foundation
 ///   -ClarityDemoFaceToFaceHung   the split's engines never finish starting or stopping (#245, the owner's iPad)
 ///   -ClarityDemoFaceToFaceReady one   only one language is ready: Face to face opens Settings' setup (#245)
 ///   -ClarityDemoIntoSpeechProgress 0.4   Into's speech model mid-download in Settings (#245)
-///   -ClarityDemoPack hold|done|offline|lowdisk|corrupt   a pretend Apple pack store (#337, DemoPackSource.swift): Hebrew downloads
+///   -ClarityDemoPack hold|done|offline|lowdisk|mobile|corrupt   a pretend Apple pack store (#337, #387, DemoPackSource.swift): packs download
 ///                     through the real pack path; with -ClarityDemoPackChoose he-IL launch picks Hebrew as a tap would
 ///   -ClarityDemoLanguageRow he-IL   with -ClarityDemoSettingsPush language: the list scrolled to that language (#337)
 ///   -ClarityDemoDeveloperPanel  opens the developer panel (mic mode, Engine picker, #150): simctl can't do the 1.5 s hold
@@ -205,6 +206,7 @@ enum DemoMode {
                         try await Task.sleep(for: .milliseconds(100))
                         let p = p0 + (p1 - p0) * Double(step) / ((t1 - t0) * 10)
                         if kind == "fail" && p >= 0.4 { throw URLError(.notConnectedToInternet) }
+                        if kind == "mobile" { throw ModelPackError.mobileData(bytes: ModelPackID.parakeet.expectedBytes) }
                         progress(p)
                     }
                 }

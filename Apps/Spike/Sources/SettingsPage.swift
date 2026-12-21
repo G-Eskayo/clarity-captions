@@ -67,7 +67,7 @@ struct SettingsPage: View {
                         if showsTourReplay { section("How to use Seal") { tourRow }.id("tour") }
                         section("Caption language", note: String(localized: "Seal captions the language people are speaking. Change it when you're somewhere they speak another language.")) {
                             captionLanguageRow
-                            CaptionLanguageDownloadLine(style: style, phase: language.captionDownload)
+                            CaptionLanguageDownloadLine(style: style, phase: language.captionDownload, packs: language.packs, captions: language.captions)
                         }
                         .id("language")
                         section("About") { aboutRows }.id("about")

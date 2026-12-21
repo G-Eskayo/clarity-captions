@@ -46,14 +46,17 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("variant", help="the name of scripts/models/<variant>.sha256")
     ap.add_argument("--id", required=True)
-    ap.add_argument("--language", action="append", required=True)
-    ap.add_argument("--engine", required=True, choices=["parakeet", "zipformer"])
+    ap.add_argument("--language", action="append", default=[], help="repeat per caption language; none for speaker labels")
+    ap.add_argument("--engine", required=True, choices=["parakeet", "zipformer", "sortformer"])
+    ap.add_argument("--kind", default="speech", choices=["speech", "diarizer"])
     ap.add_argument("--min-app-build", type=int, required=True)
     ap.add_argument("--credit", required=True)
     a = ap.parse_args(argv)
+    if (a.kind == "speech") != bool(a.language):
+        ap.error("a speech pack names its languages; a diarizer pack has none")
     files = read_sha256_list((MODELS / f"{a.variant}.sha256").read_text(encoding="utf-8"))
     doc = pack_json(files, pack_id=a.id, languages=a.language, engine=a.engine, min_app_build=a.min_app_build,
-                    credit=a.credit)
+                    credit=a.credit, kind=a.kind)
     sys.stdout.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     return 0
 

@@ -102,8 +102,12 @@ extension FirstRunCopy {
 
     /// One screen for every download failure (mock-up round3/03, "Download stopped"): the reason sits in the second line.
     public static func downloadStopped(_ problem: DownloadProblem, language: String = String(localized: "English")) -> FirstRunCopy {
-        FirstRunCopy(title: String(localized: "The download didn't finish."), message: problem.message(language: language),
-                     button: String(localized: "Try again"))
+        // Waiting for Wi-Fi isn't a failure: it keeps the download screen's title.
+        if case .mobileData = problem {
+            return FirstRunCopy(title: speechModel(language: language).title, message: problem.message(language: language), button: problem.button)
+        }
+        return FirstRunCopy(title: String(localized: "The download didn't finish."), message: problem.message(language: language),
+                            button: problem.button)
     }
 }
 

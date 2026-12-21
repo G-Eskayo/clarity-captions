@@ -76,13 +76,84 @@ final class CaptionLanguageCenter: ObservableObject {
             Task { await choose(Locale(identifier: id)) }
         }
         #endif
+        keepPacks()
         // Pack updates arrive without an app update (#337): ask once per launch, after the list is settled.
         if !Self.askedForPackUpdates {
             Self.askedForPackUpdates = true
+            dropLeftoverPacks()
+            watchNetwork()
             Task.detached(priority: .background) { await SealPacks.shared.checkForUpdates() }
         }
     }
     private static var askedForPackUpdates = false
+
+    // MARK: Packs in the background (#387)
+
+    /// Parakeet and the speaker labels on their way: Settings shows its one line. Captions run meanwhile.
+    private(set) lazy var packs: PackKeeper = {
+        let keeper = PackKeeper(
+            isReady: { CaptionEngineFactory.modelURL($0) != nil },
+            install: { try await SealPacks.shared.install($0, progress: $1) },
+            remove: { await SealPacks.shared.remove($0) },
+            arrived: { [weak self] in await self?.arrived($0) })
+        keeper.onChange = { [weak self] in self?.objectWillChange.send() }
+        return keeper
+    }()
+
+    /// Called at launch, on coming back to the front, and when the language or the network changes.
+    private func keepPacks() {
+        guard !needsChoice else { return }   // the language isn't settled yet, and it decides which engine
+        packs.keep(ModelPackID.wanted(captions: current).filter { SealPacks.shared.offers($0) })
+    }
+
+    /// The next Start uses the new pack (ADR 0029 §6). Core ML compiles a model for the phone once, which takes a while, so
+    /// that happens now, and only then is the engine that's waiting for Start swapped. During a session there is none
+    /// waiting: nothing is loaded beside it.
+    private func arrived(_ pack: ModelPackID) async {
+        #if os(iOS)
+        let host = EngineWarmupHost.shared
+        guard host.state != .idle else { return }
+        do {
+            if pack.model == .parakeetUltra { try await CaptionEngineFactory.warmUpSpeechModel() }
+            if pack == .speakerLabels, let url = CaptionEngineFactory.speakerModelURL { try await TranscriptionEngine.warmUp(diarizerModelURL: url) }
+        } catch { NSLog("[packs] %@ didn't warm up: %@", pack.id, "\(error)") }
+        guard host.state != .idle else { return }   // Start was tapped meanwhile
+        await host.release()
+        host.prepareIfAllowed()
+        #endif
+    }
+
+    /// "Use mobile data": what's waiting may download now, and so may a language waiting to be switched to.
+    func useMobileData() {
+        for pack in packs.wanted { SealPacks.shared.packs.allowMobileData(pack) }
+        if case .failed(let locale, .mobileData) = change.phase {
+            if let pack = ModelPackID.forLanguage(locale) { SealPacks.shared.packs.allowMobileData(pack) }
+            Task { await choose(locale) }
+        }
+        keepPacks()
+    }
+
+    /// Once per launch: an engine whose language was left while it was still downloading.
+    private func dropLeftoverPacks() {
+        guard change.phase == .ready, !needsChoice else { return }
+        let wanted = ModelPackID.wanted(captions: current)
+        for pack in ModelPackID.all where !wanted.contains(pack) && SealPacks.shared.readyURL(pack) != nil {
+            Task { await SealPacks.shared.remove(pack) }
+        }
+    }
+
+    private func watchNetwork() {
+        guard SealPacks.shared.offers(.speakerLabels) else { return }
+        NetworkCheck.watch { online, mobileData in
+            if mobileData { SealPacks.shared.packs.switchedToMobileData() }
+            guard online else { return }
+            Task { @MainActor in
+                let center = CaptionLanguageCenter.shared
+                if !mobileData, case .failed(let locale, .mobileData) = center.change.phase { await center.choose(locale) }
+                center.keepPacks()
+            }
+        }
+    }
     #if DEBUG
     private static var demoChose = false
     #endif
@@ -138,6 +209,7 @@ final class CaptionLanguageCenter: ObservableObject {
             needsChoice = false
         }
         Self.box.set(locale)
+        keepPacks()
         #if os(iOS)
         // Translation starts from the caption language (#53): its session follows.
         TranslationCenter.shared.captionLanguageChanged()

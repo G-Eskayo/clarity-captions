@@ -15,7 +15,7 @@ dinner. The App Store and home-screen name is **Seal Speak** ([ADR 0011](docs/ad
 ![Microphone feeds SpeechAnalyzer and a diarizer in parallel; an aligner joins words to speakers; the caption stream breaks lines at pauses and speaker changes](docs/images/pipeline.svg)
 
 - **Words:** Apple's `SpeechAnalyzer` (iOS 26), on device.
-- **Speaker changes:** FluidAudio's Sortformer diarizer (it tells voices apart by sound; it doesn't identify anyone), with its model bundled in the app
+- **Speaker changes:** NVIDIA's Sortformer diarizer (it tells voices apart by sound; it doesn't identify anyone), with its model downloaded once from Apple (bundled in the Mac app)
   ([ADR 0014](docs/adr/0014-bundle-diarizer-models-in-the-app.md)), so there is no download path.
 - **Captions:** words are paired with speakers and broken at pauses and speaker changes, one colour
   per speaker, auto-scrolling with a *Jump to latest* control. The look is the user's to change.
@@ -41,7 +41,7 @@ one-time fetch before first use.
 Needs Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen), an Apple developer team and a phone.
 
 ```sh
-scripts/fetch-diarizer-models.sh        # once: downloads the 241 MB model, verifies size and sha256
+scripts/fetch-diarizer-models.sh        # once: downloads the 97 MB model, verifies size and sha256
 echo YOUR_TEAM_ID > Apps/Spike/.team   # or export DEVELOPMENT_TEAM; the file is gitignored
 scripts/generate-spike-project.sh       # writes Apps/Spike/CaptionSpike.xcodeproj
 ```

@@ -79,6 +79,10 @@ final class CaptionModel: ObservableObject {
     /// Debug demos only: the stand-in for the split's engines (`runSplitDemo`), and how many sessions it has played.
     var demoSplitPlayer: Task<Void, Never>?
     var demoSplitRound = 0
+    /// Whether the running (or last) session has speaker labels (#387): a model that lands mid-session changes nothing on
+    /// screen until the next Start.
+    private(set) var labelsSpeakers = CaptionEngineFactory.speakerModelURL != nil
+    private weak var sessionEngine: TranscriptionEngine?
     /// Set while the split itself stops captions (a new pick, Stop), so that stop isn't taken for one on their own.
     private var splitStopping = false
     /// Beta testers' ratings and measurements (ADR 0023). Every call is a no-op in an App Store install.
@@ -89,18 +93,9 @@ final class CaptionModel: ObservableObject {
     init() {
         controller = CaptionSessionController(makeEngine: { [weak self] in
             guard let self else { throw CancellationError() }
-            if self.faceToFace {
-                switch self.splitEngine {
-                case .one(_, let locale):
-                    return try CaptionEngineFactory.make(micMode: self.micMode, locale: locale, speechModel: .mustBeOnDevice)
-                case .both(let owner, let partner):
-                    return try CaptionEngineFactory.makeFaceToFace(micMode: self.micMode, ownerLocale: owner, partnerLocale: partner)
-                case nil: throw CancellationError()
-                }
-            }
-            // Loaded during the launch (or after the last pause), so Start is instant (#119).
-            if let warm = EngineWarmupHost.shared.take(micMode: self.micMode) { return warm }
-            return try CaptionEngineFactory.make(micMode: self.micMode)
+            let engine = try self.makeEngine()
+            self.sessionEngine = engine as? TranscriptionEngine
+            return engine
         }, idleStopSetting: { [weak self] in self?.idleStop ?? .default })
 
         if let appSupportURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
@@ -142,6 +137,21 @@ final class CaptionModel: ObservableObject {
         }
     }
 
+    private func makeEngine() throws -> CaptioningEngine {
+        if faceToFace {
+            switch splitEngine {
+            case .one(_, let locale):
+                return try CaptionEngineFactory.make(micMode: micMode, locale: locale, speechModel: .mustBeOnDevice)
+            case .both(let owner, let partner):
+                return try CaptionEngineFactory.makeFaceToFace(micMode: micMode, ownerLocale: owner, partnerLocale: partner)
+            case nil: throw CancellationError()
+            }
+        }
+        // Loaded during the launch (or after the last pause), so Start is instant (#119).
+        if let warm = EngineWarmupHost.shared.take(micMode: micMode) { return warm }
+        return try CaptionEngineFactory.make(micMode: micMode)
+    }
+
     /// Once StoreKit has answered: a conversation a cold launch brought back may be due its rating card.
     func betaResolved() {
         guard restoredOnColdLaunch else { return }
@@ -160,6 +170,7 @@ final class CaptionModel: ObservableObject {
             veil.captioningStarted()
             stream.breakLine()
         case .listening:
+            if let sessionEngine { labelsSpeakers = sessionEngine.labelsSpeakers }
             startActivityLoop()
             beta.captioningStarted(session, captionLanguage: CaptionLanguageCenter.shared.current,
                                    chosen: !CaptionLanguageCenter.shared.followsDevice,
@@ -443,7 +454,7 @@ final class CaptionModel: ObservableObject {
     }
 
     func measureLatency() {
-        guard let modelURL = Bundle.main.url(forResource: "Sortformer_v2.1", withExtension: "mlmodelc"),
+        guard let modelURL = CaptionEngineFactory.speakerModelURL,
               let fixtureURL = Bundle.main.url(forResource: "latency-fixture", withExtension: "wav") else {
             latencyReport = "Fixture or model missing"
             return
@@ -1093,7 +1104,7 @@ struct ContentView: View {
                     Color.clear.frame(height: Self.captionsTopFade - 16).accessibilityHidden(true)
                     ForEach(lines) { line in
                         VStack(alignment: .leading, spacing: 2) {
-                            let labelState = SpeakerLabeling.state(for: line)
+                            let labelState = SpeakerLabeling.state(for: line, available: model.labelsSpeakers)
                             if labelState != .none {
                                 speakerLabelRow(for: labelState, speaker: line.speaker, palette: palette, placeholderColor: placeholderColor)
                                     .trackWords(in: textFrames, key: "label-\(line.id)")
