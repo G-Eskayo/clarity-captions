@@ -79,7 +79,7 @@ final class CaptionMacModel: ObservableObject {
             var speaker: Int?
             if case .resolved(let s) = SpeakerLabeling.state(for: line) { speaker = s }
             return CallPopupView.Line(id: line.id, speaker: speaker, name: speaker.flatMap { speakerNames.name(for: $0) },
-                                      text: line.text, volatile: !line.isFinal)
+                                      text: line.text, volatile: !line.isFinal, sound: line.soundLabel)
         }
     }
 
@@ -110,8 +110,13 @@ final class CaptionMacModel: ObservableObject {
 
         controller.onStartup = { NSLog("[engine] %@", $0) }
         controller.onStateChange = { [weak self] in self?.handle($0) }
-        controller.onSoundLabel = { [weak self] in self?.stream.insertSoundLabel($0) }
-        controller.onAudioLevel = { [weak self] in self?.roomLevelDBFS = $0 }
+        controller.onSoundLabel = { [weak self] in self?.stream.hearSound($0) }
+        controller.onAudioLevel = { [weak self] in
+            guard let self else { return }
+            self.roomLevelDBFS = $0
+            // Comes several times a second: a sound heard mid-sentence shows at the next break (#394).
+            if self.stream.hasWaitingSounds { self.stream.settleSounds() }
+        }
         controller.onUpdate = { [weak self] u in
             guard let self else { return }
             var range: ClosedRange<Double>?
@@ -143,6 +148,7 @@ final class CaptionMacModel: ObservableObject {
                 }
             }
         case .idle, .failed, .pausedQuiet:
+            stream.releaseSounds()
             tickTask?.cancel()
             roomLevelDBFS = nil
             sessionLocale = nil
@@ -156,6 +162,7 @@ final class CaptionMacModel: ObservableObject {
 
     /// [ Save ]: writes the conversation to the saved list (kept 30 days). Saving again updates the same one.
     func save() {
+        stream.releaseSounds()
         let before = session
         guard let conversation = session.makeSaved(lines: stream.lines, names: speakerNames, now: Date()) else { return }
         showingSaveCheck = true
@@ -173,6 +180,7 @@ final class CaptionMacModel: ObservableObject {
 
     /// [ New ]: asks first if the conversation isn't saved as it stands.
     func requestNew() {
+        stream.releaseSounds()
         let unsaved = session.hasUnsavedChanges(lines: stream.lines, names: speakerNames)
         if NewConversationQuestion.request(hasUnsavedChanges: unsaved, question: &newQuestion) == .startNow { startNew() }
     }

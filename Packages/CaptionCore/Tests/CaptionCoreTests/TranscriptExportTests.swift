@@ -29,6 +29,15 @@ final class TranscriptExportTests: XCTestCase {
         XCTAssertEqual(text, "Speaker 1: hi\nhey\nSpeaker 2: yo")
     }
 
+    func testPlainTextSaysWhenALastingSoundStartsAndStops() {
+        var s = CaptionStream()
+        s.hearSound(.music)
+        s.apply(text: "I love this one", isFinal: true)
+        s.hearSound(.musicStops)
+        s.releaseSounds()
+        XCTAssertEqual(TranscriptFormatter.plainText(lines: s.lines), "[Music]\nI love this one\n[Music stops]")
+    }
+
     func testPlainTextIncludesSoundLabels() {
         var s = CaptionStream()
         s.apply(text: "hello", isFinal: true, speaker: 0)

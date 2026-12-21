@@ -13,6 +13,8 @@ struct CallPopupView: View {
         let name: String?
         let text: String
         var volatile = false
+        /// Set for a sound like "[Doorbell]": shown in italics and read out as a sound, as on the iPhone.
+        var sound: SoundLabelKind? = nil
         /// #246: the line's translation, and how many of its words the voice has said (#233). The Mac doesn't
         /// translate yet; only the screenshot mock-up sets these.
         var translation: String? = nil
@@ -193,7 +195,8 @@ struct CallPopupView: View {
                                                       onTap: { saidFold.tap(line.id) })
                             } else {
                                 Text(line.text)
-                                    .font(captionFont)
+                                    .font(line.sound == nil ? captionFont : captionFont.italic())
+                                    .accessibilityLabel(line.sound?.accessibilityText ?? line.text)
                                     .foregroundStyle(style.text.color.opacity(line.volatile ? style.volatileOpacity : 1))
                                     .fixedSize(horizontal: false, vertical: true)
                                     .textSelection(.enabled)

@@ -28,7 +28,9 @@ domain understanding only.
   filtering, see [[0008]]. Speaker labels are not guaranteed stable across separate sessions.
 - **Sound label**: a non-speech caption for a recognized ambient sound — a short, bracketed label
   like "[Doorbell]" or "[Laughter]" — added to the stream independently of speech captions and
-  never replacing or hiding spoken text. Distinct from speaker-turn labeling (which identifies
+  never replacing or hiding spoken text. A sound that goes on (music, crying, running water) also
+  gets a line when it ends, like "[Music stops]". Heard mid-sentence, a label waits for the next
+  break in the talking (owner, PR #389). Distinct from speaker-turn labeling (which identifies
   *who* is speaking) and not a safety alert or notification. See [[0016]].
 - **Folded translated caption**: how every translated caption looks (owner, PR #255, #246): just
   the translation, with a small mark after its last word (the translate mark, or the speaker mark
