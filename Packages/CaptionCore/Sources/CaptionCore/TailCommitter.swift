@@ -20,8 +20,13 @@ public struct TimedWord: Sendable, Equatable {
 /// Space O(words in one window). Time O(words in the window) per decode.
 public struct TailCommitter: Sendable {
     public struct Config: Sendable {
-        /// Audio decoded before the commit point, so the first open word has acoustic context.
-        public var leftContext = 1.0
+        /// Audio decoded before the commit point, so the first open words are heard with the speech before them. With
+        /// 1 s the model misheard them (#285). The encoder always takes 15 s, so a longer window costs it nothing.
+        public var leftContext = 8.0
+        /// A silence this long starts a new stretch of speech, and the window reaches only `contextAcrossPause` back
+        /// over it. Given the sentence before, the model tends to skip a lone "yes" that comes after a pause.
+        public var pause = 0.8
+        public var contextAcrossPause = 1.0
         public var stabilityMargin = 0.6
         /// Uncommitted audio that forces a commit, under the encoder's 15 s input.
         public var maxUncommitted = 12.0
@@ -35,6 +40,8 @@ public struct TailCommitter: Sendable {
     public let config: Config
     /// End of the last final word (or of silence let go). Words centred before it belong to the past.
     public private(set) var commitPoint = 0.0
+    /// No window starts before this: set at each pause.
+    private var contextStart = 0.0
     /// The last decode's open words, to agree with.
     private var pending: [TimedWord] = []
     /// The newest final words (up to `alignWords`): each decode re-reads them as context, and is aligned on their
@@ -51,7 +58,7 @@ public struct TailCommitter: Sendable {
 
     /// Where the next decode's window should start, for audio heard up to `audioEnd`.
     public func windowStart(audioEnd: Double) -> Double {
-        max(0, commitPoint - config.leftContext, audioEnd - config.maxWindow)
+        max(contextStart, commitPoint - config.leftContext, audioEnd - config.maxWindow)
     }
 
     /// Takes one decode of `[windowStart, audioEnd]` (word times relative to `windowStart`) and returns the words
@@ -68,10 +75,14 @@ public struct TailCommitter: Sendable {
         }
         let final = Array(open[..<count])
         let rest = Array(open[count...])
+        forgetBeforePauses(in: recentFinals + final + rest.prefix(1))
         if let last = final.last { commitPoint = last.end; remember(final) }
         if rest.isEmpty || audioEnd - commitPoint >= config.maxUncommitted {
             // Nothing open (silence), or still too much: let go of audio no open word starts in.
             commitPoint = max(commitPoint, min(audioEnd - config.forceKeep, rest.first?.start ?? .infinity))
+        }
+        if rest.isEmpty, let last = recentFinals.last, audioEnd - last.end >= config.pause {
+            contextStart = max(contextStart, last.end - config.contextAcrossPause)   // quiet since the last word
         }
         pending = rest
         return (final, rest)
@@ -83,6 +94,13 @@ public struct TailCommitter: Sendable {
         if let last = open.last { commitPoint = last.end; remember(open) }
         pending = []
         return open
+    }
+
+    /// Moves `contextStart` up to the newest pause between these words.
+    private mutating func forgetBeforePauses(in words: [TimedWord]) {
+        for (word, next) in zip(words, words.dropFirst()) where next.start - word.end >= config.pause {
+            contextStart = max(contextStart, word.end - config.contextAcrossPause)
+        }
     }
 
     private mutating func remember(_ final: [TimedWord]) {

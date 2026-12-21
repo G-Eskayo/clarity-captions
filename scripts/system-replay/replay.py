@@ -314,6 +314,81 @@ def by_fallback(results: Mapping[str, Mapping], arm: str, refs: list[str], n_boo
     return out
 
 
+# --- live path against the engine alone (#285) -----------------------------------------------------------------
+
+BOUNDARIES = ("window start", "commit", "line break", "elsewhere")
+SEAM_SECONDS = 1.5      # a word this close to the start of the window that settled it had little sound before it
+LIVE_GAP_LIMIT = 0.006
+PAUSE_SECONDS = 1.2     # CaptionStream's own pause: a new line starts here
+
+
+def align_words(ref: list[str], hyp: list[str]) -> list[tuple[str, int, int]]:
+    """Minimum-edit alignment as steps (ok | sub | del | ins, ref index, hyp index). O(R*H) time and space."""
+    n, m = len(ref), len(hyp)
+    d = [list(range(m + 1))] + [[i] + [0] * m for i in range(1, n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            d[i][j] = min(d[i - 1][j - 1] + (ref[i - 1] != hyp[j - 1]), d[i - 1][j] + 1, d[i][j - 1] + 1)
+    i, j, steps = n, m, []
+    while i or j:
+        if i and j and d[i][j] == d[i - 1][j - 1] + (ref[i - 1] != hyp[j - 1]):
+            steps.append(("ok" if ref[i - 1] == hyp[j - 1] else "sub", i - 1, j - 1))
+            i, j = i - 1, j - 1
+        elif i and d[i][j] == d[i - 1][j] + 1:
+            steps.append(("del", i - 1, j))
+            i -= 1
+        else:
+            steps.append(("ins", i, j - 1))
+            j -= 1
+    return steps[::-1]
+
+
+def boundary_of(k: int, finals: list[dict]) -> str:
+    """Where final word k sits. One answer per word, the first that fits: near the start of the window that settled it,
+    the first or last word of a commit, beside a pause long enough to start a line, or none of them."""
+    w = finals[k]
+    if w["window"] > 0 and w["start"] - w["window"] < SEAM_SECONDS:
+        return "window start"
+    before, after = finals[k - 1] if k else None, finals[k + 1] if k + 1 < len(finals) else None
+    if (before and w["start"] - before["end"] >= PAUSE_SECONDS) or (after and after["start"] - w["end"] >= PAUSE_SECONDS):
+        return "line break"
+    if (before and before["at"] != w["at"]) or (after and after["at"] != w["at"]):
+        return "commit"
+    return "elsewhere"
+
+
+def boundary_errors(convs: list[dict], logs: Mapping[str, Mapping], alone: Mapping[str, Mapping]) -> dict:
+    """The live path's own errors by where they fall: reference words the engine alone gets right and the live path
+    gets wrong, plus words the live path adds where the engine alone adds none. `words` is how many live words each
+    place holds, so a place can be judged by its rate and not only by its count."""
+    out = {b: {"extra_errors": 0, "words": 0} for b in BOUNDARIES}
+    for c in convs:
+        ref = normalize(c["reference"]).split()
+        finals = [dict(f, token=t) for f in logs[c["id"]]["finals"] for t in normalize(f["text"]).split()]
+        for k in range(len(finals)):
+            out[boundary_of(k, finals)]["words"] += 1
+        right, added = set(), set()
+        for op, i, _ in align_words(ref, normalize(session_text(alone[c["id"]])).split()):
+            if op == "ok":
+                right.add(i)
+            if op == "ins":
+                added.add(i)
+        for op, i, j in align_words(ref, [f["token"] for f in finals]):
+            if (op in ("sub", "del") and i in right) or (op == "ins" and i not in added):
+                place = boundary_of(min(j, len(finals) - 1), finals) if finals else "elsewhere"
+                out[place]["extra_errors"] += 1
+    return out
+
+
+def live_gap_gate(alone: Mapping, live: Mapping, max_gap: float, n_boot: int = 1000) -> dict:
+    """#285's regression check: the live path against the engine alone on the same conversations. It fails when the data
+    is sure (the paired 95% CI's lower end) that the live path costs more than `max_gap`."""
+    if set(alone["counts"]) != set(live["counts"]):
+        raise ValueError("not the same conversations")
+    g = paired_gap({c: (tuple(alone["counts"][c]), tuple(live["counts"][c])) for c in alone["counts"]}, n_boot=n_boot)
+    return dict(g, max_gap=max_gap, passed=not g["lo"] > max_gap)
+
+
 def load_sessions(d: Path) -> dict[str, dict]:
     return {p.stem: json.loads(p.read_text()) for p in sorted(d.glob("*.json"))}
 
@@ -412,7 +487,27 @@ def main(argv: list[str]) -> int:
     g.add_argument("--saved", action="append", required=True, help="LANG=SESSIONS_DIR, the same build and audio")
     g.add_argument("--max-gap", type=float, default=0.02, help="WER points as a fraction (fixed before any run)")
     g.add_argument("--out", type=Path)
+    v = sub.add_parser("gate-live", help="#285: fail if the live path loses more than the engine alone does")
+    v.add_argument("--conversations", type=Path, required=True)
+    v.add_argument("--live", type=Path, required=True, help="logs of LivePathReplayTests (check-live-gap.sh)")
+    v.add_argument("--engine-only", type=Path, action="append", required=True, help="engine-only result rows (#145)")
+    v.add_argument("--max-gap", type=float, default=LIVE_GAP_LIMIT, help="WER points as a fraction (fixed, #285)")
+    v.add_argument("--out", type=Path)
     a = p.parse_args(argv)
+    if a.cmd == "gate-live":
+        convs = [json.loads(l) for l in a.conversations.read_text().splitlines() if l.strip()]
+        rows = [json.loads(l) for f in a.engine_only for l in f.read_text().splitlines() if l.strip()]
+        alone_logs, live_logs = engine_only_logs(convs, rows, "parakeet-fluidaudio", "ultra-pal6"), load_sessions(a.live)
+        res = live_gap_gate(score_arm(convs, alone_logs), score_arm(convs, live_logs), a.max_gap)
+        res["boundaries"] = boundary_errors(convs, live_logs, alone_logs)
+        if a.out:
+            a.out.write_text(json.dumps(res, indent=1, sort_keys=True))
+        print(f"alone {_pct(res['a'])}, live {_pct(res['b'])}: {100 * res['gap']:+.1f} points (95% CI {100 * res['lo']:+.1f} "
+              f"to {100 * res['hi']:+.1f}) on {len(convs)} conversations; fails when sure of more than +{100 * a.max_gap:.1f}")
+        for name, b in res["boundaries"].items():
+            print(f"  {name}: {b['extra_errors']} extra errors in {b['words']} words")
+        print("PASS" if res["passed"] else "FAIL: the live path loses too much of the engine's accuracy")
+        return 0 if res["passed"] else 1
     if a.cmd == "gate-language":
         convs = [json.loads(l) for l in a.conversations.read_text().splitlines() if l.strip()]
         english = score_arm(convs, load_sessions(a.english))
