@@ -98,7 +98,7 @@ public final class TranscriptionEngine {
     /// #245: the split's engines never download a speech model.
     private let speechModel: SpeechModelPolicy
     /// Nil when the speaker model isn't on this phone yet (#387): captions run without labels.
-    private let diarizer: LiveDiarizer?
+    let diarizer: LiveDiarizer?
     private let soundLabeler = SoundLabeler()
     private var soundLabelerStream: AsyncStream<SoundLabelKind>?
     private var audioLevelStreamValue: AsyncStream<Double>?
@@ -158,6 +158,23 @@ public final class TranscriptionEngine {
     /// Called once when Parakeet falls back to Apple, so the app can count it toward the daily pin.
     public var onFallback: (@Sendable (FallbackReason) -> Void)?
     private var fallbackCounted = false
+    /// #284: what a memory warning does. Guarded by `memoryLock`, as is `labelsPaused`.
+    private var memoryLadder = MemoryPressureLadder()
+    private let memoryLock = NSLock()
+    private var labelsPaused = false
+    /// The line to show under the status, if this session isn't at its best (#284).
+    public var note: CaptionNote? {
+        CaptionNote.current(fallback: fallbackReason, labelsPaused: memoryLock.withLock { labelsPaused })
+    }
+    /// Each thing done about a memory warning, as it happens (beta report); `note` may have changed. Any thread.
+    public var onMemoryStep: (@Sendable (MemoryStep) -> Void)?
+    /// `note` changed for a reason other than memory (heat, no words). Any thread.
+    public var onNoteChange: (@Sendable () -> Void)?
+    /// Test seams: recognizers without models, a clock, and whether Apple's model is on the device.
+    var makeSealBackend: (() -> SpeechRecognizerBackend)?
+    var makeAppleBackend: (() -> SpeechRecognizerBackend)?
+    var uptime: () -> Double = { ProcessInfo.processInfo.systemUptime }
+    var appleModelReady: (Locale) async -> Bool = { await SpeechModelInstaller.isInstalled(locale: $0) }
     private var speakerLabelsFailed = false
     /// Whether this session can say who spoke: false without the speaker model (#387) or when it didn't load.
     public var labelsSpeakers: Bool { diarizer != nil && !speakerLabelsFailed }
@@ -210,7 +227,12 @@ public final class TranscriptionEngine {
         return try await task.value
     }
 
+    private func appleBackend() -> SpeechRecognizerBackend {
+        makeAppleBackend?() ?? AppleSpeechBackend(locale: locale, model: speechModel)
+    }
+
     private func makeBackend() -> SpeechRecognizerBackend {
+        if let makeSealBackend { return makeSealBackend() }
         switch setup {
         case .apple: return AppleSpeechBackend(locale: locale, model: speechModel)
         case .parakeet(let url):
@@ -254,7 +276,7 @@ public final class TranscriptionEngine {
                 fallbackDetail = String(describing: error)
                 NSLog("TranscriptionEngine: %@ failed to load, falling back to Apple's engine: %@", made.name, fallbackDetail ?? "")
                 recordFallback(.loadFailed)
-                made = AppleSpeechBackend(locale: locale, model: speechModel)
+                made = appleBackend()
                 try await made.prepare()
             }
             backend = made
@@ -364,11 +386,52 @@ public final class TranscriptionEngine {
 
     /// A trigger from the running backend or the app (design §5).
     public func handle(_ trigger: FallbackTrigger) {
+        if trigger == .memoryWarning || trigger == .memoryEased { return handleMemory(trigger) }
         let running = routeLock.withLock { route.backend?.choice ?? .apple }
         guard EngineFallbackPolicy.action(for: trigger, running: running,
                                           appleAvailable: CaptionEngineRouting.appleCaptionsLive(locale)) == .switchToApple,
               let reason = EngineFallbackPolicy.reason(for: trigger) else { return }
         Task { await self.switchToApple(reason: reason) }
+    }
+
+    /// #284: labels go first, Apple's engine only on a further warning. The steps are `MemoryPressureLadder`'s.
+    private func handleMemory(_ trigger: FallbackTrigger) {
+        if trigger == .memoryEased { return memoryLock.withLock { memoryLadder.eased() } }
+        carryOut { $0.warning(at: $1, running: $2, appleAvailable: $3, labelsLoaded: $4) }
+    }
+
+    private func carryOut(_ ask: (inout MemoryPressureLadder, Double, CaptionEngineChoice, Bool, Bool) -> MemoryPressureLadder.Decision) {
+        guard !prepareLock.withLock({ stopped }) else { return }
+        // No recognizer: not started, or already on its way to Apple. Nothing to do about memory here.
+        let running = routeLock.withLock { route.started ? route.backend?.choice ?? .apple : .apple }
+        let decision = memoryLock.withLock { () -> MemoryPressureLadder.Decision in
+            let d = ask(&memoryLadder, uptime(), running, CaptionEngineRouting.appleCaptionsLive(locale),
+                        labelsSpeakers && !labelsPaused)
+            if d == .pauseLabels { labelsPaused = true }
+            return d
+        }
+        switch decision {
+        case .nothing: break
+        case .pauseLabels:
+            diarizer?.release()
+            report(.speakerLabelsPaused)
+        case .stay: report(.stayed)
+        case .switchToApple:
+            Task {
+                // Apple's model may not be on the phone, and fetching it now would leave her without captions.
+                guard await self.appleModelReady(self.locale) else { return self.report(.stayed) }
+                await self.switchToApple(reason: .memoryWarning)
+            }
+        case .recheck(let after):
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(after))
+                self?.carryOut { $0.recheck(at: $1, running: $2, appleAvailable: $3, labelsLoaded: $4) }
+            }
+        }
+    }
+
+    private func report(_ action: MemoryStep.Action) {
+        onMemoryStep?(MemoryStep(action: action, atSeconds: fed?.seconds ?? 0))
     }
 
     /// Mid-session switch: the microphone, diarizer, sound labeler and clock stay up; only the recognizer changes.
@@ -383,8 +446,10 @@ public final class TranscriptionEngine {
         }
         guard let old, let inFormat else { return }
         recordFallback(reason)
+        if reason == .memoryWarning { report(.switchedToApple) }
+        onNoteChange?()
         await old.finish()
-        let apple = AppleSpeechBackend(locale: locale, model: speechModel)
+        let apple = appleBackend()
         do {
             try await apple.prepare()
             guard let format = apple.analyzerFormat, let converter = AVAudioConverter(from: inFormat, to: format) else {
@@ -600,6 +665,7 @@ public final class TranscriptionEngine {
         if let faceToFace { parts.append(faceToFace.diagnostics) }
         if let fallbackReason { parts.append("fallback: \(fallbackReason.rawValue)" + (fallbackDetail.map { " (\($0))" } ?? "")) }
         if let last = decodeLock.withLock({ lastDecodeSeconds }) { parts.append(String(format: "decode %.2fs", last)) }
+        if memoryLock.withLock({ labelsPaused }) { parts.append("labels paused (memory)") }
         parts.append(diarizer?.diagnostics ?? "diarizer: not on this phone yet")
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }

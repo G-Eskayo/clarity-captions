@@ -97,7 +97,8 @@ final class EngineFallbackPolicyTests: XCTestCase {
         let cases: [(FallbackTrigger, FallbackAction)] = [
             (.loadFailed, .switchToApple),
             (.noWordsFromSpeech, .switchToApple),
-            (.memoryWarning, .switchToApple),
+            (.memoryWarning, .none),   // steps down one at a time instead: MemoryPressureLadder (#284)
+            (.memoryEased, .none),
             (.thermal(.nominal), .normalHop),
             (.thermal(.fair), .normalHop),
             (.thermal(.serious), .doubleHop),

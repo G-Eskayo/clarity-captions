@@ -11,6 +11,7 @@ import Foundation
 ///   -ClarityDemoGummy     a screen of gummy buttons pressing by themselves
 ///   -ClarityDemoAlive     the Listening light in a pretend room and buttons pressing by themselves (#180)
 ///   -ClarityDemoPaused    pauses after the conversation: the dim with [ Save ] / [ New ] (#102)
+///   -ClarityDemoNote names|memory|hot|other   the line shown when captions aren't at their best (#284)
 ///   -ClarityDemoSaved     paused and saved: [ Saved ] in green
 ///   -ClarityDemoVeilCleared  paused with the dim tapped away, and the hint
 ///   -ClarityDemoFlow save|clear|new|copy|start   plays a flow for screen recordings: pause, save, resume and pause again;
@@ -96,6 +97,15 @@ enum DemoMode {
 
     static var paused: Bool { flag("-ClarityDemoPaused") || saved || veilCleared  }
     static var saved: Bool { flag("-ClarityDemoSaved") }
+    static var note: CaptionNote? {
+        switch value(after: "-ClarityDemoNote") {
+        case "names": .namesPaused
+        case "memory": .backupEngine(.memoryWarning)
+        case "hot": .backupEngine(.thermalCritical)
+        case "other": .backupEngine(.noWordsFromSpeech)
+        default: nil
+        }
+    }
     static var veilCleared: Bool { flag("-ClarityDemoVeilCleared") }
     static var select: Bool { flag("-ClarityDemoSelect") }
     static var landscape: Bool { flag("-ClarityDemoLandscape") }
@@ -317,6 +327,16 @@ extension CaptionModel {
         state = .listening
         for (speaker, name) in DemoMode.speakers { speakerNames.apply(name, to: speaker) }
         let steps = DemoMode.activeScript
+        captionNote = DemoMode.note
+        if DemoMode.isStatic, DemoMode.note != nil {
+            // #284: the labels stop half-way, as a memory warning leaves them.
+            for (i, step) in steps.enumerated() {
+                if i == steps.count / 2 { stream.breakLine(); stream.pauseLabels() }
+                guard i >= steps.count / 2, case .line(_, let text) = step else { play(step, isFinal: true); continue }
+                stream.apply(text: text, isFinal: i < steps.count - 1)
+            }
+            return
+        }
         if DemoMode.isStatic {
             for (i, step) in steps.enumerated() { play(step, isFinal: i < steps.count - 1) }
             return

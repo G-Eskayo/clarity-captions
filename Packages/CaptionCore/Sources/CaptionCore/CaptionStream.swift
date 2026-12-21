@@ -59,6 +59,9 @@ public struct CaptionStream: Sendable {
     public let pauseSeconds: Double
     public private(set) var lines: [CaptionLine] = []
     private var nextID = 0
+    /// Lines written while the speaker labels were paused (#284), as id ranges; the last is open while they are.
+    private var unlabelled: [Range<Int>] = []
+    private var labelsPaused: Bool { unlabelled.last?.upperBound == .max }
 
     public init(pauseSeconds: Double = CaptionStream.defaultPauseSeconds) {
         self.pauseSeconds = pauseSeconds
@@ -135,7 +138,7 @@ public struct CaptionStream: Sendable {
             if last.tail == nil, range == nil {
                 // No timing information: each finished result closes its line.
             } else if let r = range, let end = last.endTime ?? last.tailRange?.upperBound {
-                let changed = speaker != nil && last.speaker != nil && speaker != last.speaker
+                let changed = last.speaker != nil && speaker != last.speaker && (speaker != nil || labelsPaused)
                 if r.lowerBound - end < pauseSeconds && !changed {
                     if let stale = last.tail { last.committed = Self.joinWords(last.committed, stale); last.tail = nil; last.tailRange = nil }
                     if isFinal { last.committed = Self.joinWords(last.committed, piece) }
@@ -159,6 +162,22 @@ public struct CaptionStream: Sendable {
             tailRange: isFinal ? nil : range, startTime: range?.lowerBound, endTime: range?.upperBound))
         nextID += 1
     }
+
+    /// #284: the speaker labels stop mid-session. Words already on a line stay there; new ones, which nobody can put a name
+    /// to, never join a named person's line.
+    public mutating func pauseLabels() {
+        guard !labelsPaused else { return }
+        unlabelled.append(nextID..<Int.max)
+    }
+
+    /// The labels are back (the next Start).
+    public mutating func resumeLabels() {
+        guard labelsPaused, let open = unlabelled.popLast(), open.lowerBound < nextID else { return }
+        unlabelled.append(open.lowerBound..<nextID)
+    }
+
+    /// False for a line written while the labels were paused: it shows no label rather than "Speaker unknown".
+    public func offersLabel(_ line: CaptionLine) -> Bool { !unlabelled.contains { $0.contains(line.id) } }
 
     /// Leaving the face-to-face split (#60): drops the lines it didn't show. Ids are kept, and never reused.
     public mutating func removeLines(where shouldRemove: (CaptionLine) -> Bool) {

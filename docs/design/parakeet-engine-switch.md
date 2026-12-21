@@ -231,7 +231,7 @@ offline too (D4).
 |---|---|---|
 | Model folder missing or `loadLocal` throws | `prepare` | use Apple for this launch; log the reason in diagnostics and the beta report |
 | First decode fails or returns nothing for 10 s of speech (RMS above baseline) | first 10 s of a session | switch the backend to Apple mid-session (below) |
-| Memory warning (`didReceiveMemoryWarningNotification`) while running | any time | finish the Parakeet backend (commit what it has), switch to Apple for the rest of the session; next session tries Parakeet again |
+| Memory warning (`didReceiveMemoryWarningNotification`) while running | any time | **#284:** first warning frees the speaker labels and stays on Parakeet; a further one finishes the Parakeet backend (commit what it has) and switches to Apple for the rest of the session (ADR 0025, update 2026-12-21); next session tries Parakeet again |
 | `os_proc_available_memory()` under the floor before load (start: 400 MB, tuned by C3) | `prepare` | use Apple for this session |
 | `thermalState == .serious` | on change | hop doubled (section 2) |
 | `thermalState == .critical` | on change | switch to Apple for the rest of the session |

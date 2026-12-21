@@ -172,6 +172,9 @@ public struct ConversationRecorder: Codable, Equatable, Sendable {
     /// What the latest stretch ran in: caption language, face to face, build (#288). Nil if saved by build 10 or
     /// earlier, which didn't record it.
     public private(set) var context: CaptioningContext?
+    /// What Seal did about memory warnings (#284), first 20. Nil if saved by build 10 or earlier.
+    public private(set) var memorySteps: [MemoryStep]?
+    static let memoryStepLimit = 20
 
     private var captioningSeconds = 0.0
     private var segmentStart: Date?
@@ -211,7 +214,7 @@ public struct ConversationRecorder: Codable, Equatable, Sendable {
         case id, startedAt, rating, ratingSkipped, note, asked, ending, leftWhileCaptioning, lowPowerModeSeen
         case maxThermal, launchToStartSeconds, startToFirstCaptionSeconds, launch
         case captioningSeconds, segmentStart, startPressedAt, lag, micLevel, changedWords, finalWords, relabels
-        case speakers, batteryDrop, batteryMinutes, segmentBattery, engine, engineFallback, leftAt
+        case speakers, batteryDrop, batteryMinutes, segmentBattery, engine, engineFallback, leftAt, memorySteps
         case context = "captioningIn"
     }
 
@@ -242,6 +245,12 @@ public struct ConversationRecorder: Codable, Equatable, Sendable {
 
     /// What this stretch runs in. Like the engine, the last one is kept.
     public mutating func captioningIn(_ context: CaptioningContext) { self.context = context }
+
+    public mutating func memoryStep(_ step: MemoryStep) {
+        var step = step
+        step.atSeconds = Self.round(step.atSeconds, 1)
+        if (memorySteps?.count ?? 0) < Self.memoryStepLimit { memorySteps = (memorySteps ?? []) + [step] }
+    }
 
     public mutating func engineUsed(_ name: String, fallback: String?) {
         if !name.isEmpty { engine = name }
@@ -369,6 +378,7 @@ public struct ConversationRecorder: Codable, Equatable, Sendable {
             launch: launch.map { .init(fullDance: $0.fullDance, barShown: $0.barShown) },
             engine: engine,
             engineFallback: engineFallback,
+            memorySteps: memorySteps ?? [],
             captionLanguage: context?.captionLanguage,
             captionLanguageChosen: context?.captionLanguageChosen,
             faceToFace: context?.faceToFace,
@@ -479,6 +489,8 @@ public struct ConversationReport: Codable, Equatable, Sendable {
     public var launch: Launch?
     public var engine: String? = nil
     public var engineFallback: String? = nil
+    /// Empty when no memory warning came (#284).
+    public var memorySteps: [MemoryStep]? = nil
     public var captionLanguage: String? = nil
     public var captionLanguageChosen: Bool? = nil
     public var faceToFace: FaceToFaceLanguages? = nil
@@ -487,7 +499,7 @@ public struct ConversationReport: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case id, startedAt, minutes, rating, ratingSkipped, note, lag, rewriteRate, speakers, launchToStartSeconds
-        case startToFirstCaptionSeconds, ending, battery, micLevel, launch, engine, engineFallback
+        case startToFirstCaptionSeconds, ending, battery, micLevel, launch, engine, engineFallback, memorySteps
         case captionLanguage, captionLanguageChosen, faceToFace, build
     }
 
@@ -511,6 +523,7 @@ public struct ConversationReport: Codable, Equatable, Sendable {
         try c.encode(launch, forKey: .launch)
         try c.encode(engine, forKey: .engine)
         try c.encode(engineFallback, forKey: .engineFallback)
+        try c.encode(memorySteps ?? [], forKey: .memorySteps)
         try c.encode(captionLanguage, forKey: .captionLanguage)
         try c.encode(captionLanguageChosen, forKey: .captionLanguageChosen)
         try c.encode(faceToFace, forKey: .faceToFace)

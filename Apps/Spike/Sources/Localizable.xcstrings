@@ -1,6 +1,50 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Low on memory: speaker names paused" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low on memory: speaker names paused"
+          }
+        }
+      }
+    },
+    "Low on memory: captions may be less accurate" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low on memory: captions may be less accurate"
+          }
+        }
+      }
+    },
+    "Too hot: captions may be less accurate" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too hot: captions may be less accurate"
+          }
+        }
+      }
+    },
+    "Captions may be less accurate right now" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Captions may be less accurate right now"
+          }
+        }
+      }
+    },
     "%lld conversations" : {
       "extractionState": "manual",
       "localizations": {

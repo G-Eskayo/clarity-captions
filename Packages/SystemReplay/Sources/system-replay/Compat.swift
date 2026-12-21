@@ -28,6 +28,7 @@ func makeEngine(audio: URL, options o: Options, path: String) -> MadeEngine {
 }
 
 func engineOf(_ u: CaptionUpdate) -> (name: String, fallback: String?) { ("apple-speechanalyzer", nil) }
+func sendMemoryWarning(to engine: TranscriptionEngine) {}   // 1.0 did nothing about one
 
 func apply(_ u: CaptionUpdate, to stream: inout CaptionStream) {
     var range: ClosedRange<Double>?
@@ -65,6 +66,7 @@ func makeEngine(audio: URL, options o: Options, path: String) -> MadeEngine {
 }
 
 func engineOf(_ u: CaptionUpdate) -> (name: String, fallback: String?) { (u.engine, u.engineFallback?.rawValue) }
+func sendMemoryWarning(to engine: TranscriptionEngine) { engine.handle(.memoryWarning) }
 
 func apply(_ u: CaptionUpdate, to stream: inout CaptionStream) {
     // CaptionModel.onUpdate's own call.

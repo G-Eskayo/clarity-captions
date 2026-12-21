@@ -93,7 +93,9 @@ public struct EngineSelection: Sendable, Equatable {
 public enum FallbackTrigger: Sendable, Equatable {
     case loadFailed
     case noWordsFromSpeech
+    /// Memory warnings step down one at a time (`MemoryPressureLadder`, #284); `action` never answers them.
     case memoryWarning
+    case memoryEased
     case thermal(ProcessInfo.ThermalState)
 }
 
@@ -113,7 +115,7 @@ public enum EngineFallbackPolicy {
     public static let memoryFloor: UInt64 = 400 * 1_048_576
     public static let pinWindow: TimeInterval = 86_400
 
-    /// Which system memory warnings stop Seal's engine. On an iPhone, both: the next step is iOS closing the app. A Mac's
+    /// Which system memory warnings Seal acts on (`MemoryPressureLadder`). On an iPhone, both: the next step is iOS closing the app. A Mac's
     /// `.warning` is about everything running on it and is routine with swap in use (8 of 40 replayed sessions,
     /// docs/perf/whole-system-replay-results.md), so there only `.critical` counts (#380).
     #if os(macOS)
@@ -142,13 +144,14 @@ public enum EngineFallbackPolicy {
         guard running == .parakeet else { return .none }
         guard appleAvailable else {
             switch trigger {
-            case .loadFailed, .noWordsFromSpeech, .memoryWarning: return .none
+            case .loadFailed, .noWordsFromSpeech, .memoryWarning, .memoryEased: return .none
             case .thermal(.serious), .thermal(.critical): return .doubleHop
             case .thermal: return .normalHop
             }
         }
         switch trigger {
-        case .loadFailed, .noWordsFromSpeech, .memoryWarning: return .switchToApple
+        case .memoryWarning, .memoryEased: return .none
+        case .loadFailed, .noWordsFromSpeech: return .switchToApple
         case .thermal(.serious): return .doubleHop
         case .thermal(.critical): return .switchToApple
         case .thermal: return .normalHop
@@ -161,7 +164,7 @@ public enum EngineFallbackPolicy {
         case .noWordsFromSpeech: .noWordsFromSpeech
         case .memoryWarning: .memoryWarning
         case .thermal(.critical): .thermalCritical
-        case .thermal: nil
+        case .thermal, .memoryEased: nil
         }
     }
 }

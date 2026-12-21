@@ -129,8 +129,8 @@ final class CaptionEnginePlanTests: XCTestCase {
             XCTAssertEqual(plan(id, fallbacks: [now.addingTimeInterval(-60), now.addingTimeInterval(-30)]).selection.reason,
                            .repeatedFallbacks, id)
         }
-        // Mid-session, a memory warning or critical heat moves any Parakeet session to Apple, whatever the language.
-        XCTAssertEqual(EngineFallbackPolicy.action(for: .memoryWarning, running: .parakeet), .switchToApple)
+        // Mid-session, critical heat moves any Parakeet session to Apple, whatever the language. Memory warnings step
+        // down one at a time instead (MemoryPressureLadder, #284).
         XCTAssertEqual(EngineFallbackPolicy.action(for: .thermal(.critical), running: .parakeet), .switchToApple)
     }
 

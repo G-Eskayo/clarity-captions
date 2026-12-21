@@ -54,6 +54,8 @@ struct CallPopupView: View {
     /// #289: the caption language name and warning (if mismatched with device preference).
     var languageName: String? = nil
     var languageWarning: String? = nil
+    /// #284: shown when captions aren't at their best.
+    var note: String? = nil
     /// #246 (owner, PR #255): translated lines are folded; these show what was said.
     @State var saidFold = SaidFold()
 
@@ -170,6 +172,14 @@ struct CallPopupView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 4)
                 .accessibilityElement(children: .combine)
+            }
+            if status == .captioning || status == .waiting, let note {
+                Text(note)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(style.text.color.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 4)
             }
         }
     }

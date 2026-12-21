@@ -71,3 +71,17 @@ Parakeet no longer runs through FluidAudio. Our own host (`ParakeetHost.swift`, 
 same four Core ML graphs and gives the same tokens, times and confidences
 (`docs/research/evidence/2026-12-21-own-parakeet-host-matches-fluidaudio.md`). The model, the window and the committer
 are unchanged.
+
+## Update 2026-12-21 (#284)
+
+A memory warning no longer goes straight to Apple's engine (owner on #296: Apple's is only a last-resort backup).
+
+- **First warning:** Seal frees the speaker-label model and stays on its own engine. Names return at the next Start: a
+  model reloaded mid-session would number the speakers afresh.
+- **A further warning:** Apple's engine. Within 3 s of the last step it counts only if the system hasn't said memory is
+  fine again.
+- **Never Apple's** where it can't caption the language, or its model isn't on the phone: switching would end captions.
+- A step that frees nothing is never counted as done. 1.2 adds the in-ear voice between the two, when one is playing.
+- Every downgrade shows one line under the status, and every step is in the beta report (`memorySteps`).
+
+The order is `MemoryPressureLadder`; critical heat and a silent engine still switch as before.
