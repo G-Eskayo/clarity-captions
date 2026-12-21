@@ -52,6 +52,9 @@ import Foundation
 ///   -ClarityDemoFaceToFaceHung   the split's engines never finish starting or stopping (#245, the owner's iPad)
 ///   -ClarityDemoFaceToFaceReady one   only one language is ready: Face to face opens Settings' setup (#245)
 ///   -ClarityDemoIntoSpeechProgress 0.4   Into's speech model mid-download in Settings (#245)
+///   -ClarityDemoPack hold|done|offline|lowdisk|corrupt   a pretend Apple pack store (#337, DemoPackSource.swift): Hebrew downloads
+///                     through the real pack path; with -ClarityDemoPackChoose he-IL launch picks Hebrew as a tap would
+///   -ClarityDemoLanguageRow he-IL   with -ClarityDemoSettingsPush language: the list scrolled to that language (#337)
 ///   -ClarityDemoDeveloperPanel  opens the developer panel (mic mode, Engine picker, #150): simctl can't do the 1.5 s hold
 /// It feeds the same CaptionStream the real engine feeds, so what you see is the real caption view: speaker colours,
 /// names, line breaks and sound labels. No microphone, speech model or network is involved.
@@ -119,6 +122,11 @@ enum DemoMode {
     static var earMatch: String? { value(after: "-ClarityDemoEarMatch") }
     /// `-ClarityDemoIntoSpeechProgress 0.4` (#245): Into's speech model mid-download in Settings.
     static var intoSpeechProgress: Double? { value(after: "-ClarityDemoIntoSpeechProgress").flatMap(Double.init) }
+    /// `-ClarityDemoPack <mode>` (#337): the pack store is DemoPackSource. `-ClarityDemoPackChoose <id>`: launch chooses it.
+    static var pack: String? { value(after: "-ClarityDemoPack") }
+    static var packChoose: String? { value(after: "-ClarityDemoPackChoose") }
+    /// `-ClarityDemoLanguageRow <id>` (#337): the caption language list scrolled to this row.
+    static var languageRow: String? { value(after: "-ClarityDemoLanguageRow") }
     /// `-ClarityDemoFaceToFace` (#208): opens the split and taps through it the way two people would, through the real
     /// split state, voice matching and NaturalLanguage: her half picks English, the other half Español, they talk,
     /// she opens her list and keeps English, captions stop on their own, and Start carries on. Only the engines'

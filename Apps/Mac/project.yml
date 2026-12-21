@@ -35,6 +35,10 @@ targets:
       - path: ../Spike/Sources/CaptionLanguagePage.swift
       # #378: the caption language itself: what's chosen, saved, downloading, and what the engine is made with.
       - path: ../Spike/Sources/CaptionLanguageCenter.swift
+      # #337: the language list asks for Seal's packs. Off on the Mac (no BAUsesAppleHosting: it ships outside the App
+      # Store), so it offers what the app carries; the demo source is Debug only.
+      - path: ../Spike/Sources/SealPacks.swift
+      - path: ../Spike/Sources/DemoPackSource.swift
       # #380: which engine captions a language, the same rules as the iPhone's.
       - path: ../Spike/Sources/CaptionEngineFactory.swift
       # #178: Stop becomes the iPhone's small X with the iPhone's shrink animation, the same control.

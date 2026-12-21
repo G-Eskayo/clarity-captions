@@ -32,6 +32,13 @@ public struct LanguagePack: Codable, Equatable, Sendable {
         }
     }
 
+    /// Which runtime a build of the model is for (ADR 0033, cross-device-backend §3.4): Core ML on Apple devices, ONNX
+    /// everywhere else.
+    public enum Runtime: String, Codable, Equatable, Sendable, CodingKeyRepresentable {
+        case coreml
+        case onnx
+    }
+
     /// Verification result: either successful or a list of problems in sorted order.
     public enum PackVerification: Equatable {
         case ok
@@ -62,8 +69,16 @@ public struct LanguagePack: Codable, Equatable, Sendable {
     /// Attribution line for the pack (model source, license, any transformations).
     public let credit: String
 
+    /// Per-runtime file lists (cross-device-backend §3.4): `coreml` for Apple-hosted packs, `onnx` for Play Asset
+    /// Delivery. Absent in packs written before #337, which have only `files` (their Core ML build).
+    public let builds: [Runtime: [File]]?
+
+    /// The files this runtime's build of the pack must hold: its `builds` entry, else `files`.
+    public func files(for runtime: Runtime) -> [File] { builds?[runtime] ?? files }
+
     public init(id: String, kind: Kind, languages: [String], engine: Engine, minAppBuild: Int,
-                sizeOnDisk: Int64, files: [File], credit: String) {
+                sizeOnDisk: Int64, files: [File], credit: String, builds: [Runtime: [File]]? = nil) {
+        self.builds = builds
         self.id = id
         self.kind = kind
         self.languages = languages
@@ -84,7 +99,9 @@ public struct LanguagePack: Codable, Equatable, Sendable {
     /// 5. Unexpected files in the folder (not in the manifest)
     /// 6. File size mismatches
     /// 7. SHA-256 hash mismatches
-    public func verify(in folder: URL, fileManager: FileManager = .default) -> PackVerification {
+    /// `pack.json` itself, at the folder's root, is not one of the checked files and is not reported as unexpected.
+    public func verify(in folder: URL, runtime: Runtime = .coreml, fileManager: FileManager = .default) -> PackVerification {
+        let files = files(for: runtime)
         var problems: [String] = []
 
         // Guard: validate all paths before processing (path traversal protection)
@@ -128,7 +145,7 @@ public struct LanguagePack: Codable, Equatable, Sendable {
                     ? String(filePath.dropFirst(basePathWithSlash.count))
                     : filePath
 
-                if !expectedPaths.contains(relativePath) {
+                if !expectedPaths.contains(relativePath) && relativePath != Self.manifestFileName {
                     // Only report regular files, not directories
                     var isDir: ObjCBool = false
                     if fileManager.fileExists(atPath: filePath, isDirectory: &isDir), !isDir.boolValue {
@@ -187,6 +204,9 @@ public struct LanguagePack: Codable, Equatable, Sendable {
 
         return .ok
     }
+
+    /// The manifest's own name inside a pack folder.
+    public static let manifestFileName = "pack.json"
 
     /// Check if a relative path is safe (no absolute paths, no parent directory references, resolves within folder).
     private func isPathSafe(_ path: String, in folder: URL, fileManager: FileManager) -> Bool {

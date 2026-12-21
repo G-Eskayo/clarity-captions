@@ -92,7 +92,7 @@ final class SpeechDownloadTests: XCTestCase {
 
     func testEveryProblemSpeaksPlainWordsAndSaysWhatToDo() {
         let jargon = ["model", "asset", "network", "error", "timeout", "server"]
-        for problem in [DownloadProblem.offline, .stalled, .failed] {
+        for problem in [DownloadProblem.offline, .stalled, .failed, .noSpace] {
             let text = problem.message.lowercased()
             XCTAssertFalse(text.isEmpty)
             XCTAssertTrue(text.contains("try again"), "\(problem) must say what to do")
@@ -108,6 +108,21 @@ final class SpeechDownloadTests: XCTestCase {
         XCTAssertTrue(spanish.lowercased().contains("try again"))
         XCTAssertEqual(DownloadProblem.offline.message, DownloadProblem.offline.message(language: "English"))
         XCTAssertEqual(DownloadProblem.stalled.message(language: "Spanish"), DownloadProblem.stalled.message)
+    }
+
+    /// #337, the owner's words (PR #376): a full phone says so, names the language, and never blames Wi-Fi.
+    func testAFullPhoneSaysWhyAndNamesTheLanguage() {
+        let words = DownloadProblem.noSpace.message(language: "Hebrew (Israel)")
+        XCTAssertEqual(words, "Not enough space for Hebrew (Israel). Free up some space and try again.")
+        XCTAssertFalse(words.contains("Wi-Fi"))
+    }
+
+    /// Apple's own download can run out of room part-way, after our check passed: the same words, not "check Wi-Fi".
+    func testRunningOutOfRoomMidDownloadIsNoSpaceToo() {
+        XCTAssertEqual(DownloadProblem.from(CocoaError(.fileWriteOutOfSpace)), .noSpace)
+        XCTAssertEqual(DownloadProblem.from(POSIXError(.ENOSPC)), .noSpace)
+        XCTAssertEqual(DownloadProblem.from(CocoaError(.fileNoSuchFile)), .failed)
+        XCTAssertEqual(DownloadProblem.from(POSIXError(.EACCES)), .failed)
     }
 }
 

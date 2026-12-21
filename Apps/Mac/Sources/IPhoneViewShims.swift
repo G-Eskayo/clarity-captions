@@ -42,6 +42,9 @@ enum DemoMode {
     static let select = false
     static let veilCleared = false
     static let settingsPush: String? = nil
+    static let languageRow: String? = nil
+    static let pack: String? = nil
+    static let packChoose: String? = nil
     /// Screenshots only (#209): `-MarvinSettingsSection language` opens Settings scrolled to that section.
     static var settingsSection: String? { UserDefaults.standard.string(forKey: "MarvinSettingsSection") }
     static let opensSettings = false

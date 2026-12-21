@@ -49,7 +49,9 @@ final class CaptionLanguageCenter: ObservableObject {
 
     /// Reads the engine's languages and settles the caption language. Called at launch and by first run.
     func refresh() async {
-        let list = CaptionLanguage.adding(CaptionEngineFactory.bundledLanguages, to: await SpeechTranscriber.supportedLocales)
+        // Seal's packs on the device, checked (#337): a downloaded Hebrew pack makes Hebrew ready, with no network.
+        await SealPacks.shared.refresh()
+        let list = CaptionLanguage.adding(CaptionEngineFactory.sealLanguages, to: await SpeechTranscriber.supportedLocales)
         supported = list
         #if os(macOS)
         // Nothing chosen: follow the Mac's languages, without asking (#378). A language downloading right now is a choice.
@@ -69,28 +71,64 @@ final class CaptionLanguageCenter: ObservableObject {
         #endif
         #if DEBUG
         if DemoMode.asksLanguage && followsDevice { needsChoice = true }
+        if let id = DemoMode.packChoose, !Self.demoChose {
+            Self.demoChose = true
+            Task { await choose(Locale(identifier: id)) }
+        }
         #endif
+        // Pack updates arrive without an app update (#337): ask once per launch, after the list is settled.
+        if !Self.askedForPackUpdates {
+            Self.askedForPackUpdates = true
+            Task.detached(priority: .background) { await SealPacks.shared.checkForUpdates() }
+        }
     }
+    private static var askedForPackUpdates = false
+    #if DEBUG
+    private static var demoChose = false
+    #endif
 
     /// Settings, the language list or first run picked a language.
+    /// A language Seal captions with its own Apple-hosted pack (#337, Hebrew) downloads that pack the same way, with the
+    /// same progress line; captions keep the old language until it is here and checked.
     func choose(_ locale: Locale) async {
-        let installed = CaptionEngineFactory.isBundled(locale) ? true : await SpeechModelInstaller.isInstalled(locale: locale)
+        let pack = CaptionEngineFactory.packToDownload(for: locale)
+        let installed: Bool
+        if CaptionEngineFactory.isBundled(locale) { installed = true }
+        else if pack != nil { installed = false }
+        else { installed = await SpeechModelInstaller.isInstalled(locale: locale) }
         let before = current
         guard let download = change.choose(locale, installed: installed) else {
             if CaptionLanguage.bcp47(current) != CaptionLanguage.bcp47(before) || followsDevice { set(current, chosen: true) }
+            releasePack(leaving: before)
             return
         }
-        let outcome = await SpeechDownload.language(download).run { p in
+        let job = pack.map { pack in SpeechDownload(install: { progress in try await SealPacks.shared.install(pack, progress: progress) }) }
+            ?? SpeechDownload.language(download)
+        let outcome = await job.run { p in
             Task { @MainActor in self.change.progress(p, for: download) }
         }
         change.finished(outcome, for: download)
-        if CaptionLanguage.bcp47(current) == CaptionLanguage.bcp47(download) { set(current, chosen: true) }
+        if CaptionLanguage.bcp47(current) == CaptionLanguage.bcp47(download) {
+            set(current, chosen: true)
+            releasePack(leaving: before)
+        }
     }
 
     /// First run's pick (#37): saved now, downloaded by first run's own download screen next.
     func pick(_ locale: Locale) {
+        let before = current
         change = CaptionLanguageSwitch(current: locale)
         set(locale, chosen: true)
+        releasePack(leaving: before)
+    }
+
+    /// One caption engine at a time (ADR 0033 §4.2, #337): once captions are in another language, the pack the old
+    /// language used is deleted and its space freed. Choosing that language again downloads it again.
+    private func releasePack(leaving old: Locale) {
+        guard CaptionLanguage.bcp47(old) != CaptionLanguage.bcp47(current),
+              let pack = ModelPackID.forLanguage(old), ModelPackID.forLanguage(current) != pack,
+              SealPacks.shared.readyURL(pack) != nil else { return }
+        Task { await SealPacks.shared.remove(pack) }
     }
 
     private func set(_ locale: Locale, chosen: Bool) {

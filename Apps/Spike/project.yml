@@ -51,21 +51,26 @@ targets:
       # iPhone check C2 runs both engines on the same audio (ADR 0025).
       - path: Resources/latency-fixture.wav
         buildPhase: resources
-    # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh. Copied in when it has been fetched, not a required
-    # resource like Parakeet, until its release asset is published (a Decision on the PR): a build without it still
-    # captions every other language, and Hebrew is then not offered.
+    # Hebrew's engine (#220): SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh. Since #337 it reaches App Store and
+    # TestFlight users as an Apple-hosted pack (scripts/package-asset-packs.sh, docs/beta/asset-packs.md), so an archive
+    # (ACTION=install) never carries it. Builds run from Xcode or the simulator still copy it in when it has been fetched
+    # (ADR 0029 §7), so screenshots and tests work offline; without it Hebrew is offered as a download.
     postBuildScripts:
-      - name: Copy the Hebrew engine if fetched (#220)
+      - name: Copy the Hebrew engine if fetched (#220), never into an archive (#337)
         basedOnDependencyAnalysis: false
         script: |
           SRC="$SRCROOT/Resources/Models/HebrewZipformer"
           DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/HebrewZipformer"
           rm -rf "$DST"
-          if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Hebrew engine not fetched; Hebrew captions are off in this build"; fi
+          if [ "$ACTION" = "install" ]; then echo "note: archive: Hebrew comes from Apple as an asset pack (#337), not inside the app"; exit 0; fi
+          if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Hebrew engine not fetched; Hebrew downloads as an asset pack"; fi
     dependencies:
       - package: CaptionCore
       - package: CaptionCore
         product: CaptionUI
+      # Apple-hosted language packs (#337) need this downloader extension embedded in the app.
+      - target: SealPacksDownloader
+        embed: true
     # Beta feedback recipient (ADR 0023): set in the gitignored Beta.xcconfig.local, never committed.
     configFiles:
       Debug: Beta.xcconfig
@@ -76,17 +81,37 @@ targets:
         # The version shown on the App Store, and the build number App Store Connect needs on every upload (raise
         # CURRENT_PROJECT_VERSION for each TestFlight build). Beta reports carry both (ADR 0023).
         MARKETING_VERSION: "1.1.0"
-        CURRENT_PROJECT_VERSION: "10"  # 1.1.0 (10): TestFlight build from main with the #245 fix and setup-first downloads (languages set up in Settings, never when a feature starts). Live Translation (#171), face to face (#199, #216), caption languages (#37); Hebrew comes later (#220)
+        # 11: the first build that gets Hebrew from Apple's servers (#337); the Hebrew pack.json asks for 11 or later.
+        CURRENT_PROJECT_VERSION: "11"  # was 1.1.0 (10): TestFlight build from main with the #245 fix and setup-first downloads (languages set up in Settings, never when a feature starts). Live Translation (#171), face to face (#199, #216), caption languages (#37); Hebrew comes later (#220)
         TARGETED_DEVICE_FAMILY: "1,2"  # iPhone and iPad from 1.1 (#147, owner approved the simulator look 2026-10-21); 1.0 was iPhone only (#137)
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "$(APP_DISPLAY_NAME)"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Captions need the microphone to show what people nearby are saying."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Captions turn speech into on-screen text on this device."
         INFOPLIST_FILE: Info/LaunchInfo.plist   # launch screen colour; merged with the generated keys
+        # The App Group the asset-pack downloader extension shares with the app (#337).
+        CODE_SIGN_ENTITLEMENTS: Info/CaptionSpike.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         # iPad must allow all four, or the upload is refused (ITMS-90474). iPhone keeps the list above.
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+  # Background Assets downloader (#337): lets the system fetch Seal's Apple-hosted language packs. Apple's template,
+  # nothing custom: every pack is on demand, and the app asks for the one the caption language needs.
+  SealPacksDownloader:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - PacksExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gileskayo.captions.packs
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "11"   # matches the app's build number (App Store Connect checks it)
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: PacksExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PacksExtension/SealPacksDownloader.entitlements
+        SKIP_INSTALL: YES
 schemes:
   CaptionSpike:
     build:
