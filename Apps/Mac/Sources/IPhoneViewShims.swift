@@ -49,6 +49,7 @@ enum CaptionEngineFactory {
     /// The Mac ships outside the App Store (scripts/release-mac.sh), where Apple-hosted packs aren't available (#337):
     /// what it can offer is what it carries.
     static var sealLanguages: [Locale] { bundledLanguages }
+    static func packToDownload(for locale: Locale) -> ModelPackID? { nil }
 }
 
 /// The iPhone's debug demo flags (screenshots of set-up screens). None of them apply on the Mac.
@@ -59,6 +60,8 @@ enum DemoMode {
     static let veilCleared = false
     static let settingsPush: String? = nil
     static let languageRow: String? = nil
+    static let pack: String? = nil
+    static let packChoose: String? = nil
     /// Screenshots only (#209): `-MarvinSettingsSection language` opens Settings scrolled to that section.
     static var settingsSection: String? { UserDefaults.standard.string(forKey: "MarvinSettingsSection") }
     static let opensSettings = false
