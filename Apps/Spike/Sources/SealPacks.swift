@@ -82,7 +82,13 @@ final class SealPacks: @unchecked Sendable {
 struct AppleModelPackSource: ModelPackSource {
     func isLocal(_ id: String) -> Bool {
         guard SealPacks.usesAppleHosting else { return false }
-        return AssetPackManager.shared.assetPackIsAvailableLocally(withID: id)
+        if #available(iOS 26.4, macOS 26.4, *) {
+            return AssetPackManager.shared.assetPackIsAvailableLocally(withID: id)
+        }
+        // iOS 26.0 to 26.3 have no local-only question to ask (`status(ofAssetPackWithID:)` can go online), so look for
+        // the pack's own pack.json: reading throws when the pack isn't here. ModelPacks still checks every file.
+        let manifest = FilePath(id).appending(ModelPacks.manifestName)
+        return (try? AssetPackManager.shared.contents(at: manifest, searchingInAssetPackWithID: id)) != nil
     }
 
     func download(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
