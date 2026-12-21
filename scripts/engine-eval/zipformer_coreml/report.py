@@ -13,17 +13,64 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Callable
 
+from edacc_eval.hebrew import lenient_hebrew, normalize_he
+from edacc_eval.normalize import normalize, strip_accents
 from edacc_eval.report_hebrew import SET_NAMES, HebrewCell, _ci, _pct, score_hebrew
 from edacc_eval.results import load_results
 
-from .run import model_name
 
-SHERPA_INT8 = "zipformer2-66m-streaming-he-int8"
-APPLE = "DictationTranscriber he-IL"
-SETS = ("eval-d1", "eval-whatsapp")
+@dataclass(frozen=True)
+class Profile:
+    """One language's zipformer: its result labels, test sets, normaliser and the rule that picks a build."""
+    language: str
+    title: str
+    design: str
+    model_prefix: str                 # Core ML result lines are "<prefix>-<variant>"
+    reference: str                    # the row every build must overlap (CER interval)
+    reference_name: str
+    reference_size: str
+    apple: str
+    apple_name: str
+    sets: tuple
+    set_names: dict = field(default_factory=dict)
+    apple_margin: bool = True         # Hebrew: also well clear of Apple (owner, 2026-10-30)
+    normalizer: Callable = normalize_he
+    lenient: Callable = lenient_hebrew
+    extra_rows: tuple = ()            # (display name, label, size) shown under the builds
+
+    def model_name(self, variant: str) -> str:
+        return f"{self.model_prefix}-{variant}"
+
+
+HEBREW = Profile("he", "Hebrew zipformer on Core ML: compressed builds (#220)", "docs/perf/hebrew-coreml-design.md",
+                 "zipformer2-66m-he-coreml", "zipformer2-66m-streaming-he-int8",
+                 "sherpa-onnx int8 (#217, what the owner compared)", "70.6 MB", "DictationTranscriber he-IL",
+                 "Apple DictationTranscriber he-IL (#217)", ("eval-d1", "eval-whatsapp"))
+# #319. The reference is the published ONNX in fp32 through sherpa-onnx: the conversion is checked against the
+# export itself. Apple is reported, not part of the pick: by ADR 0032 a loss to Apple opens the work that beats it.
+VIETNAMESE = Profile("vi", "Vietnamese gipformer on Core ML: compressed builds (#319)",
+                     "docs/perf/vietnamese-coreml-design.md", "gipformer1.5-68m-vi-coreml",
+                     "gipformer1.5-68m-vi-onnx-fp32", "ONNX fp32 through sherpa-onnx (reference)", "270.3 MB",
+                     "DictationTranscriber vi-VN", "Apple DictationTranscriber vi-VN", ("vi_vn",),
+                     {"vi_vn": "FLEURS vi (read speech)"}, apple_margin=False,
+                     normalizer=lambda t: normalize(t, "vi"), lenient=strip_accents,
+                     extra_rows=(("ONNX int8 through sherpa-onnx (the Android build)", "gipformer1.5-68m-vi-onnx-int8",
+                                  "73.2 MB"),))
+PROFILES = {"he": HEBREW, "vi": VIETNAMESE}
+
+SHERPA_INT8 = HEBREW.reference
+APPLE = HEBREW.apple
+SETS = HEBREW.sets
+
+
+def model_name(variant: str) -> str:
+    return HEBREW.model_name(variant)
+
+
 ORDER = ("fp32", "fp16", "int8", "pal6", "pal4", "pal3", "pal2")
 LABELS = {"fp32": "Core ML fp32 (conversion check)", "fp16": "Core ML fp16", "int8": "Core ML int8 (linear)",
           "pal6": "Core ML 6-bit palettized", "pal4": "Core ML 4-bit palettized", "pal3": "Core ML 3-bit palettized",
@@ -34,19 +81,24 @@ def _overlaps(a, b) -> bool:
     return a.cer.low <= b.cer.high and b.cer.low <= a.cer.high
 
 
-def qualifies(cell: HebrewCell, int8: HebrewCell, apple: HebrewCell) -> bool:
-    return _overlaps(cell, int8) and cell.cer.high < apple.cer.low and cell.cer.value <= apple.cer.value / 2
+def qualifies(cell: HebrewCell, int8: HebrewCell, apple: HebrewCell | None, apple_margin: bool = True) -> bool:
+    if not _overlaps(cell, int8):
+        return False
+    if not apple_margin:
+        return True
+    return apple is not None and cell.cer.high < apple.cer.low and cell.cer.value <= apple.cer.value / 2
 
 
-def choose(scores: dict, sizes: dict[str, int]) -> str | None:
-    """The smallest variant (by bytes on disk) that qualifies on every set in SETS; None if none does or a reference
-    row is missing. scores: set → {label: HebrewCell}."""
+def choose(scores: dict, sizes: dict[str, int], profile: Profile = HEBREW) -> str | None:
+    """The smallest variant (by bytes on disk) that qualifies on every set of the profile; None if none does or a
+    reference row is missing. scores: set → {label: HebrewCell}."""
+    p = profile
     for v in sorted(sizes, key=lambda k: (sizes[k], ORDER.index(k) if k in ORDER else 99)):
         ok = True
-        for s in SETS:
+        for s in p.sets:
             cells = scores.get(s, {})
-            c, i8, ap = cells.get(model_name(v)), cells.get(SHERPA_INT8), cells.get(APPLE)
-            if c is None or i8 is None or ap is None or not qualifies(c, i8, ap):
+            c, i8, ap = cells.get(p.model_name(v)), cells.get(p.reference), cells.get(p.apple)
+            if c is None or i8 is None or (p.apple_margin and ap is None) or not qualifies(c, i8, ap, p.apple_margin):
                 ok = False
                 break
         if ok:
@@ -65,25 +117,38 @@ def _mb(n: int) -> str:
     return f"{n / 1e6:.1f} MB"
 
 
-def build_report(scores: dict, sizes: dict, parts: dict, latency: dict, pick: str | None) -> str:
-    L = ["# Hebrew zipformer on Core ML: compressed builds (#220)", "",
-         "Generated by `python -m zipformer_coreml.report`. Method: `docs/perf/hebrew-coreml-design.md`.", ""]
-    head = "| Build | Size on disk | " + " | ".join(f"{SET_NAMES.get(s, s)} CER | WER" for s in SETS) + " |"
-    L += [head, "|" + "---|" * (2 + 2 * len(SETS))]
-    rows = [(LABELS.get(v, v), model_name(v), _mb(sizes[v])) for v in ORDER if v in sizes]
-    rows += [("sherpa-onnx int8 (#217, what the owner compared)", SHERPA_INT8, "70.6 MB"),
-             ("Apple DictationTranscriber he-IL (#217)", APPLE, "0 MB to Seal")]
+def build_report(scores: dict, sizes: dict, parts: dict, latency: dict, pick: str | None,
+                 profile: Profile = HEBREW) -> str:
+    p = profile
+    names = {**SET_NAMES, **p.set_names}
+    L = [f"# {p.title}", "",
+         f"Generated by `python -m zipformer_coreml.report`. Method: `{p.design}`.", ""]
+    head = "| Build | Size on disk | " + " | ".join(f"{names.get(s, s)} CER | WER" for s in p.sets) + " |"
+    L += [head, "|" + "---|" * (2 + 2 * len(p.sets))]
+    rows = [(LABELS.get(v, v), p.model_name(v), _mb(sizes[v])) for v in ORDER if v in sizes]
+    rows += [(p.reference_name, p.reference, p.reference_size), *p.extra_rows, (p.apple_name, p.apple, "0 MB to Seal")]
     for name, label, size in rows:
         cells = []
-        for s in SETS:
+        for s in p.sets:
             c = scores.get(s, {}).get(label)
             cells += [f"{_pct(c.cer.value)} ({_ci(c.cer)})", f"{_pct(c.wer.value)} ({_ci(c.wer)})"] if c else ["–", "–"]
-        bold = "**" if label == model_name(pick or "") else ""
+        bold = "**" if pick and label == p.model_name(pick) else ""
         L.append(f"| {bold}{name}{bold} | {size} | " + " | ".join(cells) + " |")
     L += ["", "Sizes are the three `.mlpackage` folders (encoder, decoder, joiner). Parts per build:", ""]
     L += [f"- {LABELS.get(v, v)}: " + ", ".join(f"{k} {_mb(n)}" for k, n in parts[v].items()) for v in ORDER
           if v in parts]
-    if latency:
+    if latency and any(r.get("offline") for r in latency.values()):
+        L += ["", "## Speed and memory on the Mac (one build per process)", "",
+              "An offline model shows a segment's words once the segment is decoded, so there is no per-word latency; "
+              "the encoder takes one fixed window per call.", "",
+              "| Build | Load | Compute per window (median, p95) | Faster than real time | Peak memory |",
+              "|---|---|---|---|---|"]
+        for v in ORDER:
+            r = latency.get(v)
+            if r:
+                L.append(f"| {LABELS.get(v, v)} | {r['load_seconds']:.2f} s | {r['chunk_compute_ms_median']:.0f} ms, "
+                         f"{r['chunk_compute_ms_p95']:.0f} ms | {r['x_realtime']:.0f}× | {r['peak_rss_mb']:.0f} MB |")
+    elif latency:
         L += ["", "## Latency and memory on the Mac (one build per process)", "",
               "| Build | Load | First word (median) | Steady (median, p95) | Compute per 1.28 s chunk (median, p95) "
               "| Faster than real time | Peak memory |", "|---|---|---|---|---|---|---|"]
@@ -96,32 +161,36 @@ def build_report(scores: dict, sizes: dict, parts: dict, latency: dict, pick: st
                      f"{r['chunk_compute_ms_median']:.0f} ms, {r['chunk_compute_ms_p95']:.0f} ms | "
                      f"{r['x_realtime']:.0f}× | {r['peak_rss_mb']:.0f} MB |")
     L += ["", "## Recommendation", ""]
-    if pick:
+    if pick and p.apple_margin:
         L.append(f"**{LABELS.get(pick, pick)}, {_mb(sizes[pick])}**: the smallest build whose CER interval overlaps "
                  "the int8 build's on both sets and whose CER stays under half of Apple's, with the intervals apart.")
+    elif pick:
+        L.append(f"**{LABELS.get(pick, pick)}, {_mb(sizes[pick])}**: the smallest build whose CER interval overlaps "
+                 f"the {p.reference_name} row's on every set.")
     else:
         L.append("No build met the rule; see the table.")
     return "\n".join(L) + "\n"
 
 
 def write(shards: Path, results: Path, builds: Path, latency_dir: Path | None, out: Path,
-          json_out: Path | None = None) -> str | None:
+          json_out: Path | None = None, profile: Profile = HEBREW) -> str | None:
     from edacc_eval.shards import read_manifest
+    p = profile
     manifest = []
-    for s in SETS:
+    for s in (p.sets if p is HEBREW else [p.language]):  # FLEURS shards live under <lang>/, the set is its config
         index = json.loads((Path(shards) / s / "index.json").read_text())
         manifest += [m for name in index["shards"] for m in read_manifest(Path(shards) / s / name)]
     rows, _ = load_results(sorted(Path(results).glob("*.jsonl")))
-    scores = {k: v.cells for k, v in score_hebrew(manifest, rows).items()}
+    scores = {k: v.cells for k, v in score_hebrew(manifest, rows, p.normalizer, p.lenient).items()}
     sizes = read_sizes(builds)
-    parts = {p.parent.name: json.loads(p.read_text()) for p in Path(builds).glob("*/sizes.json")}
+    parts = {f.parent.name: json.loads(f.read_text()) for f in Path(builds).glob("*/sizes.json")}
     latency = {}
     if latency_dir and Path(latency_dir).is_dir():
-        for p in Path(latency_dir).glob("*.json"):
-            r = json.loads(p.read_text())
+        for f in Path(latency_dir).glob("*.json"):
+            r = json.loads(f.read_text())
             latency[r["variant"]] = r
-    pick = choose(scores, {k: v for k, v in sizes.items() if k != "fp32"})
-    Path(out).write_text(build_report(scores, sizes, parts, latency, pick), encoding="utf-8")
+    pick = choose(scores, {k: v for k, v in sizes.items() if k != "fp32"}, p)
+    Path(out).write_text(build_report(scores, sizes, parts, latency, pick, p), encoding="utf-8")
     if json_out:
         Path(json_out).write_text(json.dumps({
             "recommended": pick, "sizes": sizes, "parts": parts, "latency": latency,
@@ -138,8 +207,9 @@ def main(argv=None):
     ap.add_argument("--latency", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--json-out", type=Path)
+    ap.add_argument("--language", choices=sorted(PROFILES), default="he")
     a = ap.parse_args(argv)
-    print("recommended:", write(a.shards, a.results, a.builds, a.latency, a.out, a.json_out))
+    print("recommended:", write(a.shards, a.results, a.builds, a.latency, a.out, a.json_out, PROFILES[a.language]))
 
 
 if __name__ == "__main__":

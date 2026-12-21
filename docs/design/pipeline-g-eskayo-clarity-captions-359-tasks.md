@@ -1,0 +1,15 @@
+1. Re-verify PR #352 is unchanged since the decisions comment (`2026-12-19T19:36:59Z`) and that no `<!-- marvin:decisions-addressed -->` reply already exists.
+2. Checkout/worktree `engine/323-wave4-screen`, edit `docs/perf/wave4-screen.md`'s licence key: change the "SA" row's "share-alike needs a call" to record the owner's "yes, CC BY-SA acceptable with attribution" (2026-12-19), commit referencing `#359` and `#352`, push.
+3. File 10 child tickets via `gh issue create --repo G-Eskayo/clarity-captions`, each `Part of #323, Part of #317`, in the owner's stated order, reusing `#331`'s single-language template for the beat-it tickets and `#323`'s screen template for the multi-language ones:
+   1. Hindi pack: convert IndicConformer-hi with the `#329` FastConformer→Core ML translator, 4-bit, ship matching Android ONNX, score on IndicVoices conversational before packing.
+   2. Indic five screen: Punjabi, Marathi, Telugu, Tamil, Gujarati on FLEURS (same harness as `wave4.py`); pack whichever clear the bar from Decision `indic-five-bar`.
+   3. Africa: one Omnilingual 300M pack (Core ML 4-bit + Android ONNX), labelled early per Decision `africa-version`; note the UI label text is a look change needing a mock-up and owner approval before it ships (owner gate).
+   4. Yoruba beat-it (first, weakest: 55.2% WER / 30.9% tone-ignored) — after the Africa pack ships.
+   5. Amharic beat-it (second: 37.5% WER on v1) — after the Africa pack ships and Decision `africa-version` is answered.
+   6. Indonesian beat-it: add a word-level LM/lexicon to Omnilingual's sherpa-onnx CTC decoding (its CER already beats Apple's 5.0%; only WER lags).
+   7. Turkish beat-it: fine-tune or shrink Nemotron 3.5 streaming (680 MB, 17.2% vs Apple's 13.3%); training runs on the box or laptop, not the Mini.
+   8. Thai beat-it: score Typhoon ASR Edge (33M/38 MB, now licence-cleared) on FLEURS and LOTUSDIS against Apple's 5.5% CER.
+   9. East Asia screen: Japanese/Korean/Mandarin/Cantonese against Apple's `SpeechTranscriber` (not `DictationTranscriber`), using the candidates already named in `wave4-screen.md`'s Asia table.
+   10. Malay + Tagalog screen on FLEURS (owner's explicit addition: "get Tagalog in there as well").
+4. Edit `#317`'s tracking issue (`gh issue edit 317` / a comment) to add all 10 new tickets to its checklist under the right wave headings, per its own acceptance criterion ("every child ticket... filed, linked here").
+5. Post the PR #352 reply carrying `<!-- marvin:decisions-addressed -->`: list the 10 ticket numbers filed (once step 3 runs), the ordering followed, the licence-key commit, the three memory-file "kept, not amended" findings with reasons, the `docs/life-of-a-ticket.md` / `instance/docs/plans/*` paths flagged as out of this repo's reach, the ADR-0032/PR-#328 draft dependency flagged, the two carried-over Decisions (`africa-version`, `indic-five-bar`), and confirm screenshots: "N/A — no UI change" (same as PR #352 itself).

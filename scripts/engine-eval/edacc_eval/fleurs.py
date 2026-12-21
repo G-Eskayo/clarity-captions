@@ -19,7 +19,8 @@ from .shards import TARGET_SR, assign_shards, shard_count
 @dataclass(frozen=True)
 class Language:
     config: str             # FLEURS config name
-    locales: tuple          # Apple SpeechTranscriber locales to run
+    locales: tuple          # Apple locales to run (none: Apple has no on-device model for the language)
+    apple_engine: str = "apple"  # "apple" = SpeechTranscriber; "apple-dictation" = DictationTranscriber (#201, #318)
 
 
 LANGUAGES = {
@@ -29,7 +30,12 @@ LANGUAGES = {
     "it": Language("it_it", ("it-IT", "it-CH")),  # #234
     "pt": Language("pt_br", ("pt-BR", "pt-PT")),  # #234; FLEURS Portuguese is Brazilian
     "he": Language("he_il", ("he-IL",)),  # #201; Apple's Hebrew is DictationTranscriber, SpeechTranscriber has none
+    "vi": Language("vi_vn", ("vi-VN",)),  # #319; as Hebrew, Apple has Vietnamese in DictationTranscriber only
 }
+# #318: the 19 European gap languages (europe.GAP_LANGUAGES), all on DictationTranscriber or on nothing.
+from .europe import GAP_LANGUAGES as _GAP  # noqa: E402
+
+LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _GAP.items()})
 
 
 @dataclass(frozen=True)
@@ -76,13 +82,22 @@ def _to_16k_mono(data: bytes):
     return np.clip(mono, -1.0, 1.0)
 
 
-def _build_language(corpus_dir: Path, out_dir: Path, lang: str, target_hours: float) -> dict:
+def _build_language(corpus_dir: Path, out_dir: Path, lang: str, target_hours: float,
+                    max_clips: int | None = None) -> dict:
     import soundfile as sf
 
     cfg = LANGUAGES[lang]
     src = Path(corpus_dir) / cfg.config
     clips = read_tsv(src / "test.tsv", lang)
-    n = shard_count(sum(c.audio_seconds for c in clips), target_hours)
+    in_split = len(clips)
+    capped = {}
+    if max_clips is not None:  # #318: a fixed number of digit-free clips per language, one shard
+        from .europe import has_digit, select_clips
+        excluded = sum(has_digit(c.reference) for c in clips)
+        clips = select_clips(clips, max_clips)
+        capped = {"clips_in_split": in_split, "excluded_digits": excluded, "max_clips": max_clips,
+                  "selection": "references with no digit, then the first max_clips by sha1(clip_id)"}
+    n = 1 if max_clips is not None else shard_count(sum(c.audio_seconds for c in clips), target_hours)
     shards = assign_shards(clips, n, key="gender")
     names = [f"shard-{k + 1:03d}" for k in range(n)]
     where = {}
@@ -120,13 +135,14 @@ def _build_language(corpus_dir: Path, out_dir: Path, lang: str, target_hours: fl
     summary = {"language": lang, "config": cfg.config, "locales": list(cfg.locales), "n_shards": n,
                "clips": len(clips), "sentences": len({c.group for c in clips}),
                "audio_hours": round(sum(c.audio_seconds for c in clips) / 3600, 3), "shards": names,
-               "target_hours": target_hours}
+               "target_hours": target_hours, "apple_engine": cfg.apple_engine, **capped}
     (out_dir / "index.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     return summary
 
 
 def build_fleurs_shards(corpus_dir: Path, out_dir: Path, languages: list[str] | None = None,
-                        target_hours: float = 1.0) -> dict:
-    """Writes <out>/<lang>/{index.json, shard-NNN/{audio/*.wav, manifest.jsonl}}. Rerunnable."""
-    return {lang: _build_language(Path(corpus_dir), Path(out_dir) / lang, lang, target_hours)
+                        target_hours: float = 1.0, max_clips: int | None = None) -> dict:
+    """Writes <out>/<lang>/{index.json, shard-NNN/{audio/*.wav, manifest.jsonl}}. Rerunnable. With max_clips (#318):
+    one shard of that many digit-free clips."""
+    return {lang: _build_language(Path(corpus_dir), Path(out_dir) / lang, lang, target_hours, max_clips)
             for lang in (languages or list(LANGUAGES))}

@@ -112,6 +112,9 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var manager: AsrManager?
     private var window = SampleWindow()
+    private var gate = SpeechGate()
+    /// The language whose alphabet the words are kept to (#332), or nil to let the model choose.
+    private let language: Language?
     private var loop: Task<Void, Never>?
     private var continuation: AsyncThrowingStream<RecognizedPiece, Error>.Continuation?
     private var memorySource: DispatchSourceMemoryPressure?
@@ -121,9 +124,19 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     private var watchdog = SilentEngineWatchdog()
     private var decodeTimes: [Double] = []
 
-    init(modelURL: URL) {
+    init(modelURL: URL, locale: Locale? = nil) {
         self.modelURL = modelURL
+        self.language = locale.flatMap(Self.alphabet(for:))
         ModelHub.offlineMode = true
+    }
+
+    /// Live windows are short, and on little audio the model sometimes starts in the wrong alphabet ("Energija" for
+    /// "Энергия", "Смішай" in Polish). FluidAudio can keep it to one. Set only for the languages #332 added: the
+    /// first six were measured without it, and an English session may hold Russian that today comes out as Russian.
+    static func alphabet(for locale: Locale) -> Language? {
+        let code = locale.language.languageCode
+        guard CaptionEngineRouting.sealOnlyLocales.contains(where: { $0.language.languageCode == code }) else { return nil }
+        return code.flatMap { Language(rawValue: $0.identifier) }
     }
 
     func prepare() async throws {
@@ -158,7 +171,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     func feed(buffer: AVAudioPCMBuffer) {}
 
     func feed(samples16k: [Float], level: Double) {
-        lock.withLock { window.append(samples16k, level: level) }
+        lock.withLock { window.append(samples16k, level: level); gate.hear(samples16k) }
     }
 
     func skip(to seconds: Double) { lock.withLock { window.skip(to: seconds) } }
@@ -167,8 +180,6 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     private var settleRequested = false
     func settle() { lock.withLock { settleRequested = true } }
 
-    /// Quieter than this, with nothing open, skips the decode (the beta report's quiet line).
-    static let silenceGateDBFS = -50.0
     /// Louder than this counts as someone talking for the watchdog: well above a quiet room.
     static let watchdogSpeechDBFS = -40.0
 
@@ -189,7 +200,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
             }
             var heard = 0
             var failed = false
-            if shot.loudest < Self.silenceGateDBFS && committer.isSettled {
+            if !lock.withLock({ gate.worthDecoding() }) && committer.isSettled {
                 // Silence gate: a quiet table with nothing open costs no decode.
                 _ = committer.ingest(decode: [], windowStart: shot.start, audioEnd: shot.end)
             } else if let words = await decode(shot.samples, start: shot.start, manager: manager) {
@@ -218,7 +229,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         let padded = samples.count >= minimum ? samples : samples + [Float](repeating: 0, count: minimum - samples.count)
         let began = ContinuousClock.now
         var state = TdtDecoderState.make(decoderLayers: AsrModelVersion.ultra.decoderLayers)
-        guard let result = try? await manager.transcribe(padded, decoderState: &state) else { return nil }
+        guard let result = try? await manager.transcribe(padded, decoderState: &state, language: language) else { return nil }
         let d = ContinuousClock.now - began
         let seconds = Double(d.components.seconds) + Double(d.components.attoseconds) / 1e18
         decodeTimes.append(seconds)

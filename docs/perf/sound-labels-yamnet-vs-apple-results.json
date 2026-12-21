@@ -1,0 +1,9588 @@
+{
+ "runs": [
+  {
+   "run": "Apple, 3 s windows (the app)",
+   "names": "exact",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 18,
+    "applause": 41,
+    "doorbell": 11,
+    "phone_ringing": 23,
+    "knock": 44
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.3004511843136688,
+   "real_laughs_shown": 58,
+   "clips_with_a_wrong_label": 2,
+   "minus_app": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "run": "Apple, 3 s windows (the app)",
+   "names": "exact",
+   "how": "tuned",
+   "threshold": 0.4,
+   "hits": {
+    "laughter": 27,
+    "applause": 51,
+    "doorbell": 11,
+    "phone_ringing": 26,
+    "knock": 46
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.3004511843136688,
+   "real_laughs_shown": 99,
+   "clips_with_a_wrong_label": 13,
+   "minus_app": [
+    0.077145859604876,
+    0.04807902480033628,
+    0.1062673392181589
+   ]
+  },
+  {
+   "run": "Apple, 3 s windows (the app)",
+   "names": "wide",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 18,
+    "applause": 48,
+    "doorbell": 11,
+    "phone_ringing": 30,
+    "knock": 44
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.3004511843136688,
+   "real_laughs_shown": 58,
+   "clips_with_a_wrong_label": 3,
+   "minus_app": [
+    0.04628415300546448,
+    0.02633879781420765,
+    0.06950819672131148
+   ]
+  },
+  {
+   "run": "Apple, 3 s windows (the app)",
+   "names": "wide",
+   "how": "tuned",
+   "threshold": 0.4,
+   "hits": {
+    "laughter": 27,
+    "applause": 53,
+    "doorbell": 11,
+    "phone_ringing": 32,
+    "knock": 46
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.3004511843136688,
+   "real_laughs_shown": 99,
+   "clips_with_a_wrong_label": 16,
+   "minus_app": [
+    0.10370323665405631,
+    0.07110130306851618,
+    0.1389785624211854
+   ]
+  },
+  {
+   "run": "Apple, 0.975 s windows",
+   "names": "exact",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 20,
+    "applause": 44,
+    "doorbell": 11,
+    "phone_ringing": 29,
+    "knock": 50
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 1
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.9506767764705033,
+   "real_laughs_shown": 23,
+   "clips_with_a_wrong_label": 14,
+   "minus_app": [
+    0.05598991172761665,
+    0.013224043715846994,
+    0.10046751669702489
+   ]
+  },
+  {
+   "run": "Apple, 0.975 s windows",
+   "names": "exact",
+   "how": "tuned",
+   "threshold": 0.9,
+   "hits": {
+    "laughter": 8,
+    "applause": 31,
+    "doorbell": 9,
+    "phone_ringing": 26,
+    "knock": 49
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 0,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 0.0,
+   "real_laughs_shown": 1,
+   "clips_with_a_wrong_label": 5,
+   "minus_app": [
+    -0.051704264163280556,
+    -0.10076642847134651,
+    0.0007720330671150292
+   ]
+  },
+  {
+   "run": "Apple, 0.975 s windows",
+   "names": "wide",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 20,
+    "applause": 50,
+    "doorbell": 11,
+    "phone_ringing": 34,
+    "knock": 50
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 1
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.9506767764705033,
+   "real_laughs_shown": 23,
+   "clips_with_a_wrong_label": 15,
+   "minus_app": [
+    0.09232870954182429,
+    0.04758488627341086,
+    0.13894540189622157
+   ]
+  },
+  {
+   "run": "Apple, 0.975 s windows",
+   "names": "wide",
+   "how": "tuned",
+   "threshold": 0.9,
+   "hits": {
+    "laughter": 8,
+    "applause": 36,
+    "doorbell": 9,
+    "phone_ringing": 29,
+    "knock": 49
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 0,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 0.0,
+   "real_laughs_shown": 1,
+   "clips_with_a_wrong_label": 6,
+   "minus_app": [
+    -0.025310821540329737,
+    -0.0751991966746065,
+    0.026920741674840033
+   ]
+  },
+  {
+   "run": "YAMNet, 0.975 s windows",
+   "names": "exact",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 0,
+    "applause": 34,
+    "doorbell": 6,
+    "phone_ringing": 17,
+    "knock": 36
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 0,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 0.0,
+   "real_laughs_shown": 1,
+   "clips_with_a_wrong_label": 2,
+   "minus_app": [
+    -0.16203913876045023,
+    -0.2164597636728784,
+    -0.11240016813787305
+   ]
+  },
+  {
+   "run": "YAMNet, 0.975 s windows",
+   "names": "exact",
+   "how": "tuned",
+   "threshold": 0.1,
+   "hits": {
+    "laughter": 19,
+    "applause": 44,
+    "doorbell": 12,
+    "phone_ringing": 29,
+    "knock": 49
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 1
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.9506767764705033,
+   "real_laughs_shown": 39,
+   "clips_with_a_wrong_label": 19,
+   "minus_app": [
+    0.05698706272476765,
+    0.00281117182756527,
+    0.11118677315398626
+   ]
+  },
+  {
+   "run": "YAMNet, 0.975 s windows",
+   "names": "wide",
+   "how": "0.65",
+   "threshold": 0.65,
+   "hits": {
+    "laughter": 0,
+    "applause": 36,
+    "doorbell": 6,
+    "phone_ringing": 25,
+    "knock": 36
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 0,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 0
+   },
+   "hours": 1.538,
+   "false_per_hour": 0.0,
+   "real_laughs_shown": 1,
+   "clips_with_a_wrong_label": 5,
+   "minus_app": [
+    -0.12881509504460326,
+    -0.1824949792162907,
+    -0.07754985754985755
+   ]
+  },
+  {
+   "run": "YAMNet, 0.975 s windows",
+   "names": "wide",
+   "how": "tuned",
+   "threshold": 0.1,
+   "hits": {
+    "laughter": 19,
+    "applause": 48,
+    "doorbell": 12,
+    "phone_ringing": 33,
+    "knock": 49
+   },
+   "clips": {
+    "laughter": 65,
+    "applause": 61,
+    "doorbell": 27,
+    "phone_ringing": 60,
+    "knock": 60
+   },
+   "false_alarms": {
+    "laughter": 2,
+    "applause": 0,
+    "doorbell": 0,
+    "phone_ringing": 0,
+    "knock": 1
+   },
+   "hours": 1.538,
+   "false_per_hour": 1.9506767764705033,
+   "real_laughs_shown": 39,
+   "clips_with_a_wrong_label": 29,
+   "minus_app": [
+    0.08343515015646163,
+    0.03180421278781934,
+    0.13721965344916165
+   ]
+  }
+ ],
+ "files": [
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 21.580375,
+   "source": "freesound.org/s/221639",
+   "by": "dafiles",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.4608125,
+   "source": "freesound.org/s/223521",
+   "by": "JarAxe",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 13.36075,
+   "source": "freesound.org/s/347033",
+   "by": "gladkiy",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.9015625,
+   "source": "freesound.org/s/347034",
+   "by": "gladkiy",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 32.597875,
+   "source": "freesound.org/s/372608",
+   "by": "hz37",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.56,
+   "source": "freesound.org/s/161359",
+   "by": "dream4dreamtheater",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.8266875,
+   "source": "freesound.org/s/345325",
+   "by": "markkuyp",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 13.207,
+   "source": "freesound.org/s/277510",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 11.0,
+   "source": "freesound.org/s/256513",
+   "by": "HunteR4708",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.377125,
+   "source": "freesound.org/s/336390",
+   "by": "ghaelen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.533875,
+   "source": "freesound.org/s/336391",
+   "by": "ghaelen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.7950625,
+   "source": "freesound.org/s/336392",
+   "by": "ghaelen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 10.55675,
+   "source": "freesound.org/s/76813",
+   "by": "DJ Burnham",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.7668125,
+   "source": "freesound.org/s/233486",
+   "by": "aleixcm",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.4976875,
+   "source": "freesound.org/s/342551",
+   "by": "Terry93D",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.4976875,
+   "source": "freesound.org/s/342552",
+   "by": "Terry93D",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.0913125,
+   "source": "freesound.org/s/83479",
+   "by": "mlestn1",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 12.0149375,
+   "source": "freesound.org/s/360481",
+   "by": "chrillz3r",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.84,
+   "source": "freesound.org/s/211496",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.592,
+   "source": "freesound.org/s/211497",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.04,
+   "source": "freesound.org/s/211498",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.104,
+   "source": "freesound.org/s/211499",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.48,
+   "source": "freesound.org/s/211501",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.352,
+   "source": "freesound.org/s/211502",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.68,
+   "source": "freesound.org/s/211503",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.5475,
+   "source": "freesound.org/s/144943",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.125875,
+   "source": "freesound.org/s/151089",
+   "by": "ripper351",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.16875,
+   "source": "freesound.org/s/144946",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.170875,
+   "source": "freesound.org/s/144947",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.7518125,
+   "source": "freesound.org/s/144949",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.375,
+   "source": "freesound.org/s/103995",
+   "by": "RutgerMuller",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.4375,
+   "source": "freesound.org/s/103998",
+   "by": "RutgerMuller",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.3125,
+   "source": "freesound.org/s/103999",
+   "by": "RutgerMuller",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.444875,
+   "source": "freesound.org/s/190020",
+   "by": "Aiwha",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.884,
+   "source": "freesound.org/s/190025",
+   "by": "Aiwha",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 10.945125,
+   "source": "freesound.org/s/190026",
+   "by": "Aiwha",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.27725,
+   "source": "freesound.org/s/138323",
+   "by": "Tdude9000",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.5666875,
+   "source": "freesound.org/s/413270",
+   "by": "Timmeh515",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.0666875,
+   "source": "freesound.org/s/413271",
+   "by": "Timmeh515",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.2886875,
+   "source": "freesound.org/s/68702",
+   "by": "mikaelfernstrom",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.62625,
+   "source": "freesound.org/s/427613",
+   "by": "felipe.j",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.03175,
+   "source": "freesound.org/s/365666",
+   "by": "univ_lyon3",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.6063125,
+   "source": "freesound.org/s/427619",
+   "by": "felipe.j",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.90425,
+   "source": "freesound.org/s/144510",
+   "by": "FreqMan",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.271375,
+   "source": "freesound.org/s/364678",
+   "by": "pfranzen",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.6748125,
+   "source": "freesound.org/s/364680",
+   "by": "pfranzen",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.8704375,
+   "source": "freesound.org/s/389798",
+   "by": "krnash",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.761625,
+   "source": "freesound.org/s/412855",
+   "by": "SoundsForHim",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.7020625,
+   "source": "freesound.org/s/412857",
+   "by": "SoundsForHim",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.552625,
+   "source": "freesound.org/s/412858",
+   "by": "SoundsForHim",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.7014375,
+   "source": "freesound.org/s/32296",
+   "by": "ERH",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.7535625,
+   "source": "freesound.org/s/32298",
+   "by": "ERH",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.6333125,
+   "source": "freesound.org/s/370899",
+   "by": "sjturia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.4435625,
+   "source": "freesound.org/s/164566",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.3829375,
+   "source": "freesound.org/s/412375",
+   "by": "smokenweewALT",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.058375,
+   "source": "freesound.org/s/164568",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.100875,
+   "source": "freesound.org/s/164569",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.68575,
+   "source": "freesound.org/s/412376",
+   "by": "smokenweewALT",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.2398125,
+   "source": "freesound.org/s/164571",
+   "by": "Adam_N",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.1666875,
+   "source": "freesound.org/s/370913",
+   "by": "sjturia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.4666875,
+   "source": "freesound.org/s/370916",
+   "by": "sjturia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.7666875,
+   "source": "freesound.org/s/370920",
+   "by": "sjturia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.0591875,
+   "source": "freesound.org/s/422640",
+   "by": "trullilulli",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 10.2798125,
+   "source": "freesound.org/s/426736",
+   "by": "SamuelGremaud",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.9910625,
+   "source": "freesound.org/s/422639",
+   "by": "trullilulli",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.867625,
+   "source": "freesound.org/s/133889",
+   "by": "aroth4",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.5699375,
+   "source": "freesound.org/s/182022",
+   "by": "Omar Alvarado",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.1199375,
+   "source": "freesound.org/s/182023",
+   "by": "Omar Alvarado",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 5.5905625,
+   "source": "freesound.org/s/242688",
+   "by": "Reitanna",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 5.7763125,
+   "source": "freesound.org/s/242689",
+   "by": "Reitanna",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.99675,
+   "source": "freesound.org/s/277594",
+   "by": "Coral_Island_Studios",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.769,
+   "source": "freesound.org/s/277595",
+   "by": "Coral_Island_Studios",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.3885625,
+   "source": "freesound.org/s/277596",
+   "by": "Coral_Island_Studios",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.2653125,
+   "source": "freesound.org/s/277598",
+   "by": "Coral_Island_Studios",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.986125,
+   "source": "freesound.org/s/271631",
+   "by": "carmsie",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.182625,
+   "source": "freesound.org/s/241495",
+   "by": "Reitanna",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.3916875,
+   "source": "freesound.org/s/241502",
+   "by": "Reitanna",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.7545,
+   "source": "freesound.org/s/170786",
+   "by": "esperar",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.40275,
+   "source": "freesound.org/s/418897",
+   "by": "Lynx_5969",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 22.622375,
+   "source": "freesound.org/s/354056",
+   "by": "eeease",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.5263125,
+   "source": "freesound.org/s/118701",
+   "by": "day_tripper13",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.0,
+   "source": "freesound.org/s/138272",
+   "by": "Hupguy",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 19.001,
+   "source": "freesound.org/s/386782",
+   "by": "veens705",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.830625,
+   "source": "freesound.org/s/168123",
+   "by": "mayanxibalba",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 9.715,
+   "source": "freesound.org/s/168588",
+   "by": "mayanxibalba",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.0661875,
+   "source": "freesound.org/s/168589",
+   "by": "mayanxibalba",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 17.4309375,
+   "source": "freesound.org/s/389526",
+   "by": "imthemap",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 16.7129375,
+   "source": "freesound.org/s/423652",
+   "by": "YXMusic",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 11.1665625,
+   "source": "freesound.org/s/77928",
+   "by": "matzka",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 11.1665625,
+   "source": "freesound.org/s/77929",
+   "by": "matzka",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.8509375,
+   "source": "freesound.org/s/178884",
+   "by": "BeatProduction",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 11.1053125,
+   "source": "freesound.org/s/273540",
+   "by": "TheZero",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.9969375,
+   "source": "freesound.org/s/390534",
+   "by": "TheZero",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.3781875,
+   "source": "freesound.org/s/250630",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.3259375,
+   "source": "freesound.org/s/250631",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6133125,
+   "source": "freesound.org/s/250632",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.3270625,
+   "source": "freesound.org/s/404758",
+   "by": "OwlStorm",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 4.859125,
+   "source": "freesound.org/s/351539",
+   "by": "RICHERlandTV",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117561",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117562",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117563",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117564",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117565",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117566",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117567",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117568",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117569",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117570",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117571",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.4114375,
+   "source": "freesound.org/s/117572",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.3641875,
+   "source": "freesound.org/s/267881",
+   "by": "mickleness",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167532",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167533",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167535",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167536",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167538",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167539",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167540",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167541",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167544",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167545",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167546",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167547",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167548",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167549",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167550",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167551",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.5,
+   "source": "freesound.org/s/276608",
+   "by": "mickleness",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.9224375,
+   "source": "freesound.org/s/167553",
+   "by": "mojomills",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.0,
+   "source": "freesound.org/s/276607",
+   "by": "mickleness",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.1091875,
+   "source": "freesound.org/s/258179",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.728,
+   "source": "freesound.org/s/258180",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.5,
+   "source": "freesound.org/s/276612",
+   "by": "mickleness",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.75425,
+   "source": "freesound.org/s/360831",
+   "by": "tec studios",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 25.3795625,
+   "source": "freesound.org/s/156547",
+   "by": "unfa",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 13.897125,
+   "source": "freesound.org/s/186255",
+   "by": "davidferoli",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.4976875,
+   "source": "freesound.org/s/352656",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.6405,
+   "source": "freesound.org/s/352657",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.5151875,
+   "source": "freesound.org/s/352658",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.98,
+   "source": "freesound.org/s/352659",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.28175,
+   "source": "freesound.org/s/352661",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.802625,
+   "source": "freesound.org/s/361564",
+   "by": "MatthewWong",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 12.965375,
+   "source": "freesound.org/s/203941",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 15.9676875,
+   "source": "freesound.org/s/203942",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 12.9623125,
+   "source": "freesound.org/s/203945",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 12.184625,
+   "source": "freesound.org/s/203947",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.234625,
+   "source": "freesound.org/s/275629",
+   "by": "hanneswannerberger",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 4.9250625,
+   "source": "freesound.org/s/192761",
+   "by": "ryuuzan",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 10.6549375,
+   "source": "freesound.org/s/196378",
+   "by": "maisonsonique",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 10.8604375,
+   "source": "freesound.org/s/196379",
+   "by": "maisonsonique",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 12.2608125,
+   "source": "freesound.org/s/196380",
+   "by": "maisonsonique",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.71875,
+   "source": "freesound.org/s/36161",
+   "by": "sagetyrtle",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 7.7121875,
+   "source": "freesound.org/s/223672",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 13.508125,
+   "source": "freesound.org/s/70102",
+   "by": "gregswinford",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 12.3265,
+   "source": "freesound.org/s/21986",
+   "by": "mzinsser",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.991,
+   "source": "freesound.org/s/22422",
+   "by": "comatosed",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 14.4025,
+   "source": "freesound.org/s/361400",
+   "by": "laserlife",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.0820625,
+   "source": "freesound.org/s/237586",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 7.738375,
+   "source": "freesound.org/s/237587",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.1660625,
+   "source": "freesound.org/s/367636",
+   "by": "univ_lyon3",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.120625,
+   "source": "freesound.org/s/181278",
+   "by": "toiletrolltube",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 13.1319375,
+   "source": "freesound.org/s/181279",
+   "by": "toiletrolltube",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 16.48,
+   "source": "freesound.org/s/232493",
+   "by": "bwav",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.864,
+   "source": "freesound.org/s/415821",
+   "by": "marsal.oido",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 8.491125,
+   "source": "freesound.org/s/361549",
+   "by": "tec studios",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.295,
+   "source": "freesound.org/s/361551",
+   "by": "tec studios",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.7790625,
+   "source": "freesound.org/s/361552",
+   "by": "tec studios",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.8921875,
+   "source": "freesound.org/s/249937",
+   "by": "IllusiaProductions",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 9.308625,
+   "source": "freesound.org/s/249938",
+   "by": "IllusiaProductions",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 24.016,
+   "source": "freesound.org/s/415825",
+   "by": "marsal.oido",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.368,
+   "source": "freesound.org/s/415826",
+   "by": "marsal.oido",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 7.0858125,
+   "source": "freesound.org/s/243799",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.1990625,
+   "source": "freesound.org/s/243800",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.908375,
+   "source": "freesound.org/s/243801",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.423625,
+   "source": "freesound.org/s/334941",
+   "by": "Kubuzz",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 19.40925,
+   "source": "freesound.org/s/336994",
+   "by": "Corsica_S",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.13,
+   "source": "freesound.org/s/336995",
+   "by": "Corsica_S",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.8825,
+   "source": "freesound.org/s/336996",
+   "by": "Corsica_S",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.8738125,
+   "source": "freesound.org/s/326758",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 13.1138125,
+   "source": "freesound.org/s/219241",
+   "by": "ZyryTSounds",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 15.9036875,
+   "source": "freesound.org/s/326759",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.14925,
+   "source": "freesound.org/s/326760",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.6530625,
+   "source": "freesound.org/s/326761",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.8904375,
+   "source": "freesound.org/s/326762",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.768125,
+   "source": "freesound.org/s/326763",
+   "by": "Trautwein",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.4,
+   "source": "freesound.org/s/107635",
+   "by": "dobroide",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 6.8111875,
+   "source": "freesound.org/s/395383",
+   "by": "camposonoro",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 24.40525,
+   "source": "freesound.org/s/397434",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 24.40525,
+   "source": "freesound.org/s/397435",
+   "by": "FoolBoyMedia",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.8436875,
+   "source": "freesound.org/s/124023",
+   "by": "Kyster",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.6668125,
+   "source": "freesound.org/s/391326",
+   "by": "ojosdedurazno",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 9.6493125,
+   "source": "freesound.org/s/166055",
+   "by": "Zabuhailo",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 7.562,
+   "source": "freesound.org/s/166054",
+   "by": "Zabuhailo",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.1078125,
+   "source": "freesound.org/s/259238",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.6798125,
+   "source": "freesound.org/s/71861",
+   "by": "dobroide",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.9839375,
+   "source": "freesound.org/s/71862",
+   "by": "dobroide",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 24.3823125,
+   "source": "freesound.org/s/377021",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.9319375,
+   "source": "freesound.org/s/377022",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.7981875,
+   "source": "freesound.org/s/377023",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.6440625,
+   "source": "freesound.org/s/377024",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 13.010375,
+   "source": "freesound.org/s/377025",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.113,
+   "source": "freesound.org/s/266431",
+   "by": "xtrgamr",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 18.97825,
+   "source": "freesound.org/s/377027",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 26.6171875,
+   "source": "freesound.org/s/377026",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 19.9340625,
+   "source": "freesound.org/s/377029",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 24.1905,
+   "source": "freesound.org/s/377030",
+   "by": "dkustic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.409,
+   "source": "freesound.org/s/432327",
+   "by": "jentlemen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.409,
+   "source": "freesound.org/s/432328",
+   "by": "jentlemen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.3676875,
+   "source": "freesound.org/s/432329",
+   "by": "jentlemen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.2466875,
+   "source": "freesound.org/s/432330",
+   "by": "jentlemen",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 12.6610625,
+   "source": "freesound.org/s/262974",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 11.7786875,
+   "source": "freesound.org/s/262975",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 11.987625,
+   "source": "freesound.org/s/262976",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 22.8894375,
+   "source": "freesound.org/s/262977",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "applause",
+    "knock",
+    "laughter"
+   ],
+   "seconds": 24.0,
+   "source": "freesound.org/s/335988",
+   "by": "omnisounddesign",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.5014375,
+   "source": "freesound.org/s/63805",
+   "by": "dobroide",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 29.05325,
+   "source": "freesound.org/s/109083",
+   "by": "hadders",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.5861875,
+   "source": "freesound.org/s/132738",
+   "by": "Nanakisan",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 16.1658125,
+   "source": "freesound.org/s/424866",
+   "by": "pedrovb",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.6848125,
+   "source": "freesound.org/s/243607",
+   "by": "jacobsteel",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.20175,
+   "source": "freesound.org/s/124025",
+   "by": "Kyster",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.29875,
+   "source": "freesound.org/s/124028",
+   "by": "Kyster",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.933875,
+   "source": "freesound.org/s/60773",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.146125,
+   "source": "freesound.org/s/60774",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.329,
+   "source": "freesound.org/s/60775",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.17225,
+   "source": "freesound.org/s/60776",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.89225,
+   "source": "freesound.org/s/60777",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.728125,
+   "source": "freesound.org/s/60778",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.2620625,
+   "source": "freesound.org/s/60780",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.0979375,
+   "source": "freesound.org/s/60781",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.9485625,
+   "source": "freesound.org/s/60782",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.7395625,
+   "source": "freesound.org/s/60783",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.041625,
+   "source": "freesound.org/s/60793",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.3811875,
+   "source": "freesound.org/s/60799",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.041625,
+   "source": "freesound.org/s/60800",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.6498125,
+   "source": "freesound.org/s/60801",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.0750625,
+   "source": "freesound.org/s/60802",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.55675,
+   "source": "freesound.org/s/60803",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.250625,
+   "source": "freesound.org/s/60806",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.06775,
+   "source": "freesound.org/s/60808",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.3175625,
+   "source": "freesound.org/s/60807",
+   "by": "J.Zazvurek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.321625,
+   "source": "freesound.org/s/150968",
+   "by": "unchaz",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.34375,
+   "source": "freesound.org/s/242231",
+   "by": "ehohnke",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.7105625,
+   "source": "freesound.org/s/262978",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.87775,
+   "source": "freesound.org/s/262981",
+   "by": "Alcappuccino",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 5.149375,
+   "source": "freesound.org/s/83974",
+   "by": "theredshore",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 14.5011875,
+   "source": "freesound.org/s/83975",
+   "by": "theredshore",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 5.189125,
+   "source": "freesound.org/s/344076",
+   "by": "LittleRainySeasons",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 13.728,
+   "source": "freesound.org/s/344077",
+   "by": "LittleRainySeasons",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.930875,
+   "source": "freesound.org/s/333861",
+   "by": "mitsumangas",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.2584375,
+   "source": "freesound.org/s/165926",
+   "by": "2887679652",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.9243125,
+   "source": "freesound.org/s/317479",
+   "by": "Drkvixn91",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.9568125,
+   "source": "freesound.org/s/333862",
+   "by": "mitsumangas",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.6356875,
+   "source": "freesound.org/s/396887",
+   "by": "pugaeme",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.0719375,
+   "source": "freesound.org/s/127032",
+   "by": "Noscainum",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.429375,
+   "source": "freesound.org/s/100634",
+   "by": "edbles",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.48425,
+   "source": "freesound.org/s/187306",
+   "by": "carroll27",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.3734375,
+   "source": "freesound.org/s/187314",
+   "by": "carroll27",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.2795625,
+   "source": "freesound.org/s/253982",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 16.6269375,
+   "source": "freesound.org/s/125967",
+   "by": "Ryding",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 11.497125,
+   "source": "freesound.org/s/347677",
+   "by": "Atkom",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 21.856,
+   "source": "freesound.org/s/426019",
+   "by": "FunWithSound",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.999,
+   "source": "freesound.org/s/418867",
+   "by": "ondrosik",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 7.6474375,
+   "source": "freesound.org/s/332858",
+   "by": "ondrosik",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.5,
+   "source": "freesound.org/s/417858",
+   "by": "Wuaga",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 7.007,
+   "source": "freesound.org/s/319041",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.734375,
+   "source": "freesound.org/s/77892",
+   "by": "Ceristimo",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.256,
+   "source": "freesound.org/s/371782",
+   "by": "Iamgiorgio",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.3305,
+   "source": "freesound.org/s/347216",
+   "by": "YleArkisto",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.38075,
+   "source": "freesound.org/s/347217",
+   "by": "YleArkisto",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.0,
+   "source": "freesound.org/s/110165",
+   "by": "2887679652",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 31.6109375,
+   "source": "freesound.org/s/407637",
+   "by": "jph298",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.3705625,
+   "source": "freesound.org/s/275564",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.373,
+   "source": "freesound.org/s/275565",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.33075,
+   "source": "freesound.org/s/275566",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.8663125,
+   "source": "freesound.org/s/87151",
+   "by": "akanimbus",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.33075,
+   "source": "freesound.org/s/275567",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.387375,
+   "source": "freesound.org/s/275569",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.3788125,
+   "source": "freesound.org/s/275568",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.38175,
+   "source": "freesound.org/s/275570",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.3756875,
+   "source": "freesound.org/s/275571",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.2663125,
+   "source": "freesound.org/s/275068",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.3776875,
+   "source": "freesound.org/s/275069",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.9733125,
+   "source": "freesound.org/s/76925",
+   "by": "Benboncan",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 13.3090625,
+   "source": "freesound.org/s/205949",
+   "by": "Ryding",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.24625,
+   "source": "freesound.org/s/275072",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.216,
+   "source": "freesound.org/s/275070",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.269875,
+   "source": "freesound.org/s/275071",
+   "by": "kwahmah_02",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.4351875,
+   "source": "freesound.org/s/41629",
+   "by": "digifishmusic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 7.3974375,
+   "source": "freesound.org/s/212127",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.4015,
+   "source": "freesound.org/s/212128",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.0164375,
+   "source": "freesound.org/s/212129",
+   "by": "Taira Komori",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 26.77625,
+   "source": "freesound.org/s/203943",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 11.169375,
+   "source": "freesound.org/s/203944",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 18.394,
+   "source": "freesound.org/s/203946",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 16.1346875,
+   "source": "freesound.org/s/203948",
+   "by": "FrogPrince79",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 10.3158125,
+   "source": "freesound.org/s/81072",
+   "by": "bennstir",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 4.300375,
+   "source": "freesound.org/s/88243",
+   "by": "iut_Paris8",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 27.001375,
+   "source": "freesound.org/s/218317",
+   "by": "SpliceSound",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "dev",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.8640625,
+   "source": "freesound.org/s/177875",
+   "by": "jorickhoofd",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.936,
+   "source": "freesound.org/s/417430",
+   "by": "jimmyfisher",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.76025,
+   "source": "freesound.org/s/72240",
+   "by": "jppi_Stu",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 8.6250625,
+   "source": "freesound.org/s/43806",
+   "by": "daveincamas",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 27.2745625,
+   "source": "freesound.org/s/17146",
+   "by": "lgarrett",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 12.96,
+   "source": "freesound.org/s/397034",
+   "by": "felix.blume",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.7133125,
+   "source": "freesound.org/s/266184",
+   "by": "pan14",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 15.0613125,
+   "source": "freesound.org/s/336769",
+   "by": "luminadii",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 25.32,
+   "source": "freesound.org/s/194460",
+   "by": "Mafon2",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 27.7453125,
+   "source": "freesound.org/s/60164",
+   "by": "morgantj",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 32.607,
+   "source": "freesound.org/s/423119",
+   "by": "OGsoundFX",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 32.0,
+   "source": "freesound.org/s/200809",
+   "by": "WebbFilmsUK",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 6.93,
+   "source": "freesound.org/s/399833",
+   "by": "Radio_fragola_gorizia",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 25.3206875,
+   "source": "freesound.org/s/161686",
+   "by": "jppi_Stu",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.8186875,
+   "source": "freesound.org/s/397010",
+   "by": "felix.blume",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 18.78175,
+   "source": "freesound.org/s/328816",
+   "by": "SAMAMM101",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 20.0391875,
+   "source": "freesound.org/s/365746",
+   "by": "milton.",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 20.1843125,
+   "source": "freesound.org/s/156641",
+   "by": "lonemonk",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 16.0,
+   "source": "freesound.org/s/260802",
+   "by": "daenerys",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 17.6993125,
+   "source": "freesound.org/s/400589",
+   "by": "misjoc",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 15.0613125,
+   "source": "freesound.org/s/336785",
+   "by": "luminadii",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 28.9005,
+   "source": "freesound.org/s/242861",
+   "by": "HarryPeeks",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 23.058,
+   "source": "freesound.org/s/348324",
+   "by": "BlackNeon1234",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.2249375,
+   "source": "freesound.org/s/209989",
+   "by": "kellieskitchen",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.5586875,
+   "source": "freesound.org/s/336788",
+   "by": "luminadii",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.552625,
+   "source": "freesound.org/s/244452",
+   "by": "milton.",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 12.14775,
+   "source": "freesound.org/s/25293",
+   "by": "freesound",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.3653125,
+   "source": "freesound.org/s/55082",
+   "by": "james duckett",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 15.451125,
+   "source": "freesound.org/s/131239",
+   "by": "Heigh-hoo",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 23.4005625,
+   "source": "freesound.org/s/25314",
+   "by": "freesound",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.879875,
+   "source": "freesound.org/s/209990",
+   "by": "kellieskitchen",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 31.4024375,
+   "source": "freesound.org/s/60163",
+   "by": "morgantj",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 16.2586875,
+   "source": "freesound.org/s/346960",
+   "by": "andrebola",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.1280625,
+   "source": "freesound.org/s/17093",
+   "by": "cognito perceptu",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 22.602625,
+   "source": "freesound.org/s/147543",
+   "by": "nickrave",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.665625,
+   "source": "freesound.org/s/26456",
+   "by": "roscoetoon",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 32.7779375,
+   "source": "freesound.org/s/173946",
+   "by": "JohnsonBrandEditing",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.5213125,
+   "source": "freesound.org/s/266185",
+   "by": "pan14",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.2890625,
+   "source": "freesound.org/s/115234",
+   "by": "xserra",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.2546875,
+   "source": "freesound.org/s/136991",
+   "by": "milton.",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 19.0,
+   "source": "freesound.org/s/339989",
+   "by": "IESP",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.3125,
+   "source": "freesound.org/s/125717",
+   "by": "origin35",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.6410625,
+   "source": "freesound.org/s/166438",
+   "by": "ultradust",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.1240625,
+   "source": "freesound.org/s/166436",
+   "by": "ultradust",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 16.1208125,
+   "source": "freesound.org/s/337723",
+   "by": "schroedel",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.5586875,
+   "source": "freesound.org/s/336783",
+   "by": "luminadii",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 27.5053125,
+   "source": "freesound.org/s/266186",
+   "by": "pan14",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.8761875,
+   "source": "freesound.org/s/529",
+   "by": "aloscos",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 30.568,
+   "source": "freesound.org/s/151150",
+   "by": "johannes_peschke",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 29.3315,
+   "source": "freesound.org/s/424295",
+   "by": "Douglas711",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.430375,
+   "source": "freesound.org/s/346875",
+   "by": "athenspublic",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.82575,
+   "source": "freesound.org/s/402142",
+   "by": "Mickael_Leroi",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 9.4856875,
+   "source": "freesound.org/s/352638",
+   "by": "macdaddyno1",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 24.6228125,
+   "source": "freesound.org/s/417608",
+   "by": "mawalters",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 17.0,
+   "source": "freesound.org/s/340038",
+   "by": "IESP",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 31.0,
+   "source": "freesound.org/s/26219",
+   "by": "Walter_Odington",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 19.770125,
+   "source": "freesound.org/s/100904",
+   "by": "Tomlija",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 18.0,
+   "source": "freesound.org/s/73752",
+   "by": "exhadley",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 12.75,
+   "source": "freesound.org/s/188000",
+   "by": "Motion_S",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 11.43475,
+   "source": "freesound.org/s/31775",
+   "by": "Slanesh",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 16.5973125,
+   "source": "freesound.org/s/345861",
+   "by": "montblanccandies",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 7.456,
+   "source": "freesound.org/s/167688",
+   "by": "R_Auten02",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.452375,
+   "source": "freesound.org/s/105276",
+   "by": "E330",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 11.0530625,
+   "source": "freesound.org/s/369250",
+   "by": "Dinky_Mixy",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 33.28325,
+   "source": "freesound.org/s/330400",
+   "by": "dav0r",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.0,
+   "source": "freesound.org/s/332563",
+   "by": "larasark",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.6895,
+   "source": "freesound.org/s/131560",
+   "by": "vtkproductions.com",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.4408125,
+   "source": "freesound.org/s/120470",
+   "by": "the_bakerloo_files",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.500375,
+   "source": "freesound.org/s/132903",
+   "by": "Alvinwhatup2",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 11.021,
+   "source": "freesound.org/s/434125",
+   "by": "napro_1",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 26.157625,
+   "source": "freesound.org/s/223272",
+   "by": "thatjeffcarter",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 28.25325,
+   "source": "freesound.org/s/379302",
+   "by": "BlueSiren",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.323375,
+   "source": "freesound.org/s/105277",
+   "by": "E330",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.3965625,
+   "source": "freesound.org/s/100426",
+   "by": "nfrae",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 17.1715625,
+   "source": "freesound.org/s/17123",
+   "by": "cognito perceptu",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 22.724625,
+   "source": "freesound.org/s/337632",
+   "by": "anaphy",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell",
+    "laughter"
+   ],
+   "seconds": 16.0253125,
+   "source": "freesound.org/s/263078",
+   "by": "SoundProject123456789",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 19.2695625,
+   "source": "freesound.org/s/386902",
+   "by": "hatchetgirl",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.582875,
+   "source": "freesound.org/s/47338",
+   "by": "gelo_papas",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 26.231,
+   "source": "freesound.org/s/240324",
+   "by": "squashy555",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 10.34775,
+   "source": "freesound.org/s/220835",
+   "by": "BritG",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 24.1778125,
+   "source": "freesound.org/s/223294",
+   "by": "thatjeffcarter",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 20.498,
+   "source": "freesound.org/s/275353",
+   "by": "sonsbcnintercultural",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 23.8008125,
+   "source": "freesound.org/s/390313",
+   "by": "pflanigan",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 19.8293125,
+   "source": "freesound.org/s/403213",
+   "by": "cdangels",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.019,
+   "source": "freesound.org/s/414292",
+   "by": "giovannapaludetto",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 28.4700625,
+   "source": "freesound.org/s/338321",
+   "by": "Lubini",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 13.721875,
+   "source": "freesound.org/s/258261",
+   "by": "lostphosphene",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.75,
+   "source": "freesound.org/s/365908",
+   "by": "GowlerMusic",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.0014375,
+   "source": "freesound.org/s/69384",
+   "by": "guitarguy1985",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 7.4645,
+   "source": "freesound.org/s/153166",
+   "by": "marcolo91",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.616,
+   "source": "freesound.org/s/154780",
+   "by": "jpkweli",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 24.810875,
+   "source": "freesound.org/s/26188",
+   "by": "fogma",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.5,
+   "source": "freesound.org/s/233603",
+   "by": "ani_music",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.0133125,
+   "source": "freesound.org/s/233604",
+   "by": "ani_music",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.71375,
+   "source": "freesound.org/s/178377",
+   "by": "Perkin",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.0,
+   "source": "freesound.org/s/112860",
+   "by": "paulnorthyorks",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 28.466375,
+   "source": "freesound.org/s/401721",
+   "by": "pogmothoin",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.30475,
+   "source": "freesound.org/s/401722",
+   "by": "pogmothoin",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 29.7658125,
+   "source": "freesound.org/s/270655",
+   "by": "Timbre",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.1346875,
+   "source": "freesound.org/s/68060",
+   "by": "zeshoog",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 10.737125,
+   "source": "freesound.org/s/379416",
+   "by": "fennelliott",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.077,
+   "source": "freesound.org/s/197222",
+   "by": "knova",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.0,
+   "source": "freesound.org/s/197223",
+   "by": "knova",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 27.5051875,
+   "source": "freesound.org/s/324423",
+   "by": "Thoribass",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.20625,
+   "source": "freesound.org/s/254819",
+   "by": "Thoribass",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 25.3333125,
+   "source": "freesound.org/s/254822",
+   "by": "Thoribass",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.2956875,
+   "source": "freesound.org/s/185196",
+   "by": "walkingdistance",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.274,
+   "source": "freesound.org/s/185197",
+   "by": "walkingdistance",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6385625,
+   "source": "freesound.org/s/170876",
+   "by": "kevenmw",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6385625,
+   "source": "freesound.org/s/170877",
+   "by": "kevenmw",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6385625,
+   "source": "freesound.org/s/170880",
+   "by": "kevenmw",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6385625,
+   "source": "freesound.org/s/170881",
+   "by": "kevenmw",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.6236875,
+   "source": "freesound.org/s/398346",
+   "by": "Henrocker01",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.688,
+   "source": "freesound.org/s/351284",
+   "by": "pogmothoin",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.016,
+   "source": "freesound.org/s/351285",
+   "by": "pogmothoin",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 17.3779375,
+   "source": "freesound.org/s/171324",
+   "by": "swidmark",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.2885625,
+   "source": "freesound.org/s/386453",
+   "by": "xephron",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.0,
+   "source": "freesound.org/s/399197",
+   "by": "SpiceProgram",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.0,
+   "source": "freesound.org/s/399198",
+   "by": "SpiceProgram",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.7323125,
+   "source": "freesound.org/s/400697",
+   "by": "Daphne_in_Wonderland",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 4.3235625,
+   "source": "freesound.org/s/380482",
+   "by": "josepharaoh99",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.644,
+   "source": "freesound.org/s/123307",
+   "by": "Tempouser",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.4148125,
+   "source": "freesound.org/s/16774",
+   "by": "brucie",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.9411875,
+   "source": "freesound.org/s/29621",
+   "by": "infobandit",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.5975625,
+   "source": "freesound.org/s/123306",
+   "by": "Tempouser",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 16.198,
+   "source": "freesound.org/s/345807",
+   "by": "knufds",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.5325,
+   "source": "freesound.org/s/123305",
+   "by": "Tempouser",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.457,
+   "source": "freesound.org/s/185631",
+   "by": "Sergsil",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 14.057125,
+   "source": "freesound.org/s/59738",
+   "by": "morgantj",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.0,
+   "source": "freesound.org/s/399190",
+   "by": "SpiceProgram",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 31.673,
+   "source": "freesound.org/s/14575",
+   "by": "LS",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 13.0989375,
+   "source": "freesound.org/s/98023",
+   "by": "Tomlija",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 24.2478125,
+   "source": "freesound.org/s/345180",
+   "by": "KuoShu",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 18.87525,
+   "source": "freesound.org/s/258264",
+   "by": "lostphosphene",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.0914375,
+   "source": "freesound.org/s/330601",
+   "by": "diniunicorn",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 25.8659375,
+   "source": "freesound.org/s/190953",
+   "by": "Mark_Ward",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.9069375,
+   "source": "freesound.org/s/413691",
+   "by": "limetoe",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 27.8571875,
+   "source": "freesound.org/s/119555",
+   "by": "vrodge",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.336,
+   "source": "freesound.org/s/345737",
+   "by": "knufds",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 16.8,
+   "source": "freesound.org/s/53447",
+   "by": "guitarguy1985",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 4.8305625,
+   "source": "freesound.org/s/197225",
+   "by": "knova",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.0,
+   "source": "freesound.org/s/366102",
+   "by": "original_sound",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.3253125,
+   "source": "freesound.org/s/345738",
+   "by": "knufds",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 8.0,
+   "source": "freesound.org/s/399193",
+   "by": "SpiceProgram",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.9,
+   "source": "freesound.org/s/344606",
+   "by": "vcspran",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 9.664,
+   "source": "freesound.org/s/42206",
+   "by": "martian",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 12.3535625,
+   "source": "freesound.org/s/132742",
+   "by": "FunnyMan374",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 5.4014375,
+   "source": "freesound.org/s/399315",
+   "by": "Vendarro",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.32775,
+   "source": "freesound.org/s/345803",
+   "by": "knufds",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 7.75,
+   "source": "freesound.org/s/342166",
+   "by": "djfroyd",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "phone_ringing"
+   ],
+   "seconds": 6.6703125,
+   "source": "freesound.org/s/415763",
+   "by": "TheBuilder15",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 6.8253125,
+   "source": "freesound.org/s/397919",
+   "by": "nozefian",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.224125,
+   "source": "freesound.org/s/345275",
+   "by": "kulppari",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 8.6965625,
+   "source": "freesound.org/s/17122",
+   "by": "cognito perceptu",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 10.745375,
+   "source": "freesound.org/s/397621",
+   "by": "laft2k",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 11.7165625,
+   "source": "freesound.org/s/2539",
+   "by": "eliasheuninck",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "laughter"
+   ],
+   "seconds": 29.694125,
+   "source": "freesound.org/s/106559",
+   "by": "Heigh-hoo",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 26.96725,
+   "source": "freesound.org/s/233582",
+   "by": "burkay",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.7803125,
+   "source": "freesound.org/s/131237",
+   "by": "Heigh-hoo",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 11.1836875,
+   "source": "freesound.org/s/219668",
+   "by": "harrietniamh",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.648,
+   "source": "freesound.org/s/119833",
+   "by": "kbnevel",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.9298125,
+   "source": "freesound.org/s/369710",
+   "by": "Mrguff",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.9854375,
+   "source": "freesound.org/s/413742",
+   "by": "Paul Sinnett",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 26.4499375,
+   "source": "freesound.org/s/96838",
+   "by": "Tomlija",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.8351875,
+   "source": "freesound.org/s/243786",
+   "by": "ndhfilms",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.0198125,
+   "source": "freesound.org/s/260224",
+   "by": "laura222",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 10.608875,
+   "source": "freesound.org/s/431745",
+   "by": "LadyAni",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.2036875,
+   "source": "freesound.org/s/361116",
+   "by": "katzlbt",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.282375,
+   "source": "freesound.org/s/329911",
+   "by": "couch33",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.0898125,
+   "source": "freesound.org/s/268500",
+   "by": "wjtaylor",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.377125,
+   "source": "freesound.org/s/419089",
+   "by": "SomeoneCool14",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.822125,
+   "source": "freesound.org/s/347944",
+   "by": "grizzlypwn",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.6660625,
+   "source": "freesound.org/s/197979",
+   "by": "ejgvibes",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.71825,
+   "source": "freesound.org/s/372573",
+   "by": "deleted_user_6939479",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.7081875,
+   "source": "freesound.org/s/66397",
+   "by": "110110010",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.873375,
+   "source": "freesound.org/s/416117",
+   "by": "yssd",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 20.7071875,
+   "source": "freesound.org/s/338299",
+   "by": "chevy1976",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.16,
+   "source": "freesound.org/s/420735",
+   "by": "Ph4n10m",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.3861875,
+   "source": "freesound.org/s/351144",
+   "by": "Tombombadil1988",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 11.401,
+   "source": "freesound.org/s/34261",
+   "by": "ddohler",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 10.5881875,
+   "source": "freesound.org/s/34260",
+   "by": "ddohler",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.519375,
+   "source": "freesound.org/s/202231",
+   "by": "deraj",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 17.24875,
+   "source": "freesound.org/s/365132",
+   "by": "SoundsExciting",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.4498125,
+   "source": "freesound.org/s/135191",
+   "by": "makosan",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.1346875,
+   "source": "freesound.org/s/334988",
+   "by": "paulocorona",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 28.5834375,
+   "source": "freesound.org/s/264377",
+   "by": "HowardV",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 15.978625,
+   "source": "freesound.org/s/338259",
+   "by": "leo153",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 17.792625,
+   "source": "freesound.org/s/72843",
+   "by": "lonemonk",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 16.8333125,
+   "source": "freesound.org/s/99635",
+   "by": "Tomlija",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 9.5809375,
+   "source": "freesound.org/s/89285",
+   "by": "uair01",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.6378125,
+   "source": "freesound.org/s/72840",
+   "by": "lonemonk",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 11.3073125,
+   "source": "freesound.org/s/72577",
+   "by": "themfish",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 8.1570625,
+   "source": "freesound.org/s/340355",
+   "by": "daehedon",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 8.92,
+   "source": "freesound.org/s/219450",
+   "by": "eksaa",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.768625,
+   "source": "freesound.org/s/371602",
+   "by": "JacksonMiller0",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.0499375,
+   "source": "freesound.org/s/119025",
+   "by": "joedeshon",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 21.5796875,
+   "source": "freesound.org/s/192001",
+   "by": "VlatkoBlazek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.410375,
+   "source": "freesound.org/s/360620",
+   "by": "Ev-Dawg",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 27.9345625,
+   "source": "freesound.org/s/340173",
+   "by": "Cell31_Sound_Productions",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 15.3685625,
+   "source": "freesound.org/s/192003",
+   "by": "VlatkoBlazek",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "laughter"
+   ],
+   "seconds": 26.6935,
+   "source": "freesound.org/s/376006",
+   "by": "Kinoton",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 25.5951875,
+   "source": "freesound.org/s/47339",
+   "by": "gelo_papas",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 7.86375,
+   "source": "freesound.org/s/340362",
+   "by": "daehedon",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 16.6645625,
+   "source": "freesound.org/s/1923",
+   "by": "RHumphries",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 14.49425,
+   "source": "freesound.org/s/119031",
+   "by": "joedeshon",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.1706875,
+   "source": "freesound.org/s/1924",
+   "by": "RHumphries",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 15.066,
+   "source": "freesound.org/s/119030",
+   "by": "joedeshon",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 12.557,
+   "source": "freesound.org/s/427130",
+   "by": "Caap",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 23.54875,
+   "source": "freesound.org/s/33564",
+   "by": "jppi_Stu",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 20.8576875,
+   "source": "freesound.org/s/84720",
+   "by": "xserra",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 19.5,
+   "source": "freesound.org/s/388423",
+   "by": "molkko",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause"
+   ],
+   "seconds": 10.5820625,
+   "source": "freesound.org/s/72836",
+   "by": "lonemonk",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "applause",
+    "knock",
+    "laughter"
+   ],
+   "seconds": 11.6741875,
+   "source": "freesound.org/s/337721",
+   "by": "schroedel",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.8421875,
+   "source": "freesound.org/s/364835",
+   "by": "KenRT",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.4166875,
+   "source": "freesound.org/s/275581",
+   "by": "hinzebeat",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.9165625,
+   "source": "freesound.org/s/57771",
+   "by": "uair01",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.056,
+   "source": "freesound.org/s/342654",
+   "by": "thiagoriedel",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 11.888875,
+   "source": "freesound.org/s/380812",
+   "by": "Giannisk3",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.75,
+   "source": "freesound.org/s/170902",
+   "by": "kramsttop",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.3125,
+   "source": "freesound.org/s/372230",
+   "by": "EFlexTheSoundDesigner",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 31.2716875,
+   "source": "freesound.org/s/238287",
+   "by": "LoafDV",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 24.03575,
+   "source": "freesound.org/s/232848",
+   "by": "xavimuse",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 11.1951875,
+   "source": "freesound.org/s/394162",
+   "by": "AAngelis",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.8369375,
+   "source": "freesound.org/s/254981",
+   "by": "dauser",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 27.8391875,
+   "source": "freesound.org/s/67304",
+   "by": "nicStage",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.9,
+   "source": "freesound.org/s/154378",
+   "by": "semccab",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.648,
+   "source": "freesound.org/s/407191",
+   "by": "Spyboticer",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 4.8666875,
+   "source": "freesound.org/s/329924",
+   "by": "Uzbazur345",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.72525,
+   "source": "freesound.org/s/347585",
+   "by": "undead505",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 15.2916875,
+   "source": "freesound.org/s/383761",
+   "by": "deleted_user_7146007",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 13.0146875,
+   "source": "freesound.org/s/174640",
+   "by": "altfuture",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 7.884625,
+   "source": "freesound.org/s/65925",
+   "by": "juskiddink",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 8.5328125,
+   "source": "freesound.org/s/94773",
+   "by": "taylorsyoung@gmail.com",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.767875,
+   "source": "freesound.org/s/372231",
+   "by": "EFlexTheSoundDesigner",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 9.834,
+   "source": "freesound.org/s/152614",
+   "by": "rob3rt",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 23.4470625,
+   "source": "freesound.org/s/199882",
+   "by": "Gvido",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 22.6,
+   "source": "freesound.org/s/82421",
+   "by": "Vampirella17",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.377125,
+   "source": "freesound.org/s/152594",
+   "by": "OTBTechno",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 15.174625,
+   "source": "freesound.org/s/23710",
+   "by": "hazure",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 18.46675,
+   "source": "freesound.org/s/346715",
+   "by": "johnaudiotech",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.56,
+   "source": "freesound.org/s/430844",
+   "by": "GrupoViktor",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.1666875,
+   "source": "freesound.org/s/265044",
+   "by": "rcproductions54",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 6.1160625,
+   "source": "freesound.org/s/194365",
+   "by": "Macif",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 25.44175,
+   "source": "freesound.org/s/181923",
+   "by": "CapsLok",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.284375,
+   "source": "freesound.org/s/171973",
+   "by": "appdoc",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 16.6546875,
+   "source": "freesound.org/s/402612",
+   "by": "rubenslutero",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "knock"
+   ],
+   "seconds": 5.642875,
+   "source": "freesound.org/s/372232",
+   "by": "EFlexTheSoundDesigner",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 28.6233125,
+   "source": "freesound.org/s/118101",
+   "by": "Ndheger",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 17.24,
+   "source": "freesound.org/s/400695",
+   "by": "dm103",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 8.8284375,
+   "source": "freesound.org/s/399092",
+   "by": "plasterbrain",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 14.0018125,
+   "source": "freesound.org/s/69385",
+   "by": "guitarguy1985",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.0325625,
+   "source": "freesound.org/s/69386",
+   "by": "guitarguy1985",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 31.0,
+   "source": "freesound.org/s/317330",
+   "by": "Peacewaves",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.1261875,
+   "source": "freesound.org/s/53268",
+   "by": "THE_bizniss",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 25.25,
+   "source": "freesound.org/s/331680",
+   "by": "Sirkoto51",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 5.625,
+   "source": "freesound.org/s/348322",
+   "by": "BlackNeon1234",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.0140625,
+   "source": "freesound.org/s/168028",
+   "by": "ultradust",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 10.500125,
+   "source": "freesound.org/s/168029",
+   "by": "ultradust",
+   "licence": "http://creativecommons.org/licenses/by/3.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 4.3666875,
+   "source": "freesound.org/s/426594",
+   "by": "MootMcnoodles",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "clip",
+   "split": "test",
+   "labels": [
+    "doorbell"
+   ],
+   "seconds": 9.25,
+   "source": "freesound.org/s/393333",
+   "by": "vdr3",
+   "licence": "http://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  {
+   "kind": "meeting",
+   "split": "dev",
+   "laughs": [
+    [
+     62.17,
+     62.17
+    ],
+    [
+     84.791,
+     85.572
+    ],
+    [
+     85.808,
+     86.665
+    ],
+    [
+     88.34,
+     88.34
+    ],
+    [
+     111.99,
+     111.99
+    ],
+    [
+     173.57,
+     173.672
+    ],
+    [
+     176.7,
+     176.7
+    ],
+    [
+     178.31,
+     178.31
+    ],
+    [
+     184.015,
+     185.483
+    ],
+    [
+     184.96,
+     185.294
+    ],
+    [
+     192.44,
+     192.44
+    ],
+    [
+     193.327,
+     195.153
+    ],
+    [
+     193.755,
+     193.755
+    ],
+    [
+     195.19,
+     195.268
+    ],
+    [
+     247.856,
+     249.328
+    ],
+    [
+     267.384,
+     270.756
+    ],
+    [
+     268.61,
+     268.61
+    ],
+    [
+     269.33,
+     269.33
+    ],
+    [
+     278.816,
+     278.816
+    ],
+    [
+     279.424,
+     279.424
+    ],
+    [
+     285.213,
+     286.273
+    ],
+    [
+     286.18,
+     286.18
+    ],
+    [
+     286.21,
+     286.256
+    ],
+    [
+     294.528,
+     294.944
+    ],
+    [
+     304.35,
+     305.608
+    ],
+    [
+     305.48,
+     305.48
+    ],
+    [
+     309.856,
+     313.863
+    ],
+    [
+     313.88,
+     313.88
+    ],
+    [
+     314.42,
+     314.42
+    ],
+    [
+     332.09,
+     332.09
+    ],
+    [
+     339.12,
+     339.12
+    ],
+    [
+     340.88,
+     341.232
+    ],
+    [
+     347.904,
+     348.663
+    ],
+    [
+     348.835,
+     349.425
+    ],
+    [
+     377.936,
+     377.936
+    ],
+    [
+     379.03,
+     379.03
+    ],
+    [
+     381.32,
+     381.36
+    ],
+    [
+     387.856,
+     389.856
+    ],
+    [
+     388.33,
+     388.33
+    ],
+    [
+     389.07,
+     389.07
+    ],
+    [
+     398.736,
+     399.248
+    ],
+    [
+     401.36,
+     402.0
+    ],
+    [
+     410.71,
+     410.71
+    ],
+    [
+     420.1,
+     420.1
+    ],
+    [
+     420.24,
+     420.912
+    ],
+    [
+     422.0,
+     422.32
+    ],
+    [
+     474.12,
+     474.12
+    ],
+    [
+     487.494,
+     490.099
+    ],
+    [
+     488.176,
+     490.324
+    ],
+    [
+     491.62,
+     491.62
+    ],
+    [
+     503.952,
+     506.165
+    ],
+    [
+     505.577,
+     506.235
+    ],
+    [
+     507.44,
+     507.44
+    ],
+    [
+     508.46,
+     508.46
+    ],
+    [
+     520.35,
+     520.35
+    ],
+    [
+     546.58,
+     546.58
+    ],
+    [
+     570.62,
+     570.62
+    ],
+    [
+     574.26,
+     574.656
+    ],
+    [
+     597.552,
+     597.552
+    ],
+    [
+     658.56,
+     660.575
+    ],
+    [
+     659.66,
+     659.66
+    ],
+    [
+     667.526,
+     670.318
+    ],
+    [
+     668.82,
+     668.82
+    ],
+    [
+     686.44,
+     687.543
+    ],
+    [
+     705.68,
+     705.68
+    ],
+    [
+     730.368,
+     732.105
+    ],
+    [
+     732.56,
+     732.56
+    ],
+    [
+     736.976,
+     736.976
+    ],
+    [
+     739.885,
+     741.292
+    ],
+    [
+     740.31,
+     740.31
+    ],
+    [
+     742.47,
+     742.47
+    ],
+    [
+     747.952,
+     748.64
+    ],
+    [
+     749.595,
+     750.994
+    ],
+    [
+     749.609,
+     753.039
+    ],
+    [
+     750.6,
+     750.6
+    ],
+    [
+     752.38,
+     752.848
+    ],
+    [
+     777.633,
+     779.308
+    ],
+    [
+     779.33,
+     779.376
+    ],
+    [
+     789.776,
+     789.776
+    ],
+    [
+     790.119,
+     791.11
+    ],
+    [
+     791.61,
+     791.61
+    ],
+    [
+     793.03,
+     793.03
+    ],
+    [
+     794.39,
+     795.248
+    ],
+    [
+     795.216,
+     797.52
+    ],
+    [
+     797.312,
+     797.92
+    ],
+    [
+     798.65,
+     798.65
+    ],
+    [
+     802.246,
+     802.816
+    ],
+    [
+     802.76,
+     802.76
+    ],
+    [
+     804.01,
+     804.01
+    ],
+    [
+     804.07,
+     804.07
+    ],
+    [
+     874.01,
+     874.01
+    ],
+    [
+     950.06,
+     950.06
+    ],
+    [
+     960.61,
+     963.166
+    ],
+    [
+     962.613,
+     964.206
+    ],
+    [
+     967.2,
+     967.656
+    ],
+    [
+     967.37,
+     967.441
+    ],
+    [
+     992.6,
+     992.6
+    ],
+    [
+     1023.53,
+     1023.53
+    ],
+    [
+     1064.995,
+     1065.803
+    ],
+    [
+     1091.38,
+     1091.38
+    ],
+    [
+     1094.86,
+     1094.86
+    ]
+   ],
+   "seconds": 1113.845375,
+   "source": "AMI ES2011a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "dev",
+   "laughs": [
+    [
+     40.62,
+     40.62
+    ],
+    [
+     72.56,
+     72.56
+    ],
+    [
+     98.6,
+     98.6
+    ],
+    [
+     120.7,
+     120.7
+    ],
+    [
+     143.034,
+     143.034
+    ],
+    [
+     168.912,
+     168.912
+    ],
+    [
+     173.02,
+     173.02
+    ],
+    [
+     213.6,
+     217.136
+    ],
+    [
+     214.848,
+     215.848
+    ],
+    [
+     221.7,
+     221.7
+    ],
+    [
+     254.24,
+     254.24
+    ],
+    [
+     375.984,
+     377.408
+    ],
+    [
+     664.77,
+     664.931
+    ],
+    [
+     810.37,
+     810.37
+    ]
+   ],
+   "seconds": 943.8333125,
+   "source": "AMI IS1008a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "dev",
+   "laughs": [
+    [
+     11.328,
+     11.328
+    ],
+    [
+     22.08,
+     22.174
+    ],
+    [
+     41.796,
+     41.796
+    ],
+    [
+     59.893,
+     60.525
+    ],
+    [
+     60.715,
+     61.455
+    ],
+    [
+     63.549,
+     63.549
+    ],
+    [
+     64.84,
+     64.977
+    ],
+    [
+     66.0,
+     66.88
+    ],
+    [
+     129.152,
+     129.632
+    ],
+    [
+     231.72,
+     231.72
+    ],
+    [
+     267.312,
+     268.385
+    ],
+    [
+     267.57,
+     267.57
+    ],
+    [
+     345.036,
+     350.048
+    ],
+    [
+     345.339,
+     347.644
+    ],
+    [
+     345.781,
+     346.724
+    ],
+    [
+     346.4,
+     346.525
+    ],
+    [
+     349.968,
+     351.096
+    ],
+    [
+     353.893,
+     353.893
+    ],
+    [
+     354.672,
+     357.981
+    ],
+    [
+     356.129,
+     357.938
+    ],
+    [
+     359.28,
+     359.504
+    ],
+    [
+     361.136,
+     364.416
+    ],
+    [
+     427.95,
+     428.048
+    ],
+    [
+     432.624,
+     432.624
+    ],
+    [
+     432.7,
+     432.7
+    ],
+    [
+     437.637,
+     438.697
+    ],
+    [
+     438.034,
+     439.024
+    ],
+    [
+     438.7,
+     438.89
+    ],
+    [
+     456.72,
+     458.688
+    ],
+    [
+     457.184,
+     457.184
+    ],
+    [
+     474.819,
+     474.819
+    ],
+    [
+     475.056,
+     475.741
+    ],
+    [
+     475.203,
+     476.48
+    ],
+    [
+     486.88,
+     491.7
+    ],
+    [
+     489.375,
+     489.375
+    ],
+    [
+     490.496,
+     490.496
+    ],
+    [
+     491.7,
+     491.7
+    ],
+    [
+     523.25,
+     523.568
+    ],
+    [
+     578.0,
+     578.288
+    ],
+    [
+     579.501,
+     580.912
+    ],
+    [
+     581.312,
+     581.312
+    ],
+    [
+     582.112,
+     582.768
+    ],
+    [
+     582.38,
+     582.434
+    ],
+    [
+     583.626,
+     584.112
+    ],
+    [
+     588.656,
+     590.88
+    ],
+    [
+     588.816,
+     588.816
+    ],
+    [
+     589.99,
+     590.06
+    ],
+    [
+     593.44,
+     593.776
+    ],
+    [
+     593.744,
+     594.096
+    ],
+    [
+     597.952,
+     599.408
+    ],
+    [
+     600.93,
+     601.2
+    ],
+    [
+     617.85,
+     618.24
+    ],
+    [
+     662.66,
+     662.66
+    ],
+    [
+     686.736,
+     688.928
+    ],
+    [
+     687.135,
+     688.128
+    ],
+    [
+     688.992,
+     689.76
+    ],
+    [
+     712.41,
+     712.496
+    ],
+    [
+     717.79,
+     718.032
+    ],
+    [
+     724.688,
+     725.28
+    ],
+    [
+     729.328,
+     729.776
+    ],
+    [
+     730.432,
+     730.432
+    ],
+    [
+     730.842,
+     731.575
+    ],
+    [
+     731.168,
+     731.856
+    ],
+    [
+     732.752,
+     733.82
+    ],
+    [
+     732.89,
+     733.606
+    ],
+    [
+     829.91,
+     829.91
+    ],
+    [
+     830.267,
+     830.267
+    ],
+    [
+     845.344,
+     846.069
+    ],
+    [
+     845.587,
+     846.224
+    ],
+    [
+     1018.176,
+     1018.667
+    ],
+    [
+     1018.688,
+     1018.688
+    ],
+    [
+     1019.04,
+     1019.04
+    ],
+    [
+     1020.02,
+     1020.078
+    ],
+    [
+     1309.771,
+     1311.344
+    ],
+    [
+     1309.99,
+     1310.479
+    ],
+    [
+     1310.288,
+     1311.68
+    ],
+    [
+     1320.307,
+     1325.432
+    ],
+    [
+     1320.464,
+     1322.317
+    ],
+    [
+     1321.373,
+     1322.282
+    ]
+   ],
+   "seconds": 1345.322625,
+   "source": "AMI TS3004a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "test",
+   "laughs": [
+    [
+     0.0,
+     1.575
+    ],
+    [
+     31.98,
+     32.297
+    ],
+    [
+     44.48,
+     47.136
+    ],
+    [
+     180.246,
+     181.722
+    ],
+    [
+     180.288,
+     180.8
+    ],
+    [
+     275.76,
+     276.624
+    ],
+    [
+     315.696,
+     315.696
+    ],
+    [
+     316.97,
+     316.97
+    ],
+    [
+     358.816,
+     360.912
+    ],
+    [
+     364.336,
+     364.336
+    ],
+    [
+     364.608,
+     364.608
+    ],
+    [
+     373.52,
+     374.626
+    ],
+    [
+     378.94,
+     379.584
+    ],
+    [
+     379.452,
+     379.452
+    ],
+    [
+     382.048,
+     383.223
+    ],
+    [
+     397.008,
+     398.565
+    ],
+    [
+     397.65,
+     399.178
+    ],
+    [
+     397.95,
+     397.95
+    ],
+    [
+     398.76,
+     398.76
+    ],
+    [
+     405.28,
+     407.376
+    ],
+    [
+     405.306,
+     407.104
+    ],
+    [
+     406.27,
+     406.27
+    ],
+    [
+     416.688,
+     417.376
+    ],
+    [
+     440.149,
+     440.149
+    ],
+    [
+     441.17,
+     441.17
+    ],
+    [
+     441.99,
+     441.99
+    ],
+    [
+     451.69,
+     451.744
+    ],
+    [
+     456.505,
+     456.992
+    ],
+    [
+     456.912,
+     458.633
+    ],
+    [
+     484.68,
+     484.68
+    ],
+    [
+     489.66,
+     489.66
+    ],
+    [
+     491.41,
+     491.41
+    ],
+    [
+     499.98,
+     499.98
+    ],
+    [
+     502.82,
+     502.82
+    ],
+    [
+     504.65,
+     504.65
+    ],
+    [
+     504.66,
+     504.66
+    ],
+    [
+     524.131,
+     524.131
+    ],
+    [
+     527.237,
+     529.002
+    ],
+    [
+     528.63,
+     529.024
+    ],
+    [
+     547.101,
+     547.952
+    ],
+    [
+     558.112,
+     559.777
+    ],
+    [
+     559.504,
+     559.872
+    ],
+    [
+     608.09,
+     608.09
+    ],
+    [
+     655.4,
+     655.4
+    ],
+    [
+     815.216,
+     815.216
+    ],
+    [
+     834.05,
+     834.05
+    ],
+    [
+     885.286,
+     885.89
+    ],
+    [
+     970.976,
+     970.976
+    ],
+    [
+     972.45,
+     972.975
+    ]
+   ],
+   "seconds": 1049.3546875,
+   "source": "AMI ES2004a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "test",
+   "laughs": [
+    [
+     159.66,
+     159.66
+    ],
+    [
+     249.488,
+     249.488
+    ],
+    [
+     250.4,
+     251.2
+    ],
+    [
+     251.04,
+     251.232
+    ],
+    [
+     252.7,
+     253.04
+    ],
+    [
+     254.688,
+     254.688
+    ],
+    [
+     279.86,
+     280.144
+    ],
+    [
+     283.488,
+     284.544
+    ],
+    [
+     283.776,
+     285.12
+    ],
+    [
+     307.52,
+     307.52
+    ],
+    [
+     307.984,
+     307.984
+    ],
+    [
+     308.16,
+     308.688
+    ],
+    [
+     310.65,
+     310.896
+    ],
+    [
+     311.056,
+     311.056
+    ],
+    [
+     312.304,
+     314.432
+    ],
+    [
+     312.96,
+     313.28
+    ],
+    [
+     315.73,
+     315.73
+    ],
+    [
+     325.08,
+     325.36
+    ],
+    [
+     339.264,
+     339.264
+    ],
+    [
+     339.63,
+     340.064
+    ],
+    [
+     347.072,
+     347.072
+    ],
+    [
+     349.78,
+     350.08
+    ],
+    [
+     355.92,
+     355.92
+    ],
+    [
+     356.149,
+     356.968
+    ],
+    [
+     358.048,
+     359.152
+    ],
+    [
+     358.95,
+     359.062
+    ],
+    [
+     359.98,
+     359.98
+    ],
+    [
+     361.776,
+     362.576
+    ],
+    [
+     362.064,
+     364.28
+    ],
+    [
+     362.24,
+     362.72
+    ],
+    [
+     363.648,
+     363.872
+    ],
+    [
+     364.82,
+     364.988
+    ],
+    [
+     492.784,
+     492.784
+    ],
+    [
+     494.65,
+     494.65
+    ],
+    [
+     501.744,
+     502.256
+    ],
+    [
+     502.24,
+     503.92
+    ],
+    [
+     502.27,
+     502.768
+    ],
+    [
+     551.232,
+     551.232
+    ],
+    [
+     551.616,
+     552.32
+    ],
+    [
+     553.216,
+     554.048
+    ],
+    [
+     556.72,
+     556.953
+    ],
+    [
+     564.15,
+     564.15
+    ],
+    [
+     671.283,
+     671.928
+    ],
+    [
+     671.59,
+     671.808
+    ]
+   ],
+   "seconds": 838.8333125,
+   "source": "AMI IS1009a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "test",
+   "laughs": [
+    [
+     109.472,
+     109.472
+    ],
+    [
+     109.92,
+     111.904
+    ],
+    [
+     112.06,
+     112.06
+    ],
+    [
+     189.49,
+     189.49
+    ],
+    [
+     197.267,
+     198.266
+    ],
+    [
+     197.792,
+     199.49
+    ],
+    [
+     238.11,
+     238.11
+    ],
+    [
+     455.152,
+     455.872
+    ],
+    [
+     457.459,
+     460.603
+    ],
+    [
+     459.08,
+     459.08
+    ],
+    [
+     461.19,
+     461.19
+    ],
+    [
+     467.504,
+     468.425
+    ],
+    [
+     467.85,
+     467.85
+    ],
+    [
+     468.075,
+     468.741
+    ],
+    [
+     469.32,
+     469.6
+    ],
+    [
+     473.114,
+     473.114
+    ],
+    [
+     474.66,
+     475.289
+    ],
+    [
+     475.34,
+     475.34
+    ],
+    [
+     477.808,
+     478.352
+    ],
+    [
+     484.894,
+     488.364
+    ],
+    [
+     537.984,
+     538.544
+    ],
+    [
+     548.288,
+     549.145
+    ],
+    [
+     560.877,
+     563.231
+    ],
+    [
+     561.792,
+     565.36
+    ],
+    [
+     561.968,
+     564.671
+    ],
+    [
+     562.384,
+     565.648
+    ],
+    [
+     571.632,
+     571.968
+    ],
+    [
+     572.917,
+     573.556
+    ],
+    [
+     574.32,
+     577.112
+    ],
+    [
+     575.147,
+     575.739
+    ],
+    [
+     580.149,
+     582.258
+    ],
+    [
+     583.648,
+     583.648
+    ],
+    [
+     586.018,
+     586.018
+    ],
+    [
+     586.55,
+     586.55
+    ],
+    [
+     587.47,
+     588.666
+    ],
+    [
+     590.63,
+     590.63
+    ],
+    [
+     597.152,
+     598.151
+    ],
+    [
+     626.864,
+     627.86
+    ],
+    [
+     627.05,
+     628.064
+    ],
+    [
+     627.184,
+     627.184
+    ],
+    [
+     635.42,
+     635.712
+    ],
+    [
+     636.77,
+     636.77
+    ],
+    [
+     653.19,
+     653.552
+    ],
+    [
+     655.68,
+     655.68
+    ],
+    [
+     656.469,
+     658.17
+    ],
+    [
+     656.912,
+     657.44
+    ],
+    [
+     682.96,
+     685.238
+    ],
+    [
+     705.04,
+     705.626
+    ],
+    [
+     706.678,
+     707.085
+    ],
+    [
+     765.808,
+     766.944
+    ],
+    [
+     795.872,
+     796.416
+    ],
+    [
+     801.392,
+     801.392
+    ],
+    [
+     802.016,
+     805.97
+    ],
+    [
+     802.784,
+     805.296
+    ],
+    [
+     819.83,
+     820.12
+    ],
+    [
+     826.592,
+     828.16
+    ],
+    [
+     833.877,
+     834.576
+    ],
+    [
+     833.968,
+     833.968
+    ],
+    [
+     836.69,
+     836.69
+    ],
+    [
+     837.41,
+     837.63
+    ],
+    [
+     840.81,
+     840.896
+    ],
+    [
+     880.928,
+     882.12
+    ],
+    [
+     881.418,
+     882.009
+    ],
+    [
+     883.744,
+     884.512
+    ],
+    [
+     967.52,
+     967.872
+    ],
+    [
+     968.16,
+     968.16
+    ],
+    [
+     968.496,
+     969.929
+    ],
+    [
+     968.784,
+     969.52
+    ],
+    [
+     972.27,
+     972.448
+    ],
+    [
+     987.76,
+     988.036
+    ],
+    [
+     1011.408,
+     1011.712
+    ],
+    [
+     1011.632,
+     1012.272
+    ],
+    [
+     1017.728,
+     1020.711
+    ],
+    [
+     1020.496,
+     1021.104
+    ],
+    [
+     1041.536,
+     1043.504
+    ],
+    [
+     1042.33,
+     1042.523
+    ],
+    [
+     1042.46,
+     1042.56
+    ],
+    [
+     1042.56,
+     1042.56
+    ],
+    [
+     1043.51,
+     1043.792
+    ],
+    [
+     1050.656,
+     1052.88
+    ],
+    [
+     1051.136,
+     1052.032
+    ],
+    [
+     1051.312,
+     1053.032
+    ],
+    [
+     1052.83,
+     1053.472
+    ],
+    [
+     1053.936,
+     1054.496
+    ],
+    [
+     1075.383,
+     1077.64
+    ],
+    [
+     1091.92,
+     1092.304
+    ],
+    [
+     1098.416,
+     1099.906
+    ],
+    [
+     1098.918,
+     1100.028
+    ],
+    [
+     1098.96,
+     1098.96
+    ],
+    [
+     1106.77,
+     1106.77
+    ],
+    [
+     1211.18,
+     1211.18
+    ],
+    [
+     1217.904,
+     1217.904
+    ],
+    [
+     1217.937,
+     1218.688
+    ],
+    [
+     1219.52,
+     1219.648
+    ],
+    [
+     1246.49,
+     1247.136
+    ],
+    [
+     1342.5,
+     1342.5
+    ],
+    [
+     1381.024,
+     1381.024
+    ],
+    [
+     1454.05,
+     1454.05
+    ],
+    [
+     1455.18,
+     1455.18
+    ],
+    [
+     1476.39,
+     1474.94
+    ]
+   ],
+   "seconds": 1505.642625,
+   "source": "AMI TS3003a",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "kind": "meeting",
+   "split": "test",
+   "laughs": [
+    [
+     3.612,
+     3.612
+    ],
+    [
+     3.692,
+     5.579
+    ],
+    [
+     4.68,
+     4.68
+    ],
+    [
+     5.4,
+     5.4
+    ],
+    [
+     6.65,
+     6.65
+    ],
+    [
+     7.891,
+     7.891
+    ],
+    [
+     8.544,
+     11.76
+    ],
+    [
+     8.72,
+     8.72
+    ],
+    [
+     11.83,
+     11.83
+    ],
+    [
+     15.22,
+     15.434
+    ],
+    [
+     20.222,
+     21.444
+    ],
+    [
+     23.11,
+     23.11
+    ],
+    [
+     23.49,
+     24.24
+    ],
+    [
+     23.69,
+     23.804
+    ],
+    [
+     24.17,
+     24.17
+    ],
+    [
+     24.17,
+     24.17
+    ],
+    [
+     27.792,
+     27.792
+    ],
+    [
+     27.879,
+     27.879
+    ],
+    [
+     28.016,
+     28.016
+    ],
+    [
+     29.77,
+     30.166
+    ],
+    [
+     29.9,
+     30.281
+    ],
+    [
+     30.281,
+     30.281
+    ],
+    [
+     34.048,
+     34.048
+    ],
+    [
+     40.912,
+     40.912
+    ],
+    [
+     41.523,
+     41.523
+    ],
+    [
+     43.72,
+     43.72
+    ],
+    [
+     44.13,
+     44.309
+    ],
+    [
+     181.36,
+     181.36
+    ],
+    [
+     181.896,
+     181.896
+    ],
+    [
+     182.382,
+     182.382
+    ],
+    [
+     183.02,
+     183.02
+    ],
+    [
+     186.96,
+     186.96
+    ],
+    [
+     228.148,
+     228.148
+    ],
+    [
+     228.9,
+     229.592
+    ],
+    [
+     232.04,
+     232.465
+    ],
+    [
+     233.09,
+     233.09
+    ],
+    [
+     238.33,
+     238.33
+    ],
+    [
+     241.47,
+     241.47
+    ],
+    [
+     242.876,
+     242.876
+    ],
+    [
+     245.133,
+     246.64
+    ],
+    [
+     245.16,
+     245.16
+    ],
+    [
+     245.6,
+     245.6
+    ],
+    [
+     247.31,
+     247.31
+    ],
+    [
+     247.46,
+     247.46
+    ],
+    [
+     248.18,
+     248.18
+    ],
+    [
+     248.18,
+     248.18
+    ],
+    [
+     249.04,
+     249.289
+    ],
+    [
+     250.32,
+     250.32
+    ],
+    [
+     251.95,
+     252.335
+    ],
+    [
+     288.85,
+     289.072
+    ],
+    [
+     289.072,
+     289.072
+    ],
+    [
+     294.4,
+     294.4
+    ],
+    [
+     332.37,
+     332.498
+    ],
+    [
+     367.708,
+     369.04
+    ],
+    [
+     368.13,
+     368.13
+    ],
+    [
+     368.44,
+     368.44
+    ],
+    [
+     370.31,
+     370.759
+    ],
+    [
+     467.71,
+     467.71
+    ],
+    [
+     504.78,
+     504.78
+    ],
+    [
+     506.512,
+     506.512
+    ],
+    [
+     506.611,
+     506.611
+    ],
+    [
+     507.17,
+     507.17
+    ],
+    [
+     509.01,
+     509.01
+    ],
+    [
+     509.01,
+     509.01
+    ],
+    [
+     510.22,
+     510.387
+    ],
+    [
+     510.387,
+     510.387
+    ],
+    [
+     511.26,
+     511.26
+    ],
+    [
+     512.45,
+     512.746
+    ],
+    [
+     513.19,
+     513.19
+    ],
+    [
+     513.64,
+     513.64
+    ],
+    [
+     513.659,
+     513.659
+    ],
+    [
+     514.84,
+     514.84
+    ],
+    [
+     514.84,
+     514.84
+    ],
+    [
+     517.59,
+     517.59
+    ],
+    [
+     517.63,
+     517.63
+    ],
+    [
+     524.9,
+     524.9
+    ],
+    [
+     525.085,
+     526.616
+    ],
+    [
+     526.54,
+     527.339
+    ],
+    [
+     548.23,
+     548.23
+    ],
+    [
+     667.07,
+     667.211
+    ],
+    [
+     667.92,
+     667.92
+    ],
+    [
+     671.392,
+     672.774
+    ],
+    [
+     672.98,
+     672.98
+    ],
+    [
+     673.46,
+     673.569
+    ],
+    [
+     676.42,
+     676.42
+    ],
+    [
+     677.073,
+     677.073
+    ],
+    [
+     679.02,
+     679.02
+    ],
+    [
+     679.92,
+     679.92
+    ],
+    [
+     722.15,
+     722.15
+    ],
+    [
+     727.21,
+     727.21
+    ],
+    [
+     756.281,
+     756.281
+    ],
+    [
+     828.703,
+     828.703
+    ],
+    [
+     829.232,
+     831.561
+    ],
+    [
+     829.86,
+     832.749
+    ],
+    [
+     886.59,
+     886.59
+    ],
+    [
+     887.21,
+     887.21
+    ],
+    [
+     889.76,
+     890.096
+    ],
+    [
+     916.192,
+     916.993
+    ],
+    [
+     920.5,
+     920.5
+    ],
+    [
+     935.873,
+     938.176
+    ],
+    [
+     937.277,
+     937.277
+    ],
+    [
+     937.81,
+     937.81
+    ],
+    [
+     939.53,
+     939.53
+    ],
+    [
+     940.5,
+     940.5
+    ],
+    [
+     941.35,
+     941.64
+    ],
+    [
+     943.74,
+     943.968
+    ],
+    [
+     943.968,
+     943.968
+    ],
+    [
+     950.82,
+     950.82
+    ],
+    [
+     965.888,
+     966.915
+    ],
+    [
+     966.037,
+     966.037
+    ],
+    [
+     966.06,
+     966.178
+    ],
+    [
+     966.33,
+     966.972
+    ],
+    [
+     967.73,
+     967.73
+    ],
+    [
+     969.96,
+     969.96
+    ],
+    [
+     969.96,
+     969.96
+    ],
+    [
+     971.37,
+     971.37
+    ],
+    [
+     977.556,
+     981.04
+    ],
+    [
+     980.11,
+     980.11
+    ],
+    [
+     982.36,
+     982.736
+    ],
+    [
+     990.679,
+     992.992
+    ],
+    [
+     993.156,
+     993.971
+    ],
+    [
+     994.73,
+     994.841
+    ],
+    [
+     996.506,
+     996.506
+    ],
+    [
+     996.643,
+     996.643
+    ],
+    [
+     996.97,
+     997.209
+    ],
+    [
+     998.78,
+     998.944
+    ],
+    [
+     999.13,
+     999.328
+    ],
+    [
+     1009.08,
+     1009.08
+    ],
+    [
+     1012.94,
+     1013.155
+    ],
+    [
+     1013.83,
+     1013.83
+    ],
+    [
+     1015.85,
+     1015.85
+    ],
+    [
+     1017.31,
+     1017.814
+    ],
+    [
+     1020.97,
+     1020.97
+    ],
+    [
+     1027.31,
+     1027.31
+    ],
+    [
+     1028.15,
+     1028.15
+    ],
+    [
+     1028.68,
+     1028.68
+    ],
+    [
+     1063.0,
+     1063.0
+    ],
+    [
+     1092.389,
+     1093.389
+    ],
+    [
+     1093.861,
+     1093.861
+    ],
+    [
+     1095.5,
+     1095.5
+    ],
+    [
+     1096.19,
+     1096.19
+    ],
+    [
+     1121.75,
+     1121.75
+    ],
+    [
+     1126.74,
+     1126.74
+    ],
+    [
+     1130.49,
+     1130.49
+    ],
+    [
+     1152.04,
+     1152.392
+    ],
+    [
+     1165.87,
+     1165.87
+    ],
+    [
+     1167.35,
+     1167.35
+    ],
+    [
+     1167.47,
+     1167.47
+    ],
+    [
+     1168.52,
+     1168.52
+    ],
+    [
+     1169.62,
+     1169.62
+    ],
+    [
+     1169.72,
+     1169.72
+    ],
+    [
+     1173.427,
+     1173.427
+    ],
+    [
+     1175.6,
+     1175.772
+    ],
+    [
+     1177.71,
+     1177.917
+    ],
+    [
+     1178.036,
+     1178.036
+    ],
+    [
+     1178.867,
+     1178.867
+    ],
+    [
+     1180.16,
+     1180.16
+    ],
+    [
+     1180.4,
+     1180.647
+    ],
+    [
+     1183.537,
+     1184.776
+    ],
+    [
+     1188.85,
+     1188.85
+    ],
+    [
+     1199.54,
+     1200.775
+    ],
+    [
+     1200.83,
+     1200.83
+    ],
+    [
+     1207.01,
+     1207.961
+    ],
+    [
+     1207.335,
+     1207.335
+    ],
+    [
+     1210.27,
+     1210.27
+    ],
+    [
+     1232.61,
+     1232.61
+    ],
+    [
+     1268.28,
+     1268.648
+    ],
+    [
+     1271.29,
+     1271.29
+    ],
+    [
+     1275.992,
+     1275.992
+    ],
+    [
+     1277.95,
+     1277.95
+    ],
+    [
+     1279.16,
+     1279.408
+    ],
+    [
+     1279.408,
+     1279.408
+    ],
+    [
+     1280.03,
+     1280.03
+    ],
+    [
+     1281.25,
+     1281.314
+    ],
+    [
+     1350.7,
+     1350.7
+    ],
+    [
+     1410.208,
+     1410.208
+    ],
+    [
+     1411.744,
+     1412.645
+    ],
+    [
+     1412.21,
+     1412.21
+    ],
+    [
+     1412.77,
+     1413.23
+    ],
+    [
+     1413.47,
+     1413.642
+    ],
+    [
+     1426.47,
+     1426.47
+    ],
+    [
+     1426.47,
+     1426.47
+    ],
+    [
+     1426.48,
+     1426.48
+    ],
+    [
+     1426.578,
+     1427.286
+    ],
+    [
+     1428.91,
+     1428.91
+    ],
+    [
+     1429.36,
+     1429.36
+    ],
+    [
+     1436.272,
+     1436.272
+    ],
+    [
+     1439.75,
+     1439.75
+    ],
+    [
+     1439.807,
+     1441.404
+    ],
+    [
+     1440.45,
+     1440.45
+    ],
+    [
+     1442.48,
+     1442.48
+    ],
+    [
+     1444.361,
+     1445.0
+    ],
+    [
+     1446.3,
+     1446.3
+    ],
+    [
+     1454.48,
+     1454.48
+    ],
+    [
+     1455.76,
+     1456.16
+    ],
+    [
+     1460.1,
+     1460.1
+    ],
+    [
+     1460.42,
+     1460.42
+    ],
+    [
+     1460.61,
+     1463.326
+    ],
+    [
+     1460.699,
+     1462.961
+    ],
+    [
+     1462.34,
+     1462.34
+    ],
+    [
+     1464.791,
+     1465.797
+    ],
+    [
+     1465.99,
+     1466.16
+    ],
+    [
+     1467.429,
+     1468.103
+    ],
+    [
+     1467.436,
+     1467.436
+    ],
+    [
+     1468.26,
+     1468.26
+    ],
+    [
+     1471.205,
+     1471.205
+    ],
+    [
+     1473.04,
+     1473.04
+    ],
+    [
+     1475.46,
+     1475.46
+    ],
+    [
+     1475.68,
+     1476.077
+    ],
+    [
+     1480.336,
+     1480.336
+    ],
+    [
+     1484.09,
+     1484.281
+    ],
+    [
+     1500.226,
+     1500.226
+    ],
+    [
+     1500.429,
+     1500.429
+    ],
+    [
+     1501.92,
+     1502.503
+    ],
+    [
+     1502.11,
+     1502.11
+    ],
+    [
+     1503.49,
+     1503.49
+    ],
+    [
+     1504.08,
+     1504.08
+    ],
+    [
+     1504.82,
+     1504.949
+    ],
+    [
+     1505.46,
+     1505.46
+    ],
+    [
+     1512.2,
+     1512.322
+    ],
+    [
+     1521.41,
+     1521.573
+    ],
+    [
+     1523.24,
+     1523.24
+    ],
+    [
+     1524.1,
+     1524.338
+    ],
+    [
+     1530.15,
+     1530.932
+    ],
+    [
+     1530.29,
+     1531.018
+    ],
+    [
+     1530.412,
+     1531.158
+    ],
+    [
+     1539.0,
+     1539.0
+    ],
+    [
+     1550.351,
+     1550.351
+    ],
+    [
+     1553.084,
+     1555.612
+    ],
+    [
+     1556.56,
+     1556.56
+    ],
+    [
+     1557.05,
+     1557.05
+    ],
+    [
+     1561.587,
+     1561.587
+    ],
+    [
+     1561.91,
+     1562.291
+    ],
+    [
+     1564.112,
+     1564.112
+    ],
+    [
+     1565.62,
+     1565.7
+    ],
+    [
+     1568.28,
+     1570.534
+    ],
+    [
+     1570.02,
+     1570.02
+    ],
+    [
+     1570.64,
+     1570.747
+    ],
+    [
+     1601.408,
+     1601.408
+    ],
+    [
+     1603.168,
+     1603.168
+    ],
+    [
+     1603.19,
+     1603.19
+    ],
+    [
+     1605.88,
+     1606.096
+    ],
+    [
+     1607.82,
+     1607.82
+    ],
+    [
+     1608.61,
+     1608.61
+    ],
+    [
+     1702.66,
+     1702.66
+    ],
+    [
+     1704.21,
+     1704.21
+    ],
+    [
+     1705.94,
+     1705.94
+    ],
+    [
+     1733.04,
+     1734.197
+    ],
+    [
+     1733.103,
+     1733.103
+    ],
+    [
+     1733.65,
+     1733.65
+    ],
+    [
+     1736.014,
+     1737.702
+    ],
+    [
+     1736.109,
+     1736.109
+    ],
+    [
+     1737.53,
+     1737.53
+    ],
+    [
+     1737.63,
+     1737.923
+    ],
+    [
+     1739.104,
+     1739.104
+    ],
+    [
+     1739.39,
+     1739.39
+    ],
+    [
+     1740.208,
+     1740.208
+    ],
+    [
+     1743.31,
+     1743.31
+    ],
+    [
+     1743.63,
+     1743.691
+    ],
+    [
+     1743.691,
+     1743.691
+    ],
+    [
+     1750.576,
+     1754.032
+    ],
+    [
+     1753.77,
+     1753.77
+    ],
+    [
+     1756.672,
+     1756.672
+    ],
+    [
+     1756.792,
+     1756.792
+    ],
+    [
+     1757.7,
+     1757.7
+    ],
+    [
+     1759.99,
+     1759.99
+    ],
+    [
+     1761.524,
+     1763.04
+    ],
+    [
+     1762.66,
+     1762.837
+    ],
+    [
+     1762.837,
+     1762.837
+    ],
+    [
+     1763.14,
+     1763.264
+    ],
+    [
+     1763.58,
+     1763.58
+    ],
+    [
+     1803.63,
+     1803.63
+    ],
+    [
+     1816.84,
+     1817.504
+    ],
+    [
+     1827.8,
+     1828.292
+    ],
+    [
+     1828.2,
+     1828.52
+    ],
+    [
+     1831.8,
+     1831.8
+    ],
+    [
+     1831.8,
+     1831.8
+    ],
+    [
+     1837.49,
+     1837.49
+    ],
+    [
+     1837.689,
+     1838.867
+    ],
+    [
+     1838.65,
+     1838.868
+    ],
+    [
+     1838.868,
+     1838.868
+    ],
+    [
+     1838.868,
+     1838.868
+    ],
+    [
+     1839.76,
+     1839.76
+    ],
+    [
+     1840.624,
+     1840.624
+    ],
+    [
+     1842.92,
+     1843.379
+    ],
+    [
+     1843.9,
+     1843.9
+    ],
+    [
+     1845.76,
+     1845.76
+    ],
+    [
+     1847.35,
+     1847.35
+    ],
+    [
+     1848.85,
+     1849.061
+    ],
+    [
+     1876.704,
+     1877.665
+    ],
+    [
+     1877.226,
+     1877.916
+    ],
+    [
+     1877.67,
+     1877.67
+    ],
+    [
+     1878.992,
+     1879.592
+    ],
+    [
+     1901.97,
+     1901.97
+    ],
+    [
+     1919.8,
+     1919.881
+    ],
+    [
+     1922.425,
+     1922.425
+    ],
+    [
+     1923.73,
+     1923.73
+    ],
+    [
+     1927.0,
+     1927.0
+    ],
+    [
+     1927.75,
+     1927.75
+    ],
+    [
+     1954.72,
+     1954.72
+    ],
+    [
+     1958.77,
+     1959.121
+    ],
+    [
+     1959.121,
+     1959.121
+    ],
+    [
+     1960.7,
+     1960.7
+    ],
+    [
+     1960.801,
+     1960.801
+    ],
+    [
+     1964.06,
+     1964.06
+    ],
+    [
+     1965.75,
+     1965.952
+    ],
+    [
+     1980.72,
+     1981.872
+    ],
+    [
+     1981.65,
+     1982.486
+    ],
+    [
+     1984.7,
+     1984.871
+    ],
+    [
+     1990.88,
+     1990.88
+    ],
+    [
+     1992.482,
+     1992.482
+    ],
+    [
+     1992.78,
+     1992.78
+    ],
+    [
+     1994.52,
+     1994.8
+    ],
+    [
+     1996.66,
+     1996.66
+    ],
+    [
+     2001.22,
+     2001.22
+    ],
+    [
+     2013.26,
+     2013.26
+    ],
+    [
+     2024.14,
+     2024.14
+    ],
+    [
+     2025.3,
+     2025.3
+    ],
+    [
+     2030.04,
+     2030.08
+    ],
+    [
+     2031.63,
+     2031.63
+    ],
+    [
+     2061.71,
+     2062.24
+    ],
+    [
+     2062.48,
+     2062.696
+    ],
+    [
+     2062.63,
+     2062.63
+    ],
+    [
+     2076.016,
+     2076.016
+    ],
+    [
+     2080.75,
+     2081.232
+    ],
+    [
+     2113.821,
+     2113.821
+    ],
+    [
+     2114.27,
+     2114.27
+    ],
+    [
+     2115.32,
+     2115.32
+    ],
+    [
+     2116.14,
+     2116.14
+    ],
+    [
+     2116.79,
+     2117.147
+    ],
+    [
+     2117.08,
+     2117.08
+    ],
+    [
+     2119.76,
+     2119.76
+    ],
+    [
+     2121.65,
+     2121.65
+    ],
+    [
+     2122.282,
+     2123.627
+    ],
+    [
+     2122.92,
+     2122.92
+    ],
+    [
+     2123.91,
+     2124.128
+    ],
+    [
+     2125.02,
+     2125.211
+    ],
+    [
+     2129.89,
+     2129.89
+    ],
+    [
+     2135.03,
+     2135.03
+    ],
+    [
+     2142.37,
+     2142.37
+    ]
+   ],
+   "seconds": 2142.709375,
+   "source": "AMI EN2002a",
+   "licence": "CC BY 4.0"
+  }
+ ]
+}

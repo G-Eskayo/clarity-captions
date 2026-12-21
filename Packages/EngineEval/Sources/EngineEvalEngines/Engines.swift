@@ -183,6 +183,15 @@ public final class AppleDictationFileTranscriber: FileTranscriber {
             throw NSError(domain: "EngineEval", code: 4,
                           userInfo: [NSLocalizedDescriptionKey: "DictationTranscriber has no \(locale.identifier)"])
         }
+        // Speech keeps at most maximumReservedLocales per process (#318: "Too many allocated locales, 5 maximum."
+        // on the sixth language); release this tool's oldest reservations first. Only this process's are touched.
+        let reserved = await AssetInventory.reservedLocales
+        let release = Set(AppleLocale.reservationsToRelease(reserved: reserved.map { $0.identifier(.bcp47) },
+                                                            wanted: locale.identifier(.bcp47),
+                                                            maximum: AssetInventory.maximumReservedLocales))
+        for old in reserved where release.contains(old.identifier(.bcp47)) {
+            _ = await AssetInventory.release(reservedLocale: old)
+        }
         if !(await installed()),
            let request = try await AssetInventory.assetInstallationRequest(supporting: [makeTranscriber()]) {
             try await request.downloadAndInstall()
@@ -223,7 +232,11 @@ public final class AppleDictationFileTranscriber: FileTranscriber {
 
 public final class ParakeetFileTranscriber: FileTranscriber {
     public let engine = "parakeet-fluidaudio"
-    public let model: String
+    private let name: String
+    /// #332: keep the words to this language's alphabet, as the app does for the languages only Seal has. Recorded in the
+    /// model's name, so these rows never mix with rows made without it.
+    public var alphabet: Language?
+    public var model: String { name + (alphabet == nil ? "" : "-alphabet") }
     public let version: String
     private let asrVersion: AsrModelVersion
     private let modelsDir: URL
@@ -236,7 +249,7 @@ public final class ParakeetFileTranscriber: FileTranscriber {
 
     public init(version: AsrModelVersion, name: String, modelsDir: URL, fluidAudio: String,
                 precision: ParakeetEncoderPrecision = .int8, localDir: URL? = nil) {
-        asrVersion = version; model = name; self.modelsDir = modelsDir
+        asrVersion = version; self.name = name; self.modelsDir = modelsDir
         self.precision = precision; self.localDir = localDir
         self.version = "FluidAudio \(fluidAudio)" + (precision == .int8 ? "" : ", encoder \(precision.rawValue)")
             + (localDir == nil ? "" : ", local build")
@@ -247,7 +260,7 @@ public final class ParakeetFileTranscriber: FileTranscriber {
         if let localDir {
             models = try AsrModels.loadLocal(from: localDir, version: asrVersion, encoderPrecision: precision)
         } else {
-            let dir = modelsDir.appendingPathComponent("fluidaudio").appendingPathComponent(model)
+            let dir = modelsDir.appendingPathComponent("fluidaudio").appendingPathComponent(name)
             models = try await AsrModels.downloadAndLoad(to: dir, version: asrVersion, encoderPrecision: precision)
         }
         let m = AsrManager(config: .default)
@@ -269,7 +282,7 @@ public final class ParakeetFileTranscriber: FileTranscriber {
         guard let manager else { throw NSError(domain: "EngineEval", code: 2) }
         var state = TdtDecoderState.make(decoderLayers: decoderLayers)  // fresh per clip: clips are independent
         let padded = SilencePadding.padded(samples, toAtLeast: ASRConstants.minimumRequiredSamples(forSampleRate: 16000))
-        return try await manager.transcribe(padded, decoderState: &state)
+        return try await manager.transcribe(padded, decoderState: &state, language: alphabet)
     }
 }
 

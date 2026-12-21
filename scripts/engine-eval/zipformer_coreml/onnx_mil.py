@@ -152,6 +152,18 @@ def _np_gather_elements(x, idx, axis):
     return np.take_along_axis(np.asarray(x), idx, axis=axis)
 
 
+def _np_scatter_nd(data, indices, updates, reduction="none"):
+    """ONNX ScatterND (no reduction): a copy of data with data[indices[k]] = updates[k]. O(updates)."""
+    if reduction != "none":
+        raise Unsupported(f"ScatterND reduction {reduction}")
+    out = np.array(data, copy=True)
+    idx = np.asarray(indices)
+    upd = np.asarray(updates)
+    for k in np.ndindex(*idx.shape[:-1]):
+        out[tuple(idx[k])] = upd[k]
+    return out
+
+
 def _reduce_axes(node, ins, a, ndim):
     axes = a.get("axes")
     if axes is None and len(ins) > 1 and ins[1] is not None:
@@ -175,6 +187,11 @@ NUMPY: dict[str, Callable] = {
                           + (a.get("beta", 1.0) * i[2] if len(i) > 2 else 0)).astype(np.float32),
     "Neg": lambda i, a: np.negative(i[0]),
     "Abs": lambda i, a: np.abs(i[0]),
+    "Sign": lambda i, a: np.sign(i[0]),
+    "Atan": lambda i, a: np.arctan(i[0]),
+    "Sin": lambda i, a: np.sin(i[0]),
+    "Cos": lambda i, a: np.cos(i[0]),
+    "ScatterND": lambda i, a: _np_scatter_nd(i[0], i[1], i[2], a.get("reduction", "none")),
     "Exp": lambda i, a: np.exp(i[0]),
     "Log": lambda i, a: np.log(i[0]),
     "Tanh": lambda i, a: np.tanh(i[0]),
@@ -186,6 +203,8 @@ NUMPY: dict[str, Callable] = {
     "Equal": lambda i, a: np.equal(i[0], i[1]),
     "LessOrEqual": lambda i, a: np.less_equal(i[0], i[1]),
     "GreaterOrEqual": lambda i, a: np.greater_equal(i[0], i[1]),
+    "Greater": lambda i, a: np.greater(i[0], i[1]),
+    "Identity": lambda i, a: i[0],
     "Where": lambda i, a: np.where(i[0], i[1], i[2]),
     "Cast": lambda i, a: _np_cast(i[0], a["to"]),
     "Shape": lambda i, a: np.array(np.shape(i[0]), dtype=np.int64),
@@ -207,7 +226,79 @@ NUMPY: dict[str, Callable] = {
     "Conv": lambda i, a: _np_conv(i[0], i[1], i[2] if len(i) > 2 else None, a),
     "ReduceMean": lambda i, a: _np_reduce(np.mean, i, a),
     "ReduceSum": lambda i, a: _np_reduce(np.sum, i, a),
+    # FastConformer (#320)
+    "Less": lambda i, a: np.less(i[0], i[1]),
+    "And": lambda i, a: np.logical_and(i[0], i[1]),
+    "Not": lambda i, a: np.logical_not(i[0]),
+    "LogSoftmax": lambda i, a: _np_log_softmax(np.asarray(i[0]), a.get("axis", -1)),
+    "LayerNormalization": lambda i, a: _np_layer_norm(i, a),
+    "Pad": lambda i, a: _np_pad(i, a),
+    "Split": lambda i, a: _np_split(i, a),
+    "ReduceMax": lambda i, a: _np_reduce(np.max, i, a),
 }
+
+# Ops with more than one output: their functions return one value per output.
+MULTI_OUTPUT = {"Split"}
+
+
+def _np_log_softmax(x, axis):
+    z = x - np.max(x, axis=axis, keepdims=True)
+    return (z - np.log(np.sum(np.exp(z), axis=axis, keepdims=True))).astype(x.dtype)
+
+
+def _ln_axes(ndim, a) -> list:
+    return list(range(a.get("axis", -1) % ndim, ndim))
+
+
+def _np_layer_norm(i, a):
+    x = np.asarray(i[0], np.float64)
+    axes = tuple(_ln_axes(x.ndim, a))
+    mean = x.mean(axis=axes, keepdims=True)
+    var = ((x - mean) ** 2).mean(axis=axes, keepdims=True)
+    y = (x - mean) / np.sqrt(var + a.get("epsilon", 1e-5)) * np.asarray(i[1])
+    if len(i) > 2 and i[2] is not None:
+        y = y + np.asarray(i[2])
+    return y.astype(np.float32)
+
+
+def _pad_spec(i, a, ndim) -> tuple[list, list, Any]:
+    """Begin and end pads for every axis, and the fill value; only constant mode is translated."""
+    if a.get("mode", b"constant") not in (b"constant", "constant"):
+        raise Unsupported(f"Pad mode {a.get('mode')!r}")
+    pads = [int(v) for v in np.asarray(i[1]).ravel()]
+    axes = list(range(ndim))
+    if len(i) > 3 and i[3] is not None:
+        axes = [int(v) % ndim for v in np.asarray(i[3]).ravel()]
+    begin, end = [0] * ndim, [0] * ndim
+    for k, ax in enumerate(axes):
+        begin[ax], end[ax] = pads[k], pads[k + len(axes)]
+    value = np.asarray(i[2]).ravel()[0] if len(i) > 2 and i[2] is not None and np.size(i[2]) else 0
+    return begin, end, value
+
+
+def _np_pad(i, a):
+    x = np.asarray(i[0])
+    begin, end, value = _pad_spec(i, a, x.ndim)
+    crop = tuple(slice(max(0, -b), x.shape[k] - max(0, -e)) for k, (b, e) in enumerate(zip(begin, end)))
+    x = x[crop]
+    return np.pad(x, [(max(0, b), max(0, e)) for b, e in zip(begin, end)], constant_values=value)
+
+
+def _split_sizes(i, a, dim, n_out) -> list:
+    if len(i) > 1 and i[1] is not None:
+        return [int(v) for v in np.asarray(i[1]).ravel()]
+    if a.get("split") is not None:
+        return [int(v) for v in a["split"]]
+    if dim % n_out:
+        raise Unsupported(f"Split of {dim} into {n_out} unequal parts")
+    return [dim // n_out] * n_out
+
+
+def _np_split(i, a, n_out=None):
+    x = np.asarray(i[0])
+    axis = a.get("axis", 0) % x.ndim
+    sizes = _split_sizes(i, a, x.shape[axis], n_out or a["_n_out"])
+    return np.split(x, np.cumsum(sizes)[:-1], axis=axis)
 
 
 def _np_reduce(fn, i, a):
@@ -237,7 +328,7 @@ def _mil_binary(op: str):
             op_ = "floor_div"  # ONNX truncates; every integer divided here is non-negative
         else:
             op_ = op
-        out_dt = np.bool_ if op in ("equal", "less_equal", "greater_equal") else dt
+        out_dt = np.bool_ if op in ("equal", "less", "less_equal", "greater_equal", "logical_and") else dt
         return _live(getattr(mb, op_)(x=_mil(x, like), y=_mil(y, like)), out_shape, out_dt)
     return f
 
@@ -333,6 +424,11 @@ def _norm_axes(axes, ndim):
 def _m_gather(node, i, a):
     from coremltools.converters.mil import Builder as mb
     x, idx = i
+    if _dtype(x) == np.bool_:  # MIL gathers no bool: via int32 and back (a padding mask)
+        as_int = (_live(mb.cast(x=x.var, dtype="int32"), x.shape, np.int32) if isinstance(x, Live)
+                  else np.asarray(x).astype(np.int32))
+        g = _m_gather(node, [as_int, idx], a)
+        return _live(mb.cast(x=g.var, dtype="bool"), g.shape, np.bool_)
     axis = a.get("axis", 0) % len(_shape(x))
     xs = _shape(x)
     if isinstance(idx, Live):
@@ -356,7 +452,39 @@ def _m_gather_elements(node, i, a):
     else:
         ind = np.asarray(idx)
         ind = np.where(ind < 0, ind + _shape(x)[axis], ind).astype(np.int32)
+        ind = _stepped_index(ind, x)
     return _live(mb.gather_along_axis(x=_mil(x), indices=ind, axis=axis), _shape(idx), _dtype(x))
+
+
+STEPPED_MIN = 64  # below this many columns a stored index is as small as its offsets
+
+
+def _stepped_index(ind: np.ndarray, live: Live):
+    """A constant index whose rows step by a fixed amount along the last axis (the zipformer's relative-position
+    shift: row r is (t - 1 - r % t) + 0, 1, 2, ...) is rebuilt at run time from its first column plus a range, so
+    the build stores O(rows) values, not O(rows × columns): about 25 MB less in each gipformer build (#319).
+    Any other index is returned unchanged, to be stored.
+
+    coremltools folds any op whose inputs are all constant back into a constant (its const_elimination pass, which
+    the fp16 weights need), so the range gets a run-time zero: one element of `live` cast to int32 and times 0.
+    An integer times 0 is 0 whatever the element holds (even a NaN cast), so the result is exact."""
+    from coremltools.converters.mil import Builder as mb
+    if ind.ndim < 2 or ind.shape[-1] < STEPPED_MIN:
+        return ind
+    d = np.diff(ind, axis=-1)
+    step = int(d.flat[0])
+    if not np.all(d == step):
+        return ind
+    width = ind.shape[-1]
+    cols = mb.range_1d(start=np.int32(0), end=np.int32(width * step if step else width), step=np.int32(step or 1))
+    if step == 0:
+        cols = mb.mul(x=cols, y=np.int32(0))
+    one = mb.slice_by_size(x=live.var, begin=np.zeros(len(live.shape), np.int32),
+                           size=np.ones(len(live.shape), np.int32))
+    zero = mb.mul(x=mb.reshape(x=mb.cast(x=one, dtype="int32"), shape=np.array([1], np.int32)), y=np.int32(0))
+    cols = mb.add(x=cols, y=zero)
+    cols = mb.reshape(x=cols, shape=np.array([1] * (ind.ndim - 1) + [width], np.int32))
+    return mb.add(x=_const(ind[..., :1]), y=cols)
 
 
 def _m_unsqueeze(node, i, a):
@@ -409,9 +537,14 @@ def _m_slice(node, i, a):
     out = [e - b for b, e in zip(begin, end)]
     if out != shape:
         v = mb.slice_by_index(x=v, begin=begin, end=end, stride=stride)
+    flip_bool = bool(gathers) and x.dtype == np.bool_  # MIL gathers no bool: via int32 and back
+    if flip_bool:
+        v = mb.cast(x=v, dtype="int32")
     for ax, ind in gathers:
         v = mb.gather(x=v, indices=ind, axis=ax)
         out[ax] = len(ind)
+    if flip_bool:
+        v = mb.cast(x=v, dtype="bool")
     return _live(v, out, x.dtype)
 
 
@@ -443,7 +576,10 @@ def _m_tile_to(x: Live, target) -> Live:
 
 def _m_expand(node, i, a):
     x = i[0]
-    return _m_tile_to(x, _broadcast(x.shape, np.asarray(i[1]).ravel()))
+    target = _broadcast(x.shape, np.asarray(i[1]).ravel())
+    if 0 in target:  # an empty tensor has no values to compute: a constant (Concat drops it)
+        return np.zeros(target, x.dtype)
+    return _m_tile_to(x, target)
 
 
 def _m_tile(node, i, a):
@@ -491,17 +627,82 @@ def _m_conv(node, i, a):
     return _live(mb.conv(**kw), (x.shape[0], w.shape[0], *out_sp), np.float32)
 
 
+def _m_layer_norm(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    if any(isinstance(v, Live) for v in i[1:]):
+        raise Unsupported("LayerNormalization with a run-time scale or bias")
+    axes = _ln_axes(len(x.shape), a)
+    norm_shape = [x.shape[k] for k in axes]
+    gamma = np.broadcast_to(np.asarray(i[1], np.float32), norm_shape).copy()
+    beta = np.broadcast_to(np.asarray(i[2], np.float32), norm_shape).copy() if len(i) > 2 and i[2] is not None \
+        else np.zeros(norm_shape, np.float32)
+    v = mb.layer_norm(x=x.var, axes=axes, gamma=gamma, beta=beta, epsilon=float(a.get("epsilon", 1e-5)))
+    return _live(v, x.shape, x.dtype)
+
+
+def _m_pad(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    if any(isinstance(v, Live) for v in i[1:]):
+        raise Unsupported("Pad with run-time pads or value")
+    begin, end, value = _pad_spec(i, a, len(x.shape))
+    v, shape = x.var, list(x.shape)
+    if any(b < 0 or e < 0 for b, e in zip(begin, end)):  # negative pads crop
+        lo = [max(0, -b) for b in begin]
+        hi = [d - max(0, -e) for d, e in zip(shape, end)]
+        v = mb.slice_by_index(x=v, begin=lo, end=hi)
+        shape = [h - l for l, h in zip(lo, hi)]
+    pb, pe = [max(0, b) for b in begin], [max(0, e) for e in end]
+    if any(pb) or any(pe):
+        v = mb.pad(x=v, pad=np.array([p for k in range(len(shape)) for p in (pb[k], pe[k])], np.int32),
+                   mode="constant", constant_val=float(value))
+        shape = [d + b + e for d, b, e in zip(shape, pb, pe)]
+    return _live(v, shape, x.dtype)
+
+
+def _m_split(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    axis = a.get("axis", 0) % len(x.shape)
+    sizes = _split_sizes(i, a, x.shape[axis], len(node.output))
+    parts = mb.split(x=x.var, split_sizes=np.array(sizes, np.int32), axis=axis)
+    outs = []
+    for v, n in zip(parts, sizes):
+        shape = list(x.shape)
+        shape[axis] = n
+        outs.append(_live(v, shape, x.dtype))
+    return outs
+
+
+def _m_log_softmax(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    x = i[0]
+    axis = a.get("axis", -1) % len(x.shape)
+    lse = mb.reduce_log_sum_exp(x=x.var, axes=[axis], keep_dims=True)
+    return _live(mb.sub(x=x.var, y=lse), x.shape, x.dtype)
+
+
+def _m_not(node, i, a):
+    from coremltools.converters.mil import Builder as mb
+    return _live(mb.logical_not(x=i[0].var), i[0].shape, np.bool_)
+
+
 MIL: dict[str, Callable] = {
     "Add": _mil_binary("add"), "Sub": _mil_binary("sub"), "Mul": _mil_binary("mul"), "Div": _mil_binary("real_div"),
     "Equal": _mil_binary("equal"), "LessOrEqual": _mil_binary("less_equal"),
-    "GreaterOrEqual": _mil_binary("greater_equal"),
-    "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"),
+    "GreaterOrEqual": _mil_binary("greater_equal"), "Greater": _mil_binary("greater"),
+    "Identity": lambda node, i, a: i[0],  # #319 viet-asr: a pass-through, no MIL op
+    "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"), "Sign": _mil_unary("sign"), "Atan": _mil_unary("atan"),
+    "Sin": _mil_unary("sin"), "Cos": _mil_unary("cos"),
     "Exp": _mil_unary("exp"), "Log": _mil_unary("log"), "Tanh": _mil_unary("tanh"), "Sigmoid": _mil_unary("sigmoid"),
     "Relu": _mil_unary("relu"), "Max": _m_max, "Clip": _m_clip, "Where": _m_where, "Cast": _m_cast,
     "Gather": _m_gather, "GatherElements": _m_gather_elements, "Unsqueeze": _m_unsqueeze, "Squeeze": _m_squeeze,
     "Concat": _m_concat, "Slice": _m_slice, "Reshape": _m_reshape, "Transpose": _m_transpose, "Expand": _m_expand,
     "Tile": _m_tile, "Softmax": _m_softmax, "ReduceMean": _m_reduce("reduce_mean"),
-    "ReduceSum": _m_reduce("reduce_sum"), "Conv": _m_conv,
+    "ReduceSum": _m_reduce("reduce_sum"), "ReduceMax": _m_reduce("reduce_max"), "Conv": _m_conv,
+    "Less": _mil_binary("less"), "And": _mil_binary("logical_and"), "Not": _m_not, "LogSoftmax": _m_log_softmax,
+    "LayerNormalization": _m_layer_norm, "Pad": _m_pad, "Split": _m_split,
 }
 
 
@@ -512,12 +713,44 @@ def initial_values(model) -> dict:
     return {t.name: numpy_helper.to_array(t) for t in model.graph.initializer}
 
 
-def walk(model, values: dict) -> dict:
+def walk(model, values: dict, bounds: dict | None = None) -> dict:
     """Evaluates the graph over `values` (name → numpy array or Live). Nodes whose inputs are all numpy are computed
     in numpy; the rest become MIL ops (which must run inside a MIL Function context). Returns every value."""
+    _walk_nodes(model.graph.node, values, bounds)
+    return values
+
+
+def _bound(node, ins, a, bounds):
+    """The node's value with every bounded run-time input at its bound, or None (#319). Bounds start at the inputs
+    `to_program` is given (x_lens = the window) and follow only through ops whose run-time inputs are all bounded:
+    the integer arithmetic on lengths, never the activations."""
+    if bounds is None or node.op_type not in NUMPY or node.op_type in MULTI_OUTPUT:
+        return None
+    vals = []
+    for n, v in zip(node.input, ins):
+        if isinstance(v, Live):
+            if n not in bounds:
+                return None
+            v = bounds[n]
+        vals.append(v)
+    return NUMPY[node.op_type](vals, a)
+
+
+def _walk_nodes(nodes, values: dict, bounds: dict | None = None) -> None:
     from onnx import numpy_helper
-    for node in model.graph.node:
+    for node in nodes:
         a = _attrs(node)
+        if node.op_type == "If":
+            # With every shape fixed, an If on shape arithmetic has a known condition: inline only the branch taken.
+            # Its nodes read outer values by name, so they walk in the same scope. O(nodes of that branch).
+            cond = values[node.input[0]]
+            if isinstance(cond, Live):
+                raise Unsupported(f"If on a run-time condition ({node.name})")
+            branch = a["then_branch"] if bool(np.asarray(cond).ravel()[0]) else a["else_branch"]
+            _walk_nodes(branch.node, values, bounds)
+            for out, b_out in zip(node.output, branch.output):
+                values[out] = values[b_out.name]
+            continue
         if node.op_type == "Constant":
             values[node.output[0]] = numpy_helper.to_array(a["value"])
             continue
@@ -529,14 +762,26 @@ def walk(model, values: dict) -> dict:
             fn = NUMPY.get(node.op_type)
             if fn is None:
                 raise Unsupported(node.op_type)
-            out = fn(ins, a)
+            out = fn(ins, {**a, "_n_out": len(node.output)}) if node.op_type in MULTI_OUTPUT else fn(ins, a)
         else:
+            b = _bound(node, ins, a, bounds)
+            if node.op_type == "ReduceMax" and b is not None and np.asarray(b).dtype.kind in "iu":
+                # The longest length in a batch of one, under a fixed window: what the window allows, so a pad mask
+                # built from it spans the window (zzasdf's VietASR export). O(1).
+                values[node.output[0]] = np.asarray(b)
+                continue
             fn = MIL.get(node.op_type)
             if fn is None:
                 raise Unsupported(f"{node.op_type} on a run-time tensor ({node.name})")
             out = fn(node, ins, a)
+            if b is not None and isinstance(out, Live):
+                bounds[node.output[0]] = np.asarray(b)
+        if node.op_type in MULTI_OUTPUT:
+            for name, v in zip(node.output, out):
+                if name:
+                    values[name] = v
+            continue
         values[node.output[0]] = out
-    return values
 
 
 def evaluate(model, feeds: dict) -> dict:
@@ -546,9 +791,13 @@ def evaluate(model, feeds: dict) -> dict:
     return {o.name: values[o.name] for o in model.graph.output}
 
 
-def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s):
+def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], str] = lambda s: s,
+               constants: dict | None = None, upper_bounds: dict | None = None):
     """A MIL Program with fixed input shapes ({name: (shape, numpy dtype)}). Integer inputs become int32 and boolean
-    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers)."""
+    outputs are cast to int32. Output names pass through `rename` (Core ML names must be identifiers). Graph inputs
+    in `constants` ({name: array}) are fixed values, folded in numpy, and are not inputs of the Core ML model.
+    upper_bounds ({input name: numpy value}, #319): the largest value a run-time length input can take (x_lens = the
+    window); a ReduceMax over lengths derived from it then folds to that bound."""
     import coremltools as ct
     from coremltools.converters.mil import Builder as mb
     from coremltools.converters.mil.mil import Function, Program
@@ -560,10 +809,10 @@ def to_program(model, input_shapes: dict, opset=None, rename: Callable[[str], st
         mt = mtypes.int32 if np.dtype(dt).kind in "iu" else mtypes.fp32
         placeholders[rename(name)] = mb.placeholder(shape=list(shape), dtype=mt)
     with Function(placeholders, opset_version=opset) as fn:
-        values = initial_values(model)
+        values = {**initial_values(model), **{k: np.asarray(v) for k, v in (constants or {}).items()}}
         for name, (shape, dt) in input_shapes.items():
             values[name] = _live(fn.inputs[rename(name)], shape, _np_dtype_for_mil(dt))
-        walk(model, values)
+        walk(model, values, None if upper_bounds is None else {k: np.asarray(v) for k, v in upper_bounds.items()})
         outs = []
         for o in model.graph.output:
             v = values[o.name]

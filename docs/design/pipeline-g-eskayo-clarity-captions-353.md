@@ -1,0 +1,49 @@
+## North-star fit
+
+**Reuses:** the evidence-amendment pattern already used across this repo's `docs/research/evidence/` entries (an `## Amendment (date)` paragraph appended to an existing entry rather than rewriting it — the convention `evidence-log.md` and `scripts/check-evidence.mjs` already support, since the checker only requires the five field markers to be *present*, not that the file stay short); the issue-filing convention in `docs/agents/issue-tracker.md` (`gh issue create`) and the Task/Purpose/North-star ticket shape already used by #319 itself; and PR #350's own `<!-- marvin:decisions -->` / `<!-- marvin:decisions-addressed -->` comment convention for replying. No new tooling, script, or abstraction is needed — this ticket is almost entirely a documentation/governance correction, not new code.
+
+**Simplest sufficient approach:** record the owner's two decisions where the record already lives (the evidence files and perf doc PR #350 itself added), file one new GitHub issue for the fine-tune follow-up, and reply on PR #350 with the addressed marker — rather than inventing a new tracking doc or a new PR. The actual *packing* of the VietASR Core ML build (a new `scripts/models/vi-vietasr-pal4.sha256` + `pack.json`) is **not attempted**: the already-converted build lives under `/Volumes/MARVIN-Cold/cache/seal-engines/vi/alt/zzasdf/` on the cold drive, and this worktree's sandbox has no filesystem access outside the worktree (verified: every path outside it, including `~` and `/Volumes/...`, is denied). That packing step is #319's own open "pack built" acceptance criterion anyway, not something #353 asks for — #353 only asks that the *written record* unambiguously says VietASR, not gipformer, so whoever finishes #319 doesn't pack the wrong model.
+
+**Spends/saves:** spends a handful of doc edits and one new issue; saves against the far larger cost of someone building and shipping the gipformer pack (CC BY-NC 4.0, non-commercial — unshippable) because the record still read as the recommendation.
+
+**Leaves the user more capable:** yes — it converts a decision he made into an unambiguous, durable record (so a future agent or his own later self doesn't have to re-derive "which model did I pick and why" from a 1300-line PR diff), and opens the concrete follow-up (fine-tune ticket) he asked for.
+
+**Machine:** this mac-mini worktree only; no compute-heavy step is in scope.
+
+**Known gap, stated plainly, not guessed around:** two of the five "earlier answers" files (`docs/adr/0062-sessions-share-a-live-working-on-list.md`, `instance/docs/plans/goals-seal-speak.md`, `instance/docs/plans/session-awareness-2026-10-09.md`) live in a different repo (confirmed: clarity-captions' own `docs/adr/` tops out at `0034` on every branch I checked, and no `instance/` directory exists anywhere in this repo's history — these three paths belong to `G-Eskayo/marvin`, not `clarity-captions`). This worktree has no access to that repo. I will say so explicitly in the PR reply rather than claim they were checked. The two memory files (`feedback-claim-tickets-built-interactively.md`, `project-seal-own-language-packs.md`) **are** reachable and I did read them (see below).
+
+## Earlier-answers check (done now, in the plan, so the report isn't guessed)
+
+- `feedback-claim-tickets-built-interactively.md`: cites "#319" but it's an **unrelated ticket number** — a 2026-10-09 incident about a duplicate PR, filed *before* today's Vietnamese #319 existed (issue numbers got reused). No restated answer; **keep as is**, note why.
+- `project-seal-own-language-packs.md`: its 2026-12-17 line lists "#319 Vietnamese" only as a tracking-ticket entry in a filed-tickets list; it states no model choice. No restated answer; **keep as is**.
+- `docs/adr/0062...`, `instance/docs/plans/goals-seal-speak.md`, `instance/docs/plans/session-awareness-2026-10-09.md`: **unreachable from this worktree** (different repo). Flag, don't claim checked.
+
+## Tests / verification (no Swift or Android code touched — stated plainly)
+
+This ticket changes no CaptionCore, Apps/Spike, or Android code, so `swift test --package-path Packages/CaptionCore` and the Android Gradle build are **not run and not applicable** — nothing in Packages/, Apps/, or Android/ changes. Per `docs/agents/pr-requirements.md`, "N/A" is valid here because the change has no visible effect (docs/evidence text + a new GitHub issue + a PR comment). Verification is:
+
+1. `node scripts/check-evidence.mjs` must still report all entries OK after the amendment (misuse case: don't let the appended paragraph remove or reorder the five required field markers in `2026-12-18-vietnamese-own-engine-beats-apple.md`).
+2. Re-fetch PR #350 (`gh pr view 350 --json headRefOid,comments`) immediately before pushing, to catch the case where the PR changed or someone else already replied since this plan was written (ticket's own "How we'll try to break it": *the PR changed since the decisions: re-read it before acting*). Done once already in planning (`headRefOid` `085f33f...`, 1 comment); redo at execution time since time will have passed.
+3. Re-read the Decisions comment body itself (not just the ticket's paraphrase) before acting — done (fetched via `gh pr view --comments`); confirmed no "(notes)" contradicting the chosen options (ticket's other break case: *the notes contradict a chosen option*). Notes were empty, no contradiction.
+4. Confirm #353 is already claimed (`claimed:mac-mini` label present) so no duplicate-agent race (mirrors `feedback-claim-tickets-built-interactively`) — already true, no action needed.
+5. Before filing the new issue, check it doesn't already exist (`gh issue list --repo G-Eskayo/clarity-captions --search "fine-tune VietASR"`) — misuse case: don't duplicate-file if another session already acted on this same Decisions comment in the last hour.
+6. The PR reply must carry the literal `<!-- marvin:decisions-addressed -->` marker (grep-verifiable) and answer both decisions in the reply text, not merely by committing code — per the repo's hard rule, a prose-only PR can't be auto-approved, and per #353's own acceptance criteria.
+7. State explicitly in the reply which of the 5 "earlier answers" were checked, amended, kept, or unreachable — don't let the unreachable ones pass silently as "done."
+
+## Decisions
+
+None needed — the owner's PR #350 comment already answered both open questions unambiguously (`vi-model`: VietASR 4-bit; `vi-finetune`: yes, open the ticket). The only judgment calls left (new issue's exact title/labels, the superseding note's wording, a placeholder pack-id name for future reference) are ordinary editorial/filing calls, not product decisions, so I'm making them myself rather than adding a Decisions block:
+- New issue labels: `feature:engine`, `feature:languages`, `ready-for-human` (sourcing commercially-licensed Vietnamese training data is a human/business call, not something an agent can pick up with no further context — per `docs/agents/triage-labels.md`'s rule that `ready-for-agent` means no further human context is needed).
+- Future pack id to use once #319's packing step runs: `speech-vi-vietasr-pal4-v1` (distinct from gipformer's shelved `speech-vi-zipformer-pal4-v1`, per ADR 0029's "a model that older builds can't load gets a new pack id" rule) — written as a note, not executed.
+
+## Task List
+
+1. Re-verify PR #350's current head commit and comment count (`gh pr view 350 --json headRefOid,comments`) match what this plan was built against; abort/re-plan if they differ.
+2. Check for an existing duplicate fine-tune issue (`gh issue list --repo G-Eskayo/clarity-captions --search "fine-tune VietASR"`); skip filing if one already exists and link it instead.
+3. On branch `engine/319-vi-alternatives` (PR #350), amend `docs/research/evidence/2026-12-18-vietnamese-own-engine-beats-apple.md` with an `## Amendment (2026-12-19)` note: the owner chose VietASR (Apache-2.0) over gipformer on PR #350's Decisions, because gipformer relicensed to CC BY-NC 4.0 (non-commercial) on 2026-12-17; this entry's gipformer measurement stands as historical record but no longer drives the pack choice.
+4. On the same branch, add a short "Decision (owner, 2026-12-19)" note near the top of `docs/perf/vietnamese-alternatives.md` stating: Seal's Vietnamese pack will use VietASR 4-bit (Apache-2.0, 39.7 MB); gipformer's build and its manifest `scripts/models/vi-gipformer-pal4.sha256` (from PR #334) are superseded and must not ship; the actual VietASR pack + manifest still needs building from the cold-drive artifacts as part of #319's remaining "pack built" criterion, not part of this ticket.
+5. Run `node scripts/check-evidence.mjs` to confirm the amendment didn't break the evidence checker.
+6. Commit these doc changes on `engine/319-vi-alternatives` with a message ending `Refs #353`, and push.
+7. File the new GitHub issue (if step 2 found none) for the VietASR fine-tune, Task/Purpose/North-star shaped, labels `feature:engine`, `feature:languages`, `ready-for-human`, body noting "Part of #319" and "Decided on PR #350 (`vi-finetune`: yes)".
+8. Reply on PR #350 with a comment containing `<!-- marvin:decisions-addressed -->` that: states the commit SHA of step 6's push; confirms no screenshots needed (no app/UI change, matching PR #350's own "No app change" statement); answers `vi-model` (VietASR chosen, doc amended) and `vi-finetune` (ticket #<new-number> opened) explicitly; and reports the 5-item "earlier answers" checklist outcome — 2 kept as-is with reasons, 3 unreachable from this worktree (different repo) with that stated plainly, not claimed as checked.
+9. Double-check the reply contains no prose question — any future judgment call that needs the owner's input would go in a Decisions block instead, but none is needed here.

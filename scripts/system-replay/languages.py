@@ -1,0 +1,109 @@
+"""Shipped-path accuracy per language (#332): FLEURS clips replayed through the app's own engine plan, controller and
+caption lines (system-replay), scored with #318's rules next to the engine-only numbers for the same clips.
+
+  python3 languages.py pick  --shard DIR --n 60 --out DIR          (16 kHz -> the 48 kHz the iPhone's mic delivers)
+  system-replay batch --list DIR/list.jsonl --audio-dir DIR --out-dir DIR/sessions --locale ru-RU --parakeet ... --diarizer ...
+  python3 languages.py score --lang ru --picked DIR --engine-only ru-swift.jsonl --out ru.json
+
+A session that didn't run on Parakeet from start to end fails the run: it would be scoring another engine.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine-eval"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from edacc_eval.europe import APPLE_ENGINE, PARAKEET_ENGINE, has_digit, normalize_gap, paired_difference  # noqa: E402
+from edacc_eval.wer import align_counts  # noqa: E402
+from replay import session_text  # noqa: E402
+
+
+def pick(rows: list[dict], n: int) -> list[dict]:
+    """The first n digit-free clips by sha1(clip_id): #318's order, so this is a fixed subset of what it scored."""
+    free = [r for r in rows if not has_digit(r["reference"])]
+    return sorted(free, key=lambda r: hashlib.sha1(r["clip_id"].encode()).hexdigest())[:n]
+
+
+def ran_on_parakeet(log: dict) -> bool:
+    seen = [e["name"] for e in log.get("enginesSeen", [])]
+    return (log.get("plan", {}).get("engine") == "parakeet" and not log.get("fallbacks")
+            and log.get("finalEngine", "").startswith("parakeet") and all(s.startswith("parakeet") for s in seen))
+
+
+def score(lang: str, picked: list[dict], sessions: dict[str, dict], engine_only: list[dict]) -> dict:
+    """Pooled WER of the app's caption lines, Parakeet alone and Apple, all on the same clips, with paired differences."""
+    missing = [r["clip_id"] for r in picked if r["clip_id"] not in sessions]
+    if missing:
+        raise ValueError(f"{lang}: {len(missing)} sessions missing, first {missing[0]}")
+    strays = [r["clip_id"] for r in picked if not ran_on_parakeet(sessions[r["clip_id"]])]
+    if strays:
+        raise ValueError(f"{lang}: {len(strays)} sessions did not stay on Parakeet, first {strays[0]}")
+    alone: dict[str, dict[str, str]] = {PARAKEET_ENGINE: {}, APPLE_ENGINE: {}}
+    for r in engine_only:
+        if r["engine"] in alone and not r.get("error"):
+            alone[r["engine"]][r["clip_id"]] = r["hypothesis"]
+
+    def arm(text_of) -> dict[str, tuple[int, int]]:
+        groups: dict[str, tuple[int, int]] = {}
+        for r in picked:
+            k = align_counts(normalize_gap(r["reference"], lang), normalize_gap(text_of(r["clip_id"]), lang))
+            e, n = groups.get(r["group"], (0, 0))
+            groups[r["group"]] = (e + k.errors, n + k.n)
+        return groups
+
+    def wer(g: dict) -> float:
+        return sum(e for e, _ in g.values()) / sum(n for _, n in g.values())
+
+    app = arm(lambda c: session_text(sessions[c]))
+    out = {"language": lang, "clips": len(picked), "words": sum(n for _, n in app.values()), "app_wer": wer(app)}
+    for name, engine in (("parakeet_alone", PARAKEET_ENGINE), ("apple", APPLE_ENGINE)):
+        if all(r["clip_id"] in alone[engine] for r in picked):
+            g = arm(lambda c: alone[engine][c])
+            out[f"{name}_wer"] = wer(g)
+            out[f"app_minus_{name}"] = list(paired_difference(app, g))
+        else:
+            out[f"{name}_wer"] = None
+    return out
+
+
+def _rows(path: Path) -> list[dict]:
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("pick")
+    p.add_argument("--shard", type=Path, required=True)
+    p.add_argument("--n", type=int, default=60)
+    p.add_argument("--out", type=Path, required=True)
+    s = sub.add_parser("score")
+    s.add_argument("--lang", required=True)
+    s.add_argument("--picked", type=Path, required=True)
+    s.add_argument("--engine-only", type=Path, required=True)
+    s.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    if a.cmd == "pick":
+        a.out.mkdir(parents=True, exist_ok=True)
+        chosen = pick(_rows(a.shard / "manifest.jsonl"), a.n)
+        for r in chosen:
+            subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEF32@48000", "-c", "1", str(a.shard / r["file"]),
+                            str(a.out / f"{r['clip_id']}.wav")], check=True)
+        (a.out / "picked.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chosen), encoding="utf-8")
+        (a.out / "list.jsonl").write_text("".join(json.dumps({"id": r["clip_id"], "file": f"{r['clip_id']}.wav"}) + "\n" for r in chosen))
+        print(f"{len(chosen)} clips, {sum(r['audio_seconds'] for r in chosen) / 60:.1f} min")
+        return 0
+    sessions = {f.stem: json.loads(f.read_text()) for f in (a.picked / "sessions").glob("*.json")}
+    res = score(a.lang, _rows(a.picked / "picked.jsonl"), sessions, _rows(a.engine_only))
+    a.out.write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

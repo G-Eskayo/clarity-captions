@@ -30,6 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     fl.add_argument("--corpus", type=Path, required=True, help="directory with <config>/test.tsv and test.tar.gz")
     fl.add_argument("--out", type=Path, required=True)
     fl.add_argument("--languages", default="es,fr,de")
+    fl.add_argument("--max-clips", type=int, default=None,
+                    help="#318: one shard of this many digit-free clips per language (europe.select_clips)")
     fl.add_argument("--target-hours", type=float, default=1.0)
 
     srs = sub.add_parser("sr-shards", help="#204: one shard of digit-free FLEURS sr_rs clips")
@@ -63,6 +65,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--repeats", type=int, default=1)
     s.add_argument("--threads", type=int, default=4)
     s.add_argument("--status", type=Path)
+    s.add_argument("--model-type", default="nemo_transducer", help='"" reads it from the export (zipformers, #319)')
+    s.add_argument("--precision", choices=["int8", "fp32"], default="int8")
+    s.add_argument("--streaming", action="store_true", help="a streaming export, through OnlineRecognizer (#342)")
+    s.add_argument("--model-name", help="the result lines' model field (default: the model folder's name)")
 
     r = sub.add_parser("report", help="score every result so far and write the markdown report")
     r.add_argument("--shards", type=Path, required=True, help="directory with index.json and shard-NNN/")
@@ -75,6 +81,18 @@ def main(argv: list[str] | None = None) -> int:
     rl.add_argument("--results", type=Path, required=True)
     rl.add_argument("--out", type=Path, required=True)
     rl.add_argument("--json-out", type=Path)
+
+    eu = sub.add_parser("report-europe", help="score the #318 European gap languages and write the report")
+    eu.add_argument("--shards", type=Path, required=True)
+    eu.add_argument("--results", type=Path, required=True)
+    eu.add_argument("--out", type=Path, required=True)
+    eu.add_argument("--json-out", type=Path)
+
+    gr = sub.add_parser("report-greek", help="every Greek build against Apple on #318's 300 FLEURS clips (#331)")
+    gr.add_argument("--shard-dir", type=Path, required=True)
+    gr.add_argument("--results", type=Path, nargs="+", required=True)
+    gr.add_argument("--out", type=Path, required=True)
+    gr.add_argument("--json-out", type=Path)
 
     hr = sub.add_parser("hebrew-run", help="one open Hebrew engine over one shard (#201)")
     hr.add_argument("--engine", required=True, help="zipformer, nemotron, parakeet-he or whisper-ivrit")
@@ -120,6 +138,19 @@ def main(argv: list[str] | None = None) -> int:
     z.add_argument("--method", default="as published")
     z.add_argument("--license", default="CC BY 4.0")
 
+    hs = sub.add_parser("make-split", help="pick the held-out calibration speakers and write the split record (#272)")
+    hs.add_argument("--shards", type=Path, required=True, help="directory with index.json and shard-NNN/manifest.jsonl")
+    hs.add_argument("--out", type=Path, required=True)
+    hs.add_argument("--speakers", type=int, default=12)
+
+    hr2 = sub.add_parser("heldout-report", help="score builds on the held-out test split, paired against a reference")
+    hr2.add_argument("--shards", type=Path, required=True)
+    hr2.add_argument("--split", type=Path, required=True)
+    hr2.add_argument("--results", type=Path, nargs="+", required=True, help="directories of *.jsonl (top level only)")
+    hr2.add_argument("--ref", default="ultra-pal6")
+    hr2.add_argument("--models", default="", help="comma list (default: every model found)")
+    hr2.add_argument("--json-out", type=Path, required=True)
+
     a = p.parse_args(argv)
     if a.cmd == "build-shards":
         from .shards import build_shards
@@ -136,7 +167,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if not (got["moved"] or got["missing"] or got["extra"]) else 1
     elif a.cmd == "fleurs-shards":
         from .fleurs import build_fleurs_shards
-        print(json.dumps(build_fleurs_shards(a.corpus, a.out, a.languages.split(","), a.target_hours), indent=2))
+        print(json.dumps(build_fleurs_shards(a.corpus, a.out, a.languages.split(","), a.target_hours, a.max_clips),
+                         indent=2, ensure_ascii=False))
     elif a.cmd == "sr-shards":
         from .serbian import build_shard
         print(json.dumps(build_shard(a.corpus, a.out, a.max_clips), indent=2, ensure_ascii=False))
@@ -156,6 +188,14 @@ def main(argv: list[str] | None = None) -> int:
         from .report import write_language_report
         for lang, res in write_language_report(a.shards, a.results, a.out, a.json_out).items():
             print(f"{lang}: {res.verdict.verdict} ({res.score.clips_compared} clips compared)")
+    elif a.cmd == "report-europe":
+        from .europe import write_report as write_europe
+        for lang, res in write_europe(a.shards, a.results, a.out, a.json_out).items():
+            print(f"{lang}: {res.verdict.winner} ({res.clips_compared} clips compared)")
+    elif a.cmd == "report-greek":
+        from .greek import write as write_greek
+        for r in write_greek(a.shard_dir, a.results, a.out, a.json_out):
+            print(f"{r.key}: WER {100 * r.wer:.1f}% ({r.winner})")
     elif a.cmd == "hebrew-run":
         from .hebrew_run import run_engine
         r = run_engine(a.engine, a.shard_dir, a.results, a.models_dir, a.threads, a.status)
@@ -165,9 +205,32 @@ def main(argv: list[str] | None = None) -> int:
         from .report_hebrew import write_hebrew_report
         for name, s in write_hebrew_report(a.shards, a.results, a.out, a.json_out).items():
             print(f"{name}: {s.clips_compared}/{s.clips_total} clips compared, {len(s.cells)} engines")
+    elif a.cmd in ("make-split", "heldout-report"):
+        from . import heldout
+        from .shards import read_manifest
+        index = json.loads((a.shards / "index.json").read_text())
+        rows = [r for name in index["shards"] for r in read_manifest(a.shards / name)]
+        if a.cmd == "make-split":
+            rec = heldout.split_record(rows, heldout.choose_calibration_speakers(rows, n=a.speakers))
+            a.out.write_text(json.dumps(rec, indent=1) + "\n")
+            print(json.dumps({k: {x: v for x, v in rec[k].items() if x != "speakers"} for k in heldout.PARTS}, indent=1))
+        else:
+            from .results import load_results
+            rec = heldout.load_split(a.split, rows)
+            files = [f for d in a.results for f in sorted(d.glob("*.jsonl"))]
+            res, _ = load_results(files)
+            models = [m for m in a.models.split(",") if m] or None
+            got = heldout.heldout_scores(rows, res, rec, a.ref, models)
+            a.json_out.write_text(json.dumps(got, indent=1) + "\n")
+            for part in ("test", "edacc-test"):
+                for m, c in got[part].items():
+                    d = c["vs_ref"]
+                    print(f"{part:10s} {m:28s} {c['wer']*100:5.2f}% ({c['ci'][0]*100:.2f}-{c['ci'][1]*100:.2f})  "
+                          f"vs {a.ref}: {d[0]*100:+.2f} ({d[1]*100:+.2f} to {d[2]*100:+.2f})  {c['clips']} clips")
     elif a.cmd == "sherpa":
         from .sherpa_run import run_shard
-        run_shard(a.shard_dir, a.results, a.model_dir, a.repeats, a.threads, a.status)
+        run_shard(a.shard_dir, a.results, a.model_dir, a.repeats, a.threads, a.status, a.model_type, a.precision,
+                  a.model_name, a.streaming)
     elif a.cmd == "report":
         from .report import write_report
         write_report(a.shards, a.results, a.out, a.json_out)

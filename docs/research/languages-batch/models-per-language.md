@@ -176,11 +176,13 @@ Very well served. **Several MIT/Apache streaming models, already in sherpa-onnx,
 
 ### Vietnamese
 
-Strong field. **Best: gipformer1.5 (MIT, 68M)**.
+Strong field. **Best: gipformer1.5 (68M)**. Its licence was MIT until 2026-12-17, when the authors switched the card
+to CC BY-NC 4.0 (evidence `2026-12-18-gipformer-licence-switched-to-non-commercial`); #319 measured the last MIT
+revision, `dd9227dc`. It is offline (non-streaming), confirmed from the export's metadata in #319.
 
 | Candidate | Licence | Size | Streaming | Accuracy (WER) | Export |
 |---|---|---|---|---|---|
-| [g-group-ai-lab/gipformer1.5-68M-rnnt](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) | MIT | 68M | Not stated (offline Zipformer; Unknown) | FLEURS 12.65, CV 6.45, vivos 4.25, call-centre "tele-medium" 15.44 (beats PhoWhisper-large 26.8 and Qwen3-ASR-1.7B 26.3 there) | ONNX + int8 ONNX (sherpa format) in repo |
+| [g-group-ai-lab/gipformer1.5-68M-rnnt](https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt) | MIT at `dd9227dc`; CC BY-NC 4.0 from `c9afce3d` | 68M | No (offline Zipformer2, per the export's metadata) | FLEURS 12.65, CV 6.45, vivos 4.25, call-centre "tele-medium" 15.44 (beats PhoWhisper-large 26.8 and Qwen3-ASR-1.7B 26.3 there) | ONNX + int8 ONNX (sherpa format) in repo |
 | [khanhld/chunkformer-rnnt-large-vie](https://huggingface.co/khanhld/chunkformer-rnnt-large-vie) | CC-BY-4.0 | 113M | Chunked long-form (not low-latency streaming; Speculative) | vivos 2.49, CV 5.18, VLSP2020-T1 12.75 | PyTorch |
 | [vinai/PhoWhisper-small](https://huggingface.co/vinai/PhoWhisper-small) (tiny→large) | BSD-3-Clause | 244M (large 1.5B) | No | FLEURS 16.11 (small) / 12.62 (large), per the gipformer table | ct2/whisper.cpp community ports |
 

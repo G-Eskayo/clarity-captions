@@ -173,7 +173,7 @@ public final class TranscriptionEngine {
         self.faceToFace = faceToFace.map { FaceToFaceRouting(setup: $0) { setup, locale in
             switch setup {
             case .apple: return AppleSpeechBackend(locale: locale, model: speechModel)
-            case .parakeet(let url): return ParakeetBackend(modelURL: url)
+            case .parakeet(let url): return ParakeetBackend(modelURL: url, locale: locale)
             case .zipformer(let url): return ZipformerBackend(modelURL: url)
             }
         } }
@@ -209,7 +209,7 @@ public final class TranscriptionEngine {
         switch setup {
         case .apple: return AppleSpeechBackend(locale: locale, model: speechModel)
         case .parakeet(let url):
-            let backend = ParakeetBackend(modelURL: url)
+            let backend = ParakeetBackend(modelURL: url, locale: locale)
             backend.onDecode = { [weak self] seconds in
                 guard let self else { return }
                 self.decodeLock.withLock { self.lastDecodeSeconds = seconds; self.decodeTimes.add(seconds) }
@@ -243,7 +243,7 @@ public final class TranscriptionEngine {
             var made = makeBackend()
             do {
                 try await made.prepare()
-            } catch where made.choice == .parakeet {
+            } catch where made.choice == .parakeet && CaptionEngineRouting.appleCaptionsLive(locale) {
                 // Design §5: the model is missing or won't load. Apple's engine for this launch, captions keep flowing.
                 await made.cancel()
                 fallbackDetail = String(describing: error)
@@ -356,7 +356,8 @@ public final class TranscriptionEngine {
     /// A trigger from the running backend or the app (design §5).
     public func handle(_ trigger: FallbackTrigger) {
         let running = routeLock.withLock { route.backend?.choice ?? .apple }
-        guard EngineFallbackPolicy.action(for: trigger, running: running) == .switchToApple,
+        guard EngineFallbackPolicy.action(for: trigger, running: running,
+                                          appleAvailable: CaptionEngineRouting.appleCaptionsLive(locale)) == .switchToApple,
               let reason = EngineFallbackPolicy.reason(for: trigger) else { return }
         Task { await self.switchToApple(reason: reason) }
     }
