@@ -442,7 +442,7 @@ struct SettingsPage: View {
             let selected = script == chosen
             let title = script == .cyrillic ? String(localized: "Cyrillic") : String(localized: "Latin")
             Button { onSerbianScript?(script) } label: {
-                Text(title)
+                Text(verbatim: script == .cyrillic ? "Ћирилица" : "Latinica")   // each in its own script (owner, 2026-12-21); VoiceOver says the name below
                     .font(scaled(15, .bold))
                     .lineLimit(1)
                     .fixedSize()
