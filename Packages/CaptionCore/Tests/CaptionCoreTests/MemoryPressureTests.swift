@@ -137,6 +137,19 @@ final class PausedLabelLinesTests: XCTestCase {
         XCTAssertTrue(s.offersLabel(s.lines[0]))
     }
 
+    /// A sound can split a line in two after the labels stop: the second half is still that person's.
+    func testALineWhoseSpeakerIsKnownKeepsTheNameWhateverItsNumber() {
+        var s = CaptionStream()
+        s.apply(text: "I was saying", isFinal: true, speaker: 0, range: 0...1)
+        s.apply(text: "that the train", isFinal: false, speaker: 0, range: 1...2)
+        s.pauseLabels()
+        s.insertSoundLabel(.laughter)
+        s.apply(text: "that the train left.", isFinal: true, speaker: nil, range: 1...2.4)
+        for line in s.lines where line.speaker != nil { XCTAssertTrue(s.offersLabel(line), line.text) }
+        s.apply(text: "Mine.", isFinal: true, speaker: 1, range: 9...10)
+        XCTAssertTrue(s.offersLabel(s.lines.last!))
+    }
+
     func testWithoutAPauseAnUnplacedPieceStillJoinsAsBefore() {
         var s = CaptionStream()
         s.apply(text: "One", isFinal: true, speaker: 0, range: 0...1)

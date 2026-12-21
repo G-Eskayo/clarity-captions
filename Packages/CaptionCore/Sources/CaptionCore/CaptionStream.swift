@@ -59,9 +59,6 @@ public struct CaptionStream: Sendable {
     public let pauseSeconds: Double
     public private(set) var lines: [CaptionLine] = []
     private var nextID = 0
-    /// Lines written while the speaker labels were paused (#284), as id ranges; the last is open while they are.
-    private var unlabelled: [Range<Int>] = []
-    private var labelsPaused: Bool { unlabelled.last?.upperBound == .max }
 
     public init(pauseSeconds: Double = CaptionStream.defaultPauseSeconds) {
         self.pauseSeconds = pauseSeconds
@@ -163,6 +160,10 @@ public struct CaptionStream: Sendable {
         nextID += 1
     }
 
+    /// Lines written while the speaker labels were paused (#284), as id ranges; the last is open while they are.
+    private var unlabelled: [Range<Int>] = []
+    private var labelsPaused: Bool { unlabelled.last?.upperBound == .max }
+
     /// #284: the speaker labels stop mid-session. Words already on a line stay there; new ones, which nobody can put a name
     /// to, never join a named person's line.
     public mutating func pauseLabels() {
@@ -177,7 +178,7 @@ public struct CaptionStream: Sendable {
     }
 
     /// False for a line written while the labels were paused: it shows no label rather than "Speaker unknown".
-    public func offersLabel(_ line: CaptionLine) -> Bool { !unlabelled.contains { $0.contains(line.id) } }
+    public func offersLabel(_ line: CaptionLine) -> Bool { line.speaker != nil || !unlabelled.contains { $0.contains(line.id) } }
 
     /// Leaving the face-to-face split (#60): drops the lines it didn't show. Ids are kept, and never reused.
     public mutating func removeLines(where shouldRemove: (CaptionLine) -> Bool) {
