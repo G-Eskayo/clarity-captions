@@ -38,4 +38,13 @@ final class SpeakerLabelStateTests: XCTestCase {
         line.speaker = 2
         XCTAssertEqual(SpeakerLabeling.state(for: line), .resolved(2))
     }
+
+    /// #387: before the speaker model has downloaded, no "Speaker unknown" on every line; a name already given stays.
+    func testNoLabelsUntilTheSpeakerModelIsHere() {
+        var line = CaptionLine(id: 0, committed: captionWords(from: "Hello"), tail: nil)
+        XCTAssertEqual(SpeakerLabeling.state(for: line, available: false), .none)
+        XCTAssertEqual(SpeakerLabeling.state(for: line), .unknown)
+        line.speaker = 1
+        XCTAssertEqual(SpeakerLabeling.state(for: line, available: false), .resolved(1))
+    }
 }

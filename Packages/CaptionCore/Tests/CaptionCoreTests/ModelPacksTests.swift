@@ -282,11 +282,11 @@ final class ModelPacksTests: XCTestCase {
 
     // MARK: Catalog
 
-    func testHebrewIsTheFirstPack() {
+    func testEachLanguageKnowsItsPack() {
         XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "he-IL")), .hebrew)
         XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "he")), .hebrew)
         XCTAssertNil(ModelPackID.forLanguage(Locale(identifier: "ja-JP")), "Apple's engine: no pack")
-        XCTAssertNil(ModelPackID.forLanguage(Locale(identifier: "en-US")), "Parakeet is not a pack yet")
+        XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: "en-US")), .parakeet)
         XCTAssertEqual(ModelPackID.hebrew.id, "speech-he-zipformer-pal4-v1")
     }
 
@@ -296,22 +296,155 @@ final class ModelPacksTests: XCTestCase {
         for id in ids { XCTAssertNotNil(id.range(of: #"-v\d+$"#, options: .regularExpression), id) }
     }
 
-    func testTheShippedHebrewManifestMatchesTheRepoSha256List() throws {
-        // The pack.json the release step packs must list exactly the files in scripts/models/he-zipformer-pal4.sha256.
+    /// The pack.json files the release step packs must list exactly the files in each model's sha256 list.
+    func testTheShippedManifestsMatchTheRepoSha256Lists() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let sha = try String(contentsOf: repo.appendingPathComponent("scripts/models/he-zipformer-pal4.sha256"), encoding: .utf8)
-        let rows = sha.split(separator: "\n").filter { !$0.hasPrefix("#") && !$0.isEmpty }.map { $0.split(separator: " ", omittingEmptySubsequences: true) }
-        let json = try Data(contentsOf: repo.appendingPathComponent("scripts/models/packs/speech-he-zipformer-pal4-v1.pack.json"))
-        let manifest = try JSONDecoder().decode(LanguagePack.self, from: json)
-        XCTAssertEqual(manifest.id, ModelPackID.hebrew.id)
-        XCTAssertEqual(manifest.files.map(\.path), rows.map { String($0[2]) })
-        XCTAssertEqual(manifest.files.map(\.sha256), rows.map { String($0[0]) })
-        XCTAssertEqual(manifest.files.map(\.size), rows.map { Int64($0[1])! })
-        XCTAssertEqual(manifest.sizeOnDisk, manifest.files.reduce(0) { $0 + $1.size })
-        XCTAssertEqual(manifest.languages, ModelPackID.hebrew.languages)
-        XCTAssertLessThanOrEqual(abs(manifest.sizeOnDisk - ModelPackID.hebrew.expectedBytes), 1_000_000)
+        let lists: [String: (list: String, kind: LanguagePack.Kind)] = [
+            ModelPackID.hebrew.id: ("he-zipformer-pal4", .speech), ModelPackID.parakeet.id: ("ultra-pal6", .speech),
+            ModelPackID.speakerLabels.id: ("sortformer-pal6", .diarizer)]
+        for pack in ModelPackID.all {
+            let (list, kind) = try XCTUnwrap(lists[pack.id], pack.id)
+            let sha = try String(contentsOf: repo.appendingPathComponent("scripts/models/\(list).sha256"), encoding: .utf8)
+            let rows = sha.split(separator: "\n").filter { !$0.hasPrefix("#") && !$0.isEmpty }
+                .map { $0.split(separator: " ", omittingEmptySubsequences: true) }.sorted { $0[2] < $1[2] }
+            let json = try Data(contentsOf: repo.appendingPathComponent("scripts/models/packs/\(pack.id).pack.json"))
+            let manifest = try JSONDecoder().decode(LanguagePack.self, from: json)
+            XCTAssertEqual(manifest.id, pack.id)
+            XCTAssertEqual(manifest.kind, kind)
+            XCTAssertEqual(manifest.files.map(\.path), rows.map { String($0[2]) })
+            XCTAssertEqual(manifest.files.map(\.sha256), rows.map { String($0[0]) })
+            XCTAssertEqual(manifest.files.map(\.size), rows.map { Int64($0[1])! })
+            XCTAssertEqual(manifest.sizeOnDisk, manifest.files.reduce(0) { $0 + $1.size })
+            XCTAssertEqual(manifest.sizeOnDisk, pack.expectedBytes, "the size people are shown")
+            XCTAssertTrue(Set(pack.languages).isSubset(of: manifest.languages), pack.id)
+            XCTAssertFalse(manifest.credit.isEmpty)
+        }
     }
+
+    // MARK: Two callers, mobile data (#387)
+
+    private let big = ModelPackID(id: "speech-xx-test-v1", model: .parakeetUltra, languages: [], expectedBytes: 498_000_000)
+
+    func testTwoCallersShareOneDownloadAndBothSeeProgress() async throws {
+        let s = store()
+        let gate = Gate(); s.onDownload = { await gate.wait() }
+        let p = packs(s); let a = Box(), b = Box(); let pack = self.pack
+        async let first = p.install(pack) { a.append($0) }
+        await gate.reached()
+        async let second = p.install(pack) { b.append($0) }
+        try await Task.sleep(for: .milliseconds(30))
+        gate.open()
+        let urls = try await [first, second]
+        XCTAssertEqual(urls[0], urls[1])
+        XCTAssertEqual(s.downloads, 1)
+        XCTAssertEqual(a.values.last, 1); XCTAssertEqual(b.values.last, 1)
+    }
+
+    func testOneCallerLeavingDoesNotStopTheOther() async throws {
+        let s = store()
+        let gate = Gate(); s.onDownload = { await gate.wait() }
+        let p = packs(s); let pack = self.pack
+        let leaving = Task { try await p.install(pack) }
+        await gate.reached()
+        let staying = Task { try await p.install(pack) }
+        try await Task.sleep(for: .milliseconds(30))
+        leaving.cancel()
+        gate.open()
+        _ = try await staying.value
+        XCTAssertNotNil(p.readyFolder(pack))
+        XCTAssertEqual(s.downloads, 1)
+    }
+
+    func testAskingAgainRightAfterCancellingStartsAfresh() async throws {
+        let s = store([.good, .good])
+        let gate = Gate(); s.onDownload = { await gate.wait() }
+        let p = packs(s); let pack = self.pack
+        let first = Task { try await p.install(pack) }
+        await gate.reached()
+        first.cancel()
+        try await Task.sleep(for: .milliseconds(20))
+        let second = Task { try await p.install(pack) }
+        try await Task.sleep(for: .milliseconds(20))
+        gate.open()
+        _ = try await second.value   // must not inherit the first one's cancellation
+        XCTAssertNotNil(p.readyFolder(pack))
+    }
+
+    private func mobile(_ s: FakeStore) -> ModelPacks {
+        ModelPacks(source: s, appBuild: 11, record: VerifiedPackRecord(defaults: defaults), isOnline: { true },
+                   onMobileData: { true }, freeBytes: { 10_000_000_000 })
+    }
+
+    func testABigPackWaitsForWiFiUntilAllowed() async throws {
+        let s = store(); let p = mobile(s)
+        let big = self.big
+        await XCTAssertThrowsAsync(try await p.install(big)) {
+            XCTAssertEqual($0 as? ModelPackError, .mobileData(bytes: 498_000_000))
+        }
+        XCTAssertEqual(s.downloads, 0, "not one byte unasked")
+        p.allowMobileData(big)
+        try await p.install(big)
+        XCTAssertEqual(s.downloads, 1)
+    }
+
+    func testASmallPackDownloadsOnMobileData() async throws {
+        let s = store(); try await mobile(s).install(pack)
+        XCTAssertEqual(s.downloads, 1)
+    }
+
+    func testABigPackAlreadyHereWorksOnMobileData() async throws {
+        let s = store(); try await packs(s).install(big)
+        try await mobile(s).install(big)
+        XCTAssertEqual(s.downloads, 1)
+    }
+
+    func testLosingWiFiStopsABigDownloadAndSaysWhy() async throws {
+        let s = store(); let gate = Gate(); s.onDownload = { await gate.wait() }
+        let p = packs(s); let big = self.big
+        let job = Task { try await p.install(big) }
+        await gate.reached()
+        p.switchedToMobileData()
+        gate.open()
+        await XCTAssertThrowsAsync(try await job.value) { XCTAssertEqual($0 as? ModelPackError, .mobileData(bytes: 498_000_000)) }
+    }
+
+    func testLosingWiFiLeavesAllowedAndSmallDownloadsAlone() async throws {
+        for (pack, allowed) in [(big, true), (self.pack, false)] {
+            let s = store(); let gate = Gate(); s.onDownload = { await gate.wait() }
+            let p = packs(s)
+            if allowed { p.allowMobileData(pack) }
+            let job = Task { try await p.install(pack) }
+            await gate.reached()
+            p.switchedToMobileData()
+            gate.open()
+            _ = try await job.value
+            try await p.remove(pack)
+        }
+    }
+
+    func testWaitingForWiFiShowsTheSizeAndItsOwnButton() {
+        let waiting = ModelPackError.mobileData(bytes: 498_047_025).problem
+        XCTAssertEqual(waiting.message(language: "Russian"), "Waiting for Wi-Fi · 498 MB")
+        XCTAssertEqual(DownloadProblem.mobileData(bytes: 595_141_279).message, "Waiting for Wi-Fi · 595 MB")
+        XCTAssertEqual(waiting.button, "Use mobile data")
+        XCTAssertEqual(DownloadProblem.failed.button, "Try again")
+        let copy = FirstRunCopy.downloadStopped(waiting, language: "Russian")
+        XCTAssertEqual(copy.title, "Learning Russian", "waiting is not a failure")
+        XCTAssertEqual(copy.button, "Use mobile data")
+    }
+}
+
+/// Holds a fake download open until the test lets it go.
+private final class Gate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var isOpen = false, isReached = false
+    func open() { lock.withLock { isOpen = true } }
+    func wait() async {
+        lock.withLock { isReached = true }
+        while !lock.withLock({ isOpen }) { await Task.detached { try? await Task.sleep(for: .milliseconds(2)) }.value }
+    }
+    func reached() async { while !lock.withLock({ isReached }) { try? await Task.sleep(for: .milliseconds(2)) } }
 }
 
 private final class Box: @unchecked Sendable {

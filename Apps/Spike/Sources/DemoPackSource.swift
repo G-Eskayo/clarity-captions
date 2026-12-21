@@ -3,10 +3,10 @@ import CaptionCore
 import CryptoKit
 import Foundation
 
-/// `-ClarityDemoPack hold|done|offline|lowdisk|corrupt` (#337): a pretend Apple pack store for the simulator, which can't
+/// `-ClarityDemoPack hold|done|offline|lowdisk|mobile|corrupt` (#337): a pretend Apple pack store for the simulator, which can't
 /// reach Apple's pack servers. It runs the real ModelPacks path (progress, sha256 check, delete) on a copy of the
-/// Hebrew model the Debug build carries, kept in Caches/DemoPacks. `hold` stops at 42% for a still screenshot; `done`
-/// finishes in about four seconds; `offline` has no network; `lowdisk` is a full phone; `corrupt` delivers a damaged pack once, then a good one.
+/// models the Debug build carries, kept in Caches/DemoPacks. `hold` stops at 42% for a still screenshot; `done`
+/// finishes in about four seconds; `offline` has no network; `lowdisk` is a full phone; `mobile` is on mobile data (#387); `corrupt` delivers a damaged pack once, then a good one.
 /// With `-ClarityDemoPackChoose he-IL`, launch picks that caption language, as a tap in the list would.
 final class DemoPackSource: ModelPackSource, @unchecked Sendable {
     let mode: String
@@ -32,6 +32,8 @@ final class DemoPackSource: ModelPackSource, @unchecked Sendable {
     func download(_ id: String, progress: @escaping @Sendable (Double) -> Void) async throws {
         if mode == "offline" { throw URLError(.notConnectedToInternet) }
         if mode == "lowdisk" { throw ModelPackError.lowDisk(needed: 2, free: 1) }
+        let pack = ModelPackID.all.first { $0.id == id }
+        if mode == "mobile" { throw ModelPackError.mobileData(bytes: pack?.expectedBytes ?? 0) }
         for step in 1...20 {
             let p = Double(step) / 20
             if mode == "hold" && p > 0.42 {
@@ -41,7 +43,8 @@ final class DemoPackSource: ModelPackSource, @unchecked Sendable {
             progress(p)
             try await Task.sleep(for: .milliseconds(200))
         }
-        guard let model = Bundle.main.url(forResource: "HebrewZipformer", withExtension: nil) else {
+        let name = pack == .parakeet ? "ParakeetUltra" : pack == .speakerLabels ? "Sortformer_v2.1.mlmodelc" : "HebrewZipformer"
+        guard let model = Bundle.main.url(forResource: name, withExtension: nil) else {
             throw URLError(.fileDoesNotExist)
         }
         let dest = root.appendingPathComponent(id)
@@ -51,8 +54,9 @@ final class DemoPackSource: ModelPackSource, @unchecked Sendable {
         try fm.copyItem(at: model, to: dest)
         try Self.writeManifest(id: id, in: dest)
         let first = lock.withLock { deliveries += 1; return deliveries == 1 }
-        if mode == "corrupt" && first {
-            try Data("damaged".utf8).write(to: dest.appendingPathComponent("tokens.txt"))
+        if mode == "corrupt" && first, let file = try fm.contentsOfDirectory(at: dest, includingPropertiesForKeys: nil)
+            .first(where: { !$0.hasDirectoryPath && $0.lastPathComponent != ModelPacks.manifestName }) {
+            try Data("damaged".utf8).write(to: file)
         }
     }
 

@@ -9,6 +9,9 @@ and [[0025]] decisions 3 and 7 (models bundled, GitHub-hosted) for App Store and
 "Parakeet for English only". It amends [[0001]]'s "on-device only" wording. Design:
 `docs/design/smallest-install-and-language-packs.md` §3, §4 and §6.
 
+Built on iPhone and iPad: Hebrew (#337), then Parakeet and the speaker labels (#387, 2026-12-21). `unused-engine` ("keep
+it, offer Delete") gave way to [[0033]] §4's one caption engine at a time: leaving Parakeet's languages deletes it.
+
 Amended by [[0032]] (2026-12-18): Seal's own engine is the permanent target in every language; Apple is interim fallback only until Seal's wins.
 
 ## Context

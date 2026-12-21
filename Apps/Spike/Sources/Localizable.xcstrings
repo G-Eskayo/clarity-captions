@@ -1222,6 +1222,39 @@
         }
       }
     },
+    "speaker labels" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "speaker labels"
+          }
+        }
+      }
+    },
+    "Use mobile data" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use mobile data"
+          }
+        }
+      }
+    },
+    "Waiting for Wi-Fi · %@" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Wi-Fi · %@"
+          }
+        }
+      }
+    },
     "Not enough space for %@. Free up some space and try again." : {
       "extractionState": "manual",
       "localizations": {
