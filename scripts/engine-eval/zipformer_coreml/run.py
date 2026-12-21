@@ -41,6 +41,13 @@ PREFIXES = {"he": "zipformer2-66m-he-coreml", "vi": "gipformer1.5-68m-vi-coreml"
             "ru-vosk-small-streaming": "vosk-small-streaming-ru-coreml"}
 
 
+def language_arg(v: str) -> str:
+    """--language: a PREFIXES key, or vi-ft-<tag> for a VietASR fine-tune (#319)."""
+    if v in PREFIXES or (v.startswith("vi-ft-") and len(v) > len("vi-ft-")):
+        return v
+    raise argparse.ArgumentTypeError(f"unknown language {v!r}: one of {sorted(PREFIXES)} or vi-ft-<tag>")
+
+
 def model_name(variant: str, language: str = "he") -> str:
     if language.startswith("vi-ft-"):  # #319 VietASR fine-tunes (vi_finetune), one per run tag
         return f"vietasr-ft-{language[len('vi-ft-'):]}-vi-coreml-{variant}"
@@ -241,7 +248,7 @@ def main(argv=None):
     s.add_argument("--results", type=Path, required=True)
     s.add_argument("--compute-units", default="CPU_AND_GPU")
     s.add_argument("--status", type=Path)
-    s.add_argument("--language", choices=sorted(PREFIXES), default="he")
+    s.add_argument("--language", type=language_arg, default="he")
     la = sub.add_parser("latency")
     la.add_argument("--variant", required=True)
     la.add_argument("--builds", type=Path, required=True)
