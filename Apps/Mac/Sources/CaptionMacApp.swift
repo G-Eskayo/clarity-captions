@@ -69,6 +69,14 @@ struct CallPopupWindow: View {
         // No start on open (#188): captions start on Start captions. Only a screenshot scene acts on appear.
         .onAppear { if MarvinScene.isOn { MarvinScene.run(model) } else { calls.start() } }   // #178: watch for calls
         .task { await languages.refresh() }   // #378: what this Mac can caption in, and its own language if none is chosen
+        // #380: Core ML compiles Parakeet for this Mac on its first load, so that happens now and not behind Start.
+        .task(id: CaptionLanguage.bcp47(languages.current)) {
+            guard !MarvinScene.isOn else { return }
+            do { try await CaptionEngineFactory.warmUpSpeechModel() } catch { NSLog("[engine] warm-up failed: %@", "\(error)") }
+            #if DEBUG
+            if DemoMode.audioFile != nil { model.start() }
+            #endif
+        }
         .onChange(of: model.state) { _, state in NSLog("[calls] state %@", "\(state)") }
     }
 

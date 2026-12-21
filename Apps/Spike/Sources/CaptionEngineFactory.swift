@@ -2,7 +2,7 @@ import CaptionCore
 import Foundation
 import os
 
-/// The one place the iPhone app makes a captioning engine (ADR 0025). Seal's own model for the caption language
+/// The one place the iPhone and Mac apps (#380) make a captioning engine (ADR 0025). Seal's own model for the caption language
 /// (Parakeet where it won, #234; the zipformer for Hebrew, #220) unless the developer flag says Apple, the model is missing,
 /// memory is short, or it fell back twice in the last day (EngineFallbackPolicy).
 enum CaptionEngineFactory {
@@ -55,28 +55,35 @@ enum CaptionEngineFactory {
 
     /// What this app may still allocate. The simulator has no per-app limit and reports 0, which read as "memory is
     /// short" and kept every simulator run on Apple's engine; there it is the Mac's memory.
+    /// A Mac has no per-app limit either: it swaps.
     static var availableMemory: UInt64 {
+        #if os(macOS)
+        return ProcessInfo.processInfo.physicalMemory
+        #else
         let available = UInt64(os_proc_available_memory())
         #if targetEnvironment(simulator)
         if available == 0 { return ProcessInfo.processInfo.physicalMemory }
         #endif
         return available
+        #endif
     }
 
     static func selection(now: Date = Date()) -> EngineSelection { plan(now: now).selection }
 
     /// One-way captions in the caption language, or (#208, one half of the split picked) in `locale`. #245: the split
-    /// passes `.mustBeOnDevice`; its languages are set up in Settings, and it never downloads.
-    static func make(micMode: MicMode, locale: Locale? = nil, speechModel: SpeechModelPolicy = .downloadIfNeeded) throws -> TranscriptionEngine {
+    /// passes `.mustBeOnDevice`; its languages are set up in Settings, and it never downloads. `audioSource`: call audio
+    /// on the Mac (#172), else the microphone.
+    static func make(micMode: MicMode, locale: Locale? = nil, speechModel: SpeechModelPolicy = .downloadIfNeeded,
+                     audioSource: AudioSource? = nil) throws -> TranscriptionEngine {
         guard let speakerModel = speakerModelURL else {
             throw SpeakerModelError.modelMissing(URL(fileURLWithPath: "Sortformer_v2.1.mlmodelc"))
         }
         let plan = Self.plan(for: locale ?? captionLocale)
         let selection = plan.selection
         let recognizer = Self.recognizer(for: plan)
-        var source: AudioSource?
+        var source = audioSource
         #if DEBUG
-        source = DemoMode.audioFile.map { FileAudioSource(url: $0) }
+        if let file = DemoMode.audioFile { source = FileAudioSource(url: file) }
         #endif
         let engine = TranscriptionEngine(locale: plan.locale, micMode: micMode, diarizerModelURL: speakerModel,
                                          recognizer: recognizer, startReason: selection.reason, audioSource: source,
@@ -103,8 +110,8 @@ enum CaptionEngineFactory {
                                    speechModel: .mustBeOnDevice)
     }
 
-    /// First run: Core ML compiles Parakeet for this phone once (35 s on a Mac), so it happens here and not behind
-    /// the first Start. Skipped when this launch would not use Parakeet anyway.
+    /// First run (on the Mac, app launch): Core ML compiles Parakeet for this device once (35 s on a Mac), so it happens
+    /// here and not behind the first Start. Skipped when this launch would not use Parakeet anyway.
     static func warmUpSpeechModel() async throws {
         guard plan().sealModel == .parakeetUltra, let url = parakeetModelURL else { return }
         try await TranscriptionEngine.warmUp(parakeetModelURL: url)

@@ -51,12 +51,13 @@
         "Apps/Spike/Sources/*",
         "Apps/Spike/Resources/Fonts/*",
         "Packages/*",
-        "scripts/fetch-diarizer-models.sh"
+        "scripts/fetch-*",
+        "scripts/models/*"
       ],
       "command": [
         "bash",
         "-c",
-        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-mac-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; M=Resources/Models/Sortformer_v2.1.mlmodelc; if [ ! -d \"$M\" ]; then sh ../../scripts/fetch-diarizer-models.sh && mkdir -p Resources/Models && cp -cR ../Spike/Resources/Models/Sortformer_v2.1.mlmodelc Resources/Models/; fi; xcodegen generate && xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration Debug -destination 'platform=macOS' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build"
+        "D=$(mktemp -d \"${TMPDIR:-/tmp}/clarity-mac-derived.XXXXXX\"); trap 'rm -rf \"$D\"' EXIT; M=Resources/Models/Sortformer_v2.1.mlmodelc; if [ ! -d \"$M\" ]; then sh ../../scripts/fetch-diarizer-models.sh && mkdir -p Resources/Models && cp -cR ../Spike/Resources/Models/Sortformer_v2.1.mlmodelc Resources/Models/; fi; P=Resources/Models/ParakeetUltra; if [ ! -d \"$P\" ]; then sh ../../scripts/fetch-asr-models.sh && cp -cR ../Spike/Resources/Models/ParakeetUltra Resources/Models/; fi; xcodegen generate && xcodebuild -project CaptionMac.xcodeproj -scheme CaptionMac -configuration Debug -destination 'platform=macOS' -derivedDataPath \"$D\" CODE_SIGNING_ALLOWED=NO build"
       ],
       "parser": "xcodebuild",
       "requires": [

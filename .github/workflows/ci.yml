@@ -82,16 +82,16 @@ jobs:
       - name: Does this change touch the Mac app?
         id: affected
         run: echo "run=$(.github/run-check.sh mac-app --affected)" >> "$GITHUB_OUTPUT"
-      - name: Cache the bundled speaker model (Sortformer, about 230 MB, gitignored)
+      - name: Cache the bundled models (speaker + Parakeet, about 740 MB, gitignored)
         if: steps.affected.outputs.run == 'true'
         uses: actions/cache@v4
         with:
           path: Apps/Mac/Resources/Models
-          key: mac-models-${{ hashFiles('scripts/fetch-diarizer-models.sh') }}
+          key: mac-models-${{ hashFiles('scripts/fetch-diarizer-models.sh', 'scripts/fetch-asr-models.sh', 'scripts/models/*.sha256') }}
       - name: Install xcodegen
         if: steps.affected.outputs.run == 'true'
         run: brew install xcodegen
-      - name: Generate the project and build (signing off; fetches the speaker model when the cache has none)
+      - name: Generate the project and build (signing off; fetches the models when the cache has none)
         run: .github/run-check.sh mac-app
 
   site:
