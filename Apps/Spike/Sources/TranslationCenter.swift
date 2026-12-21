@@ -54,6 +54,8 @@ final class TranslationCenter: ObservableObject {
         #if DEBUG
         if let id = DemoMode.translate { isOn = true; target = Locale(identifier: id) }
         #endif
+        // #346: a 1.1 build keeps what an earlier build saved (for 1.2) but never translates.
+        if !SealFeatures.build.offers(.liveTranslation) { isOn = false }
         ear.targetChanged(target)
         ear.onCheck = { [weak self] in self?.earCheck() }
     }
@@ -67,15 +69,17 @@ final class TranslationCenter: ObservableObject {
     /// Whether captions are translated right now: bought, on, and somewhere to translate into.
     var isActive: Bool {
         #if DEBUG && targetEnvironment(simulator)
-        if usesDemoTranslator { return purchase.isOwned && isOn }
+        if usesDemoTranslator { return SealFeatures.build.translates(owned: purchase.isOwned, on: isOn) }
         #endif
-        return purchase.isOwned && isOn && target != nil && !unsupportedPair
+        return SealFeatures.build.translates(owned: purchase.isOwned, on: isOn) && target != nil && !unsupportedPair
     }
 
     // MARK: purchase
 
     /// At launch: the product's price, what she owns, and a listener for approvals, refunds and other devices.
     func start() async {
+        // #346: no App Store product, price or entitlement listener in a build without translation.
+        guard SealFeatures.build.offers(.translationPurchase) else { return }
         #if DEBUG
         if DemoMode.translate != nil || DemoMode.translationOwned { purchase.entitlementChanged(owned: true); refreshConfiguration(); return }
         if DemoMode.fakeStore { price = "$4.99"; purchase.entitlementChanged(owned: DemoMode.fakeStoreOwned); refreshConfiguration(); return }
@@ -165,6 +169,7 @@ final class TranslationCenter: ObservableObject {
     // MARK: settings
 
     func setOn(_ on: Bool) {
+        guard SealFeatures.build.offers(.liveTranslation) || !on else { return }
         isOn = on
         store.translationOn = on
         if !on { translations.reset(); ear.stopAll() }

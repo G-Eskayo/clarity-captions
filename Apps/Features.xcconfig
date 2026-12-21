@@ -1,0 +1,11 @@
+// What this build offers (#346, ADR 0034), read by both the iPhone/iPad app and the Mac app.
+//
+// 1.1 is base captions only: translation (one-way and Live Translation with its purchase, face to face, the voice in
+// her headphones, Mac call translation and the translation language settings) is kept in the code and hidden. 1.2
+// turns it back on by changing this one line to YES, or for one build: xcodebuild ... SEAL_TRANSLATION=YES
+SEAL_TRANSLATION = NO
+
+// The flag becomes the Swift condition `SEAL_TRANSLATION` only when YES (Apps/Spike/Sources/SealFeatures+Build.swift).
+SEAL_TRANSLATION_CONDITION_YES = SEAL_TRANSLATION
+SEAL_TRANSLATION_CONDITION_NO =
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(SEAL_TRANSLATION_CONDITION_$(SEAL_TRANSLATION))

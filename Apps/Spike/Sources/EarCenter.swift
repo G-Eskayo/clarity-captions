@@ -66,8 +66,8 @@ final class EarCenter: NSObject, ObservableObject {
         if DemoMode.ear != nil { isOn = true }
         if DemoMode.earMatch != nil { matchOn = true }
         #endif
-        MicAudioSource.speaksIntoEar = isOn && Self.offered
-        recorder.isRecording = isOn && matchOn && Self.offered
+        MicAudioSource.speaksIntoEar = SealFeatures.build.speaksIntoEar(savedOn: isOn, deviceOffers: Self.offered)
+        recorder.isRecording = SealFeatures.build.speaksIntoEar(savedOn: isOn && matchOn, deviceOffers: Self.offered)
         NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshRoute() }
         }
@@ -75,7 +75,8 @@ final class EarCenter: NSObject, ObservableObject {
     }
 
     /// On iPhone, iPad and Duo; not the iPhone app running on a Mac (the Mac app stays without it, #233).
-    static var offered: Bool { !ProcessInfo.processInfo.isiOSAppOnMac }
+    /// #346: and only in a build with translation (ADR 0034).
+    static var offered: Bool { SealFeatures.build.offers(.ear) && !ProcessInfo.processInfo.isiOSAppOnMac }
 
     private static var now: Double { ProcessInfo.processInfo.systemUptime }
 

@@ -41,6 +41,8 @@ targets:
       - path: ../Spike/Sources/EarViews.swift
       # #246: the folded translated caption, the same view as the iPhone's.
       - path: ../Spike/Sources/TranslatedCaptionView.swift
+      # #346: the one translation flag, shared with the iPhone app.
+      - path: ../Spike/Sources/SealFeatures+Build.swift
       - path: ../Spike/Resources/Fonts
         type: folder
         buildPhase: resources
@@ -69,6 +71,10 @@ targets:
       # #180 / #181: the red Listening light and the press feedback, shared with the iPhone.
       - package: CaptionCore
         product: CaptionUI
+    # #346: translation hidden in 1.1 by one flag, shared with the iPhone app.
+    configFiles:
+      Debug: ../Features.xcconfig
+      Release: ../Features.xcconfig
     info:
       path: Resources/Info.plist
       properties:
