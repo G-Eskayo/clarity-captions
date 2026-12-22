@@ -451,7 +451,7 @@ def make_transcriber(model_dir: Path, kind: str, lang: str, threads: int):
                                uncached_decoder=pick(model_dir, "uncached_decode"),
                                cached_decoder=pick(model_dir, "cached_decode"), tokens=tokens, num_threads=threads)
     elif kind == "cohere":
-        rec = R.from_cohere_transcribe(encoder=pick(model_dir, "encoder"), decoder=pick(model_dir, "decoder"),
+        rec = R.from_cohere_transcribe(encoder=pick(model_dir, "cohere-encoder"), decoder=pick(model_dir, "cohere-decoder"),
                                        tokens=tokens, num_threads=threads, language=hint, use_itn=False)
     else:
         raise ValueError(f"unknown kind {kind!r}; one of {KINDS}")
