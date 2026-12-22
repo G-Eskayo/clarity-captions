@@ -1005,6 +1005,8 @@ struct ContentView: View {
             partner: FaceToFace.entries(for: .partner, lines: lines, half: faceToFaceHalf, translation: faceToFaceTranslation),
             ownerLanguage: split.language(of: .owner)?.nameInItself ?? "",
             partnerLanguage: split.language(of: .partner)?.nameInItself ?? "",
+            ownerAlphabet: CaptionLanguageCenter.alphabet(for: split.language(of: .owner) ?? languages.current),
+            partnerAlphabet: CaptionLanguageCenter.alphabet(for: split.language(of: .partner) ?? languages.current),
             demoOpensNewestSaid: DemoMode.saidOpen,
             ownerChoices: ownerChoices?.map(\.nameInItself), partnerChoices: partnerChoices?.map(\.nameInItself),
             ownerStatus: status(.owner), partnerStatus: status(.partner),
@@ -1098,6 +1100,9 @@ struct ContentView: View {
         let highlight = SelectionColors.highlight(on: style.background).color
         // #233: the line the voice is saying.
         let earSpeaking = translation.isActive ? ear.speaking : nil
+        // #400: the letters what was said and its translation are written in.
+        let alphabet = CaptionLanguageCenter.alphabet(for: languages.current)
+        let translatedAlphabet = translation.target.map(CaptionLanguageCenter.alphabet(for:)) ?? alphabet
         let newestSpokenLineID = lines.last(where: { !$0.isSoundLabel && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty })?.id
         func selected(_ line: CaptionLine) -> Range<Int>? {
             guard let resolved, let i = lineIndex[line.id] else { return nil }
@@ -1119,7 +1124,7 @@ struct ContentView: View {
                             let renderer = SelectableCaptionRenderer(lineID: line.id, length: line.text.utf16.count,
                                                                      selected: selected(line), highlight: highlight, glyphs: glyphs)
                             if line.isSoundLabel {
-                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass).italic()).opacity(line.isFinal ? 1 : style.volatileOpacity)
+                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: line.text, in: alphabet).italic()).opacity(line.isFinal ? 1 : style.volatileOpacity)
                                     .textRenderer(renderer)
                                     .accessibilityLabel(line.soundLabel?.accessibilityText ?? "")
                                     .trackWords(in: textFrames, key: "text-\(line.id)")
@@ -1136,7 +1141,7 @@ struct ContentView: View {
                                                                                 lineWords: line.text.split(separator: " ").count,
                                                                                 phrase: $0.words, share: $0.share)
                                                       },
-                                                      font: style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass),
+                                                      font: style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: translated, in: translatedAlphabet),
                                                       text: style.text.color, muted: mutedColor(style), mark: style.gear.color,
                                                       volatileOpacity: style.volatileOpacity, isOpen: saidFold.isOpen(line.id),
                                                       onTap: { saidFold.tap(line.id, selecting: selection != nil) }) {
@@ -1146,7 +1151,7 @@ struct ContentView: View {
                                         .accessibilityLabel(String(localized: "Said: ") + line.text)
                                 }
                             } else {
-                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass)).opacity(line.isFinal ? 1 : style.volatileOpacity)
+                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: line.text, in: alphabet)).opacity(line.isFinal ? 1 : style.volatileOpacity)
                                     .textRenderer(renderer)
                                     .trackWords(in: textFrames, key: "text-\(line.id)")
                             }

@@ -27,6 +27,10 @@ final class CaptionLanguageCenter: ObservableObject {
     nonisolated static var engineLocale: Locale { box.value }
     private nonisolated static let box = LocaleBox()
 
+    /// The letters captions in this language are written in, for the lettering (#400). Every screen asks here, so a
+    /// language written in a picked script (Serbian, #204) is right everywhere once it is right here.
+    nonisolated static func alphabet(for language: Locale) -> CaptionAlphabet { CaptionAlphabet(language) }
+
     private let store: CaptionLanguageStore
     private let preferred: [String]
 

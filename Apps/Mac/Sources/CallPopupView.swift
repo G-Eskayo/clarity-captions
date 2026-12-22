@@ -33,6 +33,8 @@ struct CallPopupView: View {
     let lines: [Line]
     let status: Status
     let style: CaptionStyle
+    /// The letters the caption language is written in, for the lettering (#400).
+    var alphabet: CaptionAlphabet = .latin
     /// Start captions / Getting ready… as a pill; while captioning, the iPhone's small X (#178).
     let control: PrimaryControl
     var buttonEnabled = true
@@ -75,7 +77,9 @@ struct CallPopupView: View {
         let colors = style.preset?.speakers ?? SpeakerPalette.colors(on: style.background, text: style.text)
         return colors.isEmpty ? [style.text] : colors
     }
-    private var captionFont: Font { style.font(for: .large, scaled: 0.82) }
+    private func captionFont(_ text: String, in alphabet: CaptionAlphabet) -> Font {
+        style.font(for: .large, scaled: 0.82, text: text, in: alphabet)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -189,13 +193,14 @@ struct CallPopupView: View {
                             }
                             if let translation = line.translation {
                                 TranslatedCaptionView(translated: translation, said: line.text, speakingFirm: line.speakingFirm,
-                                                      font: captionFont, saidFont: .system(size: 14),
+                                                      // The Mac doesn't translate yet (#213): the words alone decide.
+                                                      font: captionFont(translation, in: .latin), saidFont: .system(size: 14),
                                                       text: style.text.color, muted: style.text.color.opacity(0.62), mark: style.gear.color,
                                                       volatileOpacity: style.volatileOpacity, isOpen: saidFold.isOpen(line.id),
                                                       onTap: { saidFold.tap(line.id) })
                             } else {
                                 Text(line.text)
-                                    .font(line.sound == nil ? captionFont : captionFont.italic())
+                                    .font(line.sound == nil ? captionFont(line.text, in: alphabet) : captionFont(line.text, in: alphabet).italic())
                                     .accessibilityLabel(line.sound?.accessibilityText ?? line.text)
                                     .foregroundStyle(style.text.color.opacity(line.volatile ? style.volatileOpacity : 1))
                                     .fixedSize(horizontal: false, vertical: true)
