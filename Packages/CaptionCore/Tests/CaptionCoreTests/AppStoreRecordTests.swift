@@ -53,4 +53,20 @@ final class AppStoreRecordTests: XCTestCase {
         XCTAssertTrue(Set(try bundleIDs("Mac")).isDisjoint(with: try bundleIDs("Spike")),
                       "a shared bundle ID makes the Mac a free Universal Purchase for iPhone buyers")
     }
+    func testEveryIPhoneBundleHasADisplayName() throws {
+        // App Store Connect refuses an upload when any bundle inside the app, the pack downloader too, has no
+        // CFBundleDisplayName (build 11 was turned away for it). Each target that sets an ID must also set the name.
+        let text = try String(contentsOf: repoRoot.appendingPathComponent("Apps/Spike/project.yml"), encoding: .utf8)
+        var named: [String: Bool] = [:]
+        var target = ""
+        for raw in text.split(separator: "\n") {
+            let line = raw.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
+            if line.hasPrefix("  "), !line.hasPrefix("   "), let colon = line.firstIndex(of: ":") {
+                target = line[..<colon].trimmingCharacters(in: .whitespaces)
+            }
+            if line.contains("PRODUCT_BUNDLE_IDENTIFIER:") { named[target] = named[target] ?? false }
+            if line.contains("INFOPLIST_KEY_CFBundleDisplayName:") { named[target] = true }
+        }
+        XCTAssertEqual(named, ["CaptionSpike": true, "SealPacksDownloader": true])
+    }
 }
