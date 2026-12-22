@@ -24,9 +24,10 @@ final class SpeakerLabelSmootherTests: XCTestCase {
 
     func testALaughLengthBlipOfAnotherSlotDoesNotChangeTheSpeaker() {
         var s = SpeakerLabelSmoother()
-        let segs = [seg(0, 0, 2.0), seg(1, 2.0, 2.3), seg(0, 2.3, 6)]
+        // The model works in 80 ms frames: a blip is 3 frames (0.24 s) or fewer.
+        let segs = [seg(0, 0, 2.0), seg(1, 2.0, 2.24), seg(0, 2.24, 6)]
         XCTAssertEqual(s.label(start: 0, end: 1.8, segments: segs, isFinal: false), 0)
-        XCTAssertEqual(s.label(start: 1.9, end: 2.4, segments: segs, isFinal: false), 0, "a 0.3 s blip must not flip the line")
+        XCTAssertEqual(s.label(start: 1.9, end: 2.4, segments: segs, isFinal: false), 0, "a 0.24 s blip must not flip the line")
         XCTAssertEqual(s.label(start: 0, end: 6, segments: segs, isFinal: true), 0)
     }
 
@@ -51,9 +52,9 @@ final class SpeakerLabelSmootherTests: XCTestCase {
 
     func testABlipOfAKnownVoiceDoesNotTakeAShortCaption() {
         var (s, history) = knownPair()
-        let segs = history + [seg(0, 9.3, 10.0), seg(1, 10.0, 10.3), seg(0, 10.3, 14)]
+        let segs = history + [seg(0, 9.3, 10.0), seg(1, 10.0, 10.24), seg(0, 10.24, 14)]
         XCTAssertEqual(s.label(start: 10.0, end: 10.4, segments: segs, isFinal: true), 0,
-                       "0.3 s of the other person's slot inside a long stretch of mine is a blip")
+                       "0.24 s of the other person's slot inside a long stretch of mine is a blip")
     }
 
     func testALiveResultNeedsASecondOfTheOtherVoiceBeforeSwitching() {
@@ -238,5 +239,58 @@ final class SpeakerLabelSmootherTests: XCTestCase {
         // Slot 1 (display 0) should win over slot 0 (display 1) on final result.
         let segs = [seg(0, 3, 3.5), seg(1, 3.5, 4)]
         XCTAssertEqual(s.label(start: 3, end: 4, segments: segs, isFinal: true), 0)
+    }
+
+    // MARK: Measured on real meetings (#91, calibration split only)
+
+    /// A 4-frame (0.32 s) stretch of another known voice is a real "yes" more often than a blip: on the calibration
+    /// meetings, counting it cut missed turns 44% → 39% and short replies lost 68% → 63%.
+    func testAFourFrameReplyOfAKnownVoiceIsTheirs() {
+        var (s, history) = knownPair()
+        let segs = history + [seg(0, 9.3, 10.2), seg(1, 10.08, 10.4), seg(0, 10.5, 14)]
+        XCTAssertEqual(s.label(start: 10.08, end: 10.4, segments: segs, isFinal: true), 1)
+    }
+
+    /// The ghost: one line where the model is unsure and puts most of it in a slot nobody has been shown as, while the
+    /// speaker it really is still holds a good part of it. Today that made a "Speaker 3" for one line.
+    func testAnUnsureLineDoesNotMakeAGhostSpeaker() {
+        var (s, history) = knownPair()
+        let segs = history + [seg(0, 9.3, 10.1), seg(2, 10.1, 11.3)]
+        XCTAssertEqual(s.label(start: 9.3, end: 11.3, segments: segs, isFinal: true), 0, "Speaker 1, not a new Speaker 3")
+        XCTAssertEqual(s.label(start: 11.6, end: 13, segments: segs + [seg(0, 11.6, 13)], isFinal: true), 0)
+    }
+
+    /// The rule must not swallow a real newcomer who talks over someone: once their slot has 4 s of speech they show,
+    /// and a newcomer nobody talks over shows at once.
+    func testANewcomerTalkingOverSomeoneShowsOnceTheyHaveFourSeconds() {
+        var (s, history) = knownPair()
+        var segs = history + [seg(0, 9.3, 11.0), seg(2, 10.0, 12.0)]
+        XCTAssertEqual(s.label(start: 10.0, end: 12.0, segments: segs, isFinal: true), 0, "1 s of Speaker 1 under 2 s of someone new")
+        segs += [seg(0, 12.4, 13.4), seg(2, 12.4, 15.0)]
+        XCTAssertEqual(s.label(start: 12.4, end: 15.0, segments: segs, isFinal: true), 2, "4.6 s of them: a new person")
+        XCTAssertEqual(s.label(start: 15.5, end: 17, segments: segs + [seg(2, 15.5, 17)], isFinal: true), 2)
+    }
+
+    func testANewcomerWithOnlyAScrapOfSomeoneElseUnderneathShowsAtOnce() {
+        var (s, history) = knownPair()
+        let segs = history + [seg(0, 9.3, 9.8), seg(2, 9.6, 12.0)]
+        XCTAssertEqual(s.label(start: 9.6, end: 12.0, segments: segs, isFinal: true), 2, "0.2 s of Speaker 1 is under a third of theirs")
+    }
+
+    func testANewVoiceAfterSilenceWithATrailOfTheLastSpeakerIsStillNew() {
+        var s = SpeakerLabelSmoother()
+        XCTAssertEqual(s.label(start: 0, end: 5, segments: [seg(0, 0, 5)], isFinal: true), 0)
+        let segs = [seg(0, 0, 5), seg(0, 30, 30.32), seg(1, 30, 33)]
+        XCTAssertEqual(s.label(start: 30, end: 33, segments: segs, isFinal: true), 1)
+    }
+
+    /// Face to face shares one numbering between two smoothers: a slot the other engine already numbered is not new.
+    func testASlotTheOtherFaceToFaceEngineNumberedIsNotAGhost() {
+        var numbering: [Int: Int] = [:]
+        var a = SpeakerLabelSmoother(), b = SpeakerLabelSmoother()
+        XCTAssertEqual(a.label(start: 0, end: 3, segments: [seg(0, 0, 3)], isFinal: true, numbering: &numbering), 0)
+        XCTAssertEqual(a.label(start: 3.5, end: 5, segments: [seg(0, 0, 3), seg(1, 3.5, 5)], isFinal: true, numbering: &numbering), 1)
+        let segs = [seg(0, 0, 3), seg(1, 3.5, 5), seg(0, 5.5, 6.1), seg(1, 6.1, 7.3)]
+        XCTAssertEqual(b.label(start: 5.5, end: 7.3, segments: segs, isFinal: true, numbering: &numbering), 1)
     }
 }

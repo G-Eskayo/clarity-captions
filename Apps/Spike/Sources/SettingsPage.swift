@@ -62,7 +62,14 @@ struct SettingsPage: View {
                             .overlay(alignment: .top) { Rectangle().fill(rule).frame(height: 1) }
                         section("Colors", first: true) { colorsRow }
                         section("Size") { sizeRow }
-                        section("Lettering", note: String(localized: "OpenDyslexic was made for people with dyslexia. Atkinson Hyperlegible was designed by the Braille Institute for low vision.")) { letteringRows }
+                        section("Lettering", note: String(localized: "OpenDyslexic was made for people with dyslexia. Atkinson Hyperlegible was designed by the Braille Institute for low vision.")) {
+                            letteringRows
+                            if let missing = style.font.missingLettersNote(for: shownAlphabet) {
+                                Text(missing).font(scaled(13)).foregroundStyle(muted).lineSpacing(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .id("letteringNote")
+                            }
+                        }
                             .id("lettering")
                         section("Stop when it's quiet") { idleStopRow }.id("idleStop")
                         if beta.isOn { testVersionSection.id("betaFeedback") }
@@ -133,6 +140,11 @@ struct SettingsPage: View {
         .padding(.horizontal, 16)
     }
 
+    /// The letters the captions being read are written in (#400): the translation's while it's on, else the captions'.
+    private var shownAlphabet: CaptionAlphabet {
+        CaptionLanguageCenter.alphabet(for: (language.translationOn ? language.target : nil) ?? language.captions)
+    }
+
     /// A live sample drawn exactly as a caption looks on the main screen (#137: "displays exactly as it will when it
     /// closes out of Settings"): a heading saying what it is, then a speaker label and words. No border or box.
     private var preview: some View {
@@ -153,7 +165,7 @@ struct SettingsPage: View {
                     originalUnderTranslation(original)
                 } else {
                     Text(original)
-                        .font(style.font(for: SystemTextSizeCategory(dynamicTypeSize)))
+                        .font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), text: original, in: shownAlphabet))
                 }
             }
             .accessibilityElement(children: .combine)
@@ -170,7 +182,7 @@ struct SettingsPage: View {
     private func translatedLine(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "translate").font(scaled(15, .bold)).foregroundStyle(muted)
-            Text(text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize)))
+            Text(text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), text: text, in: shownAlphabet))
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(String(localized: "Translated: ") + text)

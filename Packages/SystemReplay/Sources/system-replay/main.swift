@@ -8,6 +8,7 @@ import SystemReplayKit
 //   system-replay run   --audio FILE.wav --out SESSION.json --diarizer Sortformer_v2.1.mlmodelc [--parakeet DIR]
 //                       [--engine parakeet|apple] [--locale en-US] [--rate 48000] [--frames 4096] [--tail 3] [--label L]
 //                       [--path source|replaying]  (replaying: the engine's own startReplaying, the only file path in 1.0)
+//                       [--memory-warnings 5,15]  (#284: a memory warning at these seconds, as the phone would send)
 //   system-replay batch --list LIST.jsonl --audio-dir DIR --out-dir DIR  (same options; one session per line, resumable)
 //
 // The path, end to end: ReplayAudioSource (an AudioSource, as the microphone is) -> TranscriptionEngine (its
@@ -142,6 +143,7 @@ struct Options {
     var stopWait: Double
     var label: String
     var path: String
+    var memoryWarnings: [Double]
 
     init(_ args: [String]) {
         guard let d = arg("--diarizer", args) else { fail("--diarizer is required (Sortformer_v2.1.mlmodelc)") }
@@ -156,6 +158,7 @@ struct Options {
         stopWait = Double(arg("--stop-wait", args) ?? "10") ?? 10
         label = arg("--label", args) ?? "unlabelled"
         path = arg("--path", args) ?? "source"
+        memoryWarnings = (arg("--memory-warnings", args) ?? "").split(separator: ",").compactMap { Double($0) }
         guard ["source", "replaying"].contains(path) else { fail("--path source|replaying") }
         #if CAPTIONCORE_1_0
         if path == "source" { fail("1.0 has no AudioSource: use --path replaying") }
@@ -266,6 +269,15 @@ func replay(audio: URL, options o: Options) async -> SessionLog {
                          start: u.startSeconds, end: u.endSeconds, engine: e.name, fallback: e.fallback))
     }
     source?.onEnd = { Task { @MainActor in finish() } }
+
+    log.memoryWarnings = o.memoryWarnings.isEmpty ? nil : o.memoryWarnings
+    let warnings = Task { @MainActor in
+        for second in o.memoryWarnings {
+            while !sawListening || at() < second { try? await Task.sleep(for: .milliseconds(20)); if done { return } }
+            sendMemoryWarning(to: engine)
+        }
+    }
+    defer { warnings.cancel() }
 
     controller.start()
     // Source path: ends when the recording and its silent tail have been fed. Replaying path: when the engine's own

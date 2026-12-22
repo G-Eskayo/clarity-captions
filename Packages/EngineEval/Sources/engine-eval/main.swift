@@ -26,6 +26,7 @@ let args = Array(CommandLine.arguments.dropFirst())
 if args.first == "latency" { runLatency(args) }
 if args.first == "memory" { runMemory(args) }
 if args.first == "speakers" { runSpeakers(args) }
+if args.first == "speakers-relabel" { runSpeakersRelabel(args) }
 if args.first == "greek-sigma" { runGreekSigma(args) }
 guard args.first == "run" else {
     fail("usage: engine-eval run --shard-dir DIR --results FILE [--engines a,b] [--repeats N] [--models-dir DIR] [--status FILE]")
@@ -204,6 +205,19 @@ func runSpeakers(_ args: [String]) -> Never {
     }
     sem.wait()
     exit(code)
+}
+
+// engine-eval speakers-relabel --in RESULT.json --phrases FILE.json --out FILE.json --model-label NAME
+// A recorded `speakers` run labeled again by this build's SpeakerLabelSmoother, from its segment log (#91).
+func runSpeakersRelabel(_ args: [String]) -> Never {
+    guard let input = arg("--in", args), let phrases = arg("--phrases", args), let out = arg("--out", args),
+          let label = arg("--model-label", args) else { fail("speakers-relabel needs --in, --phrases, --out and --model-label") }
+    do {
+        let n = try SpeakerEval.relabel(input: URL(fileURLWithPath: input), phrasesFile: URL(fileURLWithPath: phrases),
+                                        out: URL(fileURLWithPath: out), modelLabel: label)
+        print("SPEAKER-RELABEL \(out) \(n) label(s) changed")
+        exit(0)
+    } catch { fail("\(error)") }
 }
 
 // engine-eval greek-sigma --in RESULTS.jsonl --out FILE.jsonl

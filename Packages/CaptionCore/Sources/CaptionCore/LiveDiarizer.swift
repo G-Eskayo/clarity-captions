@@ -28,6 +28,8 @@ final class LiveDiarizer: @unchecked Sendable {
     private var updates = 0
     private var speakersSeen = Set<Int>()
     private var latestEnd = 0.0
+    /// Test seam: the model step without Core ML.
+    var makeStep: (() throws -> SortformerStep)?
 
     /// `config` must match the model's streaming shape (the app ships fastV2_1, with our 6-bit pal6 weights, #271): a
     /// mismatch is refused by Core ML's input shapes. Other shapes are for measurement.
@@ -36,14 +38,19 @@ final class LiveDiarizer: @unchecked Sendable {
         self.config = config
     }
 
-    func prepare() async throws {
+    private func loadStep() async throws -> SortformerStep {
+        if let makeStep { return try makeStep() }
         guard FileManager.default.fileExists(atPath: modelURL.path) else {
             throw SpeakerModelError.modelMissing(modelURL)
         }
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .all
         let model = try await MLModel.load(contentsOf: modelURL, configuration: configuration)
-        let fresh = SortformerStream(step: try SortformerCoreMLStep(model: model, config: config), config: config)
+        return try SortformerCoreMLStep(model: model, config: config)
+    }
+
+    func prepare() async throws {
+        let fresh = SortformerStream(step: try await loadStep(), config: config)
         queue.sync {
             lock.lock(); earlier += current; current = []; lock.unlock()
             stream = fresh
@@ -88,6 +95,17 @@ final class LiveDiarizer: @unchecked Sendable {
     /// Ends the session. The segments stay as the last feed left them (the app never used FluidAudio's end-of-session
     /// pass, so neither do we); later audio is ignored until the next prepare().
     func finish() { queue.sync { finished = true } }
+
+    /// Frees the model mid-session (#284: the phone is short of memory). What it already said stays; audio still on its
+    /// way is ignored. Returns at once: the model goes when the chunk being worked on is done. Safe beside `feed`.
+    func release() {
+        queue.async { [self] in
+            finished = true
+            stream = nil
+        }
+    }
+
+    var holdsModel: Bool { queue.sync { stream != nil } }
 
     /// Waits until every chunk fed so far has been processed. For replay measurements, which label captions
     /// against the segments the app would have had at that moment.

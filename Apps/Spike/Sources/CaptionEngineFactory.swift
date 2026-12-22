@@ -23,11 +23,14 @@ enum CaptionEngineFactory {
     static var bundledHebrewURL: URL? { bundled("HebrewZipformer") }
     /// Hebrew's engine: the copy in the app, else the Apple-hosted pack once it is downloaded and checked (#337).
     static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
+    /// Greek's engine (#331): the copy in a Debug, simulator or Mac build that fetched it (SEAL_ASR_MODEL=greek), else its pack.
+    static var greekModelURL: URL? { bundled("ParakeetGreek") ?? SealPacks.shared.readyURL(.greek) }
     /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
-    /// (#220, in the app or its pack downloaded) and the European languages Parakeet won that Apple's live engine
+    /// (#220) and Greek (#331), in the app or their packs downloaded, and the European languages Parakeet won that Apple's live engine
     /// doesn't have (#332).
     static var bundledLanguages: [Locale] {
         (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
+            + (greekModelURL != nil ? [Locale(identifier: "el-GR")] : [])
             + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
     }
     /// Every language Seal captions with its own engine that this build can offer: the ones on the device, plus each
@@ -55,6 +58,7 @@ enum CaptionEngineFactory {
         switch model {
         case .parakeetUltra: parakeetModelURL
         case .hebrewZipformer: hebrewModelURL
+        case .parakeetGreek: greekModelURL
         }
     }
     /// The caption language she chose (#37). It picks the engine (#234, #220): Parakeet where it won, Hebrew the zipformer,
@@ -84,6 +88,7 @@ enum CaptionEngineFactory {
         switch plan.sealModel {
         case .parakeetUltra?: parakeetModelURL.map { .parakeet(modelURL: $0) } ?? .apple
         case .hebrewZipformer?: hebrewModelURL.map { .zipformer(modelURL: $0) } ?? .apple
+        case .parakeetGreek?: greekModelURL.map { .parakeet(modelURL: $0) } ?? .apple
         case nil: .apple
         }
     }
@@ -155,7 +160,7 @@ enum CaptionEngineFactory {
     /// First run (on the Mac, app launch): Core ML compiles Parakeet for this device once (35 s on a Mac), so it happens
     /// here and not behind the first Start. Skipped when this launch would not use Parakeet anyway.
     static func warmUpSpeechModel() async throws {
-        guard plan().sealModel == .parakeetUltra, let url = parakeetModelURL else { return }
+        guard let model = plan().sealModel, model.isParakeet, let url = modelURL(model) else { return }
         try await TranscriptionEngine.warmUp(parakeetModelURL: url)
     }
 }

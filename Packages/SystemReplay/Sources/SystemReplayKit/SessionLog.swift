@@ -88,6 +88,8 @@ public struct SessionLog: Codable, Sendable {
     public var startupReport: String = ""
     public var enginesSeen: [EngineSeen] = []
     public var fallbacks: [Fallback] = []
+    /// Seconds at which a pretend memory warning was sent (`--memory-warnings`, #284); nil for none.
+    public var memoryWarnings: [Double]?
     public var finalEngine: String = ""
     public var finalFallbackReason: String?
     public var fallbackDetail: String?

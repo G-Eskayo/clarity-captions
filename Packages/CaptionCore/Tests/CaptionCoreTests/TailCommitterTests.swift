@@ -148,6 +148,76 @@ final class TailCommitterTests: XCTestCase {
                                     "never asks for more audio than the encoder takes")
     }
 
+    /// `count` words of 0.3 s, one every 0.4 s from `from`, named so each is different.
+    private func talk(from: Double, count: Int, _ name: String = "w") -> [TimedWord] {
+        (0..<count).map { w("\(name)\($0)", from + Double($0) * 0.4, from + Double($0) * 0.4 + 0.3) }
+    }
+    /// Two agreeing decodes from the session's start, so everything before the margin is final.
+    private func settle(_ c: inout TailCommitter, _ words: [TimedWord], audioEnd: Double) {
+        _ = c.ingest(decode: words, windowStart: 0, audioEnd: audioEnd)
+        _ = c.ingest(decode: words, windowStart: 0, audioEnd: audioEnd)
+    }
+
+    func testUnbrokenSpeechKeepsEightSecondsOfContext() {
+        // #285: one second of context made the model mishear the first words of every window.
+        var c = TailCommitter()
+        settle(&c, talk(from: 0, count: 25), audioEnd: 10.6)
+        XCTAssertEqual(c.commitPoint, 9.9, accuracy: 1e-9)
+        XCTAssertEqual(c.windowStart(audioEnd: 10.6), 1.9, accuracy: 1e-9)
+    }
+
+    func testAfterAPauseTheWindowReachesOnlyOneSecondBackOverIt() {
+        // #285: with the sentence before in the window, the model skipped a lone "Sure." after the pause.
+        var c = TailCommitter()
+        let sentence = talk(from: 0, count: 20)   // ends at 7.9
+        settle(&c, sentence, audioEnd: 8.6)
+        XCTAssertEqual(c.windowStart(audioEnd: 8.6), 0, accuracy: 1e-9, "0.7 s of quiet is still the same stretch")
+        _ = c.ingest(decode: sentence + [w("sure", 9.0, 9.3)], windowStart: 0, audioEnd: 9.4)
+        XCTAssertEqual(c.windowStart(audioEnd: 9.4), 6.9, accuracy: 1e-9)
+        // And it stays there while the new stretch grows, however much is committed.
+        let more = sentence + [w("sure", 9.0, 9.3)] + talk(from: 9.4, count: 8, "n")
+        settle(&c, more, audioEnd: 13.2)
+        XCTAssertEqual(c.windowStart(audioEnd: 13.2), 6.9, accuracy: 1e-9)
+    }
+
+    func testAPauseEarlyInALongCommitIsNotMissed() {
+        var c = TailCommitter()
+        settle(&c, [w("before", 0.0, 0.4)] + talk(from: 2.0, count: 12), audioEnd: 7.5)
+        XCTAssertEqual(c.windowStart(audioEnd: 7.5), 0, accuracy: 1e-9, "one second before a pause at 0.4 s is the start")
+        var late = TailCommitter()
+        settle(&late, talk(from: 0, count: 8) + talk(from: 4.5, count: 12, "n"), audioEnd: 10)   // 3.1 to 4.5 is quiet
+        XCTAssertEqual(late.windowStart(audioEnd: 10), 2.1, accuracy: 1e-9)
+    }
+
+    func testAWordAfterALongQuietIsNotReadWithTheSentenceBeforeIt() {
+        var c = TailCommitter()
+        let sentence = talk(from: 0, count: 20)   // ends at 7.9
+        settle(&c, sentence, audioEnd: 8.6)
+        for end in stride(from: 8.8, through: 12.0, by: 0.4) { _ = c.ingest(decode: [], windowStart: 0, audioEnd: end) }
+        XCTAssertEqual(c.windowStart(audioEnd: 12), 6.9, accuracy: 1e-9)
+        for end in stride(from: 12.5, through: 30, by: 0.5) { _ = c.ingest(decode: [], windowStart: 0, audioEnd: end) }
+        XCTAssertEqual(c.windowStart(audioEnd: 30), 20, accuracy: 1e-9, "quiet doesn't fill the encoder")
+    }
+
+    func testTheWindowNeverGoesBackwardsAndNeverOutgrowsTheEncoder() {
+        var rng = SplitMix(seed: 285)
+        for _ in 0..<500 {
+            var c = TailCommitter(), words: [TimedWord] = [], end = 0.0, last = 0.0, spoken = 0.0
+            for i in 0..<60 {
+                spoken += rng.double(in: 0...1) < 0.15 ? rng.double(in: 0.5...5) : 0.05
+                words.append(w("w\(i)", spoken, spoken + 0.25)); spoken += 0.25
+                end = max(end + 0.5, spoken)
+                let start = c.windowStart(audioEnd: end)
+                XCTAssertGreaterThanOrEqual(start, last - 1e-9, "audio before the last window is already gone")
+                XCTAssertLessThanOrEqual(end - start, TailCommitter.Config().maxWindow + 1e-9)
+                XCTAssertLessThanOrEqual(start, c.commitPoint + 1e-9, "no unsettled audio is skipped")
+                last = start
+                _ = c.ingest(decode: words.filter { $0.start >= start }.map { w($0.text, $0.start - start, $0.end - start) },
+                             windowStart: start, audioEnd: end)
+            }
+        }
+    }
+
     // MARK: - Adversarial: 10,000 random sessions
 
     /// A random talker with pauses; each decode sees the fully heard words in its window, timing jitter on every word

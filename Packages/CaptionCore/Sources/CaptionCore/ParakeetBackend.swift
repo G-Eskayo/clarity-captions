@@ -96,11 +96,11 @@ struct SampleWindow: Sendable {
     }
 }
 
-/// Parakeet Ultra on our own host (`ParakeetHost`, #340), decoded as a committed tail window (design §2). Loads only
+/// Parakeet (Ultra, or the Greek fine-tune of the same model) on our own host (`ParakeetHost`, #340), decoded as a committed tail window (design §2). Loads only
 /// from the folder it is given: the URL has no default and nothing here can download (ADR 0014).
 final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
-    static let variant = "ultra-pal6"
-    let name = "parakeet-" + ParakeetBackend.variant
+    static let variant = "ultra-pal6", greekVariant = "greek-pal6"
+    let name: String
     let choice = CaptionEngineChoice.parakeet
     let analyzerFormat: AVAudioFormat? = nil
     var onTrigger: (@Sendable (FallbackTrigger) -> Void)?
@@ -127,6 +127,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
 
     init(modelURL: URL, locale: Locale? = nil) {
         self.modelURL = modelURL
+        self.name = "parakeet-" + (locale.flatMap(SealModel.forLanguage) == .parakeetGreek ? Self.greekVariant : Self.variant)
         self.alphabet = locale.flatMap(Self.alphabet(for:))
         self.script = locale.flatMap(SerbianScript.init(locale:))
     }
@@ -136,7 +137,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     /// first six were measured without it, and an English session may hold Russian that today comes out as Russian.
     static func alphabet(for locale: Locale) -> ParakeetAlphabet? {
         let code = locale.language.languageCode
-        guard CaptionEngineRouting.sealOnlyLocales.contains(where: { $0.language.languageCode == code }) else { return nil }
+        guard code == .greek || CaptionEngineRouting.sealOnlyLocales.contains(where: { $0.language.languageCode == code }) else { return nil }
         return code.flatMap { ParakeetAlphabet(languageCode: $0.identifier) }
     }
 
@@ -153,9 +154,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
         guard let host = lock.withLock({ self.host }) else { throw SpeechModelError.notPrepared }
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: RecognizedPiece.self)
-        let source = DispatchSource.makeMemoryPressureSource(eventMask: EngineFallbackPolicy.memoryPressureEvents, queue: .global(qos: .utility))
-        source.setEventHandler { [weak self] in self?.onTrigger?(.memoryWarning) }
-        source.resume()
+        let source = MemoryPressureWatch.start { [weak self] in self?.onTrigger?($0) }
         lock.withLock {
             self.continuation = continuation
             self.memorySource = source
@@ -232,7 +231,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         onDecode?(seconds)
         let end = start + Double(samples.count) / SampleWindow.rate
         // Padding is silence after the real audio: anything placed there is cut off at the real end.
-        return ParakeetWords.words(from: tokens, vocabulary: host.vocabulary, windowStart: start)
+        return ParakeetWords.words(from: tokens, vocabulary: host.vocabulary, windowStart: start, restoresSigma: host.lacksFinalSigma)
             .filter { $0.start < end }
             .map { TimedWord(text: $0.text, start: $0.start, end: min($0.end, end)) }
     }

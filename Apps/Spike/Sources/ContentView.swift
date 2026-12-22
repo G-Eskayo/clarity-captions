@@ -83,6 +83,8 @@ final class CaptionModel: ObservableObject {
     /// screen until the next Start.
     private(set) var labelsSpeakers = CaptionEngineFactory.speakerModelURL != nil
     private weak var sessionEngine: TranscriptionEngine?
+    /// The line under the status when captions aren't at their best (#284). Internal set for the screenshot demo.
+    @Published var captionNote: CaptionNote?
     /// Set while the split itself stops captions (a new pick, Stop), so that stop isn't taken for one on their own.
     private var splitStopping = false
     /// Beta testers' ratings and measurements (ADR 0023). Every call is a no-op in an App Store install.
@@ -95,6 +97,7 @@ final class CaptionModel: ObservableObject {
             guard let self else { throw CancellationError() }
             let engine = try self.makeEngine()
             self.sessionEngine = engine as? TranscriptionEngine
+            self.watchMemory(self.sessionEngine)
             return engine
         }, idleStopSetting: { [weak self] in self?.idleStop ?? .default })
 
@@ -139,6 +142,24 @@ final class CaptionModel: ObservableObject {
         }
     }
 
+    /// #284: what the engine gives up when the phone is short of memory shows on screen and in the beta report.
+    private func watchMemory(_ engine: TranscriptionEngine?) {
+        engine?.onMemoryStep = { [weak self, weak engine] step in
+            Task { @MainActor in
+                guard let self, let engine, self.sessionEngine === engine else { return }
+                self.beta.memoryStep(self.session, step)
+                if step.action == .speakerLabelsPaused { self.stream.pauseLabels() }
+                self.captionNote = engine.note
+            }
+        }
+        engine?.onNoteChange = { [weak self, weak engine] in
+            Task { @MainActor in
+                guard let self, let engine, self.sessionEngine === engine else { return }
+                self.captionNote = engine.note
+            }
+        }
+    }
+
     private func makeEngine() throws -> CaptioningEngine {
         if faceToFace {
             switch splitEngine {
@@ -171,8 +192,10 @@ final class CaptionModel: ObservableObject {
             session.captioningStarted(at: Date())
             veil.captioningStarted()
             stream.breakLine()
+            stream.resumeLabels()   // a new engine loads its speaker labels again (#284)
+            captionNote = nil
         case .listening:
-            if let sessionEngine { labelsSpeakers = sessionEngine.labelsSpeakers }
+            if let sessionEngine { labelsSpeakers = sessionEngine.labelsSpeakers; captionNote = sessionEngine.note }
             startActivityLoop()
             beta.captioningStarted(session, captionLanguage: CaptionLanguageCenter.shared.current,
                                    chosen: !CaptionLanguageCenter.shared.followsDevice,
@@ -187,6 +210,7 @@ final class CaptionModel: ObservableObject {
             }
             // Pausing keeps the conversation on screen; nothing is saved until she taps [ Save ].
             stopActivityLoop()
+            captionNote = nil
             beta.captioningStopped(session, state: newState)
             // The next Start is instant too (#119); not in the split, whose engines are made for its languages.
             if !faceToFace { EngineWarmupHost.shared.prepareIfAllowed(micMode: micMode) }
@@ -907,6 +931,12 @@ struct ContentView: View {
             if case .listening = model.state {
                 languageLine
             }
+            if let note = model.captionNote {
+                Text(note.words).font(.footnote).opacity(0.7).multilineTextAlignment(.center)
+            }
+        }
+        .onChange(of: model.captionNote) { _, note in
+            if let note { UIAccessibility.post(notification: .announcement, argument: note.words) }
         }
         .onChange(of: model.activity) { _, newActivity in
             if let activity = newActivity {
@@ -1006,6 +1036,8 @@ struct ContentView: View {
             partner: FaceToFace.entries(for: .partner, lines: lines, half: faceToFaceHalf, translation: faceToFaceTranslation),
             ownerLanguage: split.language(of: .owner)?.nameInItself ?? "",
             partnerLanguage: split.language(of: .partner)?.nameInItself ?? "",
+            ownerAlphabet: CaptionLanguageCenter.alphabet(for: split.language(of: .owner) ?? languages.current),
+            partnerAlphabet: CaptionLanguageCenter.alphabet(for: split.language(of: .partner) ?? languages.current),
             demoOpensNewestSaid: DemoMode.saidOpen,
             ownerChoices: ownerChoices?.map(\.nameInItself), partnerChoices: partnerChoices?.map(\.nameInItself),
             ownerStatus: status(.owner), partnerStatus: status(.partner),
@@ -1099,6 +1131,9 @@ struct ContentView: View {
         let highlight = SelectionColors.highlight(on: style.background).color
         // #233: the line the voice is saying.
         let earSpeaking = translation.isActive ? ear.speaking : nil
+        // #400: the letters what was said and its translation are written in.
+        let alphabet = CaptionLanguageCenter.alphabet(for: languages.current)
+        let translatedAlphabet = translation.target.map(CaptionLanguageCenter.alphabet(for:)) ?? alphabet
         let newestSpokenLineID = lines.last(where: { !$0.isSoundLabel && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty })?.id
         func selected(_ line: CaptionLine) -> Range<Int>? {
             guard let resolved, let i = lineIndex[line.id] else { return nil }
@@ -1111,7 +1146,7 @@ struct ContentView: View {
                     Color.clear.frame(height: Self.captionsTopFade - 16).accessibilityHidden(true)
                     ForEach(lines) { line in
                         VStack(alignment: .leading, spacing: 2) {
-                            let labelState = SpeakerLabeling.state(for: line, available: model.labelsSpeakers)
+                            let labelState = SpeakerLabeling.state(for: line, available: model.labelsSpeakers && model.stream.offersLabel(line))
                             if labelState != .none {
                                 speakerLabelRow(for: labelState, speaker: line.speaker, palette: palette, placeholderColor: placeholderColor)
                                     .trackWords(in: textFrames, key: "label-\(line.id)")
@@ -1120,7 +1155,7 @@ struct ContentView: View {
                             let renderer = SelectableCaptionRenderer(lineID: line.id, length: line.text.utf16.count,
                                                                      selected: selected(line), highlight: highlight, glyphs: glyphs)
                             if line.isSoundLabel {
-                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass).italic()).opacity(line.isFinal ? 1 : style.volatileOpacity)
+                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: line.text, in: alphabet).italic()).opacity(line.isFinal ? 1 : style.volatileOpacity)
                                     .textRenderer(renderer)
                                     .accessibilityLabel(line.soundLabel?.accessibilityText ?? "")
                                     .trackWords(in: textFrames, key: "text-\(line.id)")
@@ -1137,7 +1172,7 @@ struct ContentView: View {
                                                                                 lineWords: line.text.split(separator: " ").count,
                                                                                 phrase: $0.words, share: $0.share)
                                                       },
-                                                      font: style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass),
+                                                      font: style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: translated, in: translatedAlphabet),
                                                       text: style.text.color, muted: mutedColor(style), mark: style.gear.color,
                                                       volatileOpacity: style.volatileOpacity, isOpen: saidFold.isOpen(line.id),
                                                       onTap: { saidFold.tap(line.id, selecting: selection != nil) }) {
@@ -1147,7 +1182,7 @@ struct ContentView: View {
                                         .accessibilityLabel(String(localized: "Said: ") + line.text)
                                 }
                             } else {
-                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass)).opacity(line.isFinal ? 1 : style.volatileOpacity)
+                                Text(line.text).font(style.font(for: SystemTextSizeCategory(dynamicTypeSize), device: deviceClass, text: line.text, in: alphabet)).opacity(line.isFinal ? 1 : style.volatileOpacity)
                                     .textRenderer(renderer)
                                     .trackWords(in: textFrames, key: "text-\(line.id)")
                             }

@@ -1,0 +1,28 @@
+{
+ "main_committer": {
+  "language": "el",
+  "clips": 60,
+  "words": 1315,
+  "app_wer": 0.17642585551330797,
+  "parakeet_alone_wer": null,
+  "apple_wer": 0.11787072243346007,
+  "app_minus_apple": [
+   0.0585551330798479,
+   0.022004889975550126,
+   0.09698750918442321
+  ]
+ },
+ "with_285": {
+  "language": "el",
+  "clips": 60,
+  "words": 1315,
+  "app_wer": 0.1285171102661597,
+  "parakeet_alone_wer": null,
+  "apple_wer": 0.11787072243346007,
+  "app_minus_apple": [
+   0.010646387832699625,
+   -0.009629629629629613,
+   0.03160270880361174
+  ]
+ }
+}

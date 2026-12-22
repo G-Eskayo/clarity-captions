@@ -79,6 +79,9 @@ public enum SpeakerEval {
             "emissions": r.emissions.map { e -> [String: Any] in
                 ["now": e.now, "phrase": e.phrase, "final": e.isFinal, "label": e.label as Any, "raw": e.rawSlot as Any]
             },
+            "segment_log": r.segmentLog.changes.map { c -> [Any] in
+                [c.keep, c.tail.map { [$0.speaker, $0.start, $0.end] as [Any] }]
+            },
             "segments": r.finalSegments.map { ["speaker": $0.speaker, "start": $0.start, "end": $0.end] },
         ]
         let data = try JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys])
@@ -91,4 +94,42 @@ public enum SpeakerEval {
                      recording, modelLabel, r.audioSeconds, wall, r.audioSeconds / max(wall, 0.001), mb(peak),
                      r.emissions.count))
     }
+
+    /// `engine-eval speakers-relabel` (#91): the labels a recorded run would have shown with this build's
+    /// `SpeakerLabelSmoother`, from its segment log, without running the model again. Everything else is kept.
+    public static func relabel(input: URL, phrasesFile: URL, out: URL, modelLabel: String) throws -> Int {
+        let phrases = try JSONDecoder().decode([SpeakerReplayPhrase].self, from: Data(contentsOf: phrasesFile))
+        guard var doc = try JSONSerialization.jsonObject(with: Data(contentsOf: input)) as? [String: Any],
+              let emissions = doc["emissions"] as? [[String: Any]], let log = doc["segment_log"] as? [[Any]],
+              log.count == emissions.count else { throw RelabelFailure.noSegmentLog }
+        let changes = try log.map { c -> SpeakerSegmentLog.Change in
+            guard c.count == 2, let keep = c[0] as? Int, let tail = c[1] as? [[Any]] else { throw RelabelFailure.noSegmentLog }
+            return .init(keep: keep, tail: try tail.map { t in
+                guard t.count == 3, let k = t[0] as? Int, let a = (t[1] as? NSNumber)?.doubleValue,
+                      let b = (t[2] as? NSNumber)?.doubleValue else { throw RelabelFailure.noSegmentLog }
+                return SpeakerSegment(speaker: k, start: a, end: b)
+            })
+        }
+        var smoother = SpeakerLabelSmoother()
+        var changed = 0
+        var relabeled: [[String: Any]] = []
+        for (e, segments) in zip(emissions, SpeakerSegmentLog.expand(changes)) {
+            guard let p = e["phrase"] as? Int, p < phrases.count, let now = (e["now"] as? NSNumber)?.doubleValue,
+                  let isFinal = e["final"] as? Bool else { throw RelabelFailure.noSegmentLog }
+            let ph = phrases[p]
+            let label = smoother.label(start: ph.start, end: isFinal ? ph.end : min(now, ph.end), segments: segments, isFinal: isFinal)
+            if (e["label"] as? Int) != label { changed += 1 }
+            var copy = e
+            copy["label"] = label as Any
+            relabeled.append(copy)
+        }
+        doc["emissions"] = relabeled
+        doc["model"] = modelLabel
+        doc["relabeled_from"] = input.lastPathComponent
+        let data = try JSONSerialization.data(withJSONObject: doc, options: [.sortedKeys])
+        try data.write(to: out, options: .atomic)
+        return changed
+    }
+
+    public enum RelabelFailure: Error { case noSegmentLog }
 }

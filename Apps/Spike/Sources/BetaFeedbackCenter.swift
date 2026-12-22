@@ -143,6 +143,11 @@ final class BetaFeedbackCenter: ObservableObject {
         }
     }
 
+    func memoryStep(_ session: ConversationSession, _ step: MemoryStep) {
+        guard isOn else { return }
+        update(session, persist: true) { $0.memoryStep(step) }
+    }
+
     func audioLevel(_ session: ConversationSession, _ dbfs: Double) {
         guard isOn else { return }
         update(session) { $0.audioLevel(dbfs) }

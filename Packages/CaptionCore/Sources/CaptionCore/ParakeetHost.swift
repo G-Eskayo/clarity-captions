@@ -65,9 +65,10 @@ enum ParakeetAlphabet: Sendable, Equatable {
 
     /// Whether a sub-word token can be written in this alphabet. Digits, spaces and punctuation belong to all three;
     /// A-Z does not belong to Cyrillic or Greek.
-    func holds(_ token: String) -> Bool {
-        // The model has no `ς` and writes "unknown" for it, which `GreekFinalSigma` turns back: in Greek it's a letter.
-        if self == .greek, token.hasSuffix("<unk>") { return true }
+    /// - unknownIsSigma: the model has no `ς` and writes "unknown" for it (`ParakeetWords.lacksFinalSigma`), which
+    ///   `GreekFinalSigma` turns back: there, in Greek, it's a letter. From a model that has `ς`, unknown is unknown.
+    func holds(_ token: String, unknownIsSigma: Bool = true) -> Bool {
+        if self == .greek, unknownIsSigma, token.hasSuffix("<unk>") { return true }
         return token.unicodeScalars.allSatisfy { s in
             let v = s.value
             if v == 0x2581 { return true }   // ▁, the word-start mark
@@ -94,14 +95,20 @@ struct ParakeetToken: Equatable, Sendable, Codable {
 /// Greedy token-and-duration decoding over one window. Pure apart from the graphs.
 /// Time O(frames + tokens) joint runs, space O(tokens).
 enum ParakeetDecoder {
-    static let blank = 8192
     static let maxTokens = 150
     static let flushSteps = 10
     static let flushBlanks = 5
 
     /// - realFrames: frames the audio itself covers; the encoder may claim more.
+    /// - vocabulary: every token before the blank, so the blank's id is their number (8,192 for Ultra, 8,225 for Greek).
     static func decode(_ e: ParakeetEncoding, realFrames: Int, graphs: ParakeetGraphs, vocabulary: [String],
-                       alphabet: ParakeetAlphabet?) throws -> [ParakeetToken] {
+                       alphabet: ParakeetAlphabet?, unknownIsSigma: Bool = true) throws -> [ParakeetToken] {
+        let blank = vocabulary.count
+        // A model and a vocabulary that don't belong together: refuse, rather than write the wrong words.
+        func checked(_ d: ParakeetDecision) throws -> ParakeetDecision {
+            guard (0...blank).contains(d.token) else { throw ParakeetHostError.badOutput("token \(d.token) of \(blank)") }
+            return d
+        }
         guard e.count > 1 else { return [] }
         let limit = min(e.count, realFrames)
         guard limit > 0 else { return [] }
@@ -113,8 +120,8 @@ enum ParakeetDecoder {
         var lastFrame = -1          // where the last token was written
         while t < limit {
             try Task.checkCancellation()
-            var d = try graphs.decide(e.frame(t), candidates: alphabet != nil)
-            if let alphabet { d = kept(d, to: alphabet, vocabulary: vocabulary) }
+            var d = try checked(graphs.decide(e.frame(t), candidates: alphabet != nil))
+            if let alphabet { d = kept(d, to: alphabet, vocabulary: vocabulary, unknownIsSigma: unknownIsSigma) }
             // A blank always moves on, and so does a second token on one frame (beyond the plain decoder, which
             // allows ten): that is what stops a model that is stuck on a frame.
             var step = d.duration
@@ -135,7 +142,7 @@ enum ParakeetDecoder {
         for step in 0..<flushSteps where blanks < flushBlanks {
             try Task.checkCancellation()
             let i = [min(t, e.count - 1), limit - 1, max(0, limit - 2)][step % 3]
-            let d = try graphs.decide(e.frame(i), candidates: false)
+            let d = try checked(graphs.decide(e.frame(i), candidates: false))
             if d.token == blank {
                 blanks += 1
             } else {
@@ -150,10 +157,13 @@ enum ParakeetDecoder {
 
     /// The best candidate in the right alphabet, when the winner is in another one. Silence is never replaced: that
     /// would invent speech.
-    static func kept(_ d: ParakeetDecision, to alphabet: ParakeetAlphabet, vocabulary: [String]) -> ParakeetDecision {
-        guard d.token != blank, vocabulary.indices.contains(d.token), !alphabet.holds(vocabulary[d.token]) else { return d }
+    static func kept(_ d: ParakeetDecision, to alphabet: ParakeetAlphabet, vocabulary: [String],
+                     unknownIsSigma: Bool = true) -> ParakeetDecision {
+        func holds(_ id: Int) -> Bool { alphabet.holds(vocabulary[id], unknownIsSigma: unknownIsSigma) }
+        // The blank is past the vocabulary's end, so it is never replaced and never a replacement.
+        guard vocabulary.indices.contains(d.token), !holds(d.token) else { return d }
         var best: (id: Int, logit: Float)?
-        for c in d.candidates where vocabulary.indices.contains(c.id) && alphabet.holds(vocabulary[c.id]) {
+        for c in d.candidates where vocabulary.indices.contains(c.id) && holds(c.id) {
             if best == nil || c.logit > best!.logit { best = c }
         }
         guard let best else { return d }
@@ -176,11 +186,14 @@ final class ParakeetHost: @unchecked Sendable {
     static let minimumSamples = 4_800
 
     let vocabulary: [String]
+    /// This model can't write `ς` (#331): `ParakeetWords` puts it back. The Greek model can, so there nothing is touched.
+    let lacksFinalSigma: Bool
     private let graphs: ParakeetGraphs
 
     init(graphs: ParakeetGraphs, vocabulary: [String]) {
         self.graphs = graphs
         self.vocabulary = vocabulary
+        self.lacksFinalSigma = ParakeetWords.lacksFinalSigma(vocabulary)
     }
 
     /// Ways to describe the same audio differently. On some cuts the model answers nothing at all although there is
@@ -224,7 +237,8 @@ final class ParakeetHost: @unchecked Sendable {
                      _ alphabet: ParakeetAlphabet?) async throws -> [ParakeetToken] {
         try Task.checkCancellation()
         let e = try await graphs.encode(audio, declared: declared, wholeWindow: wholeWindow)
-        return try ParakeetDecoder.decode(e, realFrames: realFrames, graphs: graphs, vocabulary: vocabulary, alphabet: alphabet)
+        return try ParakeetDecoder.decode(e, realFrames: realFrames, graphs: graphs, vocabulary: vocabulary, alphabet: alphabet,
+                                          unknownIsSigma: lacksFinalSigma)
     }
 
     static func frames(_ samples: Int) -> Int { (samples + samplesPerFrame - 1) / samplesPerFrame }

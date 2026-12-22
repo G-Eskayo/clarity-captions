@@ -53,6 +53,9 @@ and **38.5%–46.3%** (CHiME-6), and its line first-label median must be within 
 - **Smoothing barely changes DER** (24.0% vs 23.9% plain overlap). It's there for labels that don't flicker while
   you read (#91), which DER doesn't measure. The monologue split rate is the measure for that, and it's the clearest
   weakness: one in three long AMI monologues, and two in three CHiME-6 ones, end up under two labels.
+  #91 (December) added the opposite errors beside it, since a steadier label can hide people: missed turns, short
+  replies, quick back-and-forth, late joiners, merged people and label changes per hour (`speaker_eval/turns.py`,
+  in every report now). Results and why monologues split: speaker-label-stability.md, "Real meetings".
 - **CHiME-6 is the hard room**, and not in Sortformer's training data (AMI's training meetings are). Most of its
   error is the floor (missed speech: 32.5 of 42.5 points). Its speaker-count row is perfect only because every window
   has four people in the reference and the model has four slots.

@@ -28,6 +28,9 @@ xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1 || fail "
 SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/ParakeetUltra" sh "$ROOT/scripts/fetch-asr-models.sh" || fail "Parakeet missing"
 SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/HebrewZipformer" sh "$ROOT/scripts/fetch-asr-models.sh" \
   || fail "Hebrew engine missing (from this Mac's copy: SEAL_ASR_MODEL=hebrew SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"
+# #331: Greek's own model (myned-ai's Greek Parakeet), like Hebrew's: the Mac carries what the iPhone downloads.
+SEAL_ASR_MODEL=greek SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/ParakeetGreek" sh "$ROOT/scripts/fetch-asr-models.sh" \
+  || fail "Greek engine missing (from this Mac's copy: SEAL_ASR_MODEL=greek SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 cd "$ROOT/Apps/Mac" && xcodegen generate --quiet

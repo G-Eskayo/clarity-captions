@@ -50,11 +50,11 @@ final class ParakeetCoreMLGraphs: ParakeetGraphs {
         jointInput = try MLDictionaryFeatureProvider(dictionary: ["encoder_step": encoderStep, "decoder_step": textStep])
     }
 
-    /// `parakeet_vocab.json`: token id to text, for every id before the blank.
+    /// `parakeet_vocab.json`: token id to text, for every id before the blank, with none left out.
     static func vocabulary(in folder: URL) throws -> [String] {
         let data = try Data(contentsOf: folder.appendingPathComponent("parakeet_vocab.json"))
-        guard let map = try JSONSerialization.jsonObject(with: data) as? [String: String] else { throw ParakeetHostError.badVocabulary }
-        return try (0..<ParakeetDecoder.blank).map {
+        guard let map = try JSONSerialization.jsonObject(with: data) as? [String: String], !map.isEmpty else { throw ParakeetHostError.badVocabulary }
+        return try (0..<map.count).map {
             guard let text = map[String($0)] else { throw ParakeetHostError.badVocabulary }
             return text
         }

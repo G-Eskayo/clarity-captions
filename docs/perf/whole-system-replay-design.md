@@ -112,6 +112,9 @@ python3 -I scripts/system-replay/replay.py score --conversations ~/seal-replay/c
 Tests: `swift test --package-path Packages/SystemReplay` (pacing, session log) and
 `python -m pytest scripts/system-replay` (stitching, scoring, paired bootstrap).
 
+Every build before it ships (#285): `scripts/system-replay/check-live-gap.sh` fails when the live path loses more than
+0.6 points of the engine's own accuracy. Limit and method: [live-path-gap.md](live-path-gap.md).
+
 ## Noise (fixed 2026-11-10, before any noisy run was scored)
 
 The clean run left room noise as the first untested difference between the Mac and the demo. `replay.py mix` puts

@@ -18,6 +18,7 @@ from typing import Callable, Sequence
 
 from .der import ZERO, DerCounts, der
 from .reference import Phrase, Seg, long_monologues
+from .turns import RATES, TurnScore, rate, score_turns
 
 N_BOOT = 1000
 SEED = 271
@@ -46,6 +47,7 @@ class RecScore:
     peak_mb: float
     load_s: float
     extra: dict = field(default_factory=dict)
+    turns: TurnScore = field(default_factory=TurnScore)
 
 
 def final_labels(result: dict, key: str = "label") -> dict[int, int | None]:
@@ -97,7 +99,8 @@ def score_recording(result: dict, ref: list[Seg], phrases: list[Phrase], uem: tu
         unlabeled_lines=sum(1 for i in range(len(phrases)) if shown.get(i) is None), lines=len(phrases),
         audio_s=result["audio_seconds"], wall_s=result["wall_seconds"], chunk_p95_ms=cm.get("p95", float("nan")),
         chunk_max_ms=cm.get("max", float("nan")), chunk_audio_ms=result.get("chunk_audio_ms", 85.3),
-        peak_mb=max(fp.get("peak", 0.0), fp.get("lifetime_peak", 0.0)), load_s=result["load_seconds"])
+        peak_mb=max(fp.get("peak", 0.0), fp.get("lifetime_peak", 0.0)), load_s=result["load_seconds"],
+        turns=score_turns(phrases, shown, result["emissions"], result["audio_seconds"]))
 
 
 # ---- aggregation -------------------------------------------------------------------------------------------------
@@ -176,6 +179,9 @@ def summary(recs: Sequence[RecScore]) -> dict:
         "chunk_audio_ms": recs[0].chunk_audio_ms if recs else None,
         "peak_mb": {"median": _quantile([r.peak_mb for r in recs], 0.5), "max": max(r.peak_mb for r in recs)},
         "load_s_median": _quantile([r.load_s for r in recs], 0.5),
+        # The opposite errors (#91): a steadier label must not merge people or rename settled lines.
+        "merge_errors": {name: ci(lambda x, name=name: rate([r.turns for r in x], name))
+                         for name in (*RATES, "renames_per_hour")},
     }
 
 

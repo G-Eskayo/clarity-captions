@@ -3,6 +3,7 @@ nemo128.onnx) on a #318 shard, through ONNX Runtime or through our own Core ML c
 
     python -m parakeet_tdt.run frontend-check --export DIR --shard-dir SHARD [--clips 5]
     python -m parakeet_tdt.run convert --export DIR --frames 2600 --variant fp16|fp32|pal4 --out Encoder.mlpackage
+        (--frames 1501 is the app's 15 s window; parakeet_tdt/pack.py makes the app's model folder from it)
     python -m parakeet_tdt.run score --export DIR --shard-dir SHARD --results FILE.jsonl --model NAME
         [--mlpackage Encoder.mlpackage] [--status FILE]
 

@@ -1,0 +1,226 @@
+{
+ "engine_alone": {
+  "wer": 0.12116954369061957,
+  "errors": 1811,
+  "words": 14946
+ },
+ "arms": {
+  "1 s of context (build 10, main)": {
+   "wer": 0.1350194031847986,
+   "errors": 2018,
+   "words": 14946,
+   "gap_vs_alone": [
+    0.013849859494179037,
+    0.009536883173181132,
+    0.018207844259948466
+   ],
+   "minus_main": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "decodes": 11673,
+   "final_word_lag": [
+    1.1733124999999873,
+    2.700362500000002
+   ],
+   "boundaries": {
+    "window start": {
+     "extra_errors": 332,
+     "words": 8308
+    },
+    "commit": {
+     "extra_errors": 94,
+     "words": 2927
+    },
+    "line break": {
+     "extra_errors": 40,
+     "words": 324
+    },
+    "elsewhere": {
+     "extra_errors": 76,
+     "words": 3105
+    }
+   }
+  },
+  "8 s of context": {
+   "wer": 0.12558544092064766,
+   "errors": 1877,
+   "words": 14946,
+   "gap_vs_alone": [
+    0.004415897230028096,
+    0.001290738948047765,
+    0.0074828962371721874
+   ],
+   "minus_main": [
+    -0.009433962264150941,
+    -0.014074504487055342,
+    -0.004672214921886408
+   ],
+   "decodes": 11568,
+   "final_word_lag": [
+    1.1400000000000006,
+    2.2567250000000127
+   ],
+   "boundaries": {
+    "window start": {
+     "extra_errors": 0,
+     "words": 0
+    },
+    "commit": {
+     "extra_errors": 240,
+     "words": 10040
+    },
+    "line break": {
+     "extra_errors": 55,
+     "words": 570
+    },
+    "elsewhere": {
+     "extra_errors": 84,
+     "words": 4015
+    }
+   }
+  },
+  "8 s of context, 1 s across a pause": {
+   "wer": 0.12678977652883713,
+   "errors": 1895,
+   "words": 14946,
+   "gap_vs_alone": [
+    0.005620232838217568,
+    0.0019411396368190365,
+    0.00925673836101279
+   ],
+   "minus_main": [
+    -0.00822962665596147,
+    -0.012770752472768251,
+    -0.00400721298337009
+   ],
+   "decodes": 11585,
+   "final_word_lag": [
+    1.1400000000000006,
+    2.350106250000018
+   ],
+   "boundaries": {
+    "window start": {
+     "extra_errors": 34,
+     "words": 167
+    },
+    "commit": {
+     "extra_errors": 233,
+     "words": 9974
+    },
+    "line break": {
+     "extra_errors": 44,
+     "words": 518
+    },
+    "elsewhere": {
+     "extra_errors": 80,
+     "words": 4005
+    }
+   }
+  }
+ },
+ "test": {
+  "conversations": 40,
+  "minutes": 37.0,
+  "words": 4922,
+  "looks": 1,
+  "path": "source (mic path), real time, --tail 0, both builds at the same moment",
+  "engine_alone_wer": 0.1438,
+  "main": {
+   "wer": 0.1717,
+   "ci": [
+    0.1484,
+    0.1987
+   ],
+   "gap_vs_alone": [
+    0.0278,
+    0.0179,
+    0.0385
+   ]
+  },
+  "fix": {
+   "wer": 0.1591,
+   "ci": [
+    0.1386,
+    0.1836
+   ],
+   "gap_vs_alone": [
+    0.0152,
+    0.0069,
+    0.0236
+   ]
+  },
+  "fix_minus_main": [
+   -0.0126,
+   -0.0227,
+   -0.0038
+  ],
+  "first_word_lag_s": {
+   "main": [
+    0.29,
+    0.91
+   ],
+   "fix": [
+    0.34,
+    0.98
+   ],
+   "fix_minus_main_p50": [
+    0.049,
+    0.036,
+    0.059
+   ],
+   "fix_minus_main_p95": [
+    0.065,
+    0.037,
+    0.098
+   ]
+  },
+  "finished_line_lag_s": {
+   "main": [
+    1.01,
+    2.08
+   ],
+   "fix": [
+    1.02,
+    1.68
+   ],
+   "fix_minus_main_p50": [
+    0.014,
+    -0.008,
+    0.03
+   ],
+   "fix_minus_main_p95": [
+    -0.398,
+    -0.635,
+    -0.199
+   ]
+  },
+  "decode_s_p50_p95": {
+   "main": [
+    0.065,
+    0.095
+   ],
+   "fix": [
+    0.085,
+    0.105
+   ]
+  },
+  "cpu_s": {
+   "main": 311,
+   "fix": 395
+  },
+  "instructions_G": {
+   "main": 1321,
+   "fix": 1597
+  },
+  "redrawn_words": {
+   "main": 2335,
+   "fix": 1507
+  },
+  "left_parakeet": {
+   "main": 0,
+   "fix": 0
+  }
+ }
+}

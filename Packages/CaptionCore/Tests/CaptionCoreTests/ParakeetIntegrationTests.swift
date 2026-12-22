@@ -95,7 +95,7 @@ final class ParakeetIntegrationTests: XCTestCase {
         }
     }
 
-    func testAMemoryWarningMidSessionSwitchesToAppleAndCaptionsKeepFlowing() async throws {
+    func testASecondMemoryWarningSwitchesToAppleAndCaptionsKeepFlowing() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
         let said = "The birch canoe slid on the smooth planks. Glue the sheet to the dark blue background. "
             + "It is easy to tell the depth of a well. These days a chicken leg is a rare dish. "
@@ -109,26 +109,76 @@ final class ParakeetIntegrationTests: XCTestCase {
         var finals: [(engine: String, text: String)] = []
         var lastEnd = -1.0
         let started = Date()
-        var fired = false
+        var fired = 0
+        let steps = Steps()
+        engine.onMemoryStep = { steps.add($0.action) }
         for try await u in try await engine.startReplaying(fileURL: audio) {
             if u.isFinal {
                 finals.append((u.engine, u.text))
                 if let s = u.startSeconds { XCTAssertGreaterThanOrEqual(s, lastEnd - 1.5, "finals move forward in time") }
                 lastEnd = max(lastEnd, u.endSeconds ?? lastEnd)
             }
-            if !fired, Date().timeIntervalSince(started) > 6 {
-                fired = true
+            let elapsed = Date().timeIntervalSince(started)
+            if fired == 0, elapsed > 3 {
+                fired = 1
                 engine.handle(.memoryWarning)
-                engine.handle(.memoryWarning)   // a second warning during the switch changes nothing
+                XCTAssertEqual(engine.note, .namesPaused)
+                XCTAssertNil(engine.fallbackReason, "the first warning only gives up the speaker labels (#284)")
+            }
+            if fired == 1, elapsed > 6.5 {
+                fired = 2
+                engine.handle(.memoryWarning)
+                engine.handle(.memoryWarning)   // another during the switch changes nothing
             }
         }
         print("PARAKEET-IT switch: " + finals.map { "[\($0.engine)] \($0.text)" }.joined(separator: " "))
         XCTAssertEqual(engine.fallbackReason, .memoryWarning)
         XCTAssertEqual(engine.engineName, "apple-speechanalyzer")
+        XCTAssertEqual(steps.all, [.speakerLabelsPaused, .switchedToApple])
         XCTAssertEqual(counted.value, 1, "one fallback counts once toward the daily pin")
         XCTAssertTrue(finals.contains { $0.engine == "parakeet-ultra-pal6" }, "Parakeet's words before the switch were kept as final")
         let after = finals.filter { $0.engine == "apple-speechanalyzer" }.map(\.text).joined(separator: " ").lowercased()
         XCTAssertTrue(after.contains("lemons") || after.contains("punch"), "Apple captioned the rest: \(after)")
+    }
+
+    private final class Steps: @unchecked Sendable {
+        private let lock = NSLock()
+        private var list: [MemoryStep.Action] = []
+        func add(_ a: MemoryStep.Action) { lock.withLock { list.append(a) } }
+        var all: [MemoryStep.Action] { lock.withLock { list } }
+    }
+
+    /// #284: what giving up the speaker labels frees, with the real models. This process's own memory plus what the
+    /// Neural Engine holds for it, which the usual footprint leaves out.
+    func testPausingTheLabelsFreesTheSpeakerModelsMemory() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["CAPTION_PARAKEET"] == "1", "opt-in")
+        func now() -> (foot: Double, neural: Double, resident: Double) {
+            var info = task_vm_info_data_t()
+            var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+            _ = withUnsafeMutablePointer(to: &info) { p in
+                p.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+            }
+            return (Double(info.phys_footprint) / 1e6,
+                    Double(info.ledger_tag_neural_footprint + info.ledger_tag_neural_nofootprint) / 1e6, Double(info.resident_size) / 1e6)
+        }
+        let diarizer = LiveDiarizer(modelURL: repo.appendingPathComponent("Apps/Spike/Resources/Models/Sortformer_v2.1.mlmodelc"))
+        let noise = (0..<160_000).map { _ in Float.random(in: -0.1...0.1) }
+        var held: [Double] = [], left: [Double] = []
+        for round in 0..<4 {
+            let before = now()
+            try await diarizer.prepare()
+            diarizer.feed(noise); diarizer.drain()
+            let loaded = now()
+            diarizer.release(); diarizer.drain()
+            try await Task.sleep(for: .seconds(1))
+            let after = now()
+            print(String(format: "MEMORY-284 round %d (MB) footprint %.0f -> %.0f -> %.0f, neural %.0f -> %.0f -> %.0f, resident %.0f -> %.0f -> %.0f",
+                         round, before.foot, loaded.foot, after.foot, before.neural, loaded.neural, after.neural,
+                         before.resident, loaded.resident, after.resident))
+            held.append(loaded.foot); left.append(after.foot)
+        }
+        XCTAssertLessThan(left[3], held[3], "the model's memory comes back")
+        XCTAssertLessThan(left[3] - left[0], 40, "and nothing piles up over four rounds")
     }
 
     // MARK: #234: a language Parakeet won, end to end
@@ -171,10 +221,12 @@ final class ParakeetIntegrationTests: XCTestCase {
         let engine = engine(for: "es-ES")
         var finals: [(engine: String, text: String)] = []
         let started = Date()
-        var fired = false
+        var fired = 0
         for try await u in try await engine.startReplaying(fileURL: audio) {
             if u.isFinal { finals.append((u.engine, u.text)) }
-            if !fired, Date().timeIntervalSince(started) > 6 { fired = true; engine.handle(.memoryWarning) }
+            let elapsed = Date().timeIntervalSince(started)
+            if fired == 0, elapsed > 3 { fired = 1; engine.handle(.memoryWarning) }
+            if fired == 1, elapsed > 6.5 { fired = 2; engine.handle(.memoryWarning) }
         }
         print("PARAKEET-IT es switch: " + finals.map { "[\($0.engine)] \($0.text)" }.joined(separator: " "))
         XCTAssertEqual(engine.fallbackReason, .memoryWarning)

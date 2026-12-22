@@ -20,8 +20,41 @@ public struct SpeakerReplayEmission: Equatable, Sendable, Codable {
     public let rawSlot: Int?      // SpeakerAligner: the plain-overlap slot, for comparison (face to face uses it)
 }
 
+/// Every segment list the caption results of a replay were labeled against, stored as changes: each list keeps the first
+/// `keep` segments of the one before and adds `tail`. Labeling rules can then be tried offline on exactly what the app
+/// would have known at each moment, with one run of the model (#91). Lossless, and small because segments are only ever
+/// revised near the end.
+public struct SpeakerSegmentLog: Equatable, Sendable {
+    public struct Change: Equatable, Sendable {
+        public let keep: Int
+        public let tail: [SpeakerSegment]
+        public init(keep: Int, tail: [SpeakerSegment]) { self.keep = keep; self.tail = tail }
+    }
+
+    public private(set) var changes: [Change]
+    private var last: [SpeakerSegment] = []
+
+    public init(changes: [Change] = []) { self.changes = changes; last = Self.expand(changes).last ?? [] }
+
+    public mutating func append(_ segments: [SpeakerSegment]) {
+        let keep = zip(last, segments).prefix { $0 == $1 }.count
+        changes.append(Change(keep: keep, tail: Array(segments[keep...])))
+        last = segments
+    }
+
+    /// One full segment list per `append`, in order.
+    public static func expand(_ changes: [Change]) -> [[SpeakerSegment]] {
+        var now: [SpeakerSegment] = []
+        return changes.map { c in
+            now = Array(now.prefix(c.keep)) + c.tail
+            return now
+        }
+    }
+}
+
 public struct SpeakerReplayResult: Sendable {
     public let emissions: [SpeakerReplayEmission]
+    public let segmentLog: SpeakerSegmentLog     // one entry per emission: the segments its label was chosen from
     public let finalSegments: [SpeakerSegment]   // the bare model's own output, after finalizeSession
     public let audioSeconds: Double
     public let loadSeconds: Double               // MLModel load + Sortformer initialize
@@ -64,6 +97,7 @@ public enum SpeakerPathReplay {
 
         var smoother = SpeakerLabelSmoother()   // one per session (#91)
         var emissions: [SpeakerReplayEmission] = []
+        var log = SpeakerSegmentLog()
         var chunkMillis: [Double] = []
         var finalized = Set<Int>()
         var nextFinal = 0                       // phrases finalize in order: their ends are increasing
@@ -77,6 +111,7 @@ public enum SpeakerPathReplay {
             let segments = d.segments
             let label = smoother.label(start: ph.start, end: end, segments: segments, isFinal: isFinal)
             let raw = SpeakerAligner.speaker(start: ph.start, end: end, segments: segments)
+            log.append(segments)
             emissions.append(SpeakerReplayEmission(now: now, phrase: p, isFinal: isFinal, label: label, rawSlot: raw))
         }
 
@@ -114,7 +149,7 @@ public enum SpeakerPathReplay {
         while nextFinal < phrases.count { step(tail[...]) }
         if let e = d.lastError { throw e }
         d.finish()
-        return SpeakerReplayResult(emissions: emissions, finalSegments: d.segments, audioSeconds: audioSeconds,
+        return SpeakerReplayResult(emissions: emissions, segmentLog: log, finalSegments: d.segments, audioSeconds: audioSeconds,
                                    loadSeconds: loadSeconds, chunkMillis: chunkMillis)
     }
 }

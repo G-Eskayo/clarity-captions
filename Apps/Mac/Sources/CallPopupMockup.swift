@@ -9,6 +9,8 @@ struct CallPopupMockup: View {
         case auto
         /// Captioning, before anyone has spoken.
         case waiting
+        /// #284: a memory warning paused the speaker names.
+        case lowMemory
         /// Captions switched off.
         case stopped
         /// #246: captioning a Spanish call translated into English, folded, with the middle line opened.
@@ -24,6 +26,11 @@ struct CallPopupMockup: View {
         CallPopupView.Line(id: 2, speaker: 0, name: "Dana", text: "Sunday still works for dinner", volatile: true),
     ]
 
+    /// #284: the newest line came after the names were paused, so it has none.
+    private var pausedLines: [CallPopupView.Line] {
+        lines.dropLast() + [CallPopupView.Line(id: 2, speaker: nil, name: nil, text: "Sunday still works for dinner", volatile: true)]
+    }
+
     /// #246: the iPhone demo's Spanish conversation (DemoMode.spanishScript) with its stand-in translations; the voice
     /// part-way through the newest line.
     private let translatedLines = [
@@ -38,13 +45,15 @@ struct CallPopupMockup: View {
 
     var body: some View {
         let state: CaptionState = variant == .stopped ? .idle : .listening
-        let shown = variant == .auto || variant == .translated
+        let shown = variant == .auto || variant == .translated || variant == .lowMemory
         CallPopupView(
-            lines: variant == .translated ? translatedLines : variant == .auto ? lines : [],
+            lines: variant == .translated ? translatedLines : variant == .lowMemory ? pausedLines : shown ? lines : [],
             status: CallPopupView.Status(state, hasLines: shown),
             style: style,
             control: PrimaryControl.for(state),
             roomLevelDBFS: shown ? -28 : -60,   // someone talking; a quiet room
+            languageName: variant == .lowMemory ? "English" : nil,
+            note: variant == .lowMemory ? CaptionNote.namesPaused.words : nil,
             saidFold: SaidFold(opened: variant == .translated ? [1] : [])
         )
         .frame(width: 440)

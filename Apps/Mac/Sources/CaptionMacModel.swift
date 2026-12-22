@@ -84,6 +84,22 @@ final class CaptionMacModel: ObservableObject {
     }
 
     private var controller: CaptionSessionController!
+    /// The line under the status when captions aren't at their best (#284), as on the iPhone.
+    @Published private(set) var captionNote: CaptionNote?
+    private weak var sessionEngine: TranscriptionEngine?
+
+    private func watchMemory(_ engine: TranscriptionEngine) {
+        sessionEngine = engine
+        let changed: @Sendable (Bool) -> Void = { [weak self, weak engine] labelsPaused in
+            Task { @MainActor in
+                guard let self, let engine, self.sessionEngine === engine else { return }
+                if labelsPaused { self.stream.pauseLabels() }
+                self.captionNote = engine.note
+            }
+        }
+        engine.onMemoryStep = { changed($0.action == .speakerLabelsPaused) }
+        engine.onNoteChange = { changed(false) }
+    }
 
     /// The language the running session was started in; nil when captions are off.
     private var sessionLocale: Locale?
@@ -97,8 +113,10 @@ final class CaptionMacModel: ObservableObject {
             // #378: the language chosen in Settings. #380: the engine by the iPhone's rules, Seal's own where it won.
             let locale = CaptionLanguageCenter.engineLocale
             self?.sessionLocale = locale
-            return try CaptionEngineFactory.make(micMode: .standard, locale: locale,
-                                                 audioSource: (self?.listenOverride ?? ListenTo.current).audioSource())
+            let engine = try CaptionEngineFactory.make(micMode: .standard, locale: locale,
+                                                       audioSource: (self?.listenOverride ?? ListenTo.current).audioSource())
+            self?.watchMemory(engine)
+            return engine
         }, idleStopSetting: { [weak self] in self?.idleStop ?? .default })
 
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
@@ -139,7 +157,10 @@ final class CaptionMacModel: ObservableObject {
             session.captioningStarted(at: Date())
             veil.captioningStarted()
             stream.breakLine()
+            stream.resumeLabels()
+            captionNote = nil
         case .listening:
+            captionNote = sessionEngine?.note
             tickTask?.cancel()
             tickTask = Task { [weak self] in
                 while !Task.isCancelled, self?.state == .listening {
@@ -152,6 +173,7 @@ final class CaptionMacModel: ObservableObject {
             tickTask?.cancel()
             roomLevelDBFS = nil
             sessionLocale = nil
+            captionNote = nil
         }
     }
 

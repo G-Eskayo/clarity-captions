@@ -12,6 +12,7 @@ import Foundation
 ///   -ClarityDemoGummy     a screen of gummy buttons pressing by themselves
 ///   -ClarityDemoAlive     the Listening light in a pretend room and buttons pressing by themselves (#180)
 ///   -ClarityDemoPaused    pauses after the conversation: the dim with [ Save ] / [ New ] (#102)
+///   -ClarityDemoNote names|memory|hot|other   the line shown when captions aren't at their best (#284)
 ///   -ClarityDemoSaved     paused and saved: [ Saved ] in green
 ///   -ClarityDemoVeilCleared  paused with the dim tapped away, and the hint
 ///   -ClarityDemoFlow save|clear|new|copy|start   plays a flow for screen recordings: pause, save, resume and pause again;
@@ -98,6 +99,15 @@ enum DemoMode {
 
     static var paused: Bool { flag("-ClarityDemoPaused") || saved || veilCleared  }
     static var saved: Bool { flag("-ClarityDemoSaved") }
+    static var note: CaptionNote? {
+        switch value(after: "-ClarityDemoNote") {
+        case "names": .namesPaused
+        case "memory": .backupEngine(.memoryWarning)
+        case "hot": .backupEngine(.thermalCritical)
+        case "other": .backupEngine(.noWordsFromSpeech)
+        default: nil
+        }
+    }
     static var veilCleared: Bool { flag("-ClarityDemoVeilCleared") }
     static var select: Bool { flag("-ClarityDemoSelect") }
     static var landscape: Bool { flag("-ClarityDemoLandscape") }
@@ -272,6 +282,28 @@ enum DemoMode {
         .line(speaker: 1, text: "Bueno saberlo. Entonces, qué probamos primero"),
     ]
 
+    /// The start of the same conversation in other alphabets, for `-ClarityDemoLanguage ru-RU`, `el-GR` or `he-IL`: how
+    /// each lettering draws them (#400). The Russian has a Latin name inside a line and one that starts with one.
+    static let otherAlphabets: [String: [Step]] = [
+        "ru": [
+            .line(speaker: 0, text: "Привет! Мои слова появляются на экране."),
+            .line(speaker: 1, text: "Да, вижу. Это новый iPhone?"),
+            .sound(.laughter),
+            .line(speaker: 0, text: "Google говорит, что завтра будет дождь."),
+            .line(speaker: 1, text: "Жаль. Хорошо, что мы ещё успеем съездить за город"),
+        ],
+        "el": [
+            .line(speaker: 0, text: "Γεια σου! Τα λόγια μου φαίνονται στην οθόνη."),
+            .line(speaker: 1, text: "Ναι, τα βλέπω. Είναι καινούριο iPhone;"),
+            .line(speaker: 0, text: "Ας κλείσουμε ένα τραπέζι για επτά"),
+        ],
+        "he": [
+            .line(speaker: 0, text: "שלום! המילים שלי מופיעות על המסך."),
+            .line(speaker: 1, text: "כן, אני רואה. זה iPhone חדש?"),
+            .line(speaker: 0, text: "בוא נזמין שולחן לשבעה"),
+        ],
+    ]
+
     /// The English line a Spanish demo line was translated from: the simulator's stand-in for Translation (#53).
     static func englishLine(for spanish: String) -> String? {
         let pairs = zip(spanishScript, script).compactMap { pair -> (String, String)? in
@@ -310,6 +342,7 @@ enum DemoMode {
     /// The script in the demo's caption language.
     static var activeScript: [Step] {
         if faceToFace { return [] }
+        if let words = otherAlphabets[String(language?.prefix(2) ?? "")] { return words }
         return language?.hasPrefix("es") == true ? spanishScript : script
     }
 }
@@ -322,6 +355,16 @@ extension CaptionModel {
         if DemoMode.sounds { showSounds(); return }
         for (speaker, name) in DemoMode.speakers { speakerNames.apply(name, to: speaker) }
         let steps = DemoMode.activeScript
+        captionNote = DemoMode.note
+        if DemoMode.isStatic, DemoMode.note != nil {
+            // #284: the labels stop half-way, as a memory warning leaves them.
+            for (i, step) in steps.enumerated() {
+                if i == steps.count / 2 { stream.breakLine(); stream.pauseLabels() }
+                guard i >= steps.count / 2, case .line(_, let text) = step else { play(step, isFinal: true); continue }
+                stream.apply(text: text, isFinal: i < steps.count - 1)
+            }
+            return
+        }
         if DemoMode.isStatic {
             for (i, step) in steps.enumerated() { play(step, isFinal: i < steps.count - 1) }
             return

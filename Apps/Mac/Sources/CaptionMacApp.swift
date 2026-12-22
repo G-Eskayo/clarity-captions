@@ -92,6 +92,7 @@ struct CallPopupWindow: View {
                     lines: model.popupLines,
                     status: CallPopupView.Status(model.state, hasLines: !model.popupLines.isEmpty),
                     style: style,
+                    alphabet: CaptionLanguageCenter.alphabet(for: model.captionLocale),
                     control: control,
                     buttonEnabled: control.isEnabled && calls.arrival.step != .ended,   // #178: answer the save question first
                     onPrimary: { control.action == .stop ? model.stop() : model.start() },
@@ -105,7 +106,8 @@ struct CallPopupWindow: View {
                     roomLevelDBFS: model.roomLevelDBFS,
                     statusOverride: calls.statusWords(for: model.state),
                     languageName: LanguageSettingsState.name(model.captionLocale),
-                    languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac")
+                    languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac"),
+                    note: model.captionNote?.words
                 )
                 .id(calls.conversationToken)   // #178: room and call conversations fade across
                 .transition(.opacity)
