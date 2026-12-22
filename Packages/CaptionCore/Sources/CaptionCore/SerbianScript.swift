@@ -16,6 +16,23 @@ public enum SerbianScript: String, CaseIterable, Codable, Sendable {
     /// The script for a saved setting; `standard` when nothing is saved or the value isn't one this build knows.
     public static func chosen(_ saved: String?) -> SerbianScript { saved.flatMap(SerbianScript.init(rawValue:)) ?? standard }
 
+    /// The script a caption language is written in: nil for any language but Serbian; Cyrillic when the locale doesn't
+    /// say (`sr-RS`).
+    public init?(locale: Locale) {
+        guard Self.isSerbian(locale) else { return nil }
+        self = locale.language.script == .latin ? .latin : .cyrillic
+    }
+
+    public static func isSerbian(_ locale: Locale) -> Bool { locale.language.languageCode == .serbian }
+
+    /// The caption language with this script written into it (`sr-RS` -> `sr-Latn-RS`), which is how an engine is told.
+    /// Any other language comes back untouched. The language list has one Serbian; the script is a setting beside it.
+    public func applied(to locale: Locale) -> Locale {
+        guard Self.isSerbian(locale) else { return locale }
+        let script: Locale.Script = self == .latin ? .latin : .cyrillic
+        return Locale(languageCode: .serbian, script: script, languageRegion: locale.region ?? .serbia)
+    }
+
     /// `text` in this script. Cyrillic -> Latin is exact; Latin -> Cyrillic follows the table's rule 2.
     public func render(_ text: String) -> String {
         switch self {

@@ -21,6 +21,8 @@ struct SettingsPage: View {
     /// #37 / #53: caption language and translation, at the bottom of Settings just above About (owner, PR #171 decisions).
     var language: LanguageSettingsState = .current()
     var onChooseCaptionLanguage: (() -> Void)?
+    /// #204: Cyrillic or Latin, offered only while captions are in Serbian.
+    var onSerbianScript: ((SerbianScript) -> Void)?
     var onTranslation: ((Bool) -> Void)?
     var onChooseTranslationTarget: (() -> Void)?
     /// #233: Speak it in my ear, on or off.
@@ -74,6 +76,7 @@ struct SettingsPage: View {
                         if showsTourReplay { section("How to use Seal") { tourRow }.id("tour") }
                         section("Caption language", note: String(localized: "Seal captions the language people are speaking. Change it when you're somewhere they speak another language.")) {
                             captionLanguageRow
+                            if let script = language.serbianScript { serbianScriptRow(script) }
                             CaptionLanguageDownloadLine(style: style, phase: language.captionDownload, packs: language.packs, captions: language.captions)
                         }
                         .id("language")
@@ -156,7 +159,7 @@ struct SettingsPage: View {
                 Text(String(localized: "Speaker 1"))
                     .font(.headline)
                     .foregroundStyle(palette[0])
-                let original = LanguageSettingsState.sample(language.captions) ?? String(localized: "Let's book a table for seven.")
+                let original = LanguageSettingsState.sample(language.serbianScript?.applied(to: language.captions) ?? language.captions) ?? String(localized: "Let's book a table for seven.")
                 if language.translationOn, let target = language.target, let line = LanguageSettingsState.sample(target) {
                     translatedLine(line)
                     originalUnderTranslation(original)
@@ -435,6 +438,33 @@ struct SettingsPage: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(f.label + (f == .openDyslexic ? String(localized: ", default") : "") + (selected ? String(localized: ", selected") : ""))
             }
+        }
+    }
+
+    /// #204: Serbian's two scripts, in the same pills as "Stop when it's quiet".
+    private func serbianScriptRow(_ chosen: SerbianScript) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { serbianScriptChoices(chosen) }
+            VStack(alignment: .leading, spacing: 8) { serbianScriptChoices(chosen) }
+        }
+    }
+
+    private func serbianScriptChoices(_ chosen: SerbianScript) -> some View {
+        ForEach(SerbianScript.allCases, id: \.self) { script in
+            let selected = script == chosen
+            let title = script == .cyrillic ? String(localized: "Cyrillic") : String(localized: "Latin")
+            Button { onSerbianScript?(script) } label: {
+                Text(verbatim: script == .cyrillic ? "Ћирилица" : "Latinica")   // each in its own script (owner, 2026-12-21); VoiceOver says the name below
+                    .font(scaled(15, .bold))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.vertical, 9)
+                    .padding(.horizontal, 14)
+                    .foregroundStyle(selected ? style.background.color : style.text.color)
+                    .background(selected ? style.text.color : softFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(format: String(localized: "Write captions in %@"), title) + (selected ? String(localized: ", selected") : ""))
         }
     }
 

@@ -114,6 +114,8 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     private var gate = SpeechGate()
     /// The language whose alphabet the words are kept to (#332), or nil to let the model choose.
     private let alphabet: ParakeetAlphabet?
+    /// Serbian only (#204): the script its captions are written in. Applied to what goes out, after the words settle.
+    private let script: SerbianScript?
     private var loop: Task<Void, Never>?
     private var continuation: AsyncThrowingStream<RecognizedPiece, Error>.Continuation?
     private var memorySource: DispatchSourceMemoryPressure?
@@ -127,6 +129,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         self.modelURL = modelURL
         self.name = "parakeet-" + (locale.flatMap(SealModel.forLanguage) == .parakeetGreek ? Self.greekVariant : Self.variant)
         self.alphabet = locale.flatMap(Self.alphabet(for:))
+        self.script = locale.flatMap(SerbianScript.init(locale:))
     }
 
     /// Live windows are short, and on little audio the model sometimes starts in the wrong alphabet ("Energija" for
@@ -235,7 +238,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
 
     private func yield(_ piece: RecognizedPiece) {
         let c = lock.withLock { continuation }
-        c?.yield(piece)
+        c?.yield(script.map { piece.rewritten($0.render) } ?? piece)
     }
 
     func finish() async {

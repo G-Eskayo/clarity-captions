@@ -9,6 +9,7 @@ extension LanguageSettingsState {
         let languages = CaptionLanguageCenter.shared
         var state = LanguageSettingsState(captions: languages.current, followsDevice: languages.followsDevice,
                                           translationOn: false, target: nil, callCaptions: nil)
+        state.serbianScript = SerbianScript.isSerbian(languages.current) ? languages.serbianScript : nil
         state.captionDownload = languages.change.phase
         return state
     }

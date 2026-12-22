@@ -55,7 +55,9 @@ enum ParakeetAlphabet: Sendable, Equatable {
         switch languageCode {
         case "en", "es", "fr", "de", "it", "pt", "ro", "nl", "da", "sv", "fi", "hu", "et", "lv", "lt", "mt",
              "pl", "cs", "sk", "sl", "hr", "bs": self = .latin
-        case "ru", "uk", "be", "bg", "sr": self = .cyrillic
+        // Parakeet hears Serbian as Croatian and writes it in Latin (#204); `SerbianScript` turns it into Cyrillic after.
+        case "sr": self = .latin
+        case "ru", "uk", "be", "bg": self = .cyrillic
         case "el": self = .greek
         default: return nil
         }

@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "engine-eval"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from edacc_eval.europe import APPLE_ENGINE, PARAKEET_ENGINE, has_digit, normalize_gap, paired_difference  # noqa: E402
+from edacc_eval.serbian import to_latin  # noqa: E402
 from edacc_eval.wer import align_counts  # noqa: E402
 from replay import session_text  # noqa: E402
 
@@ -51,7 +52,7 @@ def score(lang: str, picked: list[dict], sessions: dict[str, dict], engine_only:
     def arm(text_of) -> dict[str, tuple[int, int]]:
         groups: dict[str, tuple[int, int]] = {}
         for r in picked:
-            k = align_counts(normalize_gap(r["reference"], lang), normalize_gap(text_of(r["clip_id"]), lang))
+            k = align_counts(normalize(r["reference"], lang), normalize(text_of(r["clip_id"]), lang))
             e, n = groups.get(r["group"], (0, 0))
             groups[r["group"]] = (e + k.errors, n + k.n)
         return groups
@@ -69,6 +70,11 @@ def score(lang: str, picked: list[dict], sessions: dict[str, dict], engine_only:
         else:
             out[f"{name}_wer"] = None
     return out
+
+
+def normalize(text: str | None, lang: str) -> str:
+    """#318's rules. Serbian is compared in Latin, whichever script either side is in (#204)."""
+    return normalize_gap(to_latin(text or "") if lang == "sr" else text, lang)
 
 
 def _rows(path: Path) -> list[dict]:

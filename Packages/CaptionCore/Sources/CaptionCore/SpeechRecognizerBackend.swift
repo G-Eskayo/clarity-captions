@@ -30,6 +30,12 @@ public struct RecognizedPiece: Sendable, Equatable {
         self.end = end ?? words.compactMap { $0.range?.upperBound }.max()
     }
 
+    /// The same piece written another way (#204: Serbian in the script the user picked). Times and word count stay.
+    func rewritten(_ write: (String) -> String) -> RecognizedPiece {
+        RecognizedPiece(text: write(text), isFinal: isFinal, words: words.map { RecognizedWord(text: write($0.text), range: $0.range) },
+                        start: start, end: end)
+    }
+
     public var wordEnds: [Double] { words.compactMap { $0.range?.upperBound } }
 }
 

@@ -73,8 +73,11 @@ enum CaptionEngineFactory {
 
     static func plan(now: Date = Date()) -> CaptionEnginePlan { plan(for: captionLocale, now: now) }
 
+    /// The language as the engine is told it: Serbian says which script to write (#204), the rest are untouched.
+    static func inPickedScript(_ language: Locale) -> Locale { CaptionLanguageCenter.engineScript.applied(to: language) }
+
     static func plan(for language: Locale, now: Date = Date()) -> CaptionEnginePlan {
-        CaptionEnginePlan.make(captionLanguage: language, choice: CaptionEngineChoice.stored(developerBuild: developerBuild),
+        CaptionEnginePlan.make(captionLanguage: inPickedScript(language), choice: CaptionEngineChoice.stored(developerBuild: developerBuild),
                                now: now, recentFallbacks: EngineFallbackHistory().recent(now: now),
                                availableMemory: availableMemory,
                                modelPresent: SealModel.forLanguage(language).flatMap(modelURL) != nil)
@@ -136,6 +139,7 @@ enum CaptionEngineFactory {
     /// #245: never downloads a speech model.
     static func makeFaceToFace(micMode: MicMode, ownerLocale: Locale, partnerLocale: Locale) throws -> TranscriptionEngine {
         let speakerModel = try sessionSpeakerModel()
+        let (ownerLocale, partnerLocale) = (inPickedScript(ownerLocale), inPickedScript(partnerLocale))
         func recognizer(_ locale: Locale) -> SpeechRecognizerSetup { Self.recognizer(for: plan(for: locale)) }
         let setup = FaceToFaceSetup(ownerLocale: ownerLocale, ownerRecognizer: recognizer(ownerLocale),
                                     partnerLocale: partnerLocale, partnerRecognizer: recognizer(partnerLocale))

@@ -6,14 +6,14 @@ only when someone needs it. Every later language follows these same steps.
 | Pack | Who gets it | Download |
 |---|---|---|
 | `diarizer-sortformer-pal6-v1`: speaker labels | everyone, starting with the install (`prefetch`) | 94 MB |
-| `speech-parakeet-ultra-pal6-v1`: Parakeet | phones captioning in one of its 18 languages, English included (`onDemand`) | 493 MB |
+| `speech-parakeet-ultra-pal6-v1`: Parakeet | phones captioning in one of its 19 languages, English included (`onDemand`) | 493 MB |
 | `speech-he-zipformer-pal4-v1`: Hebrew | phones captioning in Hebrew (`onDemand`) | 37 MB |
 | `speech-el-parakeet-pal6-v1`: Greek (#331) | phones captioning in Greek (`onDemand`) | 493 MB |
 
 **Captions never wait on Parakeet or the speaker labels** (#387). Where Apple has an engine for the language (English,
 Spanish, French, German, Italian, Portuguese), it captions until Parakeet is here and checked, and the next Start uses
-Parakeet. Until the speaker labels are here, captions show none. The 12 languages Apple can't caption, Hebrew and Greek
-wait for their pack, as before. `PackKeeper` does the background part: it looks at launch, on coming back to the front, and when the
+Parakeet. Until the speaker labels are here, captions show none. The 13 languages Apple can't caption (Serbian joined them in
+#204), Hebrew and Greek wait for their pack, as before. `PackKeeper` does the background part: it looks at launch, on coming back to the front, and when the
 caption language or the network changes.
 
 **Mobile data** (owner, #200): a pack over 50 MB waits for Wi-Fi, says its size, and offers [ Use mobile data ]. The

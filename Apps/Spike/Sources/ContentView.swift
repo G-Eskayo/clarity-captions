@@ -831,6 +831,7 @@ struct ContentView: View {
                          onOpen: { screen in go { $0.open(screen) } },
                          language: language,
                          onChooseCaptionLanguage: { go { $0.open(.captionLanguage) } },
+                         onSerbianScript: { languages.choose($0) },
                          onTranslation: { translation.setOn($0) },
                          onChooseTranslationTarget: { go { $0.open(.translationTarget) } },
                          onEar: { ear.setOn($0) },

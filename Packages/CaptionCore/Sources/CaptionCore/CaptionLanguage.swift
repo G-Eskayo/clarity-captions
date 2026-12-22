@@ -78,9 +78,22 @@ public enum CaptionLanguage {
         a.language.languageCode == b.language.languageCode && script(a) == script(b)
     }
 
+    /// Serbian's two scripts are one language here (#204): which one captions are written in is a setting of its own.
     private static func script(_ l: Locale) -> String? {
+        if SerbianScript.isSerbian(l) { return nil }
+        return maximalScript(l)
+    }
+
+    private static func maximalScript(_ l: Locale) -> String? {
         Locale.Language(identifier: l.language.maximalIdentifier).script?.identifier
     }
+
+    /// Languages Seal captions with clearly more mistakes than the rest, until they get a model of their own. The list
+    /// says so (owner, 2026-12-21). Serbian: about one word in five wrong on read speech (#204, docs/perf/shipped-path-languages.md).
+    static let early: Set<Locale.LanguageCode> = [.serbian]
+
+    /// Whether the language list calls this one early. By language, whatever the script or region.
+    public static func isEarly(_ l: Locale) -> Bool { l.language.languageCode.map(early.contains) ?? false }
 
     public static func bcp47(_ l: Locale) -> String { l.identifier(.bcp47) }
 
@@ -125,6 +138,8 @@ public enum CaptionLanguageList {
         /// False only for a chosen language the engine no longer lists, kept so she can see what's set.
         public let supported: Bool
         public var id: String { CaptionLanguage.bcp47(locale) }
+        /// Captions in it have more mistakes than the rest: the list says so.
+        public var isEarly: Bool { CaptionLanguage.isEarly(locale) }
     }
 
     /// The chosen language first, then every language the engine has, in a fixed order, grouped by `listGroup`.
@@ -156,6 +171,7 @@ public enum CaptionLanguageList {
 /// "follow the device".
 public struct CaptionLanguageStore {
     public static let captionKey = "captionLanguage"
+    public static let serbianScriptKey = "serbianScript"
     public static let translationOnKey = "translationOn"
     public static let translationTargetKey = "translationTarget"
     let defaults: UserDefaults
@@ -164,6 +180,12 @@ public struct CaptionLanguageStore {
     public var captionLanguage: Locale? {
         get { defaults.string(forKey: Self.captionKey).map(Locale.init(identifier:)) }
         nonmutating set { defaults.set(newValue.map(CaptionLanguage.bcp47), forKey: Self.captionKey) }
+    }
+
+    /// Which script Serbian captions are written in (#204). Kept when the language changes, for the next time.
+    public var serbianScript: SerbianScript {
+        get { SerbianScript.chosen(defaults.string(forKey: Self.serbianScriptKey)) }
+        nonmutating set { defaults.set(newValue.rawValue, forKey: Self.serbianScriptKey) }
     }
 
     public var translationOn: Bool {

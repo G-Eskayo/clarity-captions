@@ -44,7 +44,8 @@ final class CaptionEnginePlanTests: XCTestCase {
         // One line per win (ADR 0029): adding a language without its measurement should fail here.
         XCTAssertEqual(CaptionEngineRouting.parakeetLanguages,
                        Set(["en", "es", "fr", "de"] + CaptionEngineRoutingExpectations.extraWon.map { String($0.prefix(2)) }
-                           + Array(try gapWins().keys)))
+                           + Array(try gapWins().keys)
+                           + ["sr"]))   // #204: measured on its own (SerbianCaptionsTests)
     }
 
     // MARK: #332: the European languages Parakeet won in #318
@@ -64,7 +65,7 @@ final class CaptionEnginePlanTests: XCTestCase {
     func testEveryMeasuredGapWinIsRoutedAndListed() throws {
         let wins = try gapWins()
         XCTAssertEqual(wins.count, 12)
-        XCTAssertEqual(Set(CaptionEngineRouting.sealOnlyLocales.compactMap { $0.language.languageCode?.identifier }), Set(wins.keys))
+        XCTAssertEqual(Set(CaptionEngineRouting.sealOnlyLocales.compactMap { $0.language.languageCode?.identifier }), Set(wins.keys).union(["sr"]))
         for locale in CaptionEngineRouting.sealOnlyLocales {
             let p = plan(locale.identifier)
             XCTAssertEqual(p.selection, EngineSelection(engine: .parakeet, reason: nil), locale.identifier)
