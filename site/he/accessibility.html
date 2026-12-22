@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Built by scripts/build-site.mjs from site-src/pages/accessibility.html and site-src/lang/he.json: edit those, not this. -->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>נגישות ב-Seal Speak</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-64.png" type="image/png" sizes="64x64">
+<meta name="description" content="באילו תכונות נגישות Seal Speak תומך ב-iPhone וב-iPad, ואיך משתמשים בהן.">
+<style>
+  :root { --bg: #FBE8D2; --text: #2B1A10; --muted: #6B5545; --accent: #6E2E0A; --rule: #EDCFAF; }  /* Peach, like the home page */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #173331; --text: #ECE4D3; --muted: #B9B3A6; --accent: #A3E3D9; --rule: #2C4B48; }  /* Harbor */
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h1, h2 { overflow-wrap: break-word; hyphens: auto; }  /* the biggest text on the narrowest phone never runs off the side */
+  p, li { overflow-wrap: break-word; margin: 0 0 .75rem; }
+  .muted { color: var(--muted); }
+  .summary { border-inline-start: 4px solid var(--accent); padding-block: .25rem; padding-inline: 1rem 0; margin: 1.5rem 0; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  nav { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 1rem; }
+</style>
+<meta name="robots" content="noindex">
+<link rel="alternate" hreflang="en" href="https://seal-speak.gileskayo.me/accessibility.html">
+<link rel="alternate" hreflang="he" href="https://seal-speak.gileskayo.me/he/accessibility.html">
+<link rel="alternate" hreflang="x-default" href="https://seal-speak.gileskayo.me/accessibility.html">
+</head>
+<body>
+<p class="draft-note" style="margin:0;padding:.6rem 1rem;background:#FBE8C1;color:#141419;text-align:center;font-weight:700">טיוטה לבדיקה של דובר עברית. העמוד הזה עוד לא מפורסם ואין אליו קישור מהאתר.</p>
+<link rel="stylesheet" href="../lang.css">
+<div class="lang-bar">
+  <p class="lang-offer" data-lang-offer role="region" aria-label="שפה" hidden></p>
+  <nav class="lang-switch" aria-label="שפה">
+    <a href="../accessibility.html" hreflang="en" lang="en" data-lang-choice="en">English</a>
+    <a aria-current="page" lang="he">עברית</a>
+  </nav>
+</div>
+<script type="application/json" data-lang-words>{"en":{"label":"Language","question":"This page in English?","yes":"Yes, English","stay":"No, stay in English","dir":"ltr"},"he":{"label":"שפה","question":"העמוד הזה בעברית?","yes":"כן, בעברית","stay":"לא, להישאר בעברית","dir":"rtl"}}</script>
+<script type="module" src="../lang.js"></script>
+<main>
+  <h1>נגישות ב-Seal Speak</h1>
+  <p class="muted">מה עובד ב-iPhone וב-iPad, ואיך משתמשים בזה.</p>
+
+  <p class="summary"><strong>בקצרה:</strong> Seal Speak מציג את מה שאומרים לידכם כטקסט גדול, ואתם בוחרים איך הוא נראה. הוא פועל לפי גודל הטקסט ולפי ההגדרה ״הפחתת תנועה״ במכשיר, ואף פעם לא מסתמך על צבע בלבד. VoiceOver ושליטה קולית עדיין בבדיקה על מכשיר אמיתי.</p>
+  <p>העמוד הזה מתאר את Seal Speak 1.0, שנמצא עכשיו ב-App Store, ואת 1.1, שבדרך. עודכן ב-22 בדצמבר 2026.</p>
+
+  <h2 id="captions">כתוביות</h2>
+  <p>כתוביות חיות הן כל המטרה של Seal Speak. הקישו על <bdi lang="en">Start captions</bdi>, ומה שאומרים לידכם יופיע כטקסט. כשהקול מתחלף, מתחילה שורה חדשה. צלילים כמו צחוק או פעמון דלת מופיעים כתוויות קצרות. הכתוביות עלולות לטעות במילים, אז בכל דבר חשוב בדקו עם האדם שמדבר.</p>
+
+  <h2 id="larger-text">טקסט גדול יותר</h2>
+  <p>הכתוביות, הכפתורים וההגדרות פועלים לפי גודל הטקסט שבחרתם במכשיר, כולל הגדלים הגדולים ביותר של הנגישות. לכתוביות יש גם חמישה גדלים משלהן.</p>
+  <ul>
+    <li><strong>לכל המסכים:</strong> במכשיר, פתחו את הגדרות, ואז נגישות, תצוגה וגודל טקסט, טקסט גדול יותר.</li>
+    <li><strong>רק לכתוביות:</strong> ב-Seal Speak, הקישו על גלגל השיניים, ואז על <bdi lang="en">A−</bdi> או <bdi lang="en">A+</bdi> תחת <bdi lang="en">Size</bdi>.</li>
+    <li><strong>גופן:</strong> באותו מסך יש שישה סגנונות, ביניהם OpenDyslexic ו-Atkinson Hyperlegible.</li>
+  </ul>
+  <p>כמה דברים קטנים נשארים בגודל קבוע: ה-✕ שעל כפתור העצירה, דוגמאות הצבע בהגדרות, וב-1.1 גם שם שפת הכתוביות שמופיע מתחת למצב.</p>
+
+  <h2 id="dark-interface">ממשק כהה</h2>
+  <p>שלוש מתוך שש ערכות הצבעים כהות: <bdi lang="en">Charcoal</bdi>, <bdi lang="en">Night</bdi> ו-<bdi lang="en">Harbor</bdi>. הערכה שבחרתם חלה על מסך הכתוביות ועל ההגדרות. הקישו על גלגל השיניים ובחרו אחת מהן תחת <bdi lang="en">Colors</bdi>.</p>
+  <p>Seal Speak משתמש בערכה שבחרתם ביישום. הערכה לא מתחלפת כשהמכשיר עובר למצב כהה או יוצא ממנו.</p>
+
+  <h2 id="without-color">הבחנה ללא צבע בלבד</h2>
+  <p>צבע הוא אף פעם לא הסימן היחיד:</p>
+  <ul>
+    <li>הדוברים מסומנים במילים, <bdi lang="en">Speaker 1</bdi> ו-<bdi lang="en">Speaker 2</bdi>, וכל חילוף קול מתחיל שורה חדשה.</li>
+    <li>המצב כתוב במילים, למשל <bdi lang="en">Listening</bdi> או <bdi lang="en">I can't hear anything</bdi>.</li>
+    <li>על כל כפתור יש מילה או סמל. על כפתור העצירה האדום יש ✕.</li>
+    <li>ליד ערכת הצבעים והגופן שבחרתם מופיע סימן ✓.</li>
+  </ul>
+
+  <h2 id="contrast">ניגודיות מספקת</h2>
+  <p>בכל שש ערכות הצבעים, הניגודיות בין הכתוביות לרקע היא לפחות 7:1. מילים שעוד מתבררות נראות חלשות יותר, אבל נשארות ב-4.5:1 לפחות. בדיקות אוטומטיות מוודאות את שני הדברים.</p>
+  <p>תווית אחת חלשה יותר, בערך 3:1: הכותרת <bdi lang="en">Speaker</bdi> או <bdi lang="en">Speaker unknown</bdi>, שמופיעה כל עוד Seal Speak לא שייך את השורה לקול. הכתובית שמתחתיה לא מושפעת.</p>
+
+  <h2 id="reduced-motion">הפחתת תנועה</h2>
+  <p>Seal Speak פועל לפי ההגדרה ״הפחתת תנועה״ במכשיר. במקום ריקוד הפתיחה של כלב הים מופיעה בהדרגה תמונה שלו, וכפתור ההתחלה מתחלף בכפתור העצירה בעמעום קצר במקום בתנועה על המסך. הכתוביות עדיין זזות למעלה כשאנשים מדברים.</p>
+  <p>כדי להפעיל, פתחו במכשיר את הגדרות, ואז נגישות, תנועה, הפחתת תנועה.</p>
+
+  <h2 id="voiceover">VoiceOver ושליטה קולית</h2>
+  <p><strong>עדיין בבדיקה.</strong> התוויות שמתוארות כאן נמצאות ביישום, אבל עוד לא סיימנו לבדוק את VoiceOver ואת השליטה הקולית על מכשיר אמיתי, כולל המסכים החדשים של 1.1. נעדכן את העמוד כשנסיים.</p>
+  <ul>
+    <li>לפקדים יש שמות שאפשר להקריא, גם לאלה שמציגים רק סמל: <bdi lang="en">Settings</bdi>, <bdi lang="en">Saved conversations</bdi> ו-<bdi lang="en">Stop captions</bdi>. בשליטה קולית אלה השמות שאומרים, למשל <bdi lang="en">Tap Settings</bdi>.</li>
+    <li>VoiceOver מכריז על שינויי מצב, כמו <bdi lang="en">Listening</bdi>, <bdi lang="en">No one is talking right now</bdi> ו-<bdi lang="en">Captions stopped</bdi>.</li>
+    <li>כתוביות חדשות לא מוקראות מעצמן. עברו לכתובית כדי לשמוע אותה. בין הפעולות שלה יש <bdi lang="en">Copy</bdi>.</li>
+  </ul>
+
+  <h2 id="not-supported">מה לא נתמך</h2>
+  <ul>
+    <li><strong>תיאור קולי:</strong> אין ביישום סרטונים, ולכן אין מה לתאר.</li>
+    <li><strong>Apple Watch:</strong> אין יישום ל-Apple Watch.</li>
+    <li><strong>Mac:</strong> היישום ל-Mac עדיין בבדיקות, והעמוד הזה לא מתאר אותו.</li>
+  </ul>
+
+  <h2 id="report">דיווח על בעיית נגישות</h2>
+  <p>כתבו ל-<a href="mailto:gil.eskayo@icloud.com">gil.eskayo@icloud.com</a>. ציינו באיזה מכשיר אתם משתמשים, איזו הגדרת נגישות מופעלת ומה קרה. כל הודעה נקראת על ידי אדם.</p>
+
+  <nav aria-label="כותרת תחתונה"><a href="support.html">תמיכה ושאלות על Seal</a> &middot; <a href="privacy.html">מדיניות הפרטיות של Seal</a> &middot; <a href="../versions.html" hreflang="en">גרסאות (באנגלית)</a></nav>
+</main>
+</body>
+</html>

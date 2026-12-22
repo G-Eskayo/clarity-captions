@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Built by scripts/build-site.mjs from site-src/pages/accessibility.html and site-src/lang/en.json: edit those, not this. -->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seal Speak Accessibility</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64">
+<meta name="description" content="Which accessibility features Seal Speak supports on iPhone and iPad, and how to use them.">
+<style>
+  :root { --bg: #FBE8D2; --text: #2B1A10; --muted: #6B5545; --accent: #6E2E0A; --rule: #EDCFAF; }  /* Peach, like the home page */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #173331; --text: #ECE4D3; --muted: #B9B3A6; --accent: #A3E3D9; --rule: #2C4B48; }  /* Harbor */
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h1, h2 { overflow-wrap: break-word; hyphens: auto; }  /* the biggest text on the narrowest phone never runs off the side */
+  p, li { overflow-wrap: break-word; margin: 0 0 .75rem; }
+  .muted { color: var(--muted); }
+  .summary { border-inline-start: 4px solid var(--accent); padding-block: .25rem; padding-inline: 1rem 0; margin: 1.5rem 0; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  nav { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Seal Speak Accessibility</h1>
+  <p class="muted">What works on iPhone and iPad, and how to use it.</p>
+
+  <p class="summary"><strong>In short:</strong> Seal Speak shows what people nearby say as large text you can restyle. It follows your device's text size and Reduce Motion settings, and it never relies on color alone. VoiceOver and Voice Control are still being checked on a real device.</p>
+  <p>This page covers Seal Speak 1.0, on the App Store now, and 1.1, which is coming. Updated 22 December 2026.</p>
+
+  <h2 id="captions">Captions</h2>
+  <p>Live captions are what Seal Speak is for. Tap “Start captions” and what people nearby say appears as text. When the voice changes, a new line starts. Sounds such as laughter or a doorbell appear as short labels. Captions can get words wrong, so check anything important with the person speaking.</p>
+
+  <h2 id="larger-text">Larger Text</h2>
+  <p>Captions, buttons and settings follow the text size you set on your device, including the largest accessibility sizes. Captions also have five sizes of their own.</p>
+  <ul>
+    <li><strong>For everything:</strong> on your device, open Settings, then Accessibility, Display &amp; Text Size, Larger Text.</li>
+    <li><strong>For captions only:</strong> in Seal Speak, tap the gear, then “A−” or “A+” under Size.</li>
+    <li><strong>Lettering:</strong> the same screen has six styles, including OpenDyslexic and Atkinson Hyperlegible.</li>
+  </ul>
+  <p>A few small things stay one size: the ✕ on the Stop button, the color samples in Settings and, in 1.1, the caption language shown under the status.</p>
+
+  <h2 id="dark-interface">Dark Interface</h2>
+  <p>Three of the six looks are dark: Charcoal, Night and Harbor. The one you choose covers the captions screen and Settings. Tap the gear, then pick one under Colors.</p>
+  <p>Seal Speak uses the look you choose in the app. It doesn't switch when your device turns Dark Mode on or off.</p>
+
+  <h2 id="without-color">Differentiate Without Color Alone</h2>
+  <p>Color is never the only sign:</p>
+  <ul>
+    <li>Speakers are labeled in words, Speaker 1 and Speaker 2, and each change of voice starts a new line.</li>
+    <li>The status is written out, for example “Listening” or “I can't hear anything”.</li>
+    <li>Buttons have a word or an icon. The red Stop button has an ✕.</li>
+    <li>The look and lettering you've chosen have a checkmark.</li>
+  </ul>
+
+  <h2 id="contrast">Sufficient Contrast</h2>
+  <p>In all six looks, caption text has a contrast of at least 7:1 with its background. Words still being worked out are fainter, but stay at 4.5:1 or more. Automated tests check both.</p>
+  <p>One label is fainter, about 3:1: the heading “Speaker” or “Speaker unknown”, shown while Seal Speak hasn't matched a line to a voice. The caption under it isn't affected.</p>
+
+  <h2 id="reduced-motion">Reduced Motion</h2>
+  <p>Seal Speak follows your device's Reduce Motion setting. The seal's opening dance becomes a still picture that fades in, and the Start button changes to Stop with a quick fade instead of sweeping across. Captions still move up as people talk.</p>
+  <p>To turn it on, open Settings on your device, then Accessibility, Motion, Reduce Motion.</p>
+
+  <h2 id="voiceover">VoiceOver and Voice Control</h2>
+  <p><strong>Still being checked.</strong> The labels described here are in the app, but we haven't finished testing VoiceOver and Voice Control on a real device, including the new 1.1 screens. We'll update this page when we have.</p>
+  <ul>
+    <li>Controls have spoken names, including the ones that show only an icon: “Settings”, “Saved conversations” and “Stop captions”. With Voice Control, those are the names to say, for example “Tap Settings”.</li>
+    <li>VoiceOver announces changes of state, such as “Listening”, “No one is talking right now” and “Captions stopped”.</li>
+    <li>New captions aren't read out on their own. Move to a caption to hear it. Its actions include “Copy”.</li>
+  </ul>
+
+  <h2 id="not-supported">What isn't supported</h2>
+  <ul>
+    <li><strong>Audio Descriptions:</strong> the app has no video, so there is nothing to describe.</li>
+    <li><strong>Apple Watch:</strong> there is no Apple Watch app.</li>
+    <li><strong>Mac:</strong> the Mac app is in testing, and this page doesn't cover it.</li>
+  </ul>
+
+  <h2 id="report">Report an accessibility problem</h2>
+  <p>Email <a href="mailto:gil.eskayo@icloud.com">gil.eskayo@icloud.com</a>. Please say which device you use, which accessibility setting is on, and what happened. Every message is read by a person.</p>
+
+  <nav aria-label="Footer"><a href="support.html">Seal support and questions</a> &middot; <a href="privacy.html">Seal privacy policy</a> &middot; <a href="versions.html">Versions</a></nav>
+</main>
+</body>
+</html>
