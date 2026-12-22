@@ -102,6 +102,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gileskayo.captions.packs
+        # App Store Connect refuses the upload if any bundle in the app lacks a display name.
+        INFOPLIST_KEY_CFBundleDisplayName: "$(APP_DISPLAY_NAME)"
         MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "11"   # matches the app's build number (App Store Connect checks it)
         TARGETED_DEVICE_FAMILY: "1,2"
