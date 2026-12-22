@@ -231,17 +231,16 @@ offline too (D4).
 |---|---|---|
 | Model folder missing or `loadLocal` throws | `prepare` | use Apple for this launch; log the reason in diagnostics and the beta report |
 | First decode fails or returns nothing for 10 s of speech (RMS above baseline) | first 10 s of a session | switch the backend to Apple mid-session (below) |
-| Memory warning (`didReceiveMemoryWarningNotification`) while running | any time | finish the Parakeet backend (commit what it has), switch to Apple for the rest of the session; next session tries Parakeet again |
+| Memory warning (`didReceiveMemoryWarningNotification`) while running | any time | **#284:** first warning frees the speaker labels and stays on Parakeet; a further one finishes the Parakeet backend (commit what it has) and switches to Apple for the rest of the session (ADR 0025, update 2026-12-21); next session tries Parakeet again |
 | `os_proc_available_memory()` under the floor before load (start: 400 MB, tuned by C3) | `prepare` | use Apple for this session |
 | `thermalState == .serious` | on change | hop doubled (section 2) |
 | `thermalState == .critical` | on change | switch to Apple for the rest of the session |
 | 2 Parakeet fallbacks in 24 h on this device | launch | stay on Apple for 24 h, then try again |
 
 **Mid-session switch.** The microphone tap, the diarizer, the sound labeler and the clock all stay up; only the
-backend changes. The old backend's `finish()` emits its remaining words as final; the new one starts on the next
-buffer. Apple's analyzer warm-up (about 1 s with the asset installed) is the gap; the volatile tail shows nothing
-new during it, so no words are invented or lost from the screen. A gap of up to 1 s of audio may go uncaptioned in
-the switch, which is accepted for a rare event and logged.
+backend changes. **Since #284** Apple's engine is prepared and started first, while the old one keeps captioning; the
+next buffer then goes to Apple's, and the old backend's `finish()` emits its remaining words as final ahead of them. If
+Apple's won't start, the old engine carries on (it is only taken away when it was hearing speech and writing nothing).
 
 ## 6. License and NOTICE (CC BY 4.0)
 

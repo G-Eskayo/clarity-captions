@@ -59,9 +59,7 @@ final class ZipformerBackend: SpeechRecognizerBackend, @unchecked Sendable {
     func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
         guard let network = lock.withLock({ self.network }) else { throw SpeechModelError.modelMissing(modelURL) }
         let (out, continuation) = AsyncThrowingStream.makeStream(of: RecognizedPiece.self)
-        let source = DispatchSource.makeMemoryPressureSource(eventMask: EngineFallbackPolicy.memoryPressureEvents, queue: .global(qos: .utility))
-        source.setEventHandler { [weak self] in self?.onTrigger?(.memoryWarning) }
-        source.resume()
+        let source = MemoryPressureWatch.start { [weak self] in self?.onTrigger?($0) }
         lock.withLock {
             self.continuation = continuation
             self.memorySource = source
