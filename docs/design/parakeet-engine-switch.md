@@ -126,10 +126,12 @@ committer on top of the public `AsrManager.transcribe(_:decoderState:)`.
 
 **Loop (one serial queue, never the audio thread):**
 
-1. Append 16 kHz samples to a buffer that keeps audio from `commitPoint - leftContext` to now.
+1. Append 16 kHz samples to a buffer that keeps audio from the next window's start to now.
 2. Every **hop** (start at 0.5 s; see adaptive hop below), and only if the previous decode has finished, decode the
-   window `[commitPoint - leftContext, now]` with a fresh `TdtDecoderState`. `leftContext` = 1.0 s, so the first
-   committed-over word has acoustic context. Shift token times by the window start to get absolute times; merge
+   window `[commitPoint - leftContext, now]` with a fresh `TdtDecoderState`. `leftContext` = 8.0 s, so the first
+   open words are heard with the speech before them (1.0 s until #285, which cost most of the live path's lost accuracy:
+   `docs/perf/live-path-gap.md`). The window reaches at most 1.0 s back over a pause of 0.8 s or more, because with the
+   sentence before it in the window the model tends to skip a lone "yes". Shift token times by the window start to get absolute times; merge
    sub-word tokens into words (FluidAudio's token timings, `▁` marks a word start).
 3. Drop words that end before `commitPoint` (they belong to the context).
 4. **Commit rule (LocalAgreement-2):** a word becomes final when it appears with the same text in two consecutive
@@ -137,7 +139,7 @@ committer on top of the public `AsrManager.transcribe(_:decoderState:)`.
    before the newest audio. Commit stops at the first word that fails, so finals are always a prefix.
 5. **Force commit:** if the uncommitted span reaches `maxUncommitted` = 12 s (the window would pass the encoder's
    15 s limit), commit every word ending before `now - 2 s` from the latest decode, agreement or not.
-6. `commitPoint` moves to the end of the last committed word. Audio before `commitPoint - leftContext` is dropped.
+6. `commitPoint` moves to the end of the last committed word. Audio before the next window's start is dropped.
 7. **On stop:** one last decode of the remainder, and every remaining word becomes final.
 
 **Mapping to `CaptionUpdate` (what the screen already understands):**
@@ -307,7 +309,7 @@ Pure first, each red before green, real collaborators where cheap, inputs chosen
 
 ## 9. Space and time complexity
 
-- **Audio buffer:** bounded by `leftContext + maxUncommitted` ≤ 13 s of 16 kHz Float32 = 832 KB, O(1) in session
+- **Audio buffer:** bounded by `maxWindow` = 14.5 s of 16 kHz Float32 = 928 KB, O(1) in session
   length. Force commit guarantees the bound.
 - **Per decode:** constant, because the encoder input is padded to 15 s; the TDT decoder is O(tokens in window), at
   most about 190 encoder frames. The committer's agreement check is O(words in window) (≤ about 40). Per session:

@@ -284,3 +284,56 @@ def test_language_gate_fails_on_the_ci_not_the_mean():
 def test_language_gate_refuses_mismatched_conversations():
     with pytest.raises(ValueError):
         replay.language_gate(_arm({"a": (1, 10)}), {"es-ES": _arm({"b": (1, 10)})}, max_gap=0.02)
+
+
+# --- the live path against the engine alone (#285) --------------------------------------------------------------
+
+def _f(text, start, end, at, window=0.0):
+    return {"text": text, "start": start, "end": end, "at": at, "window": window}
+
+
+def test_align_words_steps_cover_both_sides():
+    steps = replay.align_words("a b c d".split(), "a x c c d".split())
+    assert [s[0] for s in steps].count("ok") == 3
+    assert sum(s[0] != "ok" for s in steps) == 2
+    assert replay.align_words([], ["x"]) == [("ins", 0, 0)]
+    assert replay.align_words(["x"], []) == [("del", 0, 0)]
+    assert replay.align_words([], []) == []
+
+
+def test_boundary_of_picks_one_place_per_word():
+    words = [_f("a", 0.0, 0.2, 1), _f("b", 0.3, 0.5, 1), _f("c", 0.6, 0.8, 1),   # window from 0: no seam before them
+             _f("d", 10.5, 10.7, 12, window=9.5),                                 # 1.0 s into its window
+             _f("e", 13.0, 13.2, 14, window=9.5)]                                 # after a long pause
+    assert [replay.boundary_of(k, words) for k in range(5)] == \
+        ["elsewhere", "elsewhere", "line break", "window start", "line break"]
+    commit = [_f("a", 0.0, 0.2, 1), _f("b", 0.3, 0.5, 2), _f("c", 0.6, 0.8, 2), _f("d", 0.9, 1.0, 2)]
+    assert [replay.boundary_of(k, commit) for k in range(4)] == ["commit", "commit", "elsewhere", "elsewhere"]
+
+
+def test_boundary_errors_counts_only_what_the_engine_alone_got_right():
+    convs = [{"id": "c", "reference": "one two three four"}]
+    alone = {"c": {"lines": [{"text": "one two tree four"}]}}
+    live = {"c": {"lines": [], "finals": [_f("one", 9.0, 9.2, 10, 8.5), _f("too", 9.3, 9.5, 10, 7.0),
+                                          _f("tree", 9.6, 9.8, 10, 7.0), _f("four", 9.9, 10.0, 10, 7.0),
+                                          _f("four", 10.1, 10.2, 11, 7.0)]}}
+    res = replay.boundary_errors(convs, live, alone)
+    assert sum(b["extra_errors"] for b in res.values()) == 2   # "too", and the doubled "four"; "tree" is the engine's own
+    assert sum(b["words"] for b in res.values()) == 5
+    assert res["window start"] == {"extra_errors": 0, "words": 1}
+
+
+def test_boundary_errors_when_the_live_path_heard_nothing():
+    res = replay.boundary_errors([{"id": "c", "reference": "one two"}], {"c": {"lines": [], "finals": []}},
+                                 {"c": {"lines": [{"text": "one two"}]}})
+    assert res["elsewhere"]["extra_errors"] == 2
+
+
+def test_live_gap_gate_fails_only_when_the_data_is_sure():
+    alone = _arm({f"c{i}": (10, 100) for i in range(30)})
+    assert replay.live_gap_gate(alone, _arm({f"c{i}": (13, 100) for i in range(30)}), max_gap=0.02)["passed"] is False
+    assert replay.live_gap_gate(alone, _arm({f"c{i}": (11, 100) for i in range(30)}), max_gap=0.02)["passed"] is True
+    noisy = _arm({f"c{i}": (60 if i == 0 else 11, 100) for i in range(30)})   # one bad conversation isn't proof
+    assert replay.live_gap_gate(alone, noisy, max_gap=0.02)["passed"] is True
+    with pytest.raises(ValueError):
+        replay.live_gap_gate(alone, _arm({"other": (1, 10)}), max_gap=0.02)
