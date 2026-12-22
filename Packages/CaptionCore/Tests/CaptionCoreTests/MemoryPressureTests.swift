@@ -189,9 +189,13 @@ final class MemoryPressureEngineTests: XCTestCase {
         /// Stands in for Apple's speech service refusing (seen in the replay under real memory pressure), or being slow.
         var failsToPrepare = false, failsToStart = false
         var warmUp: Duration = .zero
+        /// While true, prepare() doesn't finish: the test, not the machine's speed, decides how long the warm-up lasts.
+        private var held = false
+        var holdWarmUp: Bool { get { lock.withLock { held } } set { lock.withLock { held = newValue } } }
         struct Refused: Error {}
         func prepare() async throws {
             try await Task.sleep(for: warmUp)
+            while holdWarmUp { try await Task.sleep(for: .milliseconds(5)) }
             if failsToPrepare { throw Refused() }
         }
         func start() async throws -> AsyncThrowingStream<RecognizedPiece, Error> {
@@ -399,18 +403,28 @@ final class MemoryPressureEngineTests: XCTestCase {
 
     func testNothingSaidWhileApplesEngineWarmsUpIsLost() async throws {
         let (r, reader) = try await rig()
-        r.apple.warmUp = .milliseconds(300)
+        // Held, not timed: on a busy machine a 300 ms warm-up let through too few buffers to tell (the merge gate,
+        // 2026-12-21). Twenty buffers are played while Apple's is still warming up, then it's let go.
+        r.apple.holdWarmUp = true
         r.seal.onTrigger?(.memoryWarning)
         r.clock.now += 60
         r.seal.onTrigger?(.memoryWarning)
         var played = 0
-        while r.engine.engineName == "fake-parakeet", played < 500 {
+        for _ in 0..<20 {
+            r.source.play(seconds: 0.1); played += 1
+            await Task.yield()
+        }
+        XCTAssertEqual(r.engine.engineName, "fake-parakeet", "Seal's engine carries on while Apple's warms up")
+        XCTAssertEqual(r.seal.buffersFed, played, "every buffer during the warm-up reached Seal's engine")
+        r.apple.holdWarmUp = false
+        while r.engine.engineName == "fake-parakeet", played < 2_000 {
             r.source.play(seconds: 0.1); played += 1
             try await Task.sleep(for: .milliseconds(10))
         }
+        XCTAssertEqual(r.engine.engineName, "fake-apple", "Apple's takes over once it's ready")
         r.source.play(seconds: 0.1); played += 1
         XCTAssertEqual(r.seal.buffersFed + r.apple.buffersFed, played, "every buffer reached one engine or the other")
-        XCTAssertGreaterThan(r.seal.buffersFed, 5)
+        XCTAssertGreaterThan(r.apple.buffersFed, 0)
         await r.engine.stop()
         _ = try await reader.value
     }
