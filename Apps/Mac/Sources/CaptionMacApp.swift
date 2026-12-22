@@ -92,6 +92,7 @@ struct CallPopupWindow: View {
                     lines: model.popupLines,
                     status: CallPopupView.Status(model.state, hasLines: !model.popupLines.isEmpty),
                     style: style,
+                    alphabet: CaptionLanguageCenter.alphabet(for: model.captionLocale),
                     control: control,
                     buttonEnabled: control.isEnabled && calls.arrival.step != .ended,   // #178: answer the save question first
                     onPrimary: { control.action == .stop ? model.stop() : model.start() },

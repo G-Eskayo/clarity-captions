@@ -46,6 +46,14 @@ def markdown(s: dict) -> str:
         f"| One long monologue split across two labels | {_ci(s['monologue_split_rate'])} of {s['monologues']} monologues (≥20 s) |",
         f"| Line's first label, median / p90 after the line starts | {_ci(s['line_first_label_median_s'], _s)} / "
         f"{_ci(s['line_first_label_p90_s'], _s)} |",
+        *([
+            f"| Two people's lines in a row under one label (missed turns) | {_ci(m['missed_turns'])} |",
+            f"| Short replies (≤1 s between two lines of others) under a neighbour's label | {_ci(m['short_reply_wrong'])} |",
+            f"| Turns missed inside a quick back-and-forth | {_ci(m['quick_turns_missed'])} |",
+            f"| Late joiners whose first line took someone else's label | {_ci(m['late_joiner_wrong'])} |",
+            f"| People (≥20 s of lines) whose main label is another person's too | {_ci(m['people_merged'])} |",
+            f"| Labels changed after they were shown, per hour | {_ci(m['renames_per_hour'], lambda x: 'n/a' if x != x else f'{x:.0f}')} |",
+        ] if (m := s.get("merge_errors")) else []),
         f"| Lines never labelled | {_pct(s['unlabeled_line_rate'])} |",
         f"| First label of the session, median / worst | {_s(s['session_first_label_s']['median'])} / "
         f"{_s(s['session_first_label_s']['max'])} |",

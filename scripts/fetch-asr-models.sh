@@ -3,6 +3,7 @@
 # Resources/Models/ParakeetUltra/ so it ships inside the app and captions need no network. With
 # SEAL_ASR_MODEL=hebrew it fetches the Hebrew engine instead (#220): the ivrit.ai streaming zipformer, compressed for
 # Core ML, into Resources/Models/HebrewZipformer/ of the iPhone app and, with SEAL_MODEL_DEST, the Mac app.
+# SEAL_ASR_MODEL=greek: Greek's (#331), into ParakeetGreek/, the same way.
 #
 # Every file is checked against the size and sha256 in scripts/models/$VARIANT.sha256, whatever the host serves.
 # Idempotent: a folder that already matches the manifest is left alone.
@@ -20,10 +21,12 @@ case "${SEAL_ASR_MODEL:-parakeet}" in
     parakeet) VARIANT="ultra-pal6"; NAME="ParakeetUltra" ;;
     # Built by scripts/engine-eval/zipformer_coreml (docs/perf/hebrew-coreml-design.md), compiled with coremlcompiler.
     hebrew) VARIANT="he-zipformer-pal4"; NAME="HebrewZipformer" ;;
+    # Parakeet v3's Greek fine-tune (#331), built by scripts/engine-eval/parakeet_tdt/pack.py (docs/perf/greek-vs-apple-design.md).
+    greek) VARIANT="el-parakeet-pal6"; NAME="ParakeetGreek" ;;
     # The speaker-labelling model (#271): our scored 6-bit Sortformer v2.1 (docs/perf/speaker-scoreboard.md, step 2).
     # Called through scripts/fetch-diarizer-models.sh. Not repeatable from its recipe, so only these files ship.
     sortformer) VARIANT="sortformer-pal6"; NAME="Sortformer_v2.1.mlmodelc" ;;
-    *) echo "SEAL_ASR_MODEL must be parakeet, hebrew or sortformer" >&2; exit 2 ;;
+    *) echo "SEAL_ASR_MODEL must be parakeet, hebrew, greek or sortformer" >&2; exit 2 ;;
 esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/scripts/models/$VARIANT.sha256"

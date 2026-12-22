@@ -110,6 +110,20 @@ final class ThirdPartyNoticeTests: XCTestCase {
         XCTAssertTrue(notices.contains("compressed to 6 bits"), "NOTICE.md notes the change")
     }
 
+    func testTheGreekEngineIsCreditedWithTheChangeNoted() throws {
+        // CC BY 4.0 (#331): credit myned-ai and NVIDIA, link the licence, and say what Seal changed.
+        let notice = try XCTUnwrap(ThirdPartyNotice.all.first { $0.id == "greekparakeet" })
+        XCTAssertEqual(notice.licenseName, "CC BY 4.0")
+        XCTAssertEqual(notice.licenseURL.absoluteString, "https://creativecommons.org/licenses/by/4.0/")
+        XCTAssertEqual(notice.sourceURL?.absoluteString, "https://huggingface.co/myned-ai/parakeet-tdt-0.6b-v3-greek")
+        for credit in ["myned-ai", "NVIDIA", "Core ML", "6 bits"] { XCTAssertTrue(notice.note.contains(credit), credit) }
+        XCTAssertTrue(CreditsEntry.coveredByFullLicenseTexts.contains("greekparakeet"))
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let notices = try String(contentsOf: repo.appendingPathComponent("NOTICE.md"), encoding: .utf8)
+        XCTAssertTrue(notices.contains("## Greek speech model (Parakeet, myned-ai)"))
+    }
+
     func testTheHebrewEngineIsCreditedWithTheChangeNoted() throws {
         // CC BY 4.0 (#220): credit the author and ivrit.ai, link the licence, and say what Seal changed.
         let notice = try XCTUnwrap(ThirdPartyNotice.all.first { $0.id == "hebrewzipformer" })

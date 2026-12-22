@@ -35,4 +35,18 @@ final class SpeakerPathReplayTests: XCTestCase {
             XCTAssertEqual(error as? SpeakerReplayError, .phrasesNotAStream)
         }
     }
+
+    /// The log must give back exactly what each label saw, tentative ends and vanished segments included (#91).
+    func testTheSegmentLogGivesBackEveryListExactly() {
+        let a = SpeakerSegment(speaker: 0, start: 0, end: 2), b = SpeakerSegment(speaker: 1, start: 2, end: 3)
+        let longer = SpeakerSegment(speaker: 1, start: 2, end: 3.5), c = SpeakerSegment(speaker: 2, start: 3, end: 4)
+        let lists: [[SpeakerSegment]] = [[], [a], [a, b], [a, b], [a, longer, c], [a], [], [c, a]]
+        var log = SpeakerSegmentLog()
+        for l in lists { log.append(l) }
+        XCTAssertEqual(SpeakerSegmentLog.expand(log.changes), lists)
+        XCTAssertEqual(log.changes[3], .init(keep: 2, tail: []), "an unchanged list costs nothing")
+        var resumed = SpeakerSegmentLog(changes: Array(log.changes.prefix(3)))
+        resumed.append(lists[3])
+        XCTAssertEqual(resumed, SpeakerSegmentLog(changes: Array(log.changes.prefix(4))))
+    }
 }

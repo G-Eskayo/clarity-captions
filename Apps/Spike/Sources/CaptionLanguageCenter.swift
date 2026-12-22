@@ -27,6 +27,10 @@ final class CaptionLanguageCenter: ObservableObject {
     nonisolated static var engineLocale: Locale { box.value }
     private nonisolated static let box = LocaleBox()
 
+    /// The letters captions in this language are written in, for the lettering (#400). Every screen asks here, so a
+    /// language written in a picked script (Serbian, #204) is right everywhere once it is right here.
+    nonisolated static func alphabet(for language: Locale) -> CaptionAlphabet { CaptionAlphabet(language) }
+
     private let store: CaptionLanguageStore
     private let preferred: [String]
 
@@ -114,7 +118,7 @@ final class CaptionLanguageCenter: ObservableObject {
         let host = EngineWarmupHost.shared
         guard host.state != .idle else { return }
         do {
-            if pack.model == .parakeetUltra { try await CaptionEngineFactory.warmUpSpeechModel() }
+            if pack.model?.isParakeet == true { try await CaptionEngineFactory.warmUpSpeechModel() }
             if pack == .speakerLabels, let url = CaptionEngineFactory.speakerModelURL { try await TranscriptionEngine.warmUp(diarizerModelURL: url) }
         } catch { NSLog("[packs] %@ didn't warm up: %@", pack.id, "\(error)") }
         guard host.state != .idle else { return }   // Start was tapped meanwhile

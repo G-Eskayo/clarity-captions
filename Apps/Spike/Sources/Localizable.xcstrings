@@ -1442,6 +1442,116 @@
         }
       }
     },
+    "%1$@ has no %2$@, so these captions use Standard." : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has no %2$@, so these captions use Standard."
+          }
+        }
+      }
+    },
+    "%@ is missing some Vietnamese letters, so these captions use Standard." : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is missing some Vietnamese letters, so these captions use Standard."
+          }
+        }
+      }
+    },
+    "%@ letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ letters"
+          }
+        }
+      }
+    },
+    "Latin letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latin letters"
+          }
+        }
+      }
+    },
+    "Vietnamese letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vietnamese letters"
+          }
+        }
+      }
+    },
+    "Greek letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Greek letters"
+          }
+        }
+      }
+    },
+    "Cyrillic letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cyrillic letters"
+          }
+        }
+      }
+    },
+    "Hebrew letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hebrew letters"
+          }
+        }
+      }
+    },
+    "Arabic letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arabic letters"
+          }
+        }
+      }
+    },
+    "Chinese letters" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chinese letters"
+          }
+        }
+      }
+    },
     "OpenDyslexic was made for people with dyslexia. Atkinson Hyperlegible was designed by the Braille Institute for low vision." : {
       "extractionState": "manual",
       "localizations": {

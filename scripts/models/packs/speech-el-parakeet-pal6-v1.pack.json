@@ -1,0 +1,237 @@
+{
+  "id": "speech-el-parakeet-pal6-v1",
+  "kind": "speech",
+  "languages": [
+    "el-GR"
+  ],
+  "engine": "parakeet",
+  "minAppBuild": 11,
+  "sizeOnDisk": 498328364,
+  "files": [
+    {
+      "path": "Decoder.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "f8dcfff6162dcb770c562fb08f52bca2eb470216df74c2a0c7e4ff351cf2286b"
+    },
+    {
+      "path": "Decoder.mlmodelc/coremldata.bin",
+      "size": 429,
+      "sha256": "6dcaa800a32a0b2475ed18cc1207088074464d4aaf1e8366e8c5e288af7b0413"
+    },
+    {
+      "path": "Decoder.mlmodelc/metadata.json",
+      "size": 3292,
+      "sha256": "08b4fc24c03e91667cc01d02d452fb2048e3a68711d70a69cbac9f76098fc48a"
+    },
+    {
+      "path": "Decoder.mlmodelc/model.mil",
+      "size": 15389,
+      "sha256": "b94865ed79147a2974798a031e45087886c0626ca253debd425f5f841924379e"
+    },
+    {
+      "path": "Decoder.mlmodelc/weights/weight.bin",
+      "size": 23647232,
+      "sha256": "cd38944c964b9052cdf7b8c46b70eb258fb65a674240ced7382f1f86e386e49a"
+    },
+    {
+      "path": "Encoder.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "30f672088bafa1283efbcb8ff15ae4e05dbbc6b941edeac77b35ef35ab0ad70a"
+    },
+    {
+      "path": "Encoder.mlmodelc/coremldata.bin",
+      "size": 365,
+      "sha256": "943686dd6a21f1490fde429359ee381083d9bad86b3bbb56908d7d1eb0bad8ba"
+    },
+    {
+      "path": "Encoder.mlmodelc/metadata.json",
+      "size": 2827,
+      "sha256": "80be74373d8f70cc1d59f7af14c98dc1eef9811249e6b27034299682cf2a544e"
+    },
+    {
+      "path": "Encoder.mlmodelc/model.mil",
+      "size": 892383,
+      "sha256": "d16cb556e9f637877ee16b2dd7ee4d21102d8ea37c5abe4266537802bee13b15"
+    },
+    {
+      "path": "Encoder.mlmodelc/weights/weight.bin",
+      "size": 460398912,
+      "sha256": "357daed1903ffdbeaa2ba2679f910734bde79f825f822b421a34c8fc2923eda8"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "77436eb8f730a2d8e101a1aaf0aeb36bdea106a0cc61bd7450f8e68515a8dbb8"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/coremldata.bin",
+      "size": 455,
+      "sha256": "9aea43ec0bf21c278ac25f4e6d84181e138a34eee667f3799f7753b7b1078775"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/metadata.json",
+      "size": 3330,
+      "sha256": "d02b7c4fa77ac7e07edb4e1fd47ef823aa4d306e4ce2e5385f6f33c7a9621c71"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/model.mil",
+      "size": 10711,
+      "sha256": "7c5a8f312b92a95715cda1eb7db08de99f2417d3d21db28b967b15a5fc0d2c58"
+    },
+    {
+      "path": "JointDecisionv3.mlmodelc/weights/weight.bin",
+      "size": 12685070,
+      "sha256": "c5dd010ea213414005c5aa2d9a7b3213452167c7cddb8f120bd1d5c7a87663c2"
+    },
+    {
+      "path": "NOTICE.txt",
+      "size": 801,
+      "sha256": "bc90ee8655cdc81b6b776037585072ddef59c117d63c3944ce90ca00a052bb99"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "c9beeb989c8d66f8be11df59bc6df277ec76cee404f6865b46243835ef562f6d"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/coremldata.bin",
+      "size": 486,
+      "sha256": "dbde3f2300842c1fd51ef3ff948a0bcffe65ffd2dca10707f2509f32c1d65b1d"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/metadata.json",
+      "size": 2841,
+      "sha256": "2a98699e22d279dd37fa1d238aeb1c6db1df0d6fad687775324157689d8f3acf"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/model.mil",
+      "size": 28181,
+      "sha256": "4b8518a956450fec57f06c2a21bdffc26973f7f1fa6842fb38fe917f896b6b93"
+    },
+    {
+      "path": "Preprocessor.mlmodelc/weights/weight.bin",
+      "size": 491072,
+      "sha256": "129b76e3aeafa8afa3ea76d995b964b145fe83700d579f6ff42c4c38fa0968ea"
+    },
+    {
+      "path": "parakeet_vocab.json",
+      "size": 143616,
+      "sha256": "7c78c0b4dfd5aaac129231770a2303e625845924abb876a568148c1cd58065af"
+    }
+  ],
+  "builds": {
+    "coreml": [
+      {
+        "path": "Decoder.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "f8dcfff6162dcb770c562fb08f52bca2eb470216df74c2a0c7e4ff351cf2286b"
+      },
+      {
+        "path": "Decoder.mlmodelc/coremldata.bin",
+        "size": 429,
+        "sha256": "6dcaa800a32a0b2475ed18cc1207088074464d4aaf1e8366e8c5e288af7b0413"
+      },
+      {
+        "path": "Decoder.mlmodelc/metadata.json",
+        "size": 3292,
+        "sha256": "08b4fc24c03e91667cc01d02d452fb2048e3a68711d70a69cbac9f76098fc48a"
+      },
+      {
+        "path": "Decoder.mlmodelc/model.mil",
+        "size": 15389,
+        "sha256": "b94865ed79147a2974798a031e45087886c0626ca253debd425f5f841924379e"
+      },
+      {
+        "path": "Decoder.mlmodelc/weights/weight.bin",
+        "size": 23647232,
+        "sha256": "cd38944c964b9052cdf7b8c46b70eb258fb65a674240ced7382f1f86e386e49a"
+      },
+      {
+        "path": "Encoder.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "30f672088bafa1283efbcb8ff15ae4e05dbbc6b941edeac77b35ef35ab0ad70a"
+      },
+      {
+        "path": "Encoder.mlmodelc/coremldata.bin",
+        "size": 365,
+        "sha256": "943686dd6a21f1490fde429359ee381083d9bad86b3bbb56908d7d1eb0bad8ba"
+      },
+      {
+        "path": "Encoder.mlmodelc/metadata.json",
+        "size": 2827,
+        "sha256": "80be74373d8f70cc1d59f7af14c98dc1eef9811249e6b27034299682cf2a544e"
+      },
+      {
+        "path": "Encoder.mlmodelc/model.mil",
+        "size": 892383,
+        "sha256": "d16cb556e9f637877ee16b2dd7ee4d21102d8ea37c5abe4266537802bee13b15"
+      },
+      {
+        "path": "Encoder.mlmodelc/weights/weight.bin",
+        "size": 460398912,
+        "sha256": "357daed1903ffdbeaa2ba2679f910734bde79f825f822b421a34c8fc2923eda8"
+      },
+      {
+        "path": "JointDecisionv3.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "77436eb8f730a2d8e101a1aaf0aeb36bdea106a0cc61bd7450f8e68515a8dbb8"
+      },
+      {
+        "path": "JointDecisionv3.mlmodelc/coremldata.bin",
+        "size": 455,
+        "sha256": "9aea43ec0bf21c278ac25f4e6d84181e138a34eee667f3799f7753b7b1078775"
+      },
+      {
+        "path": "JointDecisionv3.mlmodelc/metadata.json",
+        "size": 3330,
+        "sha256": "d02b7c4fa77ac7e07edb4e1fd47ef823aa4d306e4ce2e5385f6f33c7a9621c71"
+      },
+      {
+        "path": "JointDecisionv3.mlmodelc/model.mil",
+        "size": 10711,
+        "sha256": "7c5a8f312b92a95715cda1eb7db08de99f2417d3d21db28b967b15a5fc0d2c58"
+      },
+      {
+        "path": "JointDecisionv3.mlmodelc/weights/weight.bin",
+        "size": 12685070,
+        "sha256": "c5dd010ea213414005c5aa2d9a7b3213452167c7cddb8f120bd1d5c7a87663c2"
+      },
+      {
+        "path": "NOTICE.txt",
+        "size": 801,
+        "sha256": "bc90ee8655cdc81b6b776037585072ddef59c117d63c3944ce90ca00a052bb99"
+      },
+      {
+        "path": "Preprocessor.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "c9beeb989c8d66f8be11df59bc6df277ec76cee404f6865b46243835ef562f6d"
+      },
+      {
+        "path": "Preprocessor.mlmodelc/coremldata.bin",
+        "size": 486,
+        "sha256": "dbde3f2300842c1fd51ef3ff948a0bcffe65ffd2dca10707f2509f32c1d65b1d"
+      },
+      {
+        "path": "Preprocessor.mlmodelc/metadata.json",
+        "size": 2841,
+        "sha256": "2a98699e22d279dd37fa1d238aeb1c6db1df0d6fad687775324157689d8f3acf"
+      },
+      {
+        "path": "Preprocessor.mlmodelc/model.mil",
+        "size": 28181,
+        "sha256": "4b8518a956450fec57f06c2a21bdffc26973f7f1fa6842fb38fe917f896b6b93"
+      },
+      {
+        "path": "Preprocessor.mlmodelc/weights/weight.bin",
+        "size": 491072,
+        "sha256": "129b76e3aeafa8afa3ea76d995b964b145fe83700d579f6ff42c4c38fa0968ea"
+      },
+      {
+        "path": "parakeet_vocab.json",
+        "size": 143616,
+        "sha256": "7c78c0b4dfd5aaac129231770a2303e625845924abb876a568148c1cd58065af"
+      }
+    ]
+  },
+  "credit": "Greek speech model parakeet-tdt-0.6b-v3-greek by myned-ai, from NVIDIA Parakeet TDT 0.6B v3, CC BY 4.0; converted to Core ML and compressed to 6 bits for Seal Speak"
+}

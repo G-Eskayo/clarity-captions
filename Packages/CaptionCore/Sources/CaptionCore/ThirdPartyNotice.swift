@@ -27,6 +27,14 @@ public struct ThirdPartyNotice: Identifiable, Equatable, Sendable {
             sourceURL: URL(string: "https://huggingface.co/ivrit-ai/zipformer2-66m-streaming-he")
         ),
         ThirdPartyNotice(
+            id: "greekparakeet",
+            name: "Greek speech model (Parakeet, myned-ai)",
+            licenseName: "CC BY 4.0",
+            licenseURL: URL(string: "https://creativecommons.org/licenses/by/4.0/")!,
+            note: String(localized: "Greek speech-recognition model by myned-ai, fine-tuned from NVIDIA Parakeet TDT 0.6B v3. Changed for Seal Speak: converted to Core ML, and the encoder's weights are compressed to 6 bits."),
+            sourceURL: URL(string: "https://huggingface.co/myned-ai/parakeet-tdt-0.6b-v3-greek")
+        ),
+        ThirdPartyNotice(
             id: "sortformer",
             name: "Sortformer",
             // NVIDIA's model card, not the CoreML conversion's README (which says CC BY 4.0): #271.

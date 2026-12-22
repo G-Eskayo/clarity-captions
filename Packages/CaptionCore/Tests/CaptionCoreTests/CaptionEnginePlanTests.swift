@@ -72,8 +72,33 @@ final class CaptionEnginePlanTests: XCTestCase {
         }
     }
 
-    func testGreekWhichAppleWonAndLanguagesWithNoComparisonStayOut() {
-        for id in ["el-GR", "bg-BG", "lt-LT", "sl-SI", "lv-LV", "et-EE", "mt-MT"] {
+    /// #331: Greek has a Parakeet of its own; Ultra lost to Apple on it, so Ultra must never caption it.
+    func testGreekRunsItsOwnModelAndOnlyThatOne() throws {
+        for id in ["el-GR", "el-CY", "el"] {
+            XCTAssertEqual(plan(id).selection, EngineSelection(engine: .parakeet, reason: nil), id)
+            XCTAssertEqual(plan(id).sealModel, .parakeetGreek, id)
+            XCTAssertFalse(CaptionEngineRouting.parakeetWins(Locale(identifier: id)), id)
+            XCTAssertEqual(ParakeetBackend.alphabet(for: Locale(identifier: id)), .greek, id)
+            XCTAssertEqual(ParakeetBackend(modelURL: URL(fileURLWithPath: "/none"), locale: Locale(identifier: id)).name, "parakeet-greek-pal6")
+            XCTAssertEqual(ModelPackID.forLanguage(Locale(identifier: id)), .greek, id)
+        }
+        XCTAssertFalse(ModelPackID.parakeet.languages.contains("el-GR"))
+        XCTAssertEqual(ParakeetBackend(modelURL: URL(fileURLWithPath: "/none"), locale: Locale(identifier: "ru-RU")).name, "parakeet-ultra-pal6")
+        XCTAssertEqual(ParakeetBackend(modelURL: URL(fileURLWithPath: "/none")).name, "parakeet-ultra-pal6")
+        XCTAssertTrue(SealModel.parakeetGreek.isParakeet && SealModel.parakeetUltra.isParakeet && !SealModel.hebrewZipformer.isParakeet)
+        // Without its model there is no engine to start: the app offers the download instead.
+        XCTAssertEqual(plan("el-GR", modelPresent: false).selection, EngineSelection(engine: .apple, reason: .modelMissing))
+        // One engine at a time: Greek's phone holds Greek's, not Ultra's.
+        XCTAssertEqual(ModelPackID.wanted(captions: Locale(identifier: "el-GR")), [.speakerLabels, .greek])
+        // The published measurement: the 6-bit build's whole interval is under Apple's.
+        let repo = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { u, _ in u.deletingLastPathComponent() }
+        let rows = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("docs/perf/greek-vs-apple.json"))) as? [[String: Any]])
+        let ours = try XCTUnwrap(rows.first { $0["model"] as? String == "myned-greek-coreml-pal6" })
+        XCTAssertLessThan(try XCTUnwrap(ours["minus_apple"] as? [Double])[2], 0)
+    }
+
+    func testLanguagesWithNoComparisonStayOut() {
+        for id in ["bg-BG", "lt-LT", "sl-SI", "lv-LV", "et-EE", "mt-MT"] {
             XCTAssertNil(plan(id).sealModel, id)
         }
     }
@@ -81,7 +106,7 @@ final class CaptionEnginePlanTests: XCTestCase {
     func testALanguageAppleCantCaptionLiveNeverFallsBackToApple() {
         // SpeechTranscriber has none of these, so a switch to Apple would end the captions.
         let tired = [now.addingTimeInterval(-60), now.addingTimeInterval(-30)]
-        for id in ["ru-RU", "uk-UA", "nl-BE", "he-IL"] {
+        for id in ["ru-RU", "uk-UA", "nl-BE", "he-IL", "el-GR", "el-CY"] {
             XCTAssertEqual(plan(id, memory: 1).selection, EngineSelection(engine: .parakeet, reason: nil), id)
             XCTAssertEqual(plan(id, fallbacks: tired).selection, EngineSelection(engine: .parakeet, reason: nil), id)
             let apple = CaptionEngineRouting.appleCaptionsLive(Locale(identifier: id))

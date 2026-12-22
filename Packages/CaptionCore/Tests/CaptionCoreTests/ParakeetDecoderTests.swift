@@ -5,6 +5,7 @@ import XCTest
 private final class ScriptedGraphs: ParakeetGraphs {
     var answers: [Int: [ParakeetDecision]]
     var count: Int
+    var blank = 6                   // the number of tokens in the test vocabulary
     var emptyEncodes = 0            // the first N windows answer nothing
     private(set) var asked: [Int] = []
     private(set) var advanced: [Int] = []
@@ -22,7 +23,7 @@ private final class ScriptedGraphs: ParakeetGraphs {
     func decide(_ frame: ArraySlice<Float>, candidates: Bool) -> ParakeetDecision {
         let f = Int(frame.first!)
         asked.append(f)
-        let blank = ParakeetDecision(token: 8192, probability: 1, duration: 1)
+        let blank = ParakeetDecision(token: self.blank, probability: 1, duration: 1)
         guard encodes.isEmpty || encodes.count > emptyEncodes else { return blank }
         defer { used[f, default: 0] += 1 }
         let list = answers[f] ?? []
@@ -43,11 +44,11 @@ final class ParakeetDecoderTests: XCTestCase {
     func testTokensKeepTheirFrameAndTheJumpSkipsFrames() throws {
         let g = ScriptedGraphs([0: [say(0, 2)], 1: [say(5, 1)], 2: [say(1, 1)]], count: 10)
         XCTAssertEqual(try decode(g).map { [$0.id, $0.frame, $0.duration] }, [[0, 0, 2], [1, 2, 1]], "frame 1 was jumped over")
-        XCTAssertEqual(g.advanced, [8192, 0, 1], "started with blank, then only real tokens")
+        XCTAssertEqual(g.advanced, [6, 0, 1], "started with blank, then only real tokens")
     }
 
     func testABlankThatDoesNotMoveStillMovesOn() throws {
-        let g = ScriptedGraphs([0: [say(8192, 0), say(1, 1)], 1: [say(0, 1)]], count: 6)
+        let g = ScriptedGraphs([0: [say(6, 0), say(1, 1)], 1: [say(0, 1)]], count: 6)
         XCTAssertEqual(try decode(g).map(\.id), [0], "one blank per frame, never an endless loop")
     }
 
@@ -100,28 +101,75 @@ final class ParakeetDecoderTests: XCTestCase {
 
     func testTheWrongAlphabetIsSwappedForTheBestRightOne() throws {
         var d = say(0, 1)
-        d.candidates = [(0, 5), (4, 4.5), (2, 1), (8192, 4.9)]
+        d.candidates = [(0, 5), (4, 4.5), (2, 1), (6, 4.9)]
         let g = ScriptedGraphs([1: [d]], count: 6)
         XCTAssertEqual(try decode(g, alphabet: .cyrillic).map(\.id), [2])
     }
 
     func testNothingInTheRightAlphabetKeepsTheWinner() {
         var d = say(0, 1)
-        d.candidates = [(0, 5), (8192, 4), (99_999, 9)]
+        d.candidates = [(0, 5), (6, 4), (99_999, 9)]
         XCTAssertEqual(ParakeetDecoder.kept(d, to: .greek, vocabulary: vocabulary).token, 0)
-        XCTAssertEqual(ParakeetDecoder.kept(say(8192, 1), to: .greek, vocabulary: vocabulary).token, 8192, "silence stays silence")
+        XCTAssertEqual(ParakeetDecoder.kept(say(6, 1), to: .greek, vocabulary: vocabulary).token, 6, "silence stays silence")
     }
 
     /// Greek captions lost every final sigma: the alphabet filter threw away the "unknown" that stands for `ς`.
     func testKeepingToGreekKeepsTheFinalSigma() throws {
         let words = ["▁τι", "<unk>", "α", "▁the"]
         var d = say(1, 1); d.candidates = [(1, 9), (2, 5)]
-        let g = ScriptedGraphs([0: [say(0, 1)], 1: [d]], count: 6)
+        let g = ScriptedGraphs([0: [say(0, 1)], 1: [d]], count: 6); g.blank = 4
         let got = try ParakeetDecoder.decode(ParakeetEncoding(values: (0..<6).map(Float.init), hidden: 1, count: 6), realFrames: 6,
                                              graphs: g, vocabulary: words, alphabet: .greek)
         XCTAssertEqual(ParakeetWords.words(from: got, vocabulary: words, windowStart: 0).map(\.text), ["τις"])
         XCTAssertFalse(ParakeetAlphabet.cyrillic.holds("<unk>"), "elsewhere an unknown is still replaced")
         XCTAssertFalse(ParakeetAlphabet.greek.holds("▁the"))
+    }
+
+    // MARK: #331: a model with its own vocabulary
+
+    private let greekPieces = ["<unk>", "▁τι", "ς", "▁σ", "▁αγαπώ", "▁Mr", "'", "ας"]
+    private func greek(_ script: [Int: [ParakeetDecision]], alphabet: ParakeetAlphabet? = .greek) throws -> (ids: [Int], text: String, asked: [Int]) {
+        let g = ScriptedGraphs(script, count: 8); g.blank = greekPieces.count
+        let ids = try ParakeetDecoder.decode(ParakeetEncoding(values: (0..<8).map(Float.init), hidden: 1, count: 8), realFrames: 8, graphs: g,
+                                             vocabulary: greekPieces, alphabet: alphabet, unknownIsSigma: ParakeetWords.lacksFinalSigma(greekPieces))
+        let words = ParakeetWords.words(from: ids, vocabulary: greekPieces, windowStart: 0, restoresSigma: ParakeetWords.lacksFinalSigma(greekPieces))
+        return (ids.map(\.id), words.map(\.text).joined(separator: " "), g.advanced)
+    }
+
+    func testTheBlankIsOnePastWhateverVocabularyTheModelHas() throws {
+        let r = try greek([1: [say(1, 1)], 2: [say(8, 1)], 3: [say(2, 1)]])
+        XCTAssertEqual(r.ids, [1, 2], "8 is this model's blank, not a word")
+        XCTAssertEqual(r.asked, [8, 1, 2], "and its start mark")
+        XCTAssertEqual(r.text, "τις")
+    }
+
+    func testAVocabularyThatIsNotTheModelsIsRefusedNotMisread() {
+        XCTAssertThrowsError(try greek([1: [say(9, 1)]])) { XCTAssertEqual($0 as? ParakeetHostError, .badOutput("token 9 of 8")) }
+        XCTAssertThrowsError(try greek([7: [say(8, 1), say(6, 1)], 6: [say(8, 1), say(8192, 1)]]), "in the last reads too")
+        XCTAssertThrowsError(try greek([1: [say(-1, 1)]]))
+    }
+
+    /// With `ς` in the vocabulary the model spells for itself: a real unknown is not a sigma and `σ` is what it heard.
+    func testAModelThatWritesFinalSigmaIsNotCorrected() throws {
+        XCTAssertFalse(ParakeetWords.lacksFinalSigma(greekPieces)); XCTAssertTrue(ParakeetWords.lacksFinalSigma(vocabulary)); XCTAssertTrue(ParakeetWords.lacksFinalSigma([]))
+        XCTAssertFalse(ParakeetWords.lacksFinalSigma(["a", "▁της"]), "an ending is enough")
+        XCTAssertEqual(try greek([1: [say(3, 1)], 2: [say(6, 1)], 3: [say(4, 1)]]).text, "σ' αγαπώ")
+        XCTAssertEqual(try greek([1: [say(3, 1)], 2: [say(4, 1)]]).text, "σ αγαπώ")
+        XCTAssertEqual(try greek([1: [say(1, 1)], 2: [say(0, 1)]], alphabet: nil).text, "τι<unk>", "not τις")
+        var unknown = say(0, 1); unknown.candidates = [(0, 9), (5, 8), (7, 5)]
+        XCTAssertEqual(try greek([1: [say(1, 1)], 2: [unknown]]).text, "τιας", "kept to Greek, an unknown gives way to the best Greek piece")
+    }
+
+    func testTheVocabularyFileSaysHowManyTokensThereAre() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func read(_ json: String) throws -> [String] {
+            try Data(json.utf8).write(to: folder.appendingPathComponent("parakeet_vocab.json"))
+            return try ParakeetCoreMLGraphs.vocabulary(in: folder)
+        }
+        XCTAssertEqual(try read(#"{"2": "ς", "0": "a", "1": "▁"}"#), ["a", "▁", "ς"])
+        for bad in [#"{"0": "a", "2": "b"}"#, "{}", #"{"1": "a"}"#, #"["a"]"#, #"{"0": 1}"#] { XCTAssertThrowsError(try read(bad), bad) }
     }
 
     func testAlphabetsShareDigitsAndPunctuationButNotLetters() {
