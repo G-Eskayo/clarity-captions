@@ -38,10 +38,13 @@
   .skip:focus { inset-inline-start: 1rem; top: 1rem; background: var(--bg); padding: .5rem 1rem; z-index: 10; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  header.top { display: flex; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  /* Text at 200%: columns shrink to the screen and long words break, so nothing runs off the side. */
+  main { overflow-wrap: break-word; }
+  .hero > *, .story-card > *, .grid3 > *, .scene-grid > *, .stats > *, .why > *, .results > *, .wrap > * { min-width: 0; }
   header.top img { width: 40px; height: 40px; }
   header.top .name { font-weight: 800; letter-spacing: .02em; }
-  header.top nav { margin-inline-start: auto; display: flex; gap: 1.1rem; font-size: .95rem; }
+  header.top nav { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .95rem; }
   header.top nav a { color: var(--muted); text-decoration: none; }
   header.top nav a:hover { color: var(--text); }
   @media (max-width: 34rem) { header.top nav a[href^="#"] { display: none; } }
@@ -54,7 +57,7 @@
   .facts li { background: var(--card); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; }
 
   /* Gummy button A (the app's GummyButtonStyle): a flat pill on a flat lip, squished when pressed. */
-  .gummy { display: inline-flex; align-items: center; gap: .6rem; border: 0; border-radius: 999px; padding: 0 1.75rem; height: 56px;
+  .gummy { display: inline-flex; align-items: center; gap: .6rem; border: 0; border-radius: 999px; padding: .4rem 1.75rem; min-height: 56px; max-width: 100%; text-align: center;
            background: var(--text); color: var(--bg); font-family: inherit; font-weight: 800; font-size: 1.1rem; line-height: 1; letter-spacing: .04em;
            box-shadow: 0 3px 0 var(--lip); text-decoration: none; }
   a.gummy:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--lip); }
@@ -202,7 +205,7 @@
   .card { background: var(--card); border-radius: 22px; padding: 1.4rem 1.4rem 1.2rem; }
   .card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
   .card p { margin: 0; }
-  .step-n { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff;
+  .step-n { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #0E5A56; color: #fff;
             font-weight: 800; margin-bottom: .6rem; }
   ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; max-width: 46rem; }
   ul.ticks li { padding-inline-start: 1.9rem; position: relative; }
@@ -246,9 +249,9 @@
   /* Light (Peach): the seal's deep teal, like its app icon. Dark (Harbor): the seal's cream. */
   section.band.story { background: #0E5A56; color: #FBF3E4; border-top: 0; }
   .story-card { display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center; max-width: 54rem; }
-  @media (max-width: 40rem) { .story-card { grid-template-columns: 1fr; gap: 1rem; justify-items: start; } .story-seal { width: 96px !important; } }
+  @media (max-width: 40rem) { .story-card { grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: start; } .story-seal { width: 96px !important; } }
   .story-seal { width: 160px; height: auto; display: block; }
-  .story-quote { margin: 0; }
+  .story-quote { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
   .story-quote blockquote { margin: 0; }
   .story-kicker { font-size: .85rem !important; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .75rem !important; color: #D6EAE6; }
   .story p { margin: 0 0 .75rem; max-width: 36rem; }
@@ -446,7 +449,7 @@
             <p class="d-hint f" data-hint data-off role="status"></p>
           </div>
         </div>
-        <p class="demo-hint">This demo plays a made-up conversation. Tap <strong>Start captions</strong>, then ✕ to pause. Try [&nbsp;Save&nbsp;], tap the dim to read, open the list icon for saved conversations, and the gear for Settings.</p>
+        <p class="demo-hint">This demo plays a made-up conversation. Tap <strong>Start captions</strong>, then ✕ to pause. Try [&nbsp;Save&nbsp;], tap the dim to read, open the list icon for saved conversations, and the gear for Settings. The demo follows version 1.0. In 1.1 the caption language also shows here and in Settings.</p>
       </div>
     </div>
   </div>
@@ -530,7 +533,7 @@
         </div>
         <div class="card">
           <h3>Built on proven on-device tools</h3>
-          <p>Speech-to-text uses Apple's on-device speech recognition. Telling voices apart uses the open-source <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> library and NVIDIA's <a href="https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1">Sortformer</a> model, bundled in the app so nothing goes over the network.</p>
+          <p>Seal Speak 1.0 turns speech into text with Apple's on-device speech recognition. In 1.1 most languages use published speech models that run on your device: Parakeet Ultra, and separate models for Hebrew and Greek. Telling voices apart uses NVIDIA's <a href="https://huggingface.co/nvidia/diar_streaming_sortformer_4spk-v2.1">Sortformer</a> model, with code from the open-source <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a> library. It all runs on your device, so what people say never goes over the network.</p>
         </div>
       </div>
     </div>
@@ -542,27 +545,27 @@
       <p class="intro">We don't guess which parts work best. We try each option on the same real recordings and count the mistakes.</p>
       <div class="stats">
         <p class="stat"><span class="stat-n" data-count="31">31</span><span class="stat-l">hours of real conversations, from 122 people with accents from all over the world</span></p>
-        <p class="stat"><span class="stat-n" data-count="20%">20%</span><span class="stat-l">fewer mistakes in English with the caption engine coming in 1.1</span></p>
-        <p class="stat"><span class="stat-n" data-count="0.25 s">0.25 s</span><span class="stat-l">for a word to show, against 0.67 s in 1.0 (median, on a Mac)</span></p>
+        <p class="stat"><span class="stat-n" data-count="20%">20%</span><span class="stat-l">fewer mistakes in English for 1.1's caption engine than for Apple's, each tested on its own</span></p>
+        <p class="stat"><span class="stat-n" data-count="0.25 s">0.25 s</span><span class="stat-l">for a word to show with 1.1's engine, against 0.67 s for Apple's (median, each engine on its own, on a Mac)</span></p>
       </div>
       <div class="results">
         <div class="card">
           <h3>Fewer mistakes in conversation <span class="in-11" data-in="1.1" data-feat="parakeet">Coming in 1.1</span></h3>
-          <p>Seal Speak 1.0 uses Apple's speech recognition. We tested it against three other engines, and Parakeet Ultra made the fewest mistakes. In 1.1 it makes the captions in English, Spanish, French, German, Italian and Portuguese.</p>
+          <p>Seal Speak 1.0 uses Apple's speech recognition. We tested it against three other engines, and Parakeet Ultra made the fewest mistakes. In 1.1 it makes the captions in English and 18 other languages.</p>
           <div class="tablewrap">
             <table class="data results-t" style="--cols:2" data-bars data-better="lower">
               <caption class="sr-only">Mistakes in every 100 words, English conversations</caption>
-              <thead><tr><th scope="col" class="rowhead">Mistakes in every 100 words</th><th class="n" scope="col" data-bar-col>1.0: Apple</th><th class="n" scope="col" data-bar-col>1.1: Parakeet</th></tr></thead>
+              <thead><tr><th scope="col" class="rowhead">Mistakes in every 100 words</th><th class="n" scope="col" data-bar-col>1.0's engine: Apple</th><th class="n" scope="col" data-bar-col>1.1's engine: Parakeet</th></tr></thead>
               <tbody>
                 <tr><th scope="row">English conversation</th><td class="n">17.2</td><td class="n">13.8</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="src">Lower is better. 17,528 clips of people talking, the same clips for both.</p>
+          <p class="src">Lower is better. 17,528 clips of people talking, the same clips for both, each engine on its own. Live in the app, some of that lead is lost: on 40 recorded conversations 1.0 got <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/whole-system-replay-results.md">18.3 words in 100 wrong</a> and 1.1 got <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/live-path-gap.md">15.9</a>. Those two ranges overlap, so we don't call a winner there yet.</p>
         </div>
         <div class="card">
           <h3>Other languages too <span class="in-11" data-in="1.1" data-feat="caption-languages">Coming in 1.1</span></h3>
-          <p>Captions are in English in 1.0. In 1.1 you can pick other languages. Before moving a language to Parakeet, we measured it. In Spanish, French and German, Parakeet made 30 to 40% fewer mistakes than Apple. So English, Spanish, French, German, Italian and Portuguese run on Parakeet. Japanese, Korean and Chinese stay on Apple's speech recognition, because Parakeet doesn't cover them.</p>
+          <p>Captions are in English in 1.0. In 1.1 you pick the language people around you speak. English, Spanish, French, German, Italian, Portuguese, Russian, Ukrainian, Polish, Dutch, Slovak, Romanian, Finnish, Czech, Swedish, Hungarian, Croatian, Danish and Serbian run on Parakeet. Hebrew and Greek each have a model of their own. Japanese, Korean, Chinese and Cantonese stay on Apple's speech recognition, because Parakeet doesn't cover them. Serbian is early: about one word in five came out wrong in our test. In Spanish, French and German, Parakeet made 30 to 40% fewer mistakes than Apple.</p>
           <div class="tablewrap">
             <table class="data results-t" style="--cols:2" data-bars data-better="lower">
               <caption class="sr-only">Mistakes in every 100 words, by language</caption>
@@ -603,7 +606,7 @@
           <li>FLEURS test sets (CC BY 4.0): read speech, 908 Spanish, 676 French and German clips. Accent marks count: <i>esta</i> for <i>está</i> is a mistake.</li>
           <li>Spanish 4.0% (3.4 to 4.5) against 2.8% (2.4 to 3.3); French 7.5% (6.7 to 8.3) against 4.5% (3.9 to 5.1); German 7.2% (6.5 to 7.9) against 4.4% (3.8 to 5.0). The ranges don't overlap.</li>
         </ul>
-        <p class="src">Measured on a Mac, not yet on an iPhone. Reports: <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/engine-accuracy-comparison.md">captions in English</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/language-accuracy-comparison.md">other languages</a>.</p>
+        <p class="src">Measured on a Mac, not yet on an iPhone. Reports: <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/engine-accuracy-comparison.md">captions in English</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/language-accuracy-comparison.md">other languages</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/europe-gap-languages-comparison.md">more European languages</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/greek-vs-apple.md">Greek</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/hebrew-coreml-comparison.md">Hebrew</a>, <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/shipped-path-languages.md">Serbian</a>.</p>
       </details>
       <p class="src" style="margin-top:1.5rem">Captions are made by a computer and can contain mistakes with any engine.</p>
       <p><a href="versions.html#engine">Every chart and the full story are on the Versions page &rarr;</a></p>
@@ -617,14 +620,14 @@
     <p class="device-name">Translation</p>
     <div class="hero">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="live-translation">Coming in 1.1</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="live-translation">Coming in 1.2</span></p>
         <h1>Read the conversation in your language.</h1>
-        <p class="lede">Seal Speak translates the captions as people talk. It's done on your device with Apple's translation, so once a language is downloaded it works with no internet.</p>
-        <ul class="works-on" aria-label="Works on"><li class="soon">iPhone <small data-in="1.1" data-feat="live-translation">in 1.1</small></li><li class="soon">iPad <small data-in="1.1" data-feat="live-translation">in 1.1</small></li><li class="soon">iPhone Duo <small data-in="1.1" data-feat="live-translation">in 1.1</small></li><li class="soon">Mac <small>coming</small></li></ul>
+        <p class="lede">Live Translation will translate the captions as people talk. The version we've built uses Apple's translation on your device, so once a language is downloaded it works with no internet.</p>
+        <ul class="works-on" aria-label="Works on"><li class="soon">iPhone <small data-in="1.2" data-feat="live-translation">in 1.2</small></li><li class="soon">iPad <small data-in="1.2" data-feat="live-translation">in 1.2</small></li><li class="soon">iPhone Duo <small data-in="1.2" data-feat="live-translation">in 1.2</small></li><li class="soon">Mac <small>coming</small></li></ul>
         <div class="get">
-          <span class="gummy gummy-soon" aria-disabled="true">Get Live Translation <small data-in="1.1" data-feat="live-translation">in 1.1</small></span>
+          <span class="gummy gummy-soon" aria-disabled="true">Get Live Translation <small data-in="1.2" data-feat="live-translation">in 1.2</small></span>
         </div>
-        <p class="price-note">Live Translation comes in 1.1, so its button isn't live yet. Then you add it inside Seal Speak: $4.99, once, on iPhone, iPad and iPhone Duo. That buys more than on the Mac: the translation spoken in your ear, and face to face on iPad and iPhone Duo. Captions stay part of the app.</p>
+        <p class="price-note">Live Translation is planned for 1.2, so its button isn't live yet. When it comes, you add it inside Seal Speak: $4.99, once, on iPhone, iPad and iPhone Duo. That buys more than on the Mac: the translation spoken in your ear, and face to face on iPad and iPhone Duo. Captions stay part of the app.</p>
       </div>
       <div class="tablet-wrap" data-tablet>
         <div class="tablet" role="img" aria-label="An iPad lying flat, split in two. The bottom half, facing you, shows the conversation in English. The top half is upside down, facing the other person, and shows it in Spanish. Lines from the other person are marked as translated.">
@@ -647,9 +650,9 @@
   <section class="band scene" id="ipad-screen" aria-labelledby="ipad-screen-h">
     <div class="wrap scene-grid">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="face-to-face">Coming in 1.1</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="face-to-face">Coming in 1.2</span></p>
         <h2 id="ipad-screen-h">Two people, two languages, one table.</h2>
-        <p class="intro">Live Translation works on iPhone, iPad and iPhone Duo. On iPad and an open Duo you also get face to face: lay it flat between you, the screen splits in two, and each of you reads the conversation in your own language. You just talk.</p>
+        <p class="intro">Live Translation will work on iPhone, iPad and iPhone Duo. On iPad and an open Duo you also get face to face: lay it flat between you, the screen splits in two, and each of you reads the conversation in your own language. You just talk.</p>
         <ul class="why-split">
           <li><b>Meeting the grandparents.</b> They speak Portuguese and you don't, yet. Put the iPad on the coffee table and talk.</li>
           <li><b>A market stall abroad.</b> Ask what's in it and what it costs. You read their answer in English, they read your question in Spanish.</li>
@@ -678,7 +681,7 @@
        the simulator's own screenshots. -->
   <section class="band scene duo-section" id="face-to-face" aria-labelledby="f2f-h" data-duo>
     <div class="wrap duo-words">
-      <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="duo">Coming in 1.1</span></p>
+      <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="face-to-face">Coming in 1.2</span></p>
       <h2 id="f2f-h">Open the Duo, and it's ready for two.</h2>
       <p class="intro">Folded, it's an iPhone with translated captions. Open it and stand it up, and face to face is one tap away.</p>
     </div>
@@ -720,9 +723,9 @@
   <section class="band scene" id="ear" aria-labelledby="ear-h">
     <div class="wrap scene-grid">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="in-your-ear">Coming in 1.1</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="in-your-ear">Coming in 1.2</span></p>
         <h2 id="ear-h">Translation in your ear.</h2>
-        <p class="intro">Seal Speak speaks the translation into your headphones, any brand, so you can listen instead of read. On iPhone, iPad and iPhone Duo, not the Mac. It's part of Live Translation, which comes in 1.1.</p>
+        <p class="intro">Seal Speak speaks the translation into your headphones, any brand, so you can listen instead of read. On iPhone, iPad and iPhone Duo, not the Mac. It's part of Live Translation, which is planned for 1.2.</p>
       </div>
       <figure class="ear" data-grow aria-label="Someone speaks Spanish. Seal Speak translates it on the device and speaks it in English into a pair of headphones.">
         <p class="ear-in" aria-hidden="true" data-app>¿Qué tal el viaje?</p>
@@ -740,7 +743,7 @@
 
   <section class="band scene" id="ipad-languages" aria-labelledby="ipad-languages-h">
     <div class="wrap">
-      <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="live-translation">Coming in 1.1</span></p>
+      <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="live-translation">Coming in 1.2</span></p>
       <h2 id="ipad-languages-h">19 languages, as fast as people talk.</h2>
       <div class="stats">
         <p class="stat"><span class="stat-n" data-count="70 ms">70 ms</span><span class="stat-l">or less to translate a line</span></p>
@@ -769,7 +772,7 @@
             <li style="--v:0.565"><span class="lang">Spanish</span><span class="track"><span class="fill"></span></span><span class="val">0.863</span></li>
             <li class="low" style="--v:0.285"><span class="lang">Hindi</span><span class="track"><span class="fill"></span></span><span class="val">0.807</span></li>
         </ul>
-        <p class="src">The line marks 0.86, where Spanish, French and German sit. Apple's translation beat two other engines in those three. Hindi scored lowest. These are the languages Apple offered on our Mac. The ones you can pick come from Apple's translation on your device, and newer iOS versions add more. Written sentences, on a Mac. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/translation-languages-results.md">Every result</a>.</p>
+        <p class="src">The line marks 0.86, where Spanish, French and German sit. Apple's translation beat two other engines in those three. Hindi scored lowest. These are the languages Apple offered on our Mac. The ones you'll be able to pick depend on what's offered on your device when 1.2 comes. Written sentences, on a Mac. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/translation-languages-results.md">Every result</a>.</p>
       </figure>
     </div>
   </section>
@@ -915,7 +918,7 @@
         <thead><tr><td></td><th scope="col">iPhone</th><th scope="col">iPad</th><th scope="col">iPhone Duo</th><th scope="col">Mac</th></tr></thead>
         <tbody>
           <tr data-row="captions"><th scope="row"><a href="#panel-captions">Captions</a></th><td class="yes" data-dev="iPhone">Yes</td><td class="yes" data-dev="iPad">Yes, in the iPhone layout. Full screen: <span class="in-11" data-in="1.1" data-feat="ipad-full-screen">Coming in 1.1</span></td><td class="soon" data-dev="iPhone Duo">Folded or open <span class="in-11" data-in="1.1" data-feat="duo">Coming in 1.1</span></td><td class="soon" data-dev="Mac">In testing</td></tr>
-          <tr data-row="translation"><th scope="row"><a href="#panel-translation">Translation</a> <span class="in-11" data-in="1.1" data-feat="live-translation">Coming in 1.1</span></th><td class="soon" data-dev="iPhone">Translated captions, and spoken in your ear</td><td class="soon" data-dev="iPad">Translated captions, in your ear, and face to face</td><td class="soon" data-dev="iPhone Duo">Translated captions, in your ear, and face to face when open</td><td class="soon" data-dev="Mac">Translated captions, in the room and on calls</td></tr>
+          <tr data-row="translation"><th scope="row"><a href="#panel-translation">Translation</a> <span class="in-11" data-in="1.2" data-feat="live-translation">Coming in 1.2</span></th><td class="soon" data-dev="iPhone">Translated captions, and spoken in your ear</td><td class="soon" data-dev="iPad">Translated captions, in your ear, and face to face</td><td class="soon" data-dev="iPhone Duo">Translated captions, in your ear, and face to face when open</td><td class="soon" data-dev="Mac">Translated captions, in the room and on calls</td></tr>
           <tr data-row="calls"><th scope="row"><a href="#panel-calls">Calls</a></th><td class="no" data-dev="iPhone">No</td><td class="no" data-dev="iPad">No</td><td class="no" data-dev="iPhone Duo">No</td><td class="soon" data-dev="Mac">In testing</td></tr>
           <tr class="need"><th scope="row">You need</th><td data-dev="iPhone">iPhone 12 or newer, iOS 26</td><td data-dev="iPad">A14 chip or newer, iPadOS 26</td><td data-dev="iPhone Duo">iOS 26</td><td data-dev="Mac">Apple silicon (M1 or later), macOS 26</td></tr>
         </tbody>
@@ -925,7 +928,7 @@
         <span class="gummy gummy-soon" aria-disabled="true">Mac app: coming</span>
       </div>
       <p class="price-note">The Mac app is a separate app and a separate purchase. Buying Seal Speak on iPhone doesn't get it for you on the Mac. It's still in testing, so its button isn't live yet.</p>
-      <p class="price-note">Seal Speak is $4.99, once, on iPhone, with no subscription. The Mac app is $4.99, once, on its own, coming. Live Translation is an add-on coming in 1.1: $4.99 on iPhone, iPad and iPhone Duo, and $1.99 on the Mac. Why the difference: on iPhone, iPad and iPhone Duo it also speaks the translation in your ear, and does face to face on iPad and iPhone Duo. On the Mac it's translated captions, in the room and on calls.</p>
+      <p class="price-note">Seal Speak is $4.99, once, on iPhone and iPad, with no subscription. The Mac app is $4.99, once, on its own, coming. Live Translation is an add-on planned for 1.2: $4.99 on iPhone, iPad and iPhone Duo, and $1.99 on the Mac. Why the difference: on iPhone, iPad and iPhone Duo it also speaks the translation in your ear, and does face to face on iPad and iPhone Duo. On the Mac it's translated captions, in the room and on calls.</p>
       <p class="price-note">Dashed means it isn't on the App Store yet.</p>
       <p class="price-note">Android: planned, no date yet. The goal is the same speed and the same experience as on iPhone.</p>
     </div>
@@ -959,10 +962,12 @@
         <p>iPhone 12 or newer, on iOS 26 or later. On an iPad with an A14 chip or newer it runs in the iPhone layout for now; the full-screen iPad layout and iPhone Duo come in 1.1. The Mac app is in testing. The <a href="#devices">device list</a> shows what each one does.</p>
         <h3>Does it record or upload conversations?</h3>
         <p>No. Sound is turned into text on your device and the audio is never kept. Nothing is sent anywhere, and after a one-time setup it needs no internet at all. Text is kept only if you tap [&nbsp;Save&nbsp;].</p>
-        <h3>Does translation need the internet? <span class="in-11" data-in="1.1" data-feat="live-translation">Coming in 1.1</span></h3>
-        <p>Only once per language, to download it from Apple: 154 to 291&nbsp;MB. After that it translates with no connection, and nothing leaves your device.</p>
-        <h3>Is Live Translation shared with my family? <span class="in-11" data-in="1.1" data-feat="live-translation">Coming in 1.1</span></h3>
-        <p>No. Each person buys their own, once.</p>
+        <h3>How big is the download? <span class="in-11" data-in="1.1" data-feat="caption-languages">Coming in 1.1</span></h3>
+        <p>The app itself is about 5&nbsp;MB. The speaker labels, 94&nbsp;MB, start downloading with the install. The engine for a caption language downloads only when you use that language: 493&nbsp;MB for English and the other languages on Parakeet, 493&nbsp;MB for Greek, 37&nbsp;MB for Hebrew. Engines over 50&nbsp;MB wait for Wi-Fi unless you choose mobile data. They all come from Apple's servers.</p>
+        <h3>Does translation need the internet? <span class="in-11" data-in="1.2" data-feat="live-translation">Coming in 1.2</span></h3>
+        <p>Only once per language, to download it from Apple: 154 to 291&nbsp;MB. After that it will translate with no connection, and nothing leaves your device.</p>
+        <h3>Will Live Translation be shared with my family? <span class="in-11" data-in="1.2" data-feat="live-translation">Coming in 1.2</span></h3>
+        <p>No. Each person will buy their own, once.</p>
         <h3>How long are saved conversations kept?</h3>
         <p>30 days, then they're deleted on their own. They aren't backed up to iCloud. Open one from the list icon and tap [&nbsp;Delete&nbsp;] to remove it sooner.</p>
         <h3>What if I forget to stop it?</h3>

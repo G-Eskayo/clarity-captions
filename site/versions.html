@@ -35,10 +35,13 @@
   .skip:focus { inset-inline-start: 1rem; top: 1rem; background: var(--bg); padding: .5rem 1rem; z-index: 10; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  header.top { display: flex; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  /* Text at 200%: columns shrink to the screen and long words break, so nothing runs off the side. */
+  main { overflow-wrap: break-word; }
+  .hero > *, .grid3 > *, .scene-grid > *, .stats > *, .why > *, .results > *, .wrap > * { min-width: 0; }
   header.top img { width: 40px; height: 40px; }
   header.top .name { font-weight: 800; letter-spacing: .02em; }
-  header.top nav { margin-inline-start: auto; display: flex; gap: 1.1rem; font-size: .95rem; }
+  header.top nav { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .95rem; }
   header.top nav a { color: var(--muted); text-decoration: none; }
   header.top nav a:hover { color: var(--text); }
   @media (max-width: 34rem) { header.top nav a[href^="#"] { display: none; } }
@@ -142,7 +145,7 @@
         <h3>1.0.0 <span class="badge review">On the App Store</span></h3>
         <p>The first version, released on 28 October 2026. <a href="https://apps.apple.com/us/app/seal-speak/id6821561495">Get it on the App Store</a>.</p>
         <ul>
-          <li>Live captions of what people around you say, in large clear text, on your iPhone. It also runs on iPad, in the iPhone-sized layout; 1.0.1 brings the full-screen iPad layout.</li>
+          <li>Live captions of what people around you say, in large clear text, on your iPhone. It also runs on iPad, in the iPhone-sized layout; 1.1 brings the full-screen iPad layout.</li>
           <li>One big button to start and stop.</li>
           <li>A new line, labelled Speaker 1 or Speaker 2, when the voice changes. It goes by the sound of the voice, so it can mix people up.</li>
           <li>Text size that follows your phone, with A&minus; and A+ to go bigger or smaller.</li>
@@ -181,12 +184,13 @@
         <h3 id="v1-1-0">1.1.0 <span class="badge">Coming next</span></h3>
         <ul>
           <li>Seal Speak runs on iPad, with the captions using the whole screen, and on iPhone Duo, folded or open.</li>
-          <li>A new engine makes the captions in English, Spanish, French, German, Italian and Portuguese: Parakeet Ultra instead of Apple's speech recognition. In our tests it makes fewer mistakes and the words show up sooner. The story is <a href="#engine">below</a>.</li>
-          <li>Captions in more languages: pick from the ones your device's speech recognition offers. English, Spanish, French, German, Italian and Portuguese run on Parakeet. Japanese, Korean and Chinese run on Apple's engine.</li>
-          <li>Live Translation, coming (still in testing): the captions translated into your language as people talk, on your device with Apple's translation, and spoken into your headphones if you want. An optional add-on, bought once: $4.99 on iPhone, iPad and iPhone Duo. Captions stay part of the app.</li>
-          <li>Face to face, part of Live Translation, on iPad and on iPhone Duo when it's open: lay it flat between you, each half picks its language, and both people read the whole conversation.</li>
-          <li>It still works with no internet, and nothing leaves your device.</li>
-          <li>The app gets bigger: the new caption model is about 498 MB.</li>
+          <li>A new engine, Parakeet Ultra, makes the captions in English and 18 other languages, instead of Apple's speech recognition. Tested on its own, it makes fewer mistakes and shows words sooner than Apple's. The story is <a href="#engine">below</a>.</li>
+          <li>Captions in more languages: you pick the one people around you speak. English, Spanish, French, German, Italian, Portuguese, Russian, Ukrainian, Polish, Dutch, Slovak, Romanian, Finnish, Czech, Swedish, Hungarian, Croatian, Danish and Serbian run on Parakeet. Hebrew and Greek each have a model of their own. Japanese, Korean, Chinese and Cantonese run on Apple's engine, where your device offers it.</li>
+          <li>Serbian is early: about <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/shipped-path-languages.md">one word in five</a> came out wrong in our test. You choose Cyrillic or Latin letters.</li>
+          <li>The caption language shows on the captions screen. Tap it to change it. The app's own screens are still in English.</li>
+          <li>It still works with no internet once your caption language is downloaded, and nothing you say leaves your device.</li>
+          <li>The app itself gets smaller, about 5&nbsp;MB, because the models now download separately, from Apple's servers. The speaker labels, 94&nbsp;MB, start with the install. The engine for a language downloads only when you use that language: 493&nbsp;MB for the 19 languages on Parakeet, 493&nbsp;MB for Greek, 37&nbsp;MB for Hebrew.</li>
+          <li>In English, Spanish, French, German, Italian and Portuguese, captions work on Apple's engine while Parakeet downloads. Other languages wait for their download. Engines over 50&nbsp;MB wait for Wi-Fi unless you choose mobile data. Until the speaker labels are here, captions show without them.</li>
         </ul>
         <p class="note">Not on the App Store yet.</p>
       </div>
@@ -198,8 +202,8 @@
       <h2 id="eng-h">How we chose the caption engine</h2>
       <p class="intro">The engine is the part that turns speech into words. Everything else in Seal Speak depends on it, so we tested the candidates instead of guessing.</p>
       <div class="stats">
-        <p class="stat"><span class="stat-n" data-count="20%">20%</span><span class="stat-l">fewer mistakes than Apple's engine in English conversations: 13.8 in 100 words against 17.2</span></p>
-        <p class="stat"><span class="stat-n" data-count="0.25 s">0.25 s</span><span class="stat-l">median wait for a correct word to show, against 0.67 s for Apple</span></p>
+        <p class="stat"><span class="stat-n" data-count="20%">20%</span><span class="stat-l">fewer mistakes than Apple's engine in English conversations, each engine on its own: 13.8 in 100 words against 17.2</span></p>
+        <p class="stat"><span class="stat-n" data-count="0.25 s">0.25 s</span><span class="stat-l">median wait for a correct word to show, against 0.67 s for Apple, each engine on its own</span></p>
       </div>
       <div class="prose">
         <p>Seal Speak 1.0 uses Apple's speech recognition, because it was the one built to run fully on the phone. Before settling on it for good, we wanted to know if something better exists, especially for people who speak with an accent. A caption app that works for one kind of voice is not good enough.</p>
@@ -261,7 +265,7 @@
           <li>It is fast to show words (median 0.25 s), and it runs on the phone with no internet.</li>
         </ul>
         <p><strong>If it does not work out on an iPhone,</strong> the fallback is Parakeet Ultra 4-bit: smaller (350 MB), about a point less accurate, still better than Apple.</p>
-        <p class="note">These tests ran on a Mac with one set of recordings. 1.1.0 uses Parakeet Ultra 6-bit for captions in English, Spanish, French, German, Italian and Portuguese. Captions can still contain mistakes with any engine.</p>
+        <p class="note">These tests ran the engines on their own, on a Mac, with one set of recordings. Live in the app, some of the lead is lost: on 40 recorded conversations 1.0 got <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/whole-system-replay-results.md">18.3 words in 100 wrong</a> and 1.1 got <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/live-path-gap.md">15.9</a>, with ranges that overlap. 1.1.0 uses Parakeet Ultra 6-bit for captions in 19 languages. Captions can still contain mistakes with any engine.</p>
       </div>
 
       <p class="intro" style="margin-top:2rem">The full results, including every accent we tested, are in the <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/engine-accuracy-comparison.md">engine accuracy report</a> on GitHub. The research note behind the size test is <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/research/evidence-log.md">evidence log E12</a>.</p>
@@ -290,15 +294,65 @@
         </table>
       </div>
       <div class="prose" style="margin-top:1.5rem">
-        <p>Parakeet made 30 to 40% fewer mistakes in every language, and the ranges do not overlap. That is why 1.1.0 uses it for them, and for Italian and Portuguese, where it also won.</p>
+        <p>Parakeet made 30 to 40% fewer mistakes in every language, and the ranges do not overlap. That is why 1.1.0 uses it for them, and for Italian and Portuguese, where it also won. It then beat Apple's dictation in <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/europe-gap-languages-comparison.md">12 more European languages</a>, and those are in 1.1.0 too.</p>
       </div>
       <p class="note src">These recordings are people reading sentences in quiet rooms, not conversations, so every engine scores much better here than in real life. The ranking is the useful part. Measured on a Mac, not an iPhone. Source: <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/language-accuracy-comparison.md">language accuracy report</a> (FLEURS test sets, CC BY 4.0).</p>
     </div>
   </section>
+  </div>
+
+  <div class="version" id="v1-2">
+  <section class="band" aria-labelledby="v12-h">
+    <div class="wrap">
+      <h2 id="v12-h">Version 1.2</h2>
+      <div class="card release">
+        <h3 id="v1-2-0">1.2 <span class="badge">Planned</span></h3>
+        <p>The translation release. We moved translation here from 1.1 to test it longer. Alongside it, smaller engines and more languages.</p>
+        <ul>
+          <li>Live Translation: the captions translated into your language as people talk, on your device, and spoken into your headphones if you want. An optional add-on, bought once: $4.99 on iPhone, iPad and iPhone Duo. Captions stay part of the app.</li>
+          <li>Face to face, part of Live Translation, on iPad and on iPhone Duo when it's open: lay it flat between you, each half picks its language, and both people read the whole conversation.</li>
+          <li>A smaller caption engine. The English model takes 498&nbsp;MB on your device in 1.1. The goal is a fraction of that with no more mistakes.</li>
+          <li>More caption languages. Each one is measured against Apple's speech recognition before it goes in.</li>
+        </ul>
+        <p class="note">Planned, not in any version you can download. No date. The numbers below are from a Mac.</p>
+      </div>
+      <div class="card release" id="android">
+        <h3>Later <span class="badge">Planned</span></h3>
+        <p>Seal Speak on Android, with the same speed and the same experience as on iPhone, and as close to the same look as Android allows. No date yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="science" aria-labelledby="sci-h">
+    <div class="wrap"><div class="prose">
+      <h2 id="sci-h">The science behind 1.2</h2>
+      <h3>The accent test</h3>
+      <p>Every engine we try runs on the same 31.4 hours of real conversations in many English accents (the EdAcc corpus). It's how we picked Parakeet for 1.1: 13.8 mistakes in 100 words against Apple's 17.2. Any smaller build has to pass the same test. The full story is under <a href="#engine">How we chose the caption engine</a>.</p>
+      <h3>The 2-bit north star</h3>
+      <p>A model is mostly numbers. Store each one in fewer bits and the download shrinks. The question is how few bits it takes before the captions get worse. The north star is 2 bits. We tried it first on a small Hebrew model.</p>
+      <div class="tablewrap">
+        <table class="data">
+          <caption class="sr-only">Hebrew model size and character error rate by number of bits</caption>
+          <thead><tr><th scope="col">Build</th><th class="n" scope="col">On disk</th><th class="n" scope="col">Wrong letters</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Full size (32-bit)</th><td class="n">267.1 MB</td><td class="n">2.4%</td></tr>
+            <tr><th scope="row">4-bit</th><td class="n">38.6 MB</td><td class="n">2.4%</td></tr>
+            <tr><th scope="row">3-bit</th><td class="n">30.4 MB</td><td class="n">2.6%</td></tr>
+            <tr><th scope="row">2-bit</th><td class="n">22.3 MB</td><td class="n">34.7%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note src">Wrong letters per 100 (character error rate), Hebrew conversations from ivrit.ai eval-d1. Lower is better. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/hebrew-coreml-comparison.md">The report</a>.</p>
+      <p>At 4 bits the Hebrew model made no more mistakes than at full size, at a seventh of the size. 3-bit barely slipped. 2-bit fell apart. For English, 6-bit Parakeet made no more mistakes than the published 8-bit build at 134&nbsp;MB less, and 4-bit cost about one point. Below that it broke: 3-bit got 33.6 words in 100 wrong, and 2-bit wrote no words at all. So 2 bits will take more than storing the same numbers in less space. One surprise: fewer bits weren't faster on our Mac.</p>
+      <h3>Measuring a new language</h3>
+      <p>Every new caption language gets the same kind of test before it goes in. One example, which is in 1.1: on recorded Hebrew conversations, Apple's Hebrew dictation got 17.8 words in 100 wrong. Two open Hebrew models got about 5: Parakeet-He 5.2 and the ivrit.ai zipformer 5.0. The zipformer is the small one, so it's the one we shrank above, and the 4-bit build is the one in 1.1.</p>
+      <p class="note src">ivrit.ai eval-d1, 17 recordings, 1.43 hours, on a Mac. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/hebrew-accuracy-comparison.md">The report</a>.</p>
+    </div></div>
+  </section>
   <section class="band" id="translation" aria-labelledby="tr-h">
     <div class="wrap">
       <h2 id="tr-h">How we chose the translation engine</h2>
-      <p class="intro">Three engines can translate on the phone with no internet. We tested all three on the same sentences, then tested the winner in every language it offers.</p>
+      <p class="intro">Translation is planned for 1.2. Three engines can translate on the phone with no internet. We tested all three on the same sentences, then tested the winner in every language it offers.</p>
       <div class="stats">
         <p class="stat"><span class="stat-n" data-count="19">19</span><span class="stat-l">languages tested with Apple's translation, 1,012 sentences each</span></p>
         <p class="stat"><span class="stat-n" data-count="18 of 19">18 of 19</span><span class="stat-l">scored as well as Spanish, French and German, where Apple beat both other engines</span></p>
@@ -322,7 +376,7 @@
         </table>
       </div>
       <div class="prose" style="margin-top:1.5rem">
-        <p>Apple's translation scored highest everywhere, and it lost the least when the punctuation was missing, which is how captions arrive. All three were fast enough for live captions. That is why 1.1.0 uses Apple's translation.</p>
+        <p>Apple's translation scored highest everywhere, and it lost the least when the punctuation was missing, which is how captions arrive. All three were fast enough for live captions. That is why the translation we've built so far uses Apple's.</p>
       </div>
 
       <h3 id="tr-all" style="margin:2.5rem 0 .5rem;font-size:1.25rem">Every language Apple translates into</h3>
@@ -363,58 +417,10 @@
           <li>Simplified Chinese sometimes came back in Traditional characters, in about 2 of every 100 caption lines. We will check this on an iPhone.</li>
           <li>Each language is a one-time download of 154 to 291 MB, made by iOS, not by Seal Speak.</li>
         </ul>
-        <p>In 1.1.0 you can pick from the languages Apple's translation offers on your device.</p>
+        <p>The languages you'll be able to pick in 1.2 depend on what's offered on your device.</p>
       </div>
       <p class="note src">Sentences from FLORES-200 (1,012 per language), written text rather than conversation. Measured on a Mac, not an iPhone. Sources: <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/translation-comparison.md">translation comparison report</a>, with every confidence interval, and <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/translation-languages-results.md">results for every language</a>.</p>
     </div>
-  </section>
-  </div>
-
-  <div class="version" id="v1-2">
-  <section class="band" aria-labelledby="v12-h">
-    <div class="wrap">
-      <h2 id="v12-h">Version 1.2</h2>
-      <div class="card release">
-        <h3 id="v1-2-0">1.2 <span class="badge">Planned</span></h3>
-        <p>The optimization release. Same app, smaller and in more languages.</p>
-        <ul>
-          <li>A smaller caption engine. The English model is 498&nbsp;MB today. The goal is a fraction of that with no more mistakes.</li>
-          <li>More caption languages. Each one is measured against Apple's speech recognition before it goes in.</li>
-        </ul>
-        <p class="note">Planned, not built yet. No date. The numbers below are from a Mac.</p>
-      </div>
-      <div class="card release" id="android">
-        <h3>Later <span class="badge">Planned</span></h3>
-        <p>Seal Speak on Android, with the same speed and the same experience as on iPhone, and as close to the same look as Android allows. No date yet.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="science" aria-labelledby="sci-h">
-    <div class="wrap"><div class="prose">
-      <h2 id="sci-h">The science behind 1.2</h2>
-      <h3>The accent test</h3>
-      <p>Every engine we try runs on the same 31.4 hours of real conversations in many English accents (the EdAcc corpus). It's how we picked Parakeet for 1.1: 13.8 mistakes in 100 words against Apple's 17.2. Any smaller build has to pass the same test. The full story is under <a href="#engine">How we chose the caption engine</a>.</p>
-      <h3>The 2-bit north star</h3>
-      <p>A model is mostly numbers. Store each one in fewer bits and the download shrinks. The question is how few bits it takes before the captions get worse. The north star is 2 bits. We tried it first on a small Hebrew model.</p>
-      <div class="tablewrap">
-        <table class="data">
-          <caption class="sr-only">Hebrew model size and character error rate by number of bits</caption>
-          <thead><tr><th scope="col">Build</th><th class="n" scope="col">On disk</th><th class="n" scope="col">Wrong letters</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Full size (32-bit)</th><td class="n">267.1 MB</td><td class="n">2.4%</td></tr>
-            <tr><th scope="row">4-bit</th><td class="n">38.6 MB</td><td class="n">2.4%</td></tr>
-            <tr><th scope="row">3-bit</th><td class="n">30.4 MB</td><td class="n">2.6%</td></tr>
-            <tr><th scope="row">2-bit</th><td class="n">22.3 MB</td><td class="n">34.7%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="note src">Wrong letters per 100 (character error rate), Hebrew conversations from ivrit.ai eval-d1. Lower is better. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/hebrew-coreml-comparison.md">The report</a>.</p>
-      <p>At 4 bits the Hebrew model made no more mistakes than at full size, at a seventh of the size. 3-bit barely slipped. 2-bit fell apart. For English, 6-bit Parakeet made no more mistakes than the published 8-bit build at 134&nbsp;MB less, and 4-bit cost about one point. 3-bit and 2-bit English builds haven't been measured yet. One surprise: fewer bits weren't faster on our Mac.</p>
-      <h3>Measuring a new language</h3>
-      <p>Every new caption language gets the same test before it goes in. One we've measured so far: on recorded Hebrew conversations, Apple's Hebrew dictation got 17.8 words in 100 wrong. Two open Hebrew models got about 5: Parakeet-He 5.2 and the ivrit.ai zipformer 5.0. The zipformer is the small one, so it's the one we shrank above.</p>
-      <p class="note src">ivrit.ai eval-d1, 17 recordings, 1.43 hours, on a Mac. <a href="https://github.com/G-Eskayo/clarity-captions/blob/main/docs/perf/hebrew-accuracy-comparison.md">The report</a>.</p>
-    </div></div>
   </section>
   </div>
 </main>

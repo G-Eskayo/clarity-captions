@@ -23,7 +23,9 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = process.env.SITE_DIR || path.join(ROOT, 'site')
 const failures = []
 const check = (ok, msg) => { if (!ok) failures.push(msg) }
-export const RELEASE_11_ONLY = ['ipad-full-screen', 'duo', 'parakeet', 'caption-languages', 'live-translation', 'face-to-face', 'in-your-ear']
+export const RELEASE_11_ONLY = ['ipad-full-screen', 'duo', 'parakeet', 'caption-languages']
+// Translation moved to 1.2 (ADR 0034): 1.1 builds hide it (SEAL_TRANSLATION = NO in Apps/Features.xcconfig).
+export const RELEASE_12_ONLY = ['live-translation', 'face-to-face', 'in-your-ear']
 // New caption languages ship as a batch (owner, 2026-11-03), so an upcoming release names no single language: it says
 // "more caption languages". The measurements below the release cards may still name the language they measured.
 export const SINGLE_LANGUAGE = /\b(Hebrew|Arabic|Spanish|French|German|Italian|Portuguese|Japanese|Korean|Chinese|Hindi|Russian)\b/
@@ -131,6 +133,8 @@ export const MUST_SAY = {
 }
 // Hebrew captions or a Hebrew app may only be mentioned as not there yet.
 export const NOT_YET = { he: /(?<!(אין|עדיין אין|עוד אין|לא|בלי) .{0,8})(כתוביות בעברית|אפליקציה בעברית|יישום בעברית|ממשק בעברית|תומכת בעברית|תומך בעברית)/ }
+// Hebrew captions are in 1.1, which isn't out yet (#413): a sentence may name them when it also names 1.1.
+export const notYetProblems = (text, code) => text.split(/(?<=[.!?])\s+/).filter((s) => NOT_YET[code].test(s) && !/1\.1/.test(s))
 const homes = LANGS.filter((l) => l.pages.includes('index.html'))
 for (const lang of homes) {
   const f = outPath(lang.code, 'index.html')
@@ -145,8 +149,7 @@ for (const lang of homes) {
   for (const [re, why] of MUST_SAY[lang.code] || []) check(re.test(pageText), `${f} ${why}`)
   if (NOT_YET[lang.code]) {
     for (const g of pages.filter((p) => langOf(p) === lang.code)) {
-      const m = visible(read(g)).match(NOT_YET[lang.code])
-      check(!m, `${g} claims the app works in ${lang.code} today: "${m?.[0]}"`)
+      for (const m of notYetProblems(visible(read(g)), lang.code)) check(false, `${g} claims the app works in ${lang.code} today: "${m}"`)
     }
   }
 }
@@ -154,6 +157,7 @@ for (const lang of homes) {
 check(BANNED_BY_LANG.he[0][0].test('האפליקציה מראה מי מדבר') && !BANNED_BY_LANG.he[0][0].test('היא לא יודעת מי האנשים'), 'BANNED he[0] self-test')
 check(BANNED_BY_LANG.he[4][0].test('הורדה בחינם') && !BANNED_BY_LANG.he[4][0].test('$4.99 פעם אחת'), 'BANNED he[4] self-test')
 check(BANNED_BY_LANG.he[3][0].test('משפרת את השמיעה') && !BANNED_BY_LANG.he[3][0].test('לאמא שלי, שכבדת שמיעה'), 'BANNED he[3] self-test')
+check(notYetProblems('Seal מציגה כתוביות בעברית. גרסה 1.1 בדרך.', 'he').length === 1 && notYetProblems('כתוביות בעברית מגיעות בגרסה 1.1.', 'he').length === 0, 'notYetProblems he self-test')
 check(NOT_YET.he.test('Seal מציגה כתוביות בעברית') && !NOT_YET.he.test('עדיין אין כתוביות בעברית'), 'NOT_YET he self-test')
 // A Hebrew string is Hebrew throughout (#264): no English sentence glued to a Hebrew one, as index.f-cap-for once was
 // ("For iPhone 12 or newer, … Full-screen iPad and iPhone Duo: האפליקציה…"). Product names and code are fine; an English
@@ -168,8 +172,8 @@ for (const lang of LANGS.filter((l) => l.code === 'he')) {
     const m = v.replace(/<bdi lang="en">[\s\S]*?<\/bdi>/g, ' ').replace(/<[^>]+>|&[a-z]+;/g, ' ').match(MIXED_ENGLISH)
     check(!m, `he.json ${k}: mixes an English sentence into the Hebrew ("${m?.[2]}"); translate it`)
   }
-  // The "Coming in 1.1" pills on the Hebrew page are Hebrew too.
-  for (const k of ['index.f-in-11', 'index.f-in-11-lower']) check(HEBREW.test(strings[k] || ''), `he.json ${k}: the 1.1 pill isn't in Hebrew`)
+  // The "Coming in 1.1" and "1.2" pills on the Hebrew page are Hebrew too.
+  for (const k of ['index.f-in-11', 'index.f-in-11-lower', 'index.f-in-12', 'index.f-in-12-lower']) check(HEBREW.test(strings[k] || ''), `he.json ${k}: the pill isn't in Hebrew`)
 }
 check(MIXED_ENGLISH.test('For iPhone 12 or newer. האפליקציה') && !MIXED_ENGLISH.test('iPhone 12 ומעלה עם iOS 26 ואילך') && !MIXED_ENGLISH.test('ב-iPad במסך מלא ו-iPhone Duo'), 'MIXED_ENGLISH self-test')
 // The banned patterns must catch real claims and spare honest disclaimers.
@@ -443,12 +447,27 @@ check((html.match(/data-faq/g) || []).length === 1, `${f}: one set of questions`
 // the label. RELEASE_11_ONLY is what App Store build 1.0 (5), commit bc3b6623, does not have: it is iPhone-only
 // (TARGETED_DEVICE_FAMILY 1), English captions from Apple's engine, no TranslationCenter, FaceToFaceView,
 // CaptionLanguageCenter, EarCenter, Parakeet or StoreKit. Each label names one of these, and each one is labelled.
-const labels = [...html.matchAll(/<[a-z]+[^>]*data-in="1\.1"[^>]*>/g)].map((m) => m[0])
-for (const tag of labels) {
-  const feat = tag.match(/data-feat="([^"]+)"/)?.[1]
-  check(RELEASE_11_ONLY.includes(feat), `${f}: a "Coming in 1.1" label names ${feat || 'no feature'}, which isn't on the 1.1-only list`)
+for (const [version, only] of [['1.1', RELEASE_11_ONLY], ['1.2', RELEASE_12_ONLY]]) {
+  const labels = [...html.matchAll(/<[a-z]+[^>]*data-in="([^"]+)"[^>]*>/g)].filter((m) => m[1] === version).map((m) => m[0])
+  for (const tag of labels) {
+    const feat = tag.match(/data-feat="([^"]+)"/)?.[1]
+    check(only.includes(feat), `${f}: a "Coming in ${version}" label names ${feat || 'no feature'}, which isn't on the ${version}-only list`)
+  }
+  for (const feat of only) check(labels.some((t) => t.includes(`data-feat="${feat}"`)), `${f}: ${feat} isn't in the App Store version but has no "Coming in ${version}" label`)
 }
-for (const feat of RELEASE_11_ONLY) check(labels.some((t) => t.includes(`data-feat="${feat}"`)), `${f}: ${feat} isn't in App Store 1.0 but has no "Coming in 1.1" label`)
+}
+
+// 11. The site against the app's own switches (#413): while the build hides translation the site says "coming", and the
+// languages the pages name are the ones the app sends to Parakeet.
+{
+  const flags = readFileSync(path.join(ROOT, 'Apps/Features.xcconfig'), 'utf-8')
+  check(/^SEAL_TRANSLATION = NO$/m.test(flags), 'Apps/Features.xcconfig turns translation on: the site still says it is coming in 1.2 (RELEASE_12_ONLY)')
+  const swift = readFileSync(path.join(ROOT, 'Packages/CaptionCore/Sources/CaptionCore/EngineFallbackPolicy.swift'), 'utf-8')
+  const codes = [...(swift.split('parakeetLanguages: Set<String> = [')[1]?.split(']')[0] || '').matchAll(/^\s*"([a-z]+)",/gm)].map((m) => m[1])
+  const names = new Intl.DisplayNames(['en'], { type: 'language' })
+  check(codes.length === 19, `the app sends ${codes.length} languages to Parakeet; the pages say 19 ("English and 18 other languages")`)
+  for (const f of ['index.html', 'support.html', 'versions.html']) for (const c of [...codes, 'he', 'el', 'ja', 'ko', 'zh', 'yue'])
+    check(visible(read(f)).includes(names.of(c)), `${f} doesn't name ${names.of(c)}, a caption language in the app`)
 }
 
 // 10. The app's prices (#228): the StoreKit file sells Live Translation at the iOS price, not shared with family (the

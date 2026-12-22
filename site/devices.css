@@ -119,7 +119,7 @@ html.motion .flow-lines span { animation: flow 1s linear infinite; }
 /* Right to left, the words flow the other way (the phone layout runs down, so it stays). */
 html.motion[dir="rtl"] .flow-lines span { animation-direction: reverse; }
 .flow-seal { display: grid; justify-items: center; gap: .3rem; background: var(--card); border-radius: 22px; padding: 1rem 1.1rem; font-weight: 800; font-size: .9rem; }
-@media (max-width: 34rem) { .flow { grid-template-columns: 1fr; justify-items: center; } .flow-apps { grid-template-columns: repeat(3, auto); } .flow-lines { height: 46px; display: flex; gap: 14px; justify-content: center; } .flow-lines span { height: 100%; width: 3px; background: repeating-linear-gradient(180deg, var(--teal) 0 10px, transparent 10px 20px); background-size: 3px 20px; }
+@media (max-width: 34rem) { .flow { grid-template-columns: 1fr; justify-items: center; } .flow-apps { display: flex; flex-wrap: wrap; justify-content: center; } .flow-lines { height: 46px; display: flex; gap: 14px; justify-content: center; } .flow-lines span { height: 100%; width: 3px; background: repeating-linear-gradient(180deg, var(--teal) 0 10px, transparent 10px 20px); background-size: 3px 20px; }
   html.motion .flow-lines span { animation-name: flow-down; } html.motion[dir="rtl"] .flow-lines span { animation-direction: normal; } }
 @keyframes flow-down { to { background-position: 0 20px; } }
 
@@ -136,7 +136,7 @@ html.motion[dir="rtl"] .flow-lines span { animation-direction: reverse; }
 html.motion .merge .m-out p { opacity: 0; transform: translateX(calc(-12px * var(--inline-sign, 1))); transition: opacity .45s, transform .45s; }
 html.motion .merge.in .m-out p { opacity: 1; transform: none; }
 html.motion .merge.in .m-out p:nth-child(2) { transition-delay: .5s; } html.motion .merge.in .m-out p:nth-child(3) { transition-delay: 1s; }
-@media (max-width: 34rem) { .merge { grid-template-columns: 1fr; } .m-src { grid-template-columns: 1fr 1fr; gap: .5rem; } .m-join { display: none; } }
+@media (max-width: 34rem) { .merge { grid-template-columns: minmax(0, 1fr); } .m-src { display: flex; flex-wrap: wrap; gap: .5rem; } .m-join { display: none; } }
 
 /* A call rings: three small pictures, the current one lit */
 .story3 { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; max-width: 52rem; }
@@ -176,7 +176,7 @@ table.data tr:not(.cap) > * { border-bottom: 0; }
 
 /* Mac: what's been checked, what hasn't yet */
 .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; max-width: 50rem; }
-@media (max-width: 40rem) { .checks { grid-template-columns: 1fr; } }
+@media (max-width: 40rem) { .checks { grid-template-columns: minmax(0, 1fr); } }
 .checks ul { list-style: none; margin: 0; padding: 1.1rem 1.25rem; border-radius: 22px; background: var(--card); display: grid; gap: .6rem; }
 .checks ul::before { content: attr(aria-label); font-weight: 800; color: var(--accent); }
 .checks li { padding-inline-start: 1.8rem; position: relative; }
@@ -402,4 +402,13 @@ html.motion .ear.in .ear-out { opacity: 1; transform: none; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   h2, h3 { break-after: avoid; }
   .card, figure, table, .works-on, .get, .tablet, .phone, .mac, .duo-stills, .devtable tr { break-inside: avoid; }
+}
+
+/* Phones with text at 200%: pills and names wrap, and the language bars give up width first, so nothing runs off the side. */
+@media (max-width: 40rem) {
+  .devtable td { min-width: 0; overflow-wrap: anywhere; }
+  .in-11, .devtable tbody th { white-space: normal; overflow-wrap: anywhere; }
+  .comet li { grid-template-columns: minmax(0, 8.5rem) minmax(1.5rem, 1fr) auto; }
+  .to-scale-wrap { grid-template-columns: minmax(0, 1fr); }
+  .gummy.gummy-soon { flex-wrap: wrap; justify-content: center; }
 }
