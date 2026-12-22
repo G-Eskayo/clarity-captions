@@ -27,6 +27,7 @@ trap 'rm -rf "$STAGE"' EXIT
 # id  variant (scripts/models/<variant>.sha256)  model folder (filled by fetch-asr-models.sh)
 MODELS="${MODELS:-$ROOT/Apps/Spike/Resources/Models}"
 PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $MODELS/HebrewZipformer
+speech-el-parakeet-pal6-v1 el-parakeet-pal6 $MODELS/ParakeetGreek
 speech-parakeet-ultra-pal6-v1 ultra-pal6 $MODELS/ParakeetUltra
 diarizer-sortformer-pal6-v1 sortformer-pal6 $MODELS/Sortformer_v2.1.mlmodelc"
 

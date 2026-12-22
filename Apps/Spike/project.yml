@@ -43,7 +43,7 @@ targets:
       - path: Resources/latency-fixture.wav
         buildPhase: resources
     # The models (gitignored): speaker labels (scripts/fetch-diarizer-models.sh), Parakeet (scripts/fetch-asr-models.sh) and
-    # Hebrew (SEAL_ASR_MODEL=hebrew). App Store and TestFlight users get each one as an Apple-hosted pack (#337, #387,
+    # Hebrew and Greek (SEAL_ASR_MODEL=hebrew, greek). App Store and TestFlight users get each one as an Apple-hosted pack (#337, #387,
     # scripts/package-asset-packs.sh, docs/beta/asset-packs.md), so an archive (ACTION=install) carries none. Builds run
     # from Xcode or the simulator copy in what has been fetched (ADR 0029 §7), so screenshots and tests work offline. Those
     # still fail without the speaker labels or Parakeet, so a model-less build can't happen quietly.
@@ -52,12 +52,13 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           OUT="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
-          for NAME in Sortformer_v2.1.mlmodelc ParakeetUltra HebrewZipformer; do
+          for NAME in Sortformer_v2.1.mlmodelc ParakeetUltra HebrewZipformer ParakeetGreek; do
             SRC="$SRCROOT/Resources/Models/$NAME"
             rm -rf "$OUT/$NAME"
             if [ "$ACTION" = "install" ]; then echo "note: archive: $NAME comes from Apple as an asset pack, not inside the app"; continue; fi
             if [ -d "$SRC" ]; then rsync -aL --delete "$SRC/" "$OUT/$NAME/"
             elif [ "$NAME" = HebrewZipformer ]; then echo "note: Hebrew engine not fetched; Hebrew downloads as an asset pack"
+            elif [ "$NAME" = ParakeetGreek ]; then echo "note: Greek engine not fetched; Greek downloads as an asset pack"
             else echo "error: $NAME is missing: run scripts/fetch-diarizer-models.sh and scripts/fetch-asr-models.sh"; exit 1; fi
           done
     dependencies:

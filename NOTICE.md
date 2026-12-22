@@ -45,6 +45,24 @@ is bundled in the application (Mac), with a `NOTICE.txt` beside it.
 
 **Text of License:** as for Parakeet Ultra above (Creative Commons Attribution 4.0 International).
 
+## Greek speech model (Parakeet, myned-ai)
+
+**License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+**Creator:** myned-ai ([myned-ai/parakeet-tdt-0.6b-v3-greek](https://huggingface.co/myned-ai/parakeet-tdt-0.6b-v3-greek)),
+a Greek fine-tuning of NVIDIA Parakeet TDT 0.6B v3
+([nvidia/parakeet-tdt-0.6b-v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3))
+
+**Title:** parakeet-tdt-0.6b-v3-greek speech-recognition model
+
+**Changes:** For Seal Speak, the ONNX export (revision `c314e68`) was converted to Core ML, and the encoder's linear and
+convolution weights were compressed to 6 bits (k-means palettization, per grouped channel, group 16); the input
+convolutions, decoder and joint are 16-bit floats. The audio front end is FluidInference's Core ML conversion of the same
+Parakeet v3 front end, as in Parakeet Ultra above. Nothing else was changed. The model downloads from Apple (iPhone,
+iPad) or is bundled in the application (Mac), with a `NOTICE.txt` beside it.
+
+**Text of License:** as for Parakeet Ultra above (Creative Commons Attribution 4.0 International).
+
 ## Sortformer
 
 **License:** [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)

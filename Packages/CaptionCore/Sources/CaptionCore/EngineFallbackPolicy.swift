@@ -17,13 +17,21 @@ public enum CaptionEngineChoice: String, CaseIterable, Sendable {
 
 /// Seal's own model for a caption language (ADR 0025, #220): Parakeet Ultra wherever it won (CaptionEngineRouting), the
 /// ivrit.ai streaming zipformer for Hebrew (owner, 2026-10-30: Hebrew moves off Apple's engine, which made about four
-/// times the errors on conversation, #217). Every other language runs Apple's engine.
+/// times the errors on conversation, #217), and Parakeet's Greek fine-tune for Greek (#331, FLEURS: 10.8% vs 12.8%). Every
+/// other language runs Apple's engine.
 public enum SealModel: String, Sendable, Equatable {
     case parakeetUltra
     case hebrewZipformer
+    case parakeetGreek
+
+    /// Runs on `ParakeetHost`, whichever weights it has.
+    public var isParakeet: Bool { self != .hebrewZipformer }
+
+    /// Languages with a model of their own. Apple's live engine has none of them.
+    static let own: [Locale.LanguageCode: SealModel] = [.hebrew: .hebrewZipformer, .greek: .parakeetGreek]
 
     public static func forLanguage(_ locale: Locale) -> SealModel? {
-        if locale.language.languageCode == .hebrew { return .hebrewZipformer }
+        if let model = locale.language.languageCode.flatMap({ own[$0] }) { return model }
         return CaptionEngineRouting.parakeetWins(locale) ? .parakeetUltra : nil
     }
 }
@@ -65,10 +73,10 @@ public enum CaptionEngineRouting {
     ].map(Locale.init(identifier:))
 
     /// Whether Apple's engine could take over a session in this language. False for the languages only Seal captions
-    /// (these and Hebrew): switching to Apple there would end the captions, not save them.
+    /// (these, Hebrew and Greek): switching to Apple there would end the captions, not save them.
     public static func appleCaptionsLive(_ locale: Locale) -> Bool {
         let code = locale.language.languageCode
-        return code != .hebrew && !sealOnlyLocales.contains { $0.language.languageCode == code }
+        return code.flatMap { SealModel.own[$0] } == nil && !sealOnlyLocales.contains { $0.language.languageCode == code }
     }
 
     public static func parakeetWins(_ locale: Locale) -> Bool {

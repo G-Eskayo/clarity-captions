@@ -118,7 +118,7 @@ final class CaptionLanguageCenter: ObservableObject {
         let host = EngineWarmupHost.shared
         guard host.state != .idle else { return }
         do {
-            if pack.model == .parakeetUltra { try await CaptionEngineFactory.warmUpSpeechModel() }
+            if pack.model?.isParakeet == true { try await CaptionEngineFactory.warmUpSpeechModel() }
             if pack == .speakerLabels, let url = CaptionEngineFactory.speakerModelURL { try await TranscriptionEngine.warmUp(diarizerModelURL: url) }
         } catch { NSLog("[packs] %@ didn't warm up: %@", pack.id, "\(error)") }
         guard host.state != .idle else { return }   // Start was tapped meanwhile
