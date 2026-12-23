@@ -133,5 +133,35 @@ final class CaptionSpacingTests: XCTestCase {
         let latin = OfflineZipformerWords.words(from: [(1, 0), (2, 0.1), (3, 0.2)], table: [1: "▁xin", 2: "ch", 3: "ào"], windowStart: 0)
         XCTAssertEqual(latin.map(\.text), ["xinchào"])
     }
+
+    // MARK: Line breaks (#417): a transducer marks each character at one 40 ms frame, so the gap before a late last
+    // character read as a pause and put it on a line of its own ("…来回变" / "动" in the simulator replay).
+
+    private func lines(_ final: [TimedWord], _ volatile: [TimedWord] = []) -> [String] {
+        var emitter = ParakeetEmitter()
+        var stream = CaptionStream()
+        for p in emitter.pieces(final: OfflineZipformerWords.spanned(final), volatile: OfflineZipformerWords.spanned(volatile)) {
+            stream.apply(text: p.text, isFinal: p.isFinal, range: p.start.flatMap { s in p.end.map { s...$0 } })
+        }
+        return stream.lines.map(\.text)
+    }
+
+    func testALateLastCharacterStaysOnItsSentencesLine() {
+        let said = [w("来", 10.0, 10.04), w("回", 10.3, 10.34), w("变", 10.6, 10.64)]
+        XCTAssertEqual(lines(said + [w("动", 11.9, 11.94)]), ["来回变动"], "1.26 s after 变 was marked")
+        XCTAssertEqual(lines(said, [w("动", 11.9, 11.94)]), ["来回变动"], "the late one still open")
+    }
+
+    func testARealPauseStillStartsANewLine() {
+        let said = [w("撒", 20.0, 20.04), w("谎", 20.3, 20.34)]
+        XCTAssertEqual(lines(said + [w("我", 22.2, 22.24), w("用", 22.5, 22.54)]), ["撒谎", "我用"], "1.9 s of quiet")
+    }
+
+    func testSpannedNeverOverlapsTheNextWordOrRunsBackwards() {
+        let got = OfflineZipformerWords.spanned([w("a", 0, 0.04), w("b", 0.1, 0.14), w("c", 3, 3.04), w("d", 2.9, 2.94)])
+        XCTAssertEqual(got.map(\.end), [0.1, 0.1 + OfflineZipformerWords.characterSpan, 3.04, 2.9 + OfflineZipformerWords.characterSpan])
+        XCTAssertEqual(got.map(\.start), [0, 0.1, 3, 2.9])
+        XCTAssertTrue(OfflineZipformerWords.spanned([]).isEmpty)
+    }
 }
 
