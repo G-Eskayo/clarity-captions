@@ -101,7 +101,11 @@ enum OfflineZipformerWords {
             let start = windowStart + seconds
             let end = start + OfflineZipformerSearch.frameSeconds
             let text = String(piece.drop(while: { $0 == "\u{2581}" }))
-            if piece.hasPrefix("\u{2581}") || out.isEmpty {
+            // A Latin piece straight after a Chinese character starts a word even without "▁": X-ASR sometimes writes
+            // "Z" "OOM" after 个, which would glue ZOOM onto it (#417).
+            let switchesScript = out.last.flatMap { $0.text.unicodeScalars.last }.map(CaptionSpacing.isUnspaced) == true
+                && text.unicodeScalars.first.map { !CaptionSpacing.isUnspaced($0) && !CaptionSpacing.isFullWidthPunctuation($0) } == true
+            if piece.hasPrefix("\u{2581}") || out.isEmpty || switchesScript {
                 guard !text.isEmpty else { continue }
                 out.append(TimedWord(text: text, start: start, end: end))
             } else if let last = out.last {

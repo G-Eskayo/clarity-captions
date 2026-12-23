@@ -120,4 +120,18 @@ final class CaptionSpacingTests: XCTestCase {
         }
         XCTAssertEqual(stream.lines.map(\.text), ["这里我用 IPHONE 打"])
     }
+
+    func testAnEnglishPieceWithoutAWordStartAfterChineseStillStartsAWord() {
+        // Replayed "我们开一个 Zoom 会议": X-ASR wrote 个 then "Z" (no "▁") then "OOM", which glued ZOOM onto 个.
+        let table = [1: "▁个", 2: "Z", 3: "OOM", 4: "▁会", 5: "▁I", 6: "PH", 7: "ONE"]
+        let found = OfflineZipformerWords.words(from: [(1, 0), (2, 0.2), (3, 0.24), (4, 0.4), (5, 0.6), (6, 0.64), (7, 0.68)],
+                                                table: table, windowStart: 0)
+        XCTAssertEqual(found.map(\.text), ["个", "ZOOM", "会", "IPHONE"])
+        var emitter = ParakeetEmitter()
+        XCTAssertEqual(emitter.pieces(final: found, volatile: []).map(\.text), ["个 ZOOM 会 IPHONE"])
+        // Within a Latin word, continuation pieces still continue it; Vietnamese and Latin builds are unaffected.
+        let latin = OfflineZipformerWords.words(from: [(1, 0), (2, 0.1), (3, 0.2)], table: [1: "▁xin", 2: "ch", 3: "ào"], windowStart: 0)
+        XCTAssertEqual(latin.map(\.text), ["xinchào"])
+    }
 }
+
