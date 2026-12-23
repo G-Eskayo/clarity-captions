@@ -14,7 +14,7 @@
     :root { --bg: #173331; --text: #ECE4D3; --muted: #B9B3A6; --accent: #A3E3D9; --rule: #2C4B48; }  /* Harbor */
   }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text);
+  body { margin: 0; overflow-wrap: break-word; background: var(--bg); color: var(--text);
          font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
   h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .25rem; }
@@ -29,7 +29,7 @@
 <body>
 <main>
   <h1>Seal Speak Privacy Policy</h1>
-  <p class="muted">Effective 9 October 2026</p>
+  <p class="muted">Effective 22 December 2026</p>
 
   <p class="summary"><strong>In short:</strong> Seal runs entirely on your device. It does not collect,
   store on any server, share, or sell any information about you or the people around you. There is no
@@ -39,8 +39,9 @@
   <p>Seal listens through your device's microphone only while you are captioning. The sound is turned
   into text on your device, as it happens, and is then discarded. Seal never records or keeps the audio,
   and never sends it anywhere.</p>
-  <p>Speech is turned into text by Apple's speech recognition, running on your device. Telling voices
-  apart ("Speaker 1", "Speaker 2") is also done on your device, by a model built into the app.</p>
+  <p>Speech is turned into text on your device: by Apple's speech recognition in version 1.0, and from version 1.1
+  by speech models that Seal runs on your device, or by Apple's for some languages. Telling voices apart ("Speaker 1",
+  "Speaker 2") is also done on your device.</p>
 
   <h2>What stays on your device</h2>
   <ul>
@@ -54,8 +55,10 @@
   <h2>What leaves your device</h2>
   <p>Nothing, unless you choose to send it. If you tap Copy or Share, the conversation text goes only
   where you send it (for example a message or a note), and from then on that app's privacy terms apply.</p>
-  <p>The first time you use Seal, your device may download Apple's speech-recognition language files.
-  Apple provides that download, not Seal, and it is covered by
+  <p>Setup needs the internet. The first time you use Seal, your device may download Apple's speech-recognition
+  language files. From version 1.1, it also downloads Seal's speaker labels and the speech model for the caption language you
+  choose, and Seal checks for newer versions of them. All of these come from Apple's servers, never from a server of ours, and Seal
+  sends nothing you or anyone else said. Apple's part is covered by
   <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. After that, captioning works
   with no internet connection at all.</p>
 
