@@ -27,7 +27,8 @@ final class OfflineZipformerBackend: SpeechRecognizerBackend, @unchecked Sendabl
     private var memorySource: DispatchSourceMemoryPressure?
     // Touched only by the decode loop, then by `finish` after the loop has ended.
     private var committer = TailCommitter()
-    private var emitter = ParakeetEmitter()
+    /// Line breaks by each character's span, not its one frame (#417, `OfflineZipformerWords.characterSpan`).
+    private var emitter = ParakeetEmitter(characterSpan: OfflineZipformerWords.characterSpan)
     private var watchdog = SilentEngineWatchdog()
     private var decodeTimes: [Double] = []
     private var settleRequested = false
@@ -104,7 +105,7 @@ final class OfflineZipformerBackend: SpeechRecognizerBackend, @unchecked Sendabl
             if lock.withLock({ () -> Bool in defer { settleRequested = false }; return settleRequested }), !committer.isSettled {
                 let words = decode(shot.samples, start: shot.start, network: network) ?? []
                 let final = committer.finish(decode: relative(words, to: shot.start), windowStart: shot.start)
-                for piece in emitter.pieces(final: OfflineZipformerWords.spanned(final), volatile: []) { yield(piece) }
+                for piece in emitter.pieces(final: final, volatile: []) { yield(piece) }
                 continue
             }
             var heard = 0
@@ -115,7 +116,7 @@ final class OfflineZipformerBackend: SpeechRecognizerBackend, @unchecked Sendabl
             } else if let words = decode(shot.samples, start: shot.start, network: network) {
                 let out = committer.ingest(decode: relative(words, to: shot.start), windowStart: shot.start, audioEnd: shot.end)
                 heard = out.final.count + out.volatile.count
-                for piece in emitter.pieces(final: OfflineZipformerWords.spanned(out.final), volatile: OfflineZipformerWords.spanned(out.volatile)) { yield(piece) }
+                for piece in emitter.pieces(final: out.final, volatile: out.volatile) { yield(piece) }
             } else {
                 failed = true
             }
@@ -166,7 +167,7 @@ final class OfflineZipformerBackend: SpeechRecognizerBackend, @unchecked Sendabl
             let shot = lock.withLock { window.take(from: committer.windowStart(audioEnd: audioEnd)) }
             let words = decode(shot.samples, start: shot.start, network: network) ?? []
             let final = committer.finish(decode: relative(words, to: shot.start), windowStart: shot.start)
-            for piece in emitter.pieces(final: OfflineZipformerWords.spanned(final), volatile: []) { yield(piece) }
+            for piece in emitter.pieces(final: final, volatile: []) { yield(piece) }
         }
         let c = lock.withLock { () -> AsyncThrowingStream<RecognizedPiece, Error>.Continuation? in
             defer { continuation = nil }

@@ -100,12 +100,12 @@ enum OfflineZipformerWords {
     /// pause still breaks the line: it needs this much more quiet (1.2 s + 0.6 s).
     static let characterSpan = 0.6
 
-    /// The words with each end moved out to the next word's start, at most `characterSpan` after its own: for the line
-    /// breaks only (the caption pieces' times), never for settling words. O(words).
-    static func spanned(_ words: [TimedWord]) -> [TimedWord] {
+    /// The words with each end moved out to the next word's start, at most `span` after its own: for the line breaks only
+    /// (`ParakeetEmitter`'s groups and piece ends), never for settling words or the words' own times. O(words).
+    static func spanned(_ words: [TimedWord], span: Double = characterSpan) -> [TimedWord] {
         words.indices.map { i in
             let w = words[i]
-            let reach = w.start + characterSpan
+            let reach = w.start + span
             let limit = i + 1 < words.count ? min(words[i + 1].start, reach) : reach
             return TimedWord(text: w.text, start: w.start, end: max(w.end, limit))
         }

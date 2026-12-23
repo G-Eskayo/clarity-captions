@@ -138,9 +138,11 @@ final class CaptionSpacingTests: XCTestCase {
     // character read as a pause and put it on a line of its own ("…来回变" / "动" in the simulator replay).
 
     private func lines(_ final: [TimedWord], _ volatile: [TimedWord] = []) -> [String] {
-        var emitter = ParakeetEmitter()
+        var emitter = ParakeetEmitter(characterSpan: OfflineZipformerWords.characterSpan)
         var stream = CaptionStream()
-        for p in emitter.pieces(final: OfflineZipformerWords.spanned(final), volatile: OfflineZipformerWords.spanned(volatile)) {
+        for p in emitter.pieces(final: final, volatile: volatile) {
+            // The words keep the model's own times (lag and speaker labels read them).
+            XCTAssertTrue(p.words.allSatisfy { w in (final + volatile).contains { $0.start == w.range?.lowerBound && $0.end == w.range?.upperBound } })
             stream.apply(text: p.text, isFinal: p.isFinal, range: p.start.flatMap { s in p.end.map { s...$0 } })
         }
         return stream.lines.map(\.text)
@@ -162,6 +164,13 @@ final class CaptionSpacingTests: XCTestCase {
         XCTAssertEqual(got.map(\.end), [0.1, 0.1 + OfflineZipformerWords.characterSpan, 3.04, 2.9 + OfflineZipformerWords.characterSpan])
         XCTAssertEqual(got.map(\.start), [0, 0.1, 3, 2.9])
         XCTAssertTrue(OfflineZipformerWords.spanned([]).isEmpty)
+    }
+
+    func testParakeetsLineBreaksAreUnchanged() {
+        var emitter = ParakeetEmitter()
+        let pieces = emitter.pieces(final: [w("yes", 0, 0.3), w("no", 1.5, 1.8)], volatile: [])
+        XCTAssertEqual(pieces.map(\.text), ["yes", "no"], "1.2 s apart: two lines, as before")
+        XCTAssertEqual(pieces.map(\.end), [0.3, 1.8])
     }
 }
 
