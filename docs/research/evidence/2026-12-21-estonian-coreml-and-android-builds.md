@@ -1,0 +1,7 @@
+# Estonian Core ML and Android builds: conversion fidelity and performance
+
+- **Source:** pending measurement via `scripts/engine-eval/estonian-driver.sh` on a Mac with Core ML tools and ONNX runtime (ticket #366). Will measure the TalTech 7edbacc1 streaming model converted to Core ML (fp32, fp16, int8, pal6, pal4, pal3, pal2) and ONNX int8, scored on FLEURS, VoxPopuli, and Common Voice 22 Estonian splits via `docs/perf/estonian-coreml-design.md` method. Android build will use `zipformer_coreml/int8.py` recipe (proven on VietASR, #319).
+- **What we took:** reserved for measurement results after the driver runs. Expected: Core ML conversion preserves TalTech's accuracy (7.7% FLEURS / 10.6% Common Voice / 16.6% VoxPopuli WER from evidence `2026-12-21-taltech-estonian-dataset-training-overlap`) within the design margin; Android int8 build achieves similar accuracy within size budget (target <100 MB on Android, <50 MB Core ML pal4).
+- **Confidence:** Pending. Will be "Ours" after measurement; until then, based on Hebrew precedent (#220, 4-bit Core ML and Android int8 both held their accuracy).
+- **Drives:** decision to ship which Core ML variant (pal4 expected, like Hebrew) on iPhone/iPad and Android ONNX int8 build (ticket #366, PRs for shipment); #317 standing cross-platform rule.
+- **Public use:** Careful (pending results, placeholder text: "Seal's Estonian engine is built from the MIT-licensed TalTech model; on-device builds are measured against reference engines and test sets before shipment").
