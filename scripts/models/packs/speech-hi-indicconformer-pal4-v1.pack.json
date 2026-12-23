@@ -1,0 +1,87 @@
+{
+  "id": "speech-hi-indicconformer-pal4-v1",
+  "kind": "speech",
+  "languages": [
+    "hi-IN"
+  ],
+  "engine": "fastconformer",
+  "minAppBuild": 11,
+  "sizeOnDisk": 90000447,
+  "files": [
+    {
+      "path": "FastConformerCTC.mlmodelc/analytics/coremldata.bin",
+      "size": 243,
+      "sha256": "8eead9c0ad702eb3fca89d3ca8672fdca614cede7bb39fea5f62fb34a3b70779"
+    },
+    {
+      "path": "FastConformerCTC.mlmodelc/coremldata.bin",
+      "size": 341,
+      "sha256": "05797f65881554c29dfb32d4dbdbdbbad84869b352f04531439e79173bed04b2"
+    },
+    {
+      "path": "FastConformerCTC.mlmodelc/metadata.json",
+      "size": 2634,
+      "sha256": "941838dadfe21e0dc4a31d7d2dd428891c4c1b27d17cca23441aa4851f41591a"
+    },
+    {
+      "path": "FastConformerCTC.mlmodelc/model.mil",
+      "size": 4008822,
+      "sha256": "5cba20c26f77a7389622baa2b205cb167b1e98481d330c0431f8a20f6934c249"
+    },
+    {
+      "path": "FastConformerCTC.mlmodelc/weights/weight.bin",
+      "size": 85985026,
+      "sha256": "6e6d0c658430be64a50f8f4aaf3f1156e7b8eb99a80c6e1c09f5fba11d2da0c1"
+    },
+    {
+      "path": "NOTICE.txt",
+      "size": 681,
+      "sha256": "01572a46ce20b32a69a5ddcad3bff3e1fb33ce56704c4db883246298703cda90"
+    },
+    {
+      "path": "vocab.txt",
+      "size": 2700,
+      "sha256": "152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981"
+    }
+  ],
+  "builds": {
+    "coreml": [
+      {
+        "path": "FastConformerCTC.mlmodelc/analytics/coremldata.bin",
+        "size": 243,
+        "sha256": "8eead9c0ad702eb3fca89d3ca8672fdca614cede7bb39fea5f62fb34a3b70779"
+      },
+      {
+        "path": "FastConformerCTC.mlmodelc/coremldata.bin",
+        "size": 341,
+        "sha256": "05797f65881554c29dfb32d4dbdbdbbad84869b352f04531439e79173bed04b2"
+      },
+      {
+        "path": "FastConformerCTC.mlmodelc/metadata.json",
+        "size": 2634,
+        "sha256": "941838dadfe21e0dc4a31d7d2dd428891c4c1b27d17cca23441aa4851f41591a"
+      },
+      {
+        "path": "FastConformerCTC.mlmodelc/model.mil",
+        "size": 4008822,
+        "sha256": "5cba20c26f77a7389622baa2b205cb167b1e98481d330c0431f8a20f6934c249"
+      },
+      {
+        "path": "FastConformerCTC.mlmodelc/weights/weight.bin",
+        "size": 85985026,
+        "sha256": "6e6d0c658430be64a50f8f4aaf3f1156e7b8eb99a80c6e1c09f5fba11d2da0c1"
+      },
+      {
+        "path": "NOTICE.txt",
+        "size": 681,
+        "sha256": "01572a46ce20b32a69a5ddcad3bff3e1fb33ce56704c4db883246298703cda90"
+      },
+      {
+        "path": "vocab.txt",
+        "size": 2700,
+        "sha256": "152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981"
+      }
+    ]
+  },
+  "credit": "Hindi speech model: IndicConformer-hi by AI4Bharat (MIT), exported to ONNX by OpenVoiceOS; converted to Core ML and compressed to 4 bits for Seal Speak."
+}

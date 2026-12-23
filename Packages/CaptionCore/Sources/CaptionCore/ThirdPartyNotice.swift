@@ -35,6 +35,14 @@ public struct ThirdPartyNotice: Identifiable, Equatable, Sendable {
             sourceURL: URL(string: "https://huggingface.co/myned-ai/parakeet-tdt-0.6b-v3-greek")
         ),
         ThirdPartyNotice(
+            id: "hindiindicconformer",
+            name: "Hindi speech model (IndicConformer, AI4Bharat)",
+            licenseName: "MIT",
+            licenseURL: URL(string: "https://opensource.org/license/mit")!,
+            note: String(localized: "Hindi speech-recognition model by AI4Bharat, exported to ONNX by OpenVoiceOS. Changed for Seal Speak: converted to Core ML, and the encoder's weights are compressed to 4 bits."),
+            sourceURL: URL(string: "https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large")
+        ),
+        ThirdPartyNotice(
             id: "sortformer",
             name: "Sortformer",
             // NVIDIA's model card, not the CoreML conversion's README (which says CC BY 4.0): #271.

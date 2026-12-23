@@ -25,12 +25,16 @@ enum CaptionEngineFactory {
     static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
     /// Greek's engine (#331): the copy in a Debug, simulator or Mac build that fetched it (SEAL_ASR_MODEL=greek), else its pack.
     static var greekModelURL: URL? { bundled("ParakeetGreek") ?? SealPacks.shared.readyURL(.greek) }
+    /// Hindi's engine (#428, IndicConformer-hi): the copy in a Debug, simulator or Mac build that fetched it
+    /// (SEAL_ASR_MODEL=hindi), else its pack.
+    static var hindiModelURL: URL? { bundled("HindiIndicConformer") ?? SealPacks.shared.readyURL(.hindi) }
     /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
     /// (#220) and Greek (#331), in the app or their packs downloaded, and the European languages Parakeet won that Apple's live engine
     /// doesn't have (#332).
     static var bundledLanguages: [Locale] {
         (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
             + (greekModelURL != nil ? [Locale(identifier: "el-GR")] : [])
+            + (hindiModelURL != nil && CaptionEngineRouting.hindiOnSeal ? [Locale(identifier: "hi-IN")] : [])
             + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
     }
     /// Every language Seal captions with its own engine that this build can offer: the ones on the device, plus each
@@ -59,6 +63,7 @@ enum CaptionEngineFactory {
         case .parakeetUltra: parakeetModelURL
         case .hebrewZipformer: hebrewModelURL
         case .parakeetGreek: greekModelURL
+        case .hindiFastConformer: hindiModelURL
         }
     }
     /// The caption language she chose (#37). It picks the engine (#234, #220): Parakeet where it won, Hebrew the zipformer,
@@ -85,12 +90,8 @@ enum CaptionEngineFactory {
 
     /// The recognizer a plan asks for, Apple's if its model isn't in the app.
     static func recognizer(for plan: CaptionEnginePlan) -> SpeechRecognizerSetup {
-        switch plan.sealModel {
-        case .parakeetUltra?: parakeetModelURL.map { .parakeet(modelURL: $0) } ?? .apple
-        case .hebrewZipformer?: hebrewModelURL.map { .zipformer(modelURL: $0) } ?? .apple
-        case .parakeetGreek?: greekModelURL.map { .parakeet(modelURL: $0) } ?? .apple
-        case nil: .apple
-        }
+        guard let model = plan.sealModel, let url = modelURL(model) else { return .apple }
+        return model.recognizer(modelURL: url)
     }
 
     /// What this app may still allocate. The simulator has no per-app limit and reports 0, which read as "memory is

@@ -70,6 +70,12 @@ public struct ModelPackID: Sendable, Equatable {
     public static let greek = ModelPackID(id: "speech-el-parakeet-pal6-v1", model: .parakeetGreek,
                                           languages: ["el-GR"], expectedBytes: 498_328_364)
 
+    /// Hindi captions (#428): AI4Bharat's IndicConformer-hi (MIT), a FastConformer CTC model, Core ML 4-bit, 90 MB
+    /// (FLEURS hi_in: 8.3% WER whole-file against Apple's 27.1%; docs/perf/hindi-live-vs-apple.md). Apple's live engine
+    /// has no Hindi, so, like Hebrew, the language list offers it because of this pack and captions wait for it.
+    public static let hindi = ModelPackID(id: "speech-hi-indicconformer-pal4-v1", model: .hindiFastConformer,
+                                          languages: ["hi-IN"], expectedBytes: 90_000_447)
+
     /// Parakeet Ultra, 6-bit (#387): one pack for every language it won (`CaptionEngineRouting.parakeetLanguages`).
     public static let parakeet = ModelPackID(id: "speech-parakeet-ultra-pal6-v1", model: .parakeetUltra,
                                              languages: CaptionEngineRouting.sealOnlyLocales.map { $0.identifier(.bcp47) },
@@ -80,7 +86,7 @@ public struct ModelPackID: Sendable, Equatable {
                                                   expectedBytes: 97_094_254)
 
     /// Every pack the app can ask Apple for. Each later language is one line here plus its pack folder.
-    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew, .greek]
+    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew, .greek, .hindi]
 
     /// What a phone captioning in this language should hold (ADR 0029 §4): the speaker labels, then its engine if Seal
     /// has one. One caption engine at a time (ADR 0033 §4.2).

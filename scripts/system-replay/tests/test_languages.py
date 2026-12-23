@@ -73,3 +73,56 @@ def test_serbian_is_scored_the_same_in_either_script():
     r = L.score("sr", picked, {"c1": session("Љубав је џеп за Његоша.")}, only)
     assert (r["app_wer"], r["parakeet_alone_wer"]) == (0, 0) and r["apple_wer"] == pytest.approx(1 / 5)
     assert L.score("sr", picked, {"c1": session("Ljubav je džep za Njegoša")}, only)["app_wer"] == 0
+
+
+# --- #428: Hindi, ours on the live path against Apple's DictationTranscriber (which the app can't run live) ---
+
+def hi_clip(i, ref="नमस्ते भारत के लोग", group=None):
+    return {"clip_id": f"c{i}", "group": group or f"g{i}", "reference": ref, "audio_seconds": 1.0}
+
+
+def hi_session(text, **over):
+    return {"plan": {"engine": "parakeet"}, "enginesSeen": [{"name": "fastconformer-ctc"}],
+            "finalEngine": "fastconformer-ctc", "fallbacks": [], "lines": [{"text": text}], **over}
+
+
+def test_hindi_scores_live_lines_against_apple_rows_with_a_paired_interval():
+    picked = [hi_clip(i) for i in range(30)]
+    ours = {f"c{i}": hi_session("नमस्ते भारत के लोग") for i in range(30)}
+    apple = [row(i, "apple-dictation", "नमस्ते भारत लोग") for i in range(30)]
+    res = L.score_hindi(picked, ours, apple)
+    assert res["ours_live"]["wer"] == 0
+    assert res["apple"]["wer"] == pytest.approx(0.25)
+    d, lo, hi = res["ours_live_minus_apple"]
+    assert d == pytest.approx(-0.25) and lo <= d <= hi and hi < 0
+    assert res["verdict"] == "ours"
+
+
+def test_hindi_normalises_both_sides_alike_danda_candrabindu_nukta_punctuation():
+    picked = [hi_clip(0, "चाँद, ज़मीन।")]
+    ours = {"c0": hi_session("चांद जमीन")}
+    apple = [row(0, "apple-dictation", "चाँद ज़मीन।")]
+    res = L.score_hindi(picked, ours, apple)
+    assert res["ours_live"]["wer"] == 0 and res["apple"]["wer"] == 0
+
+
+def test_hindi_refuses_a_session_that_left_our_engine_or_is_missing():
+    picked = [hi_clip(0), hi_clip(1)]
+    apple = [row(0, "apple-dictation", "x"), row(1, "apple-dictation", "x")]
+    with pytest.raises(ValueError, match="missing"):
+        L.score_hindi(picked, {"c0": hi_session("x")}, apple)
+    bad = hi_session("x", fallbacks=[{"reason": "memoryWarning"}])
+    with pytest.raises(ValueError, match="did not stay"):
+        L.score_hindi(picked, {"c0": hi_session("x"), "c1": bad}, apple)
+    with pytest.raises(ValueError, match="Apple"):
+        L.score_hindi(picked, {"c0": hi_session("x"), "c1": hi_session("x")}, apple[:1])
+
+
+def test_hindi_adds_whole_file_arms_when_given():
+    picked = [hi_clip(i) for i in range(5)]
+    ours = {f"c{i}": hi_session("नमस्ते भारत के लोग") for i in range(5)}
+    apple = [row(i, "apple-dictation", "नमस्ते") for i in range(5)]
+    whole = [row(i, "coreml", "नमस्ते भारत के", model="coreml-pal4") for i in range(5)]
+    res = L.score_hindi(picked, ours, apple, whole)
+    assert res["whole_file"]["coreml-pal4"]["wer"] == pytest.approx(0.25)
+    assert "live_minus_whole_file" in res["whole_file"]["coreml-pal4"]

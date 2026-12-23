@@ -86,6 +86,8 @@ public enum SpeechRecognizerSetup: Sendable, Equatable {
     case zipformer(modelURL: URL)
     /// Offline zipformer (re-decoding windows like Parakeet, #368) from this bundled folder; the same fallback to Apple's engine.
     case offlineZipformer(modelURL: URL)
+    /// A FastConformer CTC model (Hindi's IndicConformer, #428), re-decoded the same way, from this folder.
+    case fastConformerCTC(modelURL: URL)
 }
 
 /// Live audio (the microphone, or call audio on the Mac, through `AudioSource`, #172) -> a speech recognizer behind
@@ -200,6 +202,7 @@ public final class TranscriptionEngine {
             case .parakeet(let url): return ParakeetBackend(modelURL: url, locale: locale)
             case .zipformer(let url): return ZipformerBackend(modelURL: url)
             case .offlineZipformer(let url): return OfflineZipformerBackend(modelURL: url)
+            case .fastConformerCTC(let url): return FastConformerCTCBackend(modelURL: url)
             }
         } }
     }
@@ -254,6 +257,13 @@ public final class TranscriptionEngine {
             return backend
         case .offlineZipformer(let url):
             let backend = OfflineZipformerBackend(modelURL: url)
+            backend.onDecode = { [weak self] seconds in
+                guard let self else { return }
+                self.decodeLock.withLock { self.lastDecodeSeconds = seconds; self.decodeTimes.add(seconds) }
+            }
+            return backend
+        case .fastConformerCTC(let url):
+            let backend = FastConformerCTCBackend(modelURL: url)
             backend.onDecode = { [weak self] seconds in
                 guard let self else { return }
                 self.decodeLock.withLock { self.lastDecodeSeconds = seconds; self.decodeTimes.add(seconds) }

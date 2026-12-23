@@ -58,6 +58,10 @@ fi
 if ! grep -q "func hearSound" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/CaptionStream.swift; then
     FLAGS="$FLAGS -Xswiftc -DSOUNDS_SHOWN_AT_ONCE"
 fi
+# Before #428 (and #417) the plan's model had no recognizer of its own: Parakeet was the only Seal engine replayed.
+if ! grep -q "func recognizer(modelURL" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/*.swift; then
+    FLAGS="$FLAGS -Xswiftc -DNO_SEAL_RECOGNIZER"
+fi
 echo "at-build: $NAME = $want, FluidAudio ${PIN:-none}, flags '${FLAGS:-none}'" >&2
 # shellcheck disable=SC2086
 swift build -c release --package-path "$DEST/Packages/SystemReplay" $FLAGS >&2

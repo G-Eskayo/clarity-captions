@@ -39,18 +39,37 @@ def normalize_ar_provisional(text: str) -> str:
     return " ".join(re.sub(r"[\W_]+", " ", s).split())
 
 
-def convert(onnx_path: Path, frames: int, precision: str, out: Path) -> dict:
+VARIANTS = ("fp32", "fp16", "int8", "pal6", "pal4")
+
+
+def convert(onnx_path: Path, frames: int, precision: str, out: Path, variant: str | None = None) -> dict:
+    """One Core ML encoder + CTC head. `variant` (#428) compresses the weights after conversion with the Hebrew
+    zipformer's `compress` (zipformer_coreml/convert.py): int8 linear, or palN k-means palettization with one table
+    per 16 output channels; the 2-D subsampling convolutions over the mel (the front end) are never compressed.
+    Without it, `precision` alone (fp32 or fp16), as #320 did."""
     import coremltools as ct
     import onnx
 
     from zipformer_coreml import onnx_mil
+    from zipformer_coreml.convert import compress
+    variant = variant or precision
+    if variant not in VARIANTS:
+        raise ValueError(f"variant {variant!r}: one of {VARIANTS}")
+    precision = "fp32" if variant == "fp32" else "fp16"
     t = time.time()
     m = onnx.load(str(onnx_path))
-    prog = onnx_mil.to_program(m, {"audio_signal": ((1, 80, frames), np.float32), "length": ((1,), np.int64)})
+    prog = onnx_mil.to_program(m, {"audio_signal": ((1, 80, frames), np.float32), "length": ((1,), np.int64)},
+                               upper_bounds={"length": np.array([frames], np.int64)})
     ml = ct.convert(prog, convert_to="mlprogram", minimum_deployment_target=ct.target.iOS18,
-                    compute_precision=ct.precision.FLOAT32 if precision == "fp32" else ct.precision.FLOAT16)
+                    compute_precision=ct.precision.FLOAT32 if precision == "fp32" else ct.precision.FLOAT16,
+                    skip_model_load=True)
+    if variant.startswith("pal"):
+        from .kmeans import install
+        install()   # scikit-learn's KMeans if it's there, else the numpy one
+    ml = compress(ml, variant)
     ml.save(str(out))
-    return {"frames": frames, "precision": precision, "seconds": round(time.time() - t, 1), "out": str(out)}
+    size = sum(f.stat().st_size for f in Path(out).rglob("*") if f.is_file())
+    return {"frames": frames, "variant": variant, "bytes": size, "seconds": round(time.time() - t, 1), "out": str(out)}
 
 
 def _clips(fleurs: Path, lang: str, limit: int):
@@ -126,6 +145,7 @@ def main(argv=None):
     c.add_argument("--onnx", type=Path, required=True)
     c.add_argument("--frames", type=int, default=2600)
     c.add_argument("--precision", choices=("fp32", "fp16"), default="fp16")
+    c.add_argument("--variant", choices=VARIANTS, help="#428: fp32, fp16, int8, pal6 or pal4 (overrides --precision)")
     c.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score")
     s.add_argument("--onnx", type=Path, required=True)
@@ -138,7 +158,7 @@ def main(argv=None):
     s.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
     if a.cmd == "convert":
-        print(json.dumps(convert(a.onnx, a.frames, a.precision, a.out)))
+        print(json.dumps(convert(a.onnx, a.frames, a.precision, a.out, a.variant)))
     else:
         res = score(a.onnx, a.mlpackage, a.vocab, a.fleurs, a.lang, a.limit, a.compute_units)
         a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
