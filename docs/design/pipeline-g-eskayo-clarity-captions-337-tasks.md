@@ -1,0 +1,7 @@
+TOO_VAGUE is not the issue here — the ticket is concrete, but concrete implementation work isn't the correct next action. The real next steps are verification and merge, not new code:
+
+1. [ ] Confirm PR #376 is still green and mergeable at merge time (CI as of 07:44 UTC today: all 4 checks pass; `MERGEABLE`/`CLEAN`).
+2. [ ] Fast-forward/merge PR #376 into `main` (owner action — merging is a shared-state, hard-to-reverse step this plan-only dispatch should not take unilaterally).
+3. [ ] After merge, flip issue #337's label from `ready-for-human` to closed/resolved rather than re-queuing a fresh agent attempt — the blocker that caused the hand-off (`1222a1c2`'s Mac build fix) is already in the PR.
+4. [ ] Close out this duplicate pipeline branch (`pipeline/g-eskayo/clarity-captions#337`) without opening a second PR against #337, to avoid two competing implementations.
+5. [ ] Leave the remaining owner steps (App Group/extension registration in Xcode, uploading the `.aar` pack to App Store Connect, archiving/uploading the TestFlight build, on-phone verification of a real Apple download, submitting the pack for App Review) exactly as already listed on PR #376 — they require the owner's Apple account and cannot be done by any agent.
