@@ -1,0 +1,67 @@
+## North-star fit
+
+This is a Python ML-tooling ticket inside the same repo, not an iOS/Swift one: nothing under `Apps/` or `Packages/CaptionCore` is touched, so the iOS playbook's App-build/Look-proof stages don't apply here — verification is `pytest` under `scripts/engine-eval`, not `swift test`/`xcodebuild`.
+
+- **Reuses before adding anything new:**
+  - `scripts/engine-eval/zipformer_coreml/onnx_mil.py` (`onnx_mil.evaluate`/`to_program`) — the ONNX-as-data → Core ML MIL translator the ticket explicitly points at. It's already model-agnostic (no zipformer-specific code in it); I import it from the new package rather than copying it, and only *extend* its `NUMPY`/`MIL` op tables with whatever ops a Conformer graph needs that a transducer graph didn't (at minimum `Sqrt`/`LayerNormalization` and `Sin`/`Cos` for relative positional encoding — the zipformer graph never needed them, confirmed by `onnx_mil.py`'s current op tables and `test_an_unknown_op_on_a_live_tensor_is_named`).
+  - `zipformer_coreml/convert.py`'s `compress()`/`front_end_ops()`/`WEIGHT_OPS`/`GROUP` palettization pattern, and its finding that the front end must stay uncompressed and that 3-bit costs ~3.5× 4-bit's memory (`docs/perf/hebrew-coreml-design.md` "Compression").
+  - `edacc_eval/fleurs.py` + `edacc_eval/cli.py`'s `fleurs-shards`/`report-languages` — the existing generic multi-language FLEURS harness (`LANGUAGES` dict, `write_language_report`) is the right place for "scored on FLEURS ar", not a bespoke Hebrew-style report.
+  - `edacc_eval/sherpa_run.py`'s `run_shard`/`run_loop` for the Android/ONNX-Runtime side — it already has a `model_type="nemo_transducer"` path; I extend it with a `nemo_ctc` path rather than writing a parallel runner.
+  - `zipformer_coreml/decode.py`'s `read_tokens`/`to_text` (sherpa-onnx `tokens.txt` convention) — imported, not duplicated.
+- **Why this is the simplest sufficient approach:** NVIDIA's Arabic model is CTC/RNNT **hybrid**, and so is IndicConformer (Bengali/Urdu, also in this batch) — CTC is the architecture every model in the batch shares. A CTC-greedy decode path needs one feed-forward graph (encoder + CTC head, no stateful decoder/joiner autoregressive loop), which is the smallest sufficient first pass and generalizes to the rest of #317's wave 2/4 batch; RNNT stays a flagged option if CTC's WER doesn't clear the bar on FLEURS ar. Colton check: this captures the shared principle (one feed-forward translate-and-check, same shape as zipformer's encoder) instead of importing RNNT's extra recurrent machinery before anything needs it.
+- **Where it spends/saves:** most of the cost here is the research already paid for in `docs/research/languages-batch.md` / `models-per-language.md` — I'm spending tokens extending a proven translator and harness, not inventing one, and that extension pays for every future NeMo-conformer pack in #321/#323 (compounding leverage).
+- **Phone-OS / Android direction:** the same ONNX graph this converter reads is also what sherpa-onnx needs for Android, so this ticket's Android criterion is satisfied by reusing one input artifact for both runtimes, not building two.
+- **More capable, not passive:** no user-facing behavior changes; this is pure tooling for a future language pack, consistent with "research compounds."
+
+**Blocker that the plan cannot route around:** item 1 ("treat the ONNX export as data") presupposes an ONNX export exists. For this exact model (`nvidia/stt_ar_fastconformer_hybrid_large_pc_v1.0`) only the `.nemo` (PyTorch) checkpoint is published — `docs/research/evidence/2026-10-30-open-models-for-the-gap-languages.md` and `models-per-language.md` record that only a "sherpa-onnx NeMo-hybrid export script... works" is confirmed, not a ready ONNX file. Producing that export means running NeMo/PyTorch, which `docs/perf/engine-accuracy-comparison.md` and `docs/research/languages-batch.md` both record was **refused unattended** on the Mini before (the same precedent #225 worked around for the zipformer, by not needing PyTorch at all). I cannot produce the real `onnx-dir` in this unattended run. I can and will build and test everything that doesn't need the real weights; the actual conversion, the ONNX-Runtime tolerance check, and the FLEURS-ar score are gated on that export landing from an attended run. I'm flagging this as Decision `onnx-source` below rather than guessing.
+
+## Decisions
+
+<!-- marvin:decisions -->
+### onnx-source: how does the real ONNX export reach this converter, since running NeMo/PyTorch unattended is refused?
+- [ ] The owner (or another attended session) runs the sherpa-onnx NeMo-hybrid export script once, interactively, and drops `encoder.onnx` + the CTC head + `tokens.txt` + the NeMo preprocessor's config at a documented path (`$WORK/onnx/`, mirroring `zipformer-coreml-driver.sh`'s layout) (recommended)
+- [ ] Close #320 on the converter + its op-level/synthetic-graph tests alone, and file a fast-follow ticket for the real Arabic conversion + FLEURS score once the export exists
+- [ ] Hold #320 open (not closed) until the real conversion and FLEURS score are done, even though the converter code is ready sooner
+
+### decode-head: CTC-greedy or RNNT (transducer) for this first pass?
+- [ ] CTC-greedy first: simplest graph (encoder + CTC head only), no stateful decoder/joiner loop, and the architecture every model in #317's wave 2 batch shares (hybrid CTC/RNNT + IndicConformer's CTC head) (recommended)
+- [ ] RNNT (transducer) first, matching sherpa-onnx's existing `nemo_transducer` path already wired in `edacc_eval/sherpa_run.py`, for the best published accuracy from the start
+
+### fixed-window: how long is the fixed-shape, non-streaming encoder input (Core ML/MIL needs a fixed shape; FLEURS clips vary)?
+- [ ] A generous fixed window (e.g. 30 s of log-mel frames), clips longer than that truncated with a logged warning, verified against FLEURS ar's actual longest clip once the shards are cut (recommended)
+- [ ] Pick the window from FLEURS ar's measured max clip length exactly, accepting a rebuild if a later language's clips run longer
+
+### ar-normalizer-scope: how rich does the Arabic text normalizer need to be for this ticket's FLEURS score?
+- [ ] A minimal normalizer now (NFKC, strip tashkeel/tatweel, fold Arabic-Indic digits to ASCII, collapse whitespace) — good enough for a provisional CER/WER, with the richer Hebrew-style normalizer explicitly deferred to #317's Wave 3 (its own plan already schedules "per-language normalisers... filed per language from wave 1–2 results") (recommended)
+- [ ] Build the full rich normalizer (number-to-words, currency, ordinals) inside #320 before reporting any score
+
+## Tests to write first
+
+No "How we'll try to break it" section was on the ticket, so this list is derived from the general adversarial checklist plus the failure modes the zipformer precedent already hit:
+
+1. **Translator op coverage, numpy vs compiled Core ML**, extending `test_zipformer_coreml.py`'s pattern (`_model()`/`_run_both()`) with synthetic graphs for the ops a Conformer adds that a transducer graph didn't: `LayerNormalization` (or its decomposed `ReduceMean`/`Sub`/`Pow`/`Sqrt`/`Div` form), `Sqrt`, and `Sin`/`Cos` (relative positional encoding) — each checked numpy-vs-Core-ML on random inputs.
+2. **Unknown op is still named, not silently wrong** — reuse `test_an_unknown_op_on_a_live_tensor_is_named`'s pattern for whatever remains unsupported after step 1, so a real export that needs one more op fails loud with the op's name, not a garbled conversion.
+3. **Fixed-shape window: empty, one-frame, and over-length audio** — zero-length input is refused with a clear error (not a shape crash); audio shorter than the window is zero-padded; audio longer than the fixed window is truncated with a logged warning, never silently dropped without a signal.
+4. **CTC greedy decode: blank-only output, all-repeats, and alternating blank/token** — collapses repeats and drops blanks correctly (adapt `test_zipformer_decode.py`'s `FakeModel` pattern to a non-streaming single-call encoder+CTC-head fake), and a malformed logits shape (wrong vocab size) raises instead of mis-indexing.
+5. **Compression skips the front end** — adapt `test_compression_leaves_the_2d_front_end_at_full_precision` for whatever rank the FastConformer subsampling conv's weight turns out to be (verify against the real graph once available; don't assume rank-4 blindly).
+6. **tokens.txt and text reconstruction** — reuse `test_tokens_to_text_joins_pieces_and_skips_unknown_ids`'s case directly (unknown ids skipped, not guessed) since `read_tokens`/`to_text` are imported, not reimplemented.
+7. **Arabic normalizer: empty string, tashkeel-only input, Arabic-Indic digits, and mixed Arabic/Latin punctuation** — each normalizes to a sane (possibly empty) string, never raises, and an unregistered language code still raises `ValueError` (matching `test_unknown_language_is_refused`'s existing contract).
+8. **`fleurs.py` "ar" entry: duplicate clip ids and a tarball missing a listed clip are refused**, reusing `FileNotFoundError`/duplicate-id checks already proven in `build_fleurs_shards`/`read_tsv`'s tests — no new code path, just confirm the existing guards still fire for the new language.
+9. **`sherpa_run.py`'s new `nemo_ctc` path: an unknown `model_type` is refused** (mirrors `test_unknown_engine_is_refused` for `hebrew_run.py`), so a typo'd model type fails at startup, not deep in a shard run.
+10. **Re-running the converter twice is a no-op / resumable** — building into an `--out` directory that already has `sizes.json` for a variant doesn't reconvert (mirrors `convert.py`'s existing per-variant guard) and scoring a shard twice doesn't double-count (mirrors `run_loop`'s resumability, already covered by `test_runner.py`; just confirm this new caller doesn't bypass it).
+11. **Stale/wrong onnx-dir** — missing `tokens.txt`, missing `config.json`, or an `encoder.onnx` with the wrong number of declared inputs fails with a named, specific error before any conversion work starts, not partway through `to_program`.
+
+## Task List
+
+TOO_VAGUE: Item 1 of "What to build" ("treat the ONNX export as data") has no ONNX export to treat as data yet, and producing one requires running NeMo/PyTorch — refused unattended on this Mini per `docs/perf/engine-accuracy-comparison.md` and `docs/research/languages-batch.md`, and no ready-made ONNX export of this exact model is published (only the `.nemo` checkpoint, per the research evidence file). The acceptance criteria ("Arabic model converted, outputs match ONNX Runtime within tolerance, scored on FLEURS ar") cannot be closed without that attended, external step, and I won't fabricate or guess the real model's op list, preprocessor stats, or scores to fill it in. Decision `onnx-source` above is what unblocks the rest; once it's answered (and, if the owner picks the first option, once `$WORK/onnx/` actually has the export), the concrete, numbered task list is:
+
+1. Extend `zipformer_coreml/onnx_mil.py`'s `NUMPY`/`MIL` tables with whatever ops the real Conformer graph needs beyond the zipformer's (expect `LayerNormalization`/`Sqrt`, `Sin`/`Cos`; confirm against the actual exported graph, don't guess further ops blind), each backed by a numpy reference and a synthetic-graph test per item 1 above.
+2. Add `fastconformer_coreml/decode.py`: NeMo-style log-mel feature extraction (not `zipformer_coreml.decode.fbank`'s Kaldi fbank — different filterbank/normalization), re-exporting `read_tokens`/`to_text` from `zipformer_coreml.decode` rather than duplicating them; fixed-window pad/truncate (Decision `fixed-window`); CTC-greedy decode (blank/repeat collapse).
+3. Add `fastconformer_coreml/convert.py`: `encoder_inputs()`/`build()`/`compress()`, mirroring `zipformer_coreml/convert.py`'s `WEIGHT_OPS`/`GROUP`/`front_end_ops()` pattern, parameterized from the export's `config.json`.
+4. Add `fastconformer_coreml/run.py`: `score()`/`latency()` mirroring `zipformer_coreml/run.py` but a single offline encoder+CTC-head call per clip (no chunk loop).
+5. Extend `edacc_eval/sherpa_run.py` with a `model_type="nemo_ctc"` path alongside the existing `nemo_transducer` one (parameterized `make_transcriber`, not a second hardcoded function), for the Android/ONNX-Runtime side.
+6. Add `"ar"` to `edacc_eval/fleurs.py`'s `LANGUAGES` (config `ar_eg`), and a minimal Arabic normalizer in `edacc_eval/normalize.py` (Decision `ar-normalizer-scope`).
+7. Write every test in the "Tests to write first" list above, against synthetic ONNX graphs and fakes — these do not need the real export and can land now.
+8. Write `docs/perf/fastconformer-coreml-design.md` (method doc, following `hebrew-coreml-design.md`'s template: model, "converting without running NeMo", compression, scoring, confidence tags), explicitly marking the real-model conversion/score section "blocked, pending the ONNX export" until step 9 below runs.
+9. **Gated on the export landing:** run the converter on the real `onnx-dir`, check Core ML outputs against the numpy/ONNX-Runtime reference within tolerance, cut FLEURS-ar shards, score both the Core ML and the sherpa-onnx ONNX builds, and fill in the design doc's results.
+10. Add `scripts/engine-eval/fastconformer-coreml-driver.sh` documenting the end-to-end rerun (parallel to `zipformer-coreml-driver.sh`), with its ONNX-fetch step replaced by a check that `$WORK/onnx/` was populated by the attended export step, not a `curl` download.
