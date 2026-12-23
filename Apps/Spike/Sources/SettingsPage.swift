@@ -199,7 +199,7 @@ struct SettingsPage: View {
     private var captionLanguageRow: some View {
         Button { onChooseCaptionLanguage?() } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(LanguageSettingsState.name(language.captions)).font(scaled(18, .heavy))
+                Text(LanguageSettingsState.captionName(language.captions)).font(scaled(18, .heavy))
                 if language.followsDevice {
                     Text(String(format: String(localized: "· matches this %@"), LanguageSettingsState.deviceWord))
                         .font(scaled(12, .bold)).foregroundStyle(muted)
@@ -210,7 +210,7 @@ struct SettingsPage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Caption language, ") + LanguageSettingsState.name(language.captions))
+        .accessibilityLabel(String(localized: "Caption language, ") + LanguageSettingsState.captionName(language.captions))
     }
 
     @ViewBuilder private var translationRows: some View {
@@ -269,12 +269,12 @@ struct SettingsPage: View {
             if let call = language.callCaptions {
                 // #213, the Mac: the room and the calls each have their own From, since Apple's engine can't tell
                 // which language it hears (E27). Only the other people's words on a call are translated (owner, #213).
-                languagePairRow(String(localized: "Room"), LanguageSettingsState.name(language.captions),
+                languagePairRow(String(localized: "Room"), LanguageSettingsState.captionName(language.captions),
                                 label: String(localized: "Translate the room from, ")) { onChooseCaptionLanguage?() }
-                languagePairRow(String(localized: "Calls"), LanguageSettingsState.name(call),
+                languagePairRow(String(localized: "Calls"), LanguageSettingsState.captionName(call),
                                 label: String(localized: "Translate calls from, ")) { onChooseCallLanguage?() }
             } else {
-                languagePairRow(String(localized: "From"), LanguageSettingsState.name(language.captions),
+                languagePairRow(String(localized: "From"), LanguageSettingsState.captionName(language.captions),
                                 label: String(localized: "Translate from, ")) { onChooseCaptionLanguage?() }
             }
             languagePairRow(String(localized: "Into"), language.target.map(LanguageSettingsState.name) ?? String(localized: "Choose a language"),
@@ -306,7 +306,7 @@ struct SettingsPage: View {
             }
             if language.unsupportedPair {
                 Text(String(format: String(localized: "%@ can't be translated into %@ yet. Captions still show what was said."),
-                            LanguageSettingsState.name(language.captions), language.target.map(LanguageSettingsState.name) ?? ""))
+                            LanguageSettingsState.captionName(language.captions), language.target.map(LanguageSettingsState.name) ?? ""))
                     .font(scaled(13, .semibold)).foregroundStyle(muted)
             }
         }

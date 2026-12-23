@@ -950,7 +950,7 @@ struct ContentView: View {
 
     /// #289: the caption language name with a warning icon when it doesn't match the device's language.
     private var languageLine: some View {
-        let name = LanguageSettingsState.name(language.captions)
+        let name = LanguageSettingsState.captionName(language.captions)
         let warning = language.languageLineWarning()
         return Button {
             go { $0.gearTapped(); $0.open(.captionLanguage) }
