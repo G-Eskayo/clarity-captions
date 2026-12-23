@@ -1,0 +1,1270 @@
+{
+  "ja": {
+    "language": "ja",
+    "headline": "cer",
+    "models": {
+      "dolphin-base": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.14223542415031776,
+        "cer_ci": [
+          0.12549179215845882,
+          0.16034149269659173
+        ],
+        "x_realtime": 114.79666476024214,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 103.729802,
+        "licence": "Apache-2.0"
+      },
+      "dolphin-small": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.1348438795247306,
+        "cer_ci": [
+          0.10997405592389738,
+          0.15940572740974665
+        ],
+        "x_realtime": 47.05050669548673,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 249.658954,
+        "licence": "Apache-2.0"
+      },
+      "funasr-nano-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.10223818734457032,
+        "cer_ci": [
+          0.09160142348754448,
+          0.11360057265569076
+        ],
+        "x_realtime": 87.06250841823869,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 263.531902,
+        "licence": "Apache-2.0"
+      },
+      "haas-ja": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.04027355623100304,
+        "cer_ci": [
+          0.032153032153032154,
+          0.05060833549055138
+        ],
+        "x_realtime": 39.364699907721096,
+        "version": "sherpa-onnx 2.0.4, 4 threads",
+        "fleurs_trained": "no (card)",
+        "size_mb": 659.340516,
+        "licence": "Apache-2.0; data Art. 30-4"
+      },
+      "nemotron-3.5": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.12993920972644377,
+        "cer_ci": [
+          0.11595974119338605,
+          0.14354339169458316
+        ],
+        "x_realtime": 12.441075782497313,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "yes (card)",
+        "size_mb": 682.083916,
+        "licence": "OpenMDW-1.1"
+      },
+      "omnilingual-v2": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.2385327438518928,
+        "cer_ci": [
+          0.22285714285714286,
+          0.2540633019674936
+        ],
+        "x_realtime": 17.874757738880596,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "yes (v1 paper)",
+        "size_mb": 365.841453,
+        "licence": "Apache-2.0"
+      },
+      "parakeet-ja-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.057198121027908264,
+        "cer_ci": [
+          0.04301767947892062,
+          0.07311554235610239
+        ],
+        "x_realtime": 41.911944100703145,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no",
+        "size_mb": 655.542604,
+        "licence": "CC BY 4.0; data Art. 30-4"
+      },
+      "pengcheng-streaming": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.18105830339872894,
+        "cer_ci": [
+          0.15616514655712596,
+          0.20919016678947017
+        ],
+        "x_realtime": 18.234779128640298,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 338.678103,
+        "licence": "Apache-2.0"
+      },
+      "qwen3-asr-0.6b": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.10493230174081238,
+        "cer_ci": [
+          0.09119362640489401,
+          0.11981566820276497
+        ],
+        "x_realtime": 11.232805780315154,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 987.015347,
+        "licence": "Apache-2.0"
+      },
+      "reazonspeech-k2-v2": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.07191213042276873,
+        "cer_ci": [
+          0.05299399176399109,
+          0.0922400164959791
+        ],
+        "x_realtime": 80.9914371633905,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no",
+        "size_mb": 160.326446,
+        "licence": "Apache-2.0; data Art. 30-4 (owner decision)"
+      },
+      "sensevoice-2024": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.06583310306714563,
+        "cer_ci": [
+          0.05629970699037254,
+          0.07667479085699229
+        ],
+        "x_realtime": 87.67498051621132,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 239.233841,
+        "licence": "FunASR Model Licence 1.1 (owner decision)"
+      },
+      "whisper-small": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.19155844155844157,
+        "cer_ci": [
+          0.17750053165095342,
+          0.20689177968447273
+        ],
+        "x_realtime": 6.239884236064712,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 374.668597,
+        "licence": "MIT"
+      },
+      "whisper-turbo": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.14126830616192318,
+        "cer_ci": [
+          0.12965986394557824,
+          0.15365031308057525
+        ],
+        "x_realtime": 4.690326599560565,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 1035.797061,
+        "licence": "MIT"
+      }
+    },
+    "apple": {
+      "engine": "apple-speechanalyzer",
+      "clips": 300,
+      "cer": 0.06369162752141476,
+      "cer_ci": [
+        0.053981570623022966,
+        0.0753104009769998
+      ],
+      "x_realtime": 110.64092744743083,
+      "version": "macOS Version 26.7.4 (Build 25G429)",
+      "fleurs_trained": "unknown",
+      "size_mb": null,
+      "licence": null,
+      "model": "SpeechTranscriber ja-JP"
+    },
+    "vs_apple": {
+      "dolphin-base": {
+        "clips": 300,
+        "diff": 0.078543796628903,
+        "ci": [
+          0.06216273039456163,
+          0.09384023099133783
+        ],
+        "winner": "Apple",
+        "reason": "+7.9 points (95% CI +6.2 to +9.4)"
+      },
+      "dolphin-small": {
+        "clips": 300,
+        "diff": 0.07115225200331583,
+        "ci": [
+          0.04778384134167443,
+          0.09670206819452207
+        ],
+        "winner": "Apple",
+        "reason": "+7.1 points (95% CI +4.8 to +9.7)"
+      },
+      "funasr-nano-ctc": {
+        "clips": 300,
+        "diff": 0.038546559823155566,
+        "ci": [
+          0.031389839431429326,
+          0.04563739769732279
+        ],
+        "winner": "Apple",
+        "reason": "+3.9 points (95% CI +3.1 to +4.6)"
+      },
+      "haas-ja": {
+        "clips": 300,
+        "diff": -0.02341807129041172,
+        "ci": [
+          -0.029899160849023346,
+          -0.01738694905552375
+        ],
+        "winner": "ours",
+        "reason": "-2.3 points (95% CI -3.0 to -1.7)"
+      },
+      "nemotron-3.5": {
+        "clips": 300,
+        "diff": 0.06624758220502901,
+        "ci": [
+          0.05538008001684565,
+          0.07657932155189925
+        ],
+        "winner": "Apple",
+        "reason": "+6.6 points (95% CI +5.5 to +7.7)"
+      },
+      "omnilingual-v2": {
+        "clips": 300,
+        "diff": 0.17484111633047805,
+        "ci": [
+          0.16267146091357038,
+          0.1867752622860298
+        ],
+        "winner": "Apple",
+        "reason": "+17.5 points (95% CI +16.3 to +18.7)"
+      },
+      "parakeet-ja-ctc": {
+        "clips": 300,
+        "diff": -0.006493506493506496,
+        "ci": [
+          -0.020904159132007237,
+          0.009807355516637473
+        ],
+        "winner": "tie",
+        "reason": "-0.6 points (95% CI -2.1 to +1.0)"
+      },
+      "pengcheng-streaming": {
+        "clips": 300,
+        "diff": 0.11736667587731418,
+        "ci": [
+          0.09111036564911104,
+          0.1456770093963361
+        ],
+        "winner": "Apple",
+        "reason": "+11.7 points (95% CI +9.1 to +14.6)"
+      },
+      "qwen3-asr-0.6b": {
+        "clips": 300,
+        "diff": 0.041240674219397616,
+        "ci": [
+          0.028453076191769656,
+          0.05514807639081096
+        ],
+        "winner": "Apple",
+        "reason": "+4.1 points (95% CI +2.8 to +5.5)"
+      },
+      "reazonspeech-k2-v2": {
+        "clips": 300,
+        "diff": 0.008220502901353968,
+        "ci": [
+          -0.009455292908530318,
+          0.027633022490400436
+        ],
+        "winner": "tie",
+        "reason": "+0.8 points (95% CI -0.9 to +2.8)"
+      },
+      "sensevoice-2024": {
+        "clips": 300,
+        "diff": 0.002141475545730867,
+        "ci": [
+          -0.003157116947672456,
+          0.007053090536034874
+        ],
+        "winner": "tie",
+        "reason": "+0.2 points (95% CI -0.3 to +0.7)"
+      },
+      "whisper-small": {
+        "clips": 300,
+        "diff": 0.12786681403702682,
+        "ci": [
+          0.1161851722937696,
+          0.13972773132471838
+        ],
+        "winner": "Apple",
+        "reason": "+12.8 points (95% CI +11.6 to +14.0)"
+      },
+      "whisper-turbo": {
+        "clips": 300,
+        "diff": 0.07757667864050842,
+        "ci": [
+          0.0675831245344349,
+          0.08738800827015852
+        ],
+        "winner": "Apple",
+        "reason": "+7.8 points (95% CI +6.8 to +8.7)"
+      }
+    }
+  },
+  "ko": {
+    "language": "ko",
+    "headline": "cer",
+    "models": {
+      "dolphin-base": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.16212653778558875,
+        "cer_ci": [
+          0.1391415470194693,
+          0.18621930236195838
+        ],
+        "x_realtime": 116.99938705266621,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 103.729802,
+        "licence": "Apache-2.0"
+      },
+      "dolphin-small": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.0721294669009959,
+        "cer_ci": [
+          0.059112598817748024,
+          0.08604177663826257
+        ],
+        "x_realtime": 44.21872716840051,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 249.658954,
+        "licence": "Apache-2.0"
+      },
+      "nemotron-3.5": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.07469244288224956,
+        "cer_ci": [
+          0.06267104542966612,
+          0.08769923522264313
+        ],
+        "x_realtime": 12.378510738278916,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "yes (card)",
+        "size_mb": 682.083916,
+        "licence": "OpenMDW-1.1"
+      },
+      "omnilingual-v2": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.1301259519625073,
+        "cer_ci": [
+          0.11763016157989228,
+          0.14357891561722344
+        ],
+        "x_realtime": 18.199989829567002,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "yes (v1 paper)",
+        "size_mb": 365.841453,
+        "licence": "Apache-2.0"
+      },
+      "qwen3-asr-0.6b": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.054701230228471,
+        "cer_ci": [
+          0.04398100351022094,
+          0.06652634744042697
+        ],
+        "x_realtime": 6.857045587813473,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 987.015347,
+        "licence": "Apache-2.0"
+      },
+      "sensevoice-2024": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.06400117164616285,
+        "cer_ci": [
+          0.05294920612112939,
+          0.07639836289222374
+        ],
+        "x_realtime": 85.98515999667349,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 239.233841,
+        "licence": "FunASR Model Licence 1.1 (owner decision)"
+      },
+      "whisper-small": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.2072349150556532,
+        "cer_ci": [
+          0.19197976878612716,
+          0.22371529828706438
+        ],
+        "x_realtime": 6.9059564932310815,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 374.668597,
+        "licence": "MIT"
+      },
+      "whisper-turbo": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.18841534856473344,
+        "cer_ci": [
+          0.1735920081077168,
+          0.20485043332401454
+        ],
+        "x_realtime": 4.978403991219013,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 1035.797061,
+        "licence": "MIT"
+      },
+      "zipformer-ko": {
+        "engine": "sherpa-onnx",
+        "clips": 296,
+        "cer": 0.5640011716461628,
+        "cer_ci": [
+          0.5153984853948792,
+          0.6161498801829932
+        ],
+        "x_realtime": 105.58240860507858,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no",
+        "size_mb": 76.210841,
+        "licence": "Apache-2.0; KsponSpeech terms (owner decision)"
+      }
+    },
+    "apple": {
+      "engine": "apple-speechanalyzer",
+      "clips": 296,
+      "cer": 0.047085530169888694,
+      "cer_ci": [
+        0.03573816776877926,
+        0.05894692678833648
+      ],
+      "x_realtime": 129.00649857031448,
+      "version": "macOS Version 26.7.4 (Build 25G429)",
+      "fleurs_trained": "unknown",
+      "size_mb": null,
+      "licence": null,
+      "model": "SpeechTranscriber ko-KR"
+    },
+    "vs_apple": {
+      "dolphin-base": {
+        "clips": 296,
+        "diff": 0.11504100761570005,
+        "ci": [
+          0.0949868073878628,
+          0.136731676406393
+        ],
+        "winner": "Apple",
+        "reason": "+11.5 points (95% CI +9.5 to +13.7)"
+      },
+      "dolphin-small": {
+        "clips": 296,
+        "diff": 0.025043936731107212,
+        "ci": [
+          0.01766021439037556,
+          0.03345648604269294
+        ],
+        "winner": "Apple",
+        "reason": "+2.5 points (95% CI +1.8 to +3.3)"
+      },
+      "nemotron-3.5": {
+        "clips": 296,
+        "diff": 0.02760691271236087,
+        "ci": [
+          0.021467902697428036,
+          0.034449760765550244
+        ],
+        "winner": "Apple",
+        "reason": "+2.8 points (95% CI +2.1 to +3.4)"
+      },
+      "omnilingual-v2": {
+        "clips": 296,
+        "diff": 0.08304042179261861,
+        "ci": [
+          0.07582385535141442,
+          0.09042703619909503
+        ],
+        "winner": "Apple",
+        "reason": "+8.3 points (95% CI +7.6 to +9.0)"
+      },
+      "qwen3-asr-0.6b": {
+        "clips": 296,
+        "diff": 0.007615700058582309,
+        "ci": [
+          0.003032053133121576,
+          0.012521387463058024
+        ],
+        "winner": "Apple",
+        "reason": "+0.8 points (95% CI +0.3 to +1.3)"
+      },
+      "sensevoice-2024": {
+        "clips": 296,
+        "diff": 0.01691564147627416,
+        "ci": [
+          0.01276758409785933,
+          0.021054900833572865
+        ],
+        "winner": "Apple",
+        "reason": "+1.7 points (95% CI +1.3 to +2.1)"
+      },
+      "whisper-small": {
+        "clips": 296,
+        "diff": 0.1601493848857645,
+        "ci": [
+          0.1488579868866633,
+          0.16990646009938615
+        ],
+        "winner": "Apple",
+        "reason": "+16.0 points (95% CI +14.9 to +17.0)"
+      },
+      "whisper-turbo": {
+        "clips": 296,
+        "diff": 0.14132981839484474,
+        "ci": [
+          0.1298781428351072,
+          0.15113331345064124
+        ],
+        "winner": "Apple",
+        "reason": "+14.1 points (95% CI +13.0 to +15.1)"
+      },
+      "zipformer-ko": {
+        "clips": 296,
+        "diff": 0.5169156414762741,
+        "ci": [
+          0.4661204132525828,
+          0.5718634485757773
+        ],
+        "winner": "Apple",
+        "reason": "+51.7 points (95% CI +46.6 to +57.2)"
+      }
+    }
+  },
+  "zh": {
+    "language": "zh",
+    "headline": "cer",
+    "models": {
+      "x-asr-zh-fp16": {
+        "engine": "coreml",
+        "clips": 300,
+        "cer": 0.04988924203024174,
+        "cer_ci": [
+          0.039345294302801384,
+          0.0628593704317318
+        ],
+        "x_realtime": 85.07570332612092,
+        "version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 322.395681,
+        "licence": "Apache-2.0 (Core ML build, ours)"
+      },
+      "x-asr-zh-pal4": {
+        "engine": "coreml",
+        "clips": 300,
+        "cer": 0.052585957815660216,
+        "cer_ci": [
+          0.04185649202733485,
+          0.06569417525247373
+        ],
+        "x_realtime": 133.27784546225809,
+        "version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 102.880597,
+        "licence": "Apache-2.0 (Core ML build, ours)"
+      },
+      "x-asr-zh-pal6": {
+        "engine": "coreml",
+        "clips": 300,
+        "cer": 0.049600308196089765,
+        "cer_ci": [
+          0.039111540318686626,
+          0.06205158037618771
+        ],
+        "x_realtime": 126.68926795522033,
+        "version": "coremltools 9.0, Core ML, compute units CPU_AND_GPU",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 141.125525,
+        "licence": "Apache-2.0 (Core ML build, ours)"
+      },
+      "dolphin-base": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.10748338630453626,
+        "cer_ci": [
+          0.09343458617706431,
+          0.12396276057478244
+        ],
+        "x_realtime": 120.45731230898366,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 103.729802,
+        "licence": "Apache-2.0"
+      },
+      "dolphin-small": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.08119040739670616,
+        "cer_ci": [
+          0.06755270394133822,
+          0.09684091763820986
+        ],
+        "x_realtime": 52.86252420123945,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 249.658954,
+        "licence": "Apache-2.0"
+      },
+      "firered2-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.08099778484060484,
+        "cer_ci": [
+          0.06807180314643001,
+          0.09609077209467246
+        ],
+        "x_realtime": 9.80694462073114,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 775.86142,
+        "licence": "Apache-2.0; thanks NC WenetSpeech-Yue (owner decision)"
+      },
+      "funasr-nano-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.0683810074159684,
+        "cer_ci": [
+          0.05646684561089572,
+          0.08238520926452661
+        ],
+        "x_realtime": 90.02433486512606,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 263.531902,
+        "licence": "Apache-2.0"
+      },
+      "nemotron-3.5": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.19358566888182607,
+        "cer_ci": [
+          0.1708002811527262,
+          0.21923190256359887
+        ],
+        "x_realtime": 12.255416506910873,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "yes (card)",
+        "size_mb": 682.083916,
+        "licence": "OpenMDW-1.1"
+      },
+      "omnilingual-v2": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.20938071848213427,
+        "cer_ci": [
+          0.1928157369571415,
+          0.22460381958553433
+        ],
+        "x_realtime": 18.862199632049787,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "yes (v1 paper)",
+        "size_mb": 365.841453,
+        "licence": "Apache-2.0"
+      },
+      "paraformer-trilingual": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.052297023981508234,
+        "cer_ci": [
+          0.04110285888696714,
+          0.06566744730679157
+        ],
+        "x_realtime": 106.3099758813568,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 244.684152,
+        "licence": "Apache-2.0"
+      },
+      "pengcheng-streaming": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.15130501781758643,
+        "cer_ci": [
+          0.13038538017233217,
+          0.17480792943185053
+        ],
+        "x_realtime": 17.69080138744266,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 338.678103,
+        "licence": "Apache-2.0"
+      },
+      "qwen3-asr-0.6b": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.040450736781277086,
+        "cer_ci": [
+          0.03016354911370091,
+          0.05339201990240169
+        ],
+        "x_realtime": 12.497040367130202,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 987.015347,
+        "licence": "Apache-2.0"
+      },
+      "sensevoice-2024": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.05480111721082539,
+        "cer_ci": [
+          0.042240101630319715,
+          0.0688055281342547
+        ],
+        "x_realtime": 86.22092509065178,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 239.233841,
+        "licence": "FunASR Model Licence 1.1 (owner decision)"
+      },
+      "whisper-small": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.29740922662043723,
+        "cer_ci": [
+          0.2801367911085779,
+          0.31523865414710484
+        ],
+        "x_realtime": 6.335463465186919,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 374.668597,
+        "licence": "MIT"
+      },
+      "whisper-turbo": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.29789078301069055,
+        "cer_ci": [
+          0.2816108972460764,
+          0.31480007957032025
+        ],
+        "x_realtime": 4.5971492531952,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 1035.797061,
+        "licence": "MIT"
+      },
+      "x-asr-zh": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.04979293075219108,
+        "cer_ci": [
+          0.03913545273318644,
+          0.0628593704317318
+        ],
+        "x_realtime": 87.77649784839446,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 174.906134,
+        "licence": "Apache-2.0"
+      },
+      "x-asr-zh-streaming-480ms": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.05422324954252143,
+        "cer_ci": [
+          0.043457588436667936,
+          0.06680240449873957
+        ],
+        "x_realtime": 32.372603424718385,
+        "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 169.169147,
+        "licence": "Apache-2.0"
+      },
+      "zipformer-ctc-small-zh": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.05586054126938265,
+        "cer_ci": [
+          0.04225494150867285,
+          0.07221542227662178
+        ],
+        "x_realtime": 51.891209838893715,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "unknown",
+        "size_mb": 62.66686,
+        "licence": "Apache-2.0; provenance unknown (owner decision)"
+      }
+    },
+    "apple": {
+      "engine": "apple-speechanalyzer",
+      "clips": 300,
+      "cer": 0.06770682846961379,
+      "cer_ci": [
+        0.05555030703826169,
+        0.08196400625978091
+      ],
+      "x_realtime": 78.61556012513363,
+      "version": "macOS Version 26.7.4 (Build 25G429)",
+      "fleurs_trained": "unknown",
+      "size_mb": null,
+      "licence": null,
+      "model": "SpeechTranscriber zh-CN"
+    },
+    "vs_apple": {
+      "x-asr-zh-fp16": {
+        "clips": 300,
+        "diff": -0.01781758643937205,
+        "ci": [
+          -0.024233716475095785,
+          -0.011806933031075842
+        ],
+        "winner": "ours",
+        "reason": "-1.8 points (95% CI -2.4 to -1.2)"
+      },
+      "x-asr-zh-pal4": {
+        "clips": 300,
+        "diff": -0.015120870653953573,
+        "ci": [
+          -0.02071267301462649,
+          -0.009305788200260567
+        ],
+        "winner": "ours",
+        "reason": "-1.5 points (95% CI -2.1 to -0.9)"
+      },
+      "x-asr-zh-pal6": {
+        "clips": 300,
+        "diff": -0.018106520273524024,
+        "ci": [
+          -0.024323798404358825,
+          -0.012289086121135273
+        ],
+        "winner": "ours",
+        "reason": "-1.8 points (95% CI -2.4 to -1.2)"
+      },
+      "dolphin-base": {
+        "clips": 300,
+        "diff": 0.03977655783492247,
+        "ci": [
+          0.03236682400539448,
+          0.047058823529411764
+        ],
+        "winner": "Apple",
+        "reason": "+4.0 points (95% CI +3.2 to +4.7)"
+      },
+      "dolphin-small": {
+        "clips": 300,
+        "diff": 0.013483578927092371,
+        "ci": [
+          0.008210807714340268,
+          0.01881386687040397
+        ],
+        "winner": "Apple",
+        "reason": "+1.3 points (95% CI +0.8 to +1.9)"
+      },
+      "firered2-ctc": {
+        "clips": 300,
+        "diff": 0.01329095637099105,
+        "ci": [
+          0.007289293849658304,
+          0.019139230464101542
+        ],
+        "winner": "Apple",
+        "reason": "+1.3 points (95% CI +0.7 to +1.9)"
+      },
+      "funasr-nano-ctc": {
+        "clips": 300,
+        "diff": 0.0006741789463546172,
+        "ci": [
+          -0.004169148302561057,
+          0.005611875452570601
+        ],
+        "winner": "tie",
+        "reason": "+0.1 points (95% CI -0.4 to +0.6)"
+      },
+      "nemotron-3.5": {
+        "clips": 300,
+        "diff": 0.12587884041221228,
+        "ci": [
+          0.10719814241486067,
+          0.14668893692277463
+        ],
+        "winner": "Apple",
+        "reason": "+12.6 points (95% CI +10.7 to +14.7)"
+      },
+      "omnilingual-v2": {
+        "clips": 300,
+        "diff": 0.14167389001252048,
+        "ci": [
+          0.13112497706001103,
+          0.15321691176470587
+        ],
+        "winner": "Apple",
+        "reason": "+14.2 points (95% CI +13.1 to +15.3)"
+      },
+      "paraformer-trilingual": {
+        "clips": 300,
+        "diff": -0.015409804488105555,
+        "ci": [
+          -0.02032085561497326,
+          -0.009701049297168876
+        ],
+        "winner": "ours",
+        "reason": "-1.5 points (95% CI -2.0 to -1.0)"
+      },
+      "pengcheng-streaming": {
+        "clips": 300,
+        "diff": 0.08359818934797264,
+        "ci": [
+          0.06629935720844812,
+          0.10339305374837353
+        ],
+        "winner": "Apple",
+        "reason": "+8.4 points (95% CI +6.6 to +10.3)"
+      },
+      "qwen3-asr-0.6b": {
+        "clips": 300,
+        "diff": -0.027256091688336703,
+        "ci": [
+          -0.03409308561578242,
+          -0.02084604433597722
+        ],
+        "winner": "ours",
+        "reason": "-2.7 points (95% CI -3.4 to -2.1)"
+      },
+      "sensevoice-2024": {
+        "clips": 300,
+        "diff": -0.0129057112587884,
+        "ci": [
+          -0.0175622792784194,
+          -0.008230824891461645
+        ],
+        "winner": "ours",
+        "reason": "-1.3 points (95% CI -1.8 to -0.8)"
+      },
+      "whisper-small": {
+        "clips": 300,
+        "diff": 0.22970239815082344,
+        "ci": [
+          0.2158776938662737,
+          0.24492671927846676
+        ],
+        "winner": "Apple",
+        "reason": "+23.0 points (95% CI +21.6 to +24.5)"
+      },
+      "whisper-turbo": {
+        "clips": 300,
+        "diff": 0.23018395454107676,
+        "ci": [
+          0.2153758650109015,
+          0.24518950437317782
+        ],
+        "winner": "Apple",
+        "reason": "+23.0 points (95% CI +21.5 to +24.5)"
+      },
+      "x-asr-zh-streaming-480ms": {
+        "clips": 300,
+        "diff": -0.013483578927092357,
+        "ci": [
+          -0.018796240751849623,
+          -0.008229284903518728
+        ],
+        "winner": "ours",
+        "reason": "-1.3 points (95% CI -1.9 to -0.8)"
+      },
+      "x-asr-zh": {
+        "clips": 300,
+        "diff": -0.01791389771742271,
+        "ci": [
+          -0.02413793103448276,
+          -0.011903609793864317
+        ],
+        "winner": "ours",
+        "reason": "-1.8 points (95% CI -2.4 to -1.2)"
+      },
+      "zipformer-ctc-small-zh": {
+        "clips": 300,
+        "diff": -0.011846287200231141,
+        "ci": [
+          -0.01825650387950707,
+          -0.0048487199379363966
+        ],
+        "winner": "ours",
+        "reason": "-1.2 points (95% CI -1.8 to -0.5)"
+      }
+    }
+  },
+  "yue": {
+    "language": "yue",
+    "headline": "cer",
+    "models": {
+      "dolphin-base": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.16545035529095448,
+        "cer_ci": [
+          0.14758578803522623,
+          0.18390599964393806
+        ],
+        "x_realtime": 119.13933098554764,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 103.729802,
+        "licence": "Apache-2.0"
+      },
+      "dolphin-small": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.1998271557518725,
+        "cer_ci": [
+          0.16518944190123697,
+          0.23696060037523453
+        ],
+        "x_realtime": 54.96736742463814,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "no (paper)",
+        "size_mb": 249.658954,
+        "licence": "Apache-2.0"
+      },
+      "firered2-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.07998847705012484,
+        "cer_ci": [
+          0.06792192429022081,
+          0.09233637523304877
+        ],
+        "x_realtime": 6.413109125270182,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 775.86142,
+        "licence": "Apache-2.0; thanks NC WenetSpeech-Yue (owner decision)"
+      },
+      "funasr-nano-ctc": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.1080276550797004,
+        "cer_ci": [
+          0.09560927479033053,
+          0.1197250334160779
+        ],
+        "x_realtime": 88.3714440741028,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 263.531902,
+        "licence": "Apache-2.0"
+      },
+      "omnilingual-v2": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.2821202227770309,
+        "cer_ci": [
+          0.26356658336308464,
+          0.2999299229152067
+        ],
+        "x_realtime": 18.647730915768353,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "yes (v1 paper)",
+        "size_mb": 365.841453,
+        "licence": "Apache-2.0"
+      },
+      "paraformer-trilingual": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.12310351449971192,
+        "cer_ci": [
+          0.10577793877920666,
+          0.1419789807654174
+        ],
+        "x_realtime": 106.78472523595588,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 244.684152,
+        "licence": "Apache-2.0"
+      },
+      "qwen3-asr-0.6b": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.06500864221240638,
+        "cer_ci": [
+          0.05591737997767027,
+          0.07437774524158126
+        ],
+        "x_realtime": 11.68993495452012,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 987.015347,
+        "licence": "Apache-2.0"
+      },
+      "sensevoice-2024": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.06673708469368159,
+        "cer_ci": [
+          0.05650037792894936,
+          0.07851497504159734
+        ],
+        "x_realtime": 90.50983629983645,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 239.233841,
+        "licence": "FunASR Model Licence 1.1 (owner decision)"
+      },
+      "whisper-turbo": {
+        "engine": "sherpa-onnx",
+        "clips": 300,
+        "cer": 0.3052621471096601,
+        "cer_ci": [
+          0.29039030441836056,
+          0.3210227272727273
+        ],
+        "x_realtime": 3.688919898568295,
+        "version": "sherpa-onnx 1.13.8, 4 threads",
+        "fleurs_trained": "not disclosed",
+        "size_mb": 1035.797061,
+        "licence": "MIT"
+      }
+    },
+    "apple": {
+      "engine": "apple-speechanalyzer",
+      "clips": 300,
+      "cer": 0.08450163241789899,
+      "cer_ci": [
+        0.07446708611137196,
+        0.0952204862716095
+      ],
+      "x_realtime": 78.45648837801451,
+      "version": "macOS Version 26.7.4 (Build 25G429)",
+      "fleurs_trained": "unknown",
+      "size_mb": null,
+      "licence": null,
+      "model": "SpeechTranscriber zh-HK"
+    },
+    "vs_apple": {
+      "dolphin-base": {
+        "clips": 300,
+        "diff": 0.08094872287305549,
+        "ci": [
+          0.0678187481161459,
+          0.09400230680507496
+        ],
+        "winner": "Apple",
+        "reason": "+8.1 points (95% CI +6.8 to +9.4)"
+      },
+      "dolphin-small": {
+        "clips": 300,
+        "diff": 0.1153255233339735,
+        "ci": [
+          0.08280492353599403,
+          0.1480709071949948
+        ],
+        "winner": "Apple",
+        "reason": "+11.5 points (95% CI +8.3 to +14.8)"
+      },
+      "firered2-ctc": {
+        "clips": 300,
+        "diff": -0.004513155367774149,
+        "ci": [
+          -0.012066517947677963,
+          0.0029676431169825823
+        ],
+        "winner": "tie",
+        "reason": "-0.5 points (95% CI -1.2 to +0.3)"
+      },
+      "funasr-nano-ctc": {
+        "clips": 300,
+        "diff": 0.023526022661801413,
+        "ci": [
+          0.015621788283658788,
+          0.030952380952380953
+        ],
+        "winner": "Apple",
+        "reason": "+2.4 points (95% CI +1.6 to +3.1)"
+      },
+      "omnilingual-v2": {
+        "clips": 300,
+        "diff": 0.19761859035913193,
+        "ci": [
+          0.18210147044502872,
+          0.2150943396226415
+        ],
+        "winner": "Apple",
+        "reason": "+19.8 points (95% CI +18.2 to +21.5)"
+      },
+      "paraformer-trilingual": {
+        "clips": 300,
+        "diff": 0.038601882081812935,
+        "ci": [
+          0.027958015267175576,
+          0.0495115878184256
+        ],
+        "winner": "Apple",
+        "reason": "+3.9 points (95% CI +2.8 to +5.0)"
+      },
+      "qwen3-asr-0.6b": {
+        "clips": 300,
+        "diff": -0.01949299020549261,
+        "ci": [
+          -0.028267915016204535,
+          -0.011326234269119072
+        ],
+        "winner": "ours",
+        "reason": "-1.9 points (95% CI -2.8 to -1.1)"
+      },
+      "sensevoice-2024": {
+        "clips": 300,
+        "diff": -0.0177645477242174,
+        "ci": [
+          -0.025062158130283438,
+          -0.011149957478975722
+        ],
+        "winner": "ours",
+        "reason": "-1.8 points (95% CI -2.5 to -1.1)"
+      },
+      "whisper-turbo": {
+        "clips": 300,
+        "diff": 0.2207605146917611,
+        "ci": [
+          0.20631850419084463,
+          0.23609129814550642
+        ],
+        "winner": "Apple",
+        "reason": "+22.1 points (95% CI +20.6 to +23.6)"
+      }
+    }
+  }
+}

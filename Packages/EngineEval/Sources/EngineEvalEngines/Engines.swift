@@ -116,6 +116,14 @@ public final class AppleSpeechFileTranscriber: FileTranscriber {
     }
 
     public func load() async throws {
+        // #385: the same 5-locale cap as dictation (#318); release this tool's oldest reservations first.
+        let reserved = await AssetInventory.reservedLocales
+        let release = Set(AppleLocale.reservationsToRelease(reserved: reserved.map { $0.identifier(.bcp47) },
+                                                            wanted: locale.identifier(.bcp47),
+                                                            maximum: AssetInventory.maximumReservedLocales))
+        for old in reserved where release.contains(old.identifier(.bcp47)) {
+            _ = await AssetInventory.release(reservedLocale: old)
+        }
         try await SpeechModelInstaller.install(locale: locale) { _ in }
         guard await SpeechModelInstaller.isInstalled(locale: locale) else {
             throw NSError(domain: "EngineEval", code: 1,
