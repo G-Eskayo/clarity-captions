@@ -95,3 +95,26 @@ test('every page in a second language has the switcher, the offer, and links bac
     assert.ok(!/href="\.\.\/\.\.\//.test(html), `${f}: a link went up two folders`)
   }
 })
+
+test('the accessibility page (#412) exists in both languages and is linked from every page\'s footer', () => {
+  const out = new Map(buildAll().out)
+  for (const f of ['accessibility.html', 'he/accessibility.html']) assert.ok(out.has(f), `${f} isn't built`)
+  for (const [f, html] of out) {
+    if (f.endsWith('accessibility.html')) continue
+    const nav = [...html.matchAll(/<nav\b[\s\S]*?<\/nav>/g)].at(-1)[0]
+    assert.match(nav, /href="accessibility\.html"/, `${f}: no accessibility link in its footer`)
+  }
+})
+
+test('the accessibility page meets what it describes: one h1, headings in order, a main and named navs, text sizes in rem, nothing that moves', () => {
+  for (const [f, html] of buildAll().out.filter(([f]) => f.endsWith('accessibility.html'))) {
+    const levels = [...html.matchAll(/<h([1-6])/g)].map((m) => +m[1])
+    assert.equal(levels.filter((l) => l === 1).length, 1, `${f}: one h1`)
+    levels.forEach((l, i) => assert.ok(i === 0 ? l === 1 : l <= levels[i - 1] + 1, `${f}: heading ${i + 1} skips a level`))
+    assert.equal((html.match(/<main\b/g) || []).length, 1, `${f}: one main`)
+    for (const m of html.matchAll(/<nav\b[^>]*>/g)) assert.match(m[0], /aria-label="[^"]+"/, `${f}: a nav without a name`)
+    const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]
+    assert.ok(!/font(-size)?:[^;]*\dpx/.test(css), `${f}: a text size in px doesn't scale`)
+    assert.ok(!/animation|transition|@keyframes|<marquee|<video/.test(css + html), `${f}: something moves`)
+  }
+})
