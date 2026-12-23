@@ -303,7 +303,7 @@ final class ModelPacksTests: XCTestCase {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let lists: [String: (list: String, kind: LanguagePack.Kind)] = [
             ModelPackID.hebrew.id: ("he-zipformer-pal4", .speech), ModelPackID.parakeet.id: ("ultra-pal6", .speech),
-            ModelPackID.greek.id: ("el-parakeet-pal6", .speech),
+            ModelPackID.greek.id: ("el-parakeet-pal6", .speech), ModelPackID.mandarin.id: ("zh-xasr-pal6", .speech),
             ModelPackID.speakerLabels.id: ("sortformer-pal6", .diarizer)]
         for pack in ModelPackID.all {
             let (list, kind) = try XCTUnwrap(lists[pack.id], pack.id)

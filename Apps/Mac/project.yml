@@ -85,6 +85,15 @@ targets:
           DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/ParakeetGreek"
           rm -rf "$DST"
           if [ -f "$SRC/parakeet_vocab.json" ]; then cp -R "$SRC" "$DST"; else echo "note: Greek engine not fetched; Greek captions are off in this build"; fi
+      # Mandarin's (#417), the same way: SEAL_ASR_MODEL=mandarin SEAL_MODEL_DEST=Apps/Mac/Resources/Models/MandarinXASR.
+      # Without it Apple's engine captions Mandarin, as before.
+      - name: Copy the Mandarin engine if fetched (#417)
+        basedOnDependencyAnalysis: false
+        script: |
+          SRC="$SRCROOT/Resources/Models/MandarinXASR"
+          DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/MandarinXASR"
+          rm -rf "$DST"
+          if [ -f "$SRC/tokens.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Mandarin engine not fetched; Apple's engine captions Mandarin in this build"; fi
     dependencies:
       - package: CaptionCore
       # #180 / #181: the red Listening light and the press feedback, shared with the iPhone.

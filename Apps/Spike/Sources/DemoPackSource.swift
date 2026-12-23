@@ -43,7 +43,8 @@ final class DemoPackSource: ModelPackSource, @unchecked Sendable {
             progress(p)
             try await Task.sleep(for: .milliseconds(200))
         }
-        let name = pack == .parakeet ? "ParakeetUltra" : pack == .speakerLabels ? "Sortformer_v2.1.mlmodelc" : pack == .greek ? "ParakeetGreek" : "HebrewZipformer"
+        let name = pack == .parakeet ? "ParakeetUltra" : pack == .speakerLabels ? "Sortformer_v2.1.mlmodelc" : pack == .greek ? "ParakeetGreek"
+            : pack == .mandarin ? "MandarinXASR" : "HebrewZipformer"
         guard let model = Bundle.main.url(forResource: name, withExtension: nil) else {
             throw URLError(.fileDoesNotExist)
         }

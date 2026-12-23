@@ -35,6 +35,14 @@ public struct ThirdPartyNotice: Identifiable, Equatable, Sendable {
             sourceURL: URL(string: "https://huggingface.co/myned-ai/parakeet-tdt-0.6b-v3-greek")
         ),
         ThirdPartyNotice(
+            id: "mandarinxasr",
+            name: "Mandarin speech model (X-ASR zipformer)",
+            licenseName: "Apache 2.0",
+            licenseURL: URL(string: "https://www.apache.org/licenses/LICENSE-2.0")!,
+            note: String(localized: "Mandarin and English speech-recognition model by the X-ASR project (Gilgamesh-J). Changed for Seal Speak: converted to Core ML, and the encoder's weights are compressed to 6 bits."),
+            sourceURL: URL(string: "https://github.com/Gilgamesh-J/X-ASR")
+        ),
+        ThirdPartyNotice(
             id: "sortformer",
             name: "Sortformer",
             // NVIDIA's model card, not the CoreML conversion's README (which says CC BY 4.0): #271.
