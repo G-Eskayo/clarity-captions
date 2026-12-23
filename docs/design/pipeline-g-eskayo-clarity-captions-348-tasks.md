@@ -1,0 +1,17 @@
+1. Confirm `design/cross-device-backend`'s other worktree is idle (check for uncommitted changes); if idle, make the branch available for this work (new commit from `origin/design/cross-device-backend` without double-checking-out, or coordinate to free the worktree).
+2. **ADR 0033** (`docs/adr/0033-one-engine-backend-across-devices.md`):
+   - Flip `Status: Proposed (2026-12-19, #336)` → `Status: Accepted (owner, 2026-12-19)`.
+   - Decision item 8: swap "a ~40 MB **Spanish** student... within 1.0 WER point of Parakeet (upper end of the paired 95% interval)" → "a ~40 MB **Russian** student... matching Parakeet (its paired-bootstrap 95% interval overlapping Parakeet's)".
+   - Consequences section: swap the "617 MB → 159 MB if the Spanish test passes" example to Russian.
+3. **Design doc** (`docs/design/cross-device-backend.md`):
+   - §5 (engine-logic porting): replace the "Recommendation: A now, with a one-day spike of B" line with the owner's chosen order — spike Swift's Android SDK for a day first, decide among A/B/C after.
+   - §8.3 table: relabel the Spanish-example rows to Russian (keep Hebrew/Vietnamese rows, which are unrelated to the test-language choice).
+   - §8.5: rename "Spanish student" → "Russian student"; replace the "Spanish, not Russian, because..." rationale with the owner's decision plus the product case for Russian (Apple 11.0% vs Parakeet 3.9%, a bigger gap to close than Spanish's 4.0% vs 2.8%, evidence `2026-12-18-parakeet-vs-apple-dictation-european-gap-languages`); flag as an open, unverified item that Russian lacks an MLS/VoxPopuli-sized open permissively-licensed corpus the way Spanish has — mark **estimate, needs confirming** with current dataset terms before the GPU spend, not resolved in this edit.
+   - §8.5 bar: change point 1 from the "+1.0 point, upper CI bound" non-inferiority rule to "its 95% interval must overlap Parakeet's" (the `student-bar` decision).
+   - §8.6 and §9 (migration order step 6): swap remaining "Spanish test" mentions to Russian.
+   - Add new §8.7 "Can Parakeet itself be split by language?" answering the owner's question directly, citing `2026-10-29-parakeet-is-one-pack-for-all-its-languages.md`: no per-language slice exists in the shared encoder/decoder/vocabulary; a losing or untested language still carries the full ~498 MB pack; the only route to a smaller single-language footprint is the distillation approach §8.5 already takes, language by language, at roughly the same cost each time.
+4. No new evidence-log entry needed — both facts used (Parakeet's non-splittability, the Russian FLEURS baseline) already exist as cited evidence files; nothing new was measured here.
+5. File a follow-up ticket for the Russian distillation test itself (§8.5), linking PR #338/ADR 0033 and issue #322; note the unresolved Russian-corpus licensing gap as its first open item.
+6. Decide where the "spike Swift's Android SDK for a day" step lands: propose folding it as the first sub-step of #259 (already blocked on the same `marvin#1786` box infra) rather than opening a near-duplicate ticket, and say so in the PR reply.
+7. Post the PR reply on #338 carrying `<!-- marvin:decisions-addressed -->`: list what changed (with the commit SHA once pushed), state explicitly that screenshots were not retaken because nothing in the app's look changed (still true — no app code touched), and answer the Parakeet-split question inline.
+8. Close out ticket #348 once the reply is posted and linked.
