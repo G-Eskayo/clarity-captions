@@ -36,7 +36,7 @@ struct ParakeetEmitter: Sendable {
 
     private static func piece(_ words: [TimedWord], isFinal: Bool, widenTo tailStart: Double?) -> RecognizedPiece {
         let start = min(words[0].start, tailStart ?? .infinity)
-        return RecognizedPiece(text: words.map(\.text).joined(separator: " "), isFinal: isFinal,
+        return RecognizedPiece(text: CaptionSpacing.join(words.map(\.text)), isFinal: isFinal,
                                words: words.map { RecognizedWord(text: $0.text, range: min($0.start, $0.end)...max($0.start, $0.end)) },
                                start: start, end: words.map(\.end).max())
     }
