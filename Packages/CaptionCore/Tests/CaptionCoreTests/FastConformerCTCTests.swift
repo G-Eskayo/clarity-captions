@@ -95,6 +95,16 @@ final class FastConformerCTCTests: XCTestCase {
         XCTAssertEqual(try words([1, 2, 6, 10, 2]).count, 2)
     }
 
+    func testAViramaOnlyFollowsAConsonant() {
+        // Seen on the break-it run: "अ्ठानवे" (a virama after the vowel letter अ) for अट्ठानवे.
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("अ्ठानवे"), "अठानवे")
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("नमस्ते"), "नमस्ते", "a real conjunct stays")
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("ज़्यादा"), "ज़्यादा", "after a nukta consonant stays")
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("का्"), "का", "after a vowel sign goes")
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("क््"), "क्", "a doubled virama keeps one")
+        XCTAssertEqual(FastConformerWords.strayViramasDropped("्"), "")
+    }
+
     func testNuktaComposesToOneCharacter() throws {
         // क + ़ is NFC क़ (U+0958 is a composition exclusion, so NFC keeps two scalars but one grapheme).
         let w = try words([8, 9])

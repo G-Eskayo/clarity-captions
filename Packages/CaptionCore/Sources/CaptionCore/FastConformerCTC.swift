@@ -227,6 +227,8 @@ struct FastConformerVocab: Sendable, Equatable {
 /// it; control pieces ("<unk>", "<blk>") are dropped. Each word is NFC, so a nukta or a vowel sign is one character
 /// with its consonant. A word may not start with a combining mark (a vowel sign, virama, nukta or candrabindu with no
 /// letter before it would show as a dotted circle): the mark joins the word before, or is dropped if there is none.
+/// Likewise a virama (halant) can only follow a consonant: one the model wrote after a vowel letter or a sign
+/// ("अ्ठानवे" for अट्ठानवे, seen in #428's break-it run) is dropped.
 enum FastConformerWords {
     static func words(from tokens: [CTCToken], vocab: FastConformerVocab, windowStart: Double) -> [TimedWord] {
         var out: [TimedWord] = []
@@ -234,7 +236,7 @@ enum FastConformerWords {
         func close() {
             guard let c = current else { return }
             current = nil
-            let text = c.text.precomposedStringWithCanonicalMapping
+            let text = strayViramasDropped(c.text.precomposedStringWithCanonicalMapping)
             guard !text.isEmpty else { return }
             if let first = text.unicodeScalars.first, isMark(first) {
                 let marks = String(String.UnicodeScalarView(text.unicodeScalars.prefix(while: isMark)))
@@ -265,6 +267,26 @@ enum FastConformerWords {
         }
         close()
         return out
+    }
+
+    /// U+094D after anything but a Devanagari consonant (or the nukta that follows one) is removed. O(scalars).
+    static func strayViramasDropped(_ text: String) -> String {
+        guard text.unicodeScalars.contains("\u{094D}") else { return text }
+        var out = String.UnicodeScalarView()
+        var previous: Unicode.Scalar?
+        for s in text.unicodeScalars {
+            if s == "\u{094D}", !(previous.map(isConsonantOrNukta) ?? false) { continue }
+            out.append(s)
+            previous = s
+        }
+        return String(out)
+    }
+
+    private static func isConsonantOrNukta(_ s: Unicode.Scalar) -> Bool {
+        switch s.value {
+        case 0x0915...0x0939, 0x0958...0x095F, 0x0978...0x097F, 0x093C: true
+        default: false
+        }
     }
 
     private static func isMark(_ s: Unicode.Scalar) -> Bool {
