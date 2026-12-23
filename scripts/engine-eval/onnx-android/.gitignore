@@ -1,0 +1,10 @@
+local.properties
+build/
+.gradle/
+*.iml
+.idea/
+*.apk
+*.aab
+app/build/
+*.aar
+libs/
