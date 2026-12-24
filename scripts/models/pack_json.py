@@ -47,7 +47,7 @@ def main(argv=None) -> int:
     ap.add_argument("variant", help="the name of scripts/models/<variant>.sha256")
     ap.add_argument("--id", required=True)
     ap.add_argument("--language", action="append", default=[], help="repeat per caption language; none for speaker labels")
-    ap.add_argument("--engine", required=True, choices=["parakeet", "zipformer", "sortformer"])
+    ap.add_argument("--engine", required=True, choices=["parakeet", "zipformer", "fastconformer", "sortformer"])
     ap.add_argument("--kind", default="speech", choices=["speech", "diarizer"])
     ap.add_argument("--min-app-build", type=int, required=True)
     ap.add_argument("--credit", required=True)

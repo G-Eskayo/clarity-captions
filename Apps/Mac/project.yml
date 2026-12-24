@@ -85,6 +85,14 @@ targets:
           DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/ParakeetGreek"
           rm -rf "$DST"
           if [ -f "$SRC/parakeet_vocab.json" ]; then cp -R "$SRC" "$DST"; else echo "note: Greek engine not fetched; Greek captions are off in this build"; fi
+      # Hindi's (#428), the same way: SEAL_ASR_MODEL=hindi SEAL_MODEL_DEST=Apps/Mac/Resources/Models/HindiIndicConformer
+      - name: Copy the Hindi engine if fetched (#428)
+        basedOnDependencyAnalysis: false
+        script: |
+          SRC="$SRCROOT/Resources/Models/HindiIndicConformer"
+          DST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/HindiIndicConformer"
+          rm -rf "$DST"
+          if [ -f "$SRC/vocab.txt" ]; then cp -R "$SRC" "$DST"; else echo "note: Hindi engine not fetched; Hindi captions are off in this build"; fi
       # Mandarin's (#417), the same way: SEAL_ASR_MODEL=mandarin SEAL_MODEL_DEST=Apps/Mac/Resources/Models/MandarinXASR.
       # Without it Apple's engine captions Mandarin, as before.
       - name: Copy the Mandarin engine if fetched (#417)

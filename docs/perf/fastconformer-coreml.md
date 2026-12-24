@@ -63,8 +63,24 @@ alef forms and punctuation but doesn't read numbers, so it is not yet comparable
    reference and a test in `tests/test_fastconformer_ops.py` (ORT checks the reference).
 2. IndicConformer exports keep weights in `model.onnx_data`: `onnx.load` picks it up when it sits beside the file.
 
+## Hindi (#428): IndicConformer-hi
+
+`OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx` (revision `8960b861`, MIT, not gated; AI4Bharat's own repo
+is gated). Results and the live-path score: [`hindi-live-vs-apple.md`](hindi-live-vs-apple.md).
+
+- **Two more ops:** Floor (the subsampled length) and Sqrt (its layer norms are unfused), with numpy references and
+  Core ML checks in `tests/test_fastconformer_ops.py`.
+- **4x subsampling, not 8x:** IndicConformer's encoder has two stride-2 convolutions, so a 3,000-frame window gives 750
+  rows of 40 ms. The scorer and the app read the factor from the model's output shape (assuming 8x halved every clip:
+  54% WER on the first Core ML score).
+- **Palettisation without scikit-learn:** `fastconformer_coreml/kmeans.py`, a numpy 1-D k-means coremltools uses when
+  scikit-learn isn't installed (`convert --variant pal6|pal4`). Front end left at fp16, as for Hebrew.
+- **App:** `FastConformerCTCBackend` (CaptionCore) re-decodes the open stretch like the offline zipformer; the Swift
+  mel (`FastConformerFeatures`) matches `frontend.py` within 2e-3, and the Swift path writes the scoring path's words
+  (2 of 658 differ on 25 clips).
+
 ## Still open on #320
 
-- 4-bit palettisation (front end excluded) and memory, as for Parakeet.
+- 4-bit palettisation (front end excluded) and memory for Arabic (done for Hindi, #428).
 - Full FLEURS ar_eg (428 clips) and Common Voice ar, with a real Arabic normaliser.
 - Android: the ONNX build scored the same way on device (sherpa-onnx or onnxruntime-mobile).

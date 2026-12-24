@@ -58,7 +58,7 @@ fi
 if ! grep -q "func hearSound" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/CaptionStream.swift; then
     FLAGS="$FLAGS -Xswiftc -DSOUNDS_SHOWN_AT_ONCE"
 fi
-# Before #417 the plan's model had no recognizer of its own: Parakeet was the only Seal engine replayed.
+# Before #428 and #417 the plan's model had no recognizer of its own: Parakeet was the only Seal engine replayed.
 if ! grep -q "func recognizer(modelURL" "$DEST"/Packages/CaptionCore/Sources/CaptionCore/*.swift; then
     FLAGS="$FLAGS -Xswiftc -DNO_SEAL_RECOGNIZER"
 fi

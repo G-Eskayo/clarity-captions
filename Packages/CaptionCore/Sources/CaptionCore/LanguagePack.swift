@@ -16,6 +16,8 @@ public struct LanguagePack: Codable, Equatable, Sendable {
     public enum Engine: String, Codable, Equatable, Sendable {
         case parakeet
         case zipformer
+        /// A FastConformer CTC model (Hindi's IndicConformer, #428).
+        case fastconformer
         /// Speaker labels (#387).
         case sortformer
         case apple

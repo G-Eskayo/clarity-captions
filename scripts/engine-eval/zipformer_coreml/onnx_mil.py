@@ -193,6 +193,8 @@ NUMPY: dict[str, Callable] = {
     "Cos": lambda i, a: np.cos(i[0]),
     "ScatterND": lambda i, a: _np_scatter_nd(i[0], i[1], i[2], a.get("reduction", "none")),
     "Exp": lambda i, a: np.exp(i[0]),
+    "Floor": lambda i, a: np.floor(i[0]),  # #428: IndicConformer's subsampled length
+    "Sqrt": lambda i, a: np.sqrt(i[0]),    # #428: its unfused layer norms
     "Log": lambda i, a: np.log(i[0]),
     "Tanh": lambda i, a: np.tanh(i[0]),
     "Sigmoid": lambda i, a: (1 / (1 + np.exp(-i[0]))).astype(np.asarray(i[0]).dtype),
@@ -695,6 +697,7 @@ MIL: dict[str, Callable] = {
     "Identity": lambda node, i, a: i[0],  # #319 viet-asr: a pass-through, no MIL op
     "Pow": _m_pow, "MatMul": _m_matmul, "Gemm": _m_gemm, "Neg": _m_neg, "Abs": _mil_unary("abs"), "Sign": _mil_unary("sign"), "Atan": _mil_unary("atan"),
     "Sin": _mil_unary("sin"), "Cos": _mil_unary("cos"),
+    "Floor": _mil_unary("floor"), "Sqrt": _mil_unary("sqrt"),  # #428
     "Exp": _mil_unary("exp"), "Log": _mil_unary("log"), "Tanh": _mil_unary("tanh"), "Sigmoid": _mil_unary("sigmoid"),
     "Relu": _mil_unary("relu"), "Max": _m_max, "Clip": _m_clip, "Where": _m_where, "Cast": _m_cast,
     "Gather": _m_gather, "GatherElements": _m_gather_elements, "Unsqueeze": _m_unsqueeze, "Squeeze": _m_squeeze,

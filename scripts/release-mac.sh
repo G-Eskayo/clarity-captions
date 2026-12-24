@@ -31,6 +31,9 @@ SEAL_ASR_MODEL=hebrew SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/HebrewZip
 # #331: Greek's own model (myned-ai's Greek Parakeet), like Hebrew's: the Mac carries what the iPhone downloads.
 SEAL_ASR_MODEL=greek SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/ParakeetGreek" sh "$ROOT/scripts/fetch-asr-models.sh" \
   || fail "Greek engine missing (from this Mac's copy: SEAL_ASR_MODEL=greek SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"
+# #428: Hindi's IndicConformer, the same way (its GitHub Release asset is the owner's step; until then the local copy).
+SEAL_ASR_MODEL=hindi SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/HindiIndicConformer" sh "$ROOT/scripts/fetch-asr-models.sh" \
+  || fail "Hindi engine missing (from this Mac's copy: SEAL_ASR_MODEL=hindi SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"
 # #417: Mandarin's X-ASR 6-bit, the same way (its GitHub Release asset is the owner's step; until then use the local copy).
 SEAL_ASR_MODEL=mandarin SEAL_MODEL_DEST="$ROOT/Apps/Mac/Resources/Models/MandarinXASR" sh "$ROOT/scripts/fetch-asr-models.sh" \
   || fail "Mandarin engine missing (from this Mac's copy: SEAL_ASR_MODEL=mandarin SEAL_MODEL_SOURCE=local, same SEAL_MODEL_DEST)"

@@ -18,12 +18,15 @@ public enum CaptionEngineChoice: String, CaseIterable, Sendable {
 /// Seal's own model for a caption language (ADR 0025, #220): Parakeet Ultra wherever it won (CaptionEngineRouting), the
 /// ivrit.ai streaming zipformer for Hebrew (owner, 2026-10-30: Hebrew moves off Apple's engine, which made about four
 /// times the errors on conversation, #217), Parakeet's Greek fine-tune for Greek (#331, FLEURS: 10.8% vs 12.8%), and
-/// X-ASR on the offline zipformer for Mandarin in Simplified characters (#417, while `CaptionEngineRouting.mandarinOnSeal`).
-/// Every other language runs Apple's engine.
+/// AI4Bharat's IndicConformer for Hindi (#428, while `CaptionEngineRouting.hindiOnSeal`). X-ASR on the offline zipformer
+/// for Mandarin in Simplified characters (#417, while `CaptionEngineRouting.mandarinOnSeal`). Every other language runs
+/// Apple's engine.
 public enum SealModel: String, Sendable, Equatable {
     case parakeetUltra
     case hebrewZipformer
     case parakeetGreek
+    /// AI4Bharat's IndicConformer-hi, a FastConformer CTC model, Core ML, re-decoded like Parakeet (`FastConformerCTCBackend`).
+    case hindiFastConformer
     /// X-ASR's zh-en zipformer, 6-bit Core ML, re-decoded like Parakeet (`OfflineZipformerBackend`, #368).
     case mandarinZipformer
 
@@ -35,12 +38,17 @@ public enum SealModel: String, Sendable, Equatable {
         switch self {
         case .parakeetUltra, .parakeetGreek: .parakeet(modelURL: modelURL)
         case .hebrewZipformer: .zipformer(modelURL: modelURL)
+        case .hindiFastConformer: .fastConformerCTC(modelURL: modelURL)
         case .mandarinZipformer: .offlineZipformer(modelURL: modelURL)
         }
     }
 
     /// Languages with a model of their own. Apple's live engine has none of them.
-    static let own: [Locale.LanguageCode: SealModel] = [.hebrew: .hebrewZipformer, .greek: .parakeetGreek]
+    static var own: [Locale.LanguageCode: SealModel] {
+        var own: [Locale.LanguageCode: SealModel] = [.hebrew: .hebrewZipformer, .greek: .parakeetGreek]
+        if CaptionEngineRouting.hindiOnSeal { own[.hindi] = .hindiFastConformer }
+        return own
+    }
 
     public static func forLanguage(_ locale: Locale) -> SealModel? {
         if let model = locale.language.languageCode.flatMap({ own[$0] }) { return model }
@@ -94,6 +102,12 @@ public enum CaptionEngineRouting {
         let code = locale.language.languageCode
         return code.flatMap { SealModel.own[$0] } == nil && !sealOnlyLocales.contains { $0.language.languageCode == code }
     }
+
+    /// Hindi on Seal's IndicConformer (#428): on only while it beats or ties Apple on the app's live path, FLEURS hi_in
+    /// replayed through scripts/system-replay against Apple's DictationTranscriber hi-IN (docs/perf/hindi-live-vs-apple.md,
+    /// checked by `HindiRoutingTests`). Apple's live engine (SpeechTranscriber) has no Hindi, so, like Hebrew, Hindi waits
+    /// for its pack and Apple never takes over a Hindi session.
+    public static let hindiOnSeal = true
 
     /// Mandarin on Seal's X-ASR (#417): on only while it beats or ties Apple's engine on the app's live path, the same
     /// FLEURS clips replayed through scripts/system-replay (docs/perf/mandarin-live-vs-apple.md, checked by a test).
