@@ -14,7 +14,7 @@ candrabindu → anusvara, nukta dropped, punctuation and the danda removed). Poo
 intervals and differences by paired bootstrap over sentences (seed 428). Numbers: `hindi-live-vs-apple.json`
 (`languages.py score-hi`), which `HindiRoutingTests` reads.
 
-IndicVoices (ai4bharat/IndicVoices) is not scored: it is gated on Hugging Face (log in and accept terms).
+IndicVoices Hindi (everyday speech, 400 clips): ours live 19.8% vs Apple 39.9%, see `hindi-indicvoices.md`.
 
 ## Live path (what the app shows)
 
