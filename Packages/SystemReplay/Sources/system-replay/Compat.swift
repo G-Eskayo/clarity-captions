@@ -54,7 +54,17 @@ func makeEngine(audio: URL, options o: Options, path: String) -> MadeEngine {
     let plan = CaptionEnginePlan.make(captionLanguage: o.locale, choice: CaptionEngineChoice(rawValue: o.choice) ?? .parakeet, now: Date(), recentFallbacks: [],
                                       availableMemory: memory, modelPresent: modelPresent)
     let recognizer: SpeechRecognizerSetup
+    #if NO_SEAL_RECOGNIZER   // builds before #417: Parakeet was Seal's only engine on this path
     if plan.selection.engine == .parakeet, let url = o.parakeet { recognizer = .parakeet(modelURL: url) } else { recognizer = .apple }
+    #else
+    // CaptionEngineFactory.recognizer's own choice: the plan's model (Parakeet, a zipformer, #417's offline zipformer)
+    // from the folder given, Apple's engine otherwise.
+    if plan.selection.engine == .parakeet, let url = o.parakeet, let model = plan.sealModel {
+        recognizer = model.recognizer(modelURL: url)
+    } else {
+        recognizer = .apple
+    }
+    #endif
     let source = path == "source" ? ReplayAudioSource(url: audio, rate: o.rate, framesPerBuffer: o.frames, tailSeconds: o.tail) : nil
     let engine = TranscriptionEngine(locale: plan.locale, micMode: .standard, diarizerModelURL: o.diarizer,
                                      recognizer: recognizer, startReason: plan.selection.reason, audioSource: source)

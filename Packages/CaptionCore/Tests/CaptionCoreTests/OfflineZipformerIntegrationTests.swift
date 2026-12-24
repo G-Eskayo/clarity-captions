@@ -82,4 +82,41 @@ final class OfflineZipformerIntegrationTests: XCTestCase {
         print("offline zipformer, live path: \(errors) of \(total) characters differ from the whole clip (\(rate))")
         XCTAssertLessThanOrEqual(rate, 0.15)
     }
+
+    /// #417 "the pack deleted mid-session": the session keeps the model it loaded and finishes its captions; only the
+    /// next Start finds no pack (ModelPacks.readyFolder is nil, so the plan says modelMissing and Apple's engine runs).
+    func testDeletingThePackMidSessionDoesNotStopTheCaptions() async throws {
+        let env = ProcessInfo.processInfo.environment
+        let (_, cases) = try setup()
+        let folder = try XCTUnwrap(env["CAPTION_OFFLINE_ZIPFORMER"])
+        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("zh-pack-\(UUID().uuidString)")
+        try FileManager.default.copyItem(at: URL(fileURLWithPath: folder), to: copy)
+        defer { try? FileManager.default.removeItem(at: copy) }
+        let c = try XCTUnwrap(cases.first)
+        let audio = try samples(c.file)
+        let backend = OfflineZipformerBackend(modelURL: copy)
+        try await backend.prepare()
+        let stream = try await backend.start()
+        let collected = Task { () -> [RecognizedPiece] in
+            var out: [RecognizedPiece] = []
+            for try await piece in stream { out.append(piece) }
+            return out
+        }
+        for (i, start) in stride(from: 0, to: audio.count, by: 1_600).enumerated() {
+            if i == 20 { try FileManager.default.removeItem(at: copy) }   // two seconds in
+            backend.feed(samples16k: Array(audio[start..<min(start + 1_600, audio.count)]), level: -20)
+            try await Task.sleep(for: .seconds(0.1))
+        }
+        await backend.finish()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: copy.path))
+        let pieces = try await collected.value
+        let text = pieces.filter(\.isFinal).map(\.text).joined()
+        XCTAssertFalse(text.contains(" "), "no spaces between characters: \(text)")
+        let rate = Double(edits(chars(text), chars(c.hypothesis))) / Double(max(chars(c.hypothesis).count, 1))
+        print("offline zipformer, pack deleted 2 s in: \(text) (\(rate) of characters differ)")
+        XCTAssertLessThanOrEqual(rate, 0.15)
+        // The next Start: the pack is gone, so there is nothing to load and Apple's engine captions.
+        let next = OfflineZipformerBackend(modelURL: copy)
+        do { try await next.prepare(); XCTFail("prepared a deleted pack") } catch {}
+    }
 }

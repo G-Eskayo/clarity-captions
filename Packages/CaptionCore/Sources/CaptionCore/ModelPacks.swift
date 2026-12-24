@@ -70,6 +70,13 @@ public struct ModelPackID: Sendable, Equatable {
     public static let greek = ModelPackID(id: "speech-el-parakeet-pal6-v1", model: .parakeetGreek,
                                           languages: ["el-GR"], expectedBytes: 498_328_364)
 
+    /// Mandarin captions (#417): X-ASR's zh-en zipformer, 6-bit Core ML (PR #410: 5.0% CER on FLEURS against Apple's 6.8%),
+    /// on the offline zipformer (#368). 6-bit, not the 4-bit build: the owner hasn't chosen, and 6-bit is recommended.
+    /// No `languages`: Apple's engine has Mandarin, captions it until this is here, and needs its own speech files for it
+    /// (pack.json still says zh-CN). Like Parakeet in English, it comes in the background (`PackKeeper`).
+    public static let mandarin = ModelPackID(id: "speech-zh-xasr-pal6-v1", model: .mandarinZipformer,
+                                             languages: [], expectedBytes: 141_251_880)
+
     /// Parakeet Ultra, 6-bit (#387): one pack for every language it won (`CaptionEngineRouting.parakeetLanguages`).
     public static let parakeet = ModelPackID(id: "speech-parakeet-ultra-pal6-v1", model: .parakeetUltra,
                                              languages: CaptionEngineRouting.sealOnlyLocales.map { $0.identifier(.bcp47) },
@@ -80,7 +87,7 @@ public struct ModelPackID: Sendable, Equatable {
                                                   expectedBytes: 97_094_254)
 
     /// Every pack the app can ask Apple for. Each later language is one line here plus its pack folder.
-    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew, .greek]
+    public static let all: [ModelPackID] = [.speakerLabels, .parakeet, .hebrew, .greek, .mandarin]
 
     /// What a phone captioning in this language should hold (ADR 0029 §4): the speaker labels, then its engine if Seal
     /// has one. One caption engine at a time (ADR 0033 §4.2).

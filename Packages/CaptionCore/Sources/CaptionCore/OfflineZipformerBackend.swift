@@ -27,7 +27,8 @@ final class OfflineZipformerBackend: SpeechRecognizerBackend, @unchecked Sendabl
     private var memorySource: DispatchSourceMemoryPressure?
     // Touched only by the decode loop, then by `finish` after the loop has ended.
     private var committer = TailCommitter()
-    private var emitter = ParakeetEmitter()
+    /// Line breaks by each character's span, not its one frame (#417, `OfflineZipformerWords.characterSpan`).
+    private var emitter = ParakeetEmitter(characterSpan: OfflineZipformerWords.characterSpan)
     private var watchdog = SilentEngineWatchdog()
     private var decodeTimes: [Double] = []
     private var settleRequested = false

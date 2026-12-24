@@ -17,21 +17,34 @@ public enum CaptionEngineChoice: String, CaseIterable, Sendable {
 
 /// Seal's own model for a caption language (ADR 0025, #220): Parakeet Ultra wherever it won (CaptionEngineRouting), the
 /// ivrit.ai streaming zipformer for Hebrew (owner, 2026-10-30: Hebrew moves off Apple's engine, which made about four
-/// times the errors on conversation, #217), and Parakeet's Greek fine-tune for Greek (#331, FLEURS: 10.8% vs 12.8%). Every
-/// other language runs Apple's engine.
+/// times the errors on conversation, #217), Parakeet's Greek fine-tune for Greek (#331, FLEURS: 10.8% vs 12.8%), and
+/// X-ASR on the offline zipformer for Mandarin in Simplified characters (#417, while `CaptionEngineRouting.mandarinOnSeal`).
+/// Every other language runs Apple's engine.
 public enum SealModel: String, Sendable, Equatable {
     case parakeetUltra
     case hebrewZipformer
     case parakeetGreek
+    /// X-ASR's zh-en zipformer, 6-bit Core ML, re-decoded like Parakeet (`OfflineZipformerBackend`, #368).
+    case mandarinZipformer
 
     /// Runs on `ParakeetHost`, whichever weights it has.
-    public var isParakeet: Bool { self != .hebrewZipformer }
+    public var isParakeet: Bool { self == .parakeetUltra || self == .parakeetGreek }
+
+    /// The recognizer that runs this model from its folder (in the app or its downloaded pack).
+    public func recognizer(modelURL: URL) -> SpeechRecognizerSetup {
+        switch self {
+        case .parakeetUltra, .parakeetGreek: .parakeet(modelURL: modelURL)
+        case .hebrewZipformer: .zipformer(modelURL: modelURL)
+        case .mandarinZipformer: .offlineZipformer(modelURL: modelURL)
+        }
+    }
 
     /// Languages with a model of their own. Apple's live engine has none of them.
     static let own: [Locale.LanguageCode: SealModel] = [.hebrew: .hebrewZipformer, .greek: .parakeetGreek]
 
     public static func forLanguage(_ locale: Locale) -> SealModel? {
         if let model = locale.language.languageCode.flatMap({ own[$0] }) { return model }
+        if CaptionEngineRouting.mandarinOnSeal, CaptionEngineRouting.isSimplifiedMandarin(locale) { return .mandarinZipformer }
         return CaptionEngineRouting.parakeetWins(locale) ? .parakeetUltra : nil
     }
 }
@@ -80,6 +93,20 @@ public enum CaptionEngineRouting {
     public static func appleCaptionsLive(_ locale: Locale) -> Bool {
         let code = locale.language.languageCode
         return code.flatMap { SealModel.own[$0] } == nil && !sealOnlyLocales.contains { $0.language.languageCode == code }
+    }
+
+    /// Mandarin on Seal's X-ASR (#417): on only while it beats or ties Apple's engine on the app's live path, the same
+    /// FLEURS clips replayed through scripts/system-replay (docs/perf/mandarin-live-vs-apple.md, checked by a test).
+    /// Apple's engine has Mandarin live, so it takes over whenever the pack is missing or Seal's engine fails.
+    public static let mandarinOnSeal = true
+
+    /// Mandarin written in Simplified characters, which is what X-ASR writes: zh-CN (and zh, zh-Hans). Not Taiwan's or
+    /// Hong Kong's Traditional characters, and not Cantonese (zh-HK, yue), which Apple's engine keeps.
+    public static func isSimplifiedMandarin(_ locale: Locale) -> Bool {
+        guard locale.language.languageCode == .chinese else { return false }
+        if let script = locale.language.script, script != .hanSimplified { return false }
+        guard let region = locale.language.region else { return true }
+        return region == .chinaMainland
     }
 
     public static func parakeetWins(_ locale: Locale) -> Bool {
