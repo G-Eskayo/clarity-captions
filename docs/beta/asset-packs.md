@@ -10,10 +10,12 @@ only when someone needs it. Every later language follows these same steps.
 | `speech-he-zipformer-pal4-v1`: Hebrew | phones captioning in Hebrew (`onDemand`) | 37 MB |
 | `speech-el-parakeet-pal6-v1`: Greek (#331) | phones captioning in Greek (`onDemand`) | 493 MB |
 | `speech-hi-indicconformer-pal4-v1`: Hindi (#428), IndicConformer 4-bit | phones captioning in Hindi (`onDemand`) | 86 MB |
+| `speech-zh-xasr-pal6-v1`: Mandarin (#417), X-ASR 6-bit | phones captioning in Mandarin, zh-CN (`onDemand`) | 135 MB |
 
 **Captions never wait on Parakeet or the speaker labels** (#387). Where Apple has an engine for the language (English,
 Spanish, French, German, Italian, Portuguese), it captions until Parakeet is here and checked, and the next Start uses
-Parakeet. Until the speaker labels are here, captions show none. The 13 languages Apple can't caption (Serbian joined them in
+Parakeet. Mandarin works the same way (#417): Apple's engine captions it until X-ASR is here, and takes over again
+if the pack is missing or Seal's engine fails. Until the speaker labels are here, captions show none. The 13 languages Apple can't caption (Serbian joined them in
 #204), Hebrew, Greek and Hindi (#428: Apple's live engine has no Hindi) wait for their pack, as before. `PackKeeper` does the background part: it looks at launch, on coming back to the front, and when the
 caption language or the network changes.
 
@@ -49,6 +51,7 @@ scripts/fetch-asr-models.sh
 SEAL_ASR_MODEL=hebrew scripts/fetch-asr-models.sh
 SEAL_ASR_MODEL=greek scripts/fetch-asr-models.sh
 SEAL_ASR_MODEL=hindi SEAL_MODEL_SOURCE=local scripts/fetch-asr-models.sh   # no GitHub Release asset yet (#428)
+SEAL_ASR_MODEL=mandarin SEAL_MODEL_SOURCE=local scripts/fetch-asr-models.sh   # no GitHub Release asset yet (#417)
 scripts/package-asset-packs.sh                         # build/asset-packs/<id>.aar, one per pack
 ```
 
@@ -77,7 +80,7 @@ cross-device-backend §3.4 and §4). Play packs update only with an app update.
    `group.com.gileskayo.captions` and the new extension's ID `com.gileskayo.captions.packs`. Or add them by hand.
    Both the app and the extension need the App Group.
 2. **App Store Connect → Seal Speak → Asset Packs (TestFlight tab):** upload
-   every `.aar` file in `build/asset-packs/` (five with Hindi, #428). **Without them the app has no Parakeet and no speaker labels.** Until the Greek pack is there,
+   every `.aar` file in `build/asset-packs/` (six with Hindi, #428, and Mandarin, #417). **Without them the app has no Parakeet and no speaker labels.** Until the Greek pack is there,
    choosing Greek in Settings says the download couldn't finish and captions stay in the language they were in; but a phone
    set to Greek can't get past its first run. So upload it before a build with Greek reaches anyone else. Use Transporter (drag the file in, then Deliver) or
    `xcrun altool --upload-asset-pack build/asset-packs/speech-he-zipformer-pal4-v1.aar --apple-id <app's Apple ID> -u <login>`.

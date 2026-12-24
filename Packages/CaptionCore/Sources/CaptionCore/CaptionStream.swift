@@ -37,8 +37,8 @@ public struct CaptionLine: Identifiable, Equatable, Sendable {
     }
 
     public var text: String {
-        let committedText = committed.map(\.text).joined(separator: " ")
-        return [committedText, tail ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        // No spaces between Chinese or Japanese characters (#417); every other language keeps its spaces.
+        CaptionSpacing.join(committed.map(\.text) + [tail ?? ""])
     }
     public var styledWords: [(text: String, emphasis: EmphasisLevel)] {
         committed.map { (text: $0.text, emphasis: $0.emphasis) }
@@ -299,5 +299,4 @@ public struct CaptionStream: Sendable {
         return a.isEmpty ? bWords : a + bWords
     }
 
-    private static func join(_ a: String, _ b: String) -> String { a.isEmpty ? b : a + " " + b }
 }

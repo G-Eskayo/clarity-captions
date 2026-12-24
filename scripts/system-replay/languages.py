@@ -4,6 +4,8 @@ caption lines (system-replay), scored with #318's rules next to the engine-only 
   python3 languages.py pick  --shard DIR --n 60 --out DIR          (16 kHz -> the 48 kHz the iPhone's mic delivers)
   system-replay batch --list DIR/list.jsonl --audio-dir DIR --out-dir DIR/sessions --locale ru-RU --parakeet ... --diarizer ...
   python3 languages.py score --lang ru --picked DIR --engine-only ru-swift.jsonl --out ru.json
+  python3 languages.py score-cjk --lang zh --picked DIR --ours DIR/sessions-ours --apple DIR/sessions-apple \
+      [--engine-only zh-coreml-xasr-pal6.jsonl --engine-only zh-apple.jsonl] --out zh.json      (#417, needs opencc)
 
 A session that didn't run on Parakeet from start to end fails the run: it would be scoring another engine.
 """
@@ -74,6 +76,7 @@ def score(lang: str, picked: list[dict], sessions: dict[str, dict], engine_only:
 
 OURS_CTC = "fastconformer-ctc"   # FastConformerCTCBackend's name (#428)
 APPLE_DICTATION = "apple-dictation"
+OURS_OFFLINE = "offline-zipformer"   # OfflineZipformerBackend's name (#368)
 
 
 def stayed_on(log: dict, plan_engine: str, name: str) -> bool:
@@ -138,6 +141,60 @@ def score_hindi(picked: list[dict], ours: dict[str, dict], apple_rows: list[dict
     return out
 
 
+def score_cjk(lang: str, picked: list[dict], ours: dict[str, dict], apple: dict[str, dict],
+              engine_only: list[dict] | None = None, ours_engine: str = "coreml") -> dict:
+    """#417: both arms on the shipped path (the app's caption lines), scored by #385's character rules (edacc_eval.cjk:
+    CER after NFKC, Traditional -> Simplified, numerals, no punctuation or spaces), pooled over FLEURS sentences, with
+    95% bootstrap intervals and a paired difference (ours minus Apple). A session that left its engine, errored, or is
+    missing fails the run. `engine_only`: #385's whole-file rows for the same clips, for the live-vs-file comparison.
+    O(clips * characters^2) alignments, O(1,000 * sentences) per interval."""
+    from edacc_eval import cjk
+    from edacc_eval.wer import bootstrap_ci
+
+    for arm, sessions, plan_engine, name in (("ours", ours, "parakeet", OURS_OFFLINE), ("apple", apple, "apple", "apple")):
+        missing = [r["clip_id"] for r in picked if r["clip_id"] not in sessions]
+        if missing:
+            raise ValueError(f"{lang} {arm}: {len(missing)} sessions missing, first {missing[0]}")
+        for r in picked:
+            if sessions[r["clip_id"]].get("error"):
+                raise ValueError(f"{lang} {arm}: {r['clip_id']} has an error ({sessions[r['clip_id']]['error']}): rerun it")
+        strays = [r["clip_id"] for r in picked if not stayed_on(sessions[r["clip_id"]], plan_engine, name)]
+        if strays:
+            raise ValueError(f"{lang} {arm}: {len(strays)} sessions did not stay on {name}, first {strays[0]}")
+
+    def groups(text_of) -> dict[str, tuple[int, int]]:
+        out: dict[str, tuple[int, int]] = {}
+        for r in picked:
+            c = cjk.char_errors(r["reference"], text_of(r["clip_id"]), lang)
+            e, n = out.get(r["group"], (0, 0))
+            out[r["group"]] = (e + c.errors, n + c.n)
+        return out
+
+    def rate(g: dict) -> float:
+        return sum(e for e, _ in g.values()) / sum(n for _, n in g.values())
+
+    app = groups(lambda c: session_text(ours[c]))
+    theirs = groups(lambda c: session_text(apple[c]))
+    d = paired_difference(app, theirs, seed=385)
+    winner, reason = cjk.verdict(*d)
+    out = {"language": lang, "clips": len(picked), "sentences": len(app), "chars": sum(n for _, n in app.values()),
+           "app_cer": rate(app), "app_cer_ci": list(bootstrap_ci(app, seed=385)),
+           "apple_cer": rate(theirs), "apple_cer_ci": list(bootstrap_ci(theirs, seed=385)),
+           "app_minus_apple": list(d), "winner": winner, "reason": reason,
+           "fallbacks": {"ours": sum(len(ours[r["clip_id"]].get("fallbacks", [])) for r in picked),
+                         "apple": sum(len(apple[r["clip_id"]].get("fallbacks", [])) for r in picked)}}
+    alone: dict[str, dict[str, str]] = {ours_engine: {}, APPLE_ENGINE: {}}
+    for r in engine_only or []:
+        if r["engine"] in alone and not r.get("error"):
+            alone[r["engine"]][r["clip_id"]] = r.get("hypothesis") or ""
+    for key, engine in (("ours_alone", ours_engine), ("apple_alone", APPLE_ENGINE)):
+        if engine_only is not None and all(r["clip_id"] in alone[engine] for r in picked):
+            g = groups(lambda c: alone[engine][c])
+            out[f"{key}_cer"] = rate(g)
+            out[f"app_minus_{key}"] = list(paired_difference(app, g, seed=385))
+    return out
+
+
 def normalize(text: str | None, lang: str) -> str:
     """#318's rules. Serbian is compared in Latin, whichever script either side is in (#204)."""
     return normalize_gap(to_latin(text or "") if lang == "sr" else text, lang)
@@ -165,7 +222,23 @@ def main(argv: list[str]) -> int:
     s.add_argument("--picked", type=Path, required=True)
     s.add_argument("--engine-only", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
+    c = sub.add_parser("score-cjk", help="#417: ours and Apple both replayed; CER by #385's rules")
+    c.add_argument("--lang", required=True)
+    c.add_argument("--picked", type=Path, required=True)
+    c.add_argument("--ours", type=Path, required=True, help="sessions folder of Seal's engine")
+    c.add_argument("--apple", type=Path, required=True, help="sessions folder of Apple's engine")
+    c.add_argument("--engine-only", type=Path, action="append", default=[], help="#385 result files, repeatable")
+    c.add_argument("--ours-engine", default="coreml", help="the engine name of ours in the engine-only rows")
+    c.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "score-cjk":
+        def load(d: Path) -> dict[str, dict]:
+            return {f.stem: json.loads(f.read_text()) for f in d.glob("*.json")}
+        only = [r for p in a.engine_only for r in _rows(p)] if a.engine_only else None
+        res = score_cjk(a.lang, _rows(a.picked / "picked.jsonl"), load(a.ours), load(a.apple), only, a.ours_engine)
+        a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+        print(json.dumps(res, ensure_ascii=False))
+        return 0
     if a.cmd == "pick":
         a.out.mkdir(parents=True, exist_ok=True)
         chosen = pick(_rows(a.shard / "manifest.jsonl"), a.n)

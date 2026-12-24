@@ -19,9 +19,9 @@ final class CaptionLanguageListTests: XCTestCase {
     }
 
     func testEveryLanguageTheSpeechEngineHasIsListedOnce() {
+        // #419: one row per language; Spanish's two regions are one row, Cantonese (yue-CN) is its own.
         let r = rows()
-        XCTAssertEqual(r.count, speech.count)
-        XCTAssertEqual(Set(r.map { $0.locale.identifier(.bcp47) }), Set(speech))
+        XCTAssertEqual(Set(r.map { $0.locale.identifier(.bcp47) }), Set(speech).subtracting(["es-MX"]))
     }
 
     func testOnlyTheChosenLanguageIsTicked() {
@@ -32,7 +32,7 @@ final class CaptionLanguageListTests: XCTestCase {
     func testInstalledLanguagesNeedNoDownload() {
         let r = rows()
         XCTAssertTrue(row("es-ES", in: r)!.onDevice)
-        XCTAssertFalse(row("es-MX", in: r)!.onDevice, "another region of an installed language is its own download")
+        XCTAssertNil(row("es-MX", in: r), "another region of a language is not a row of its own")
         XCTAssertFalse(row("fr-FR", in: r)!.onDevice)
     }
 
@@ -43,7 +43,7 @@ final class CaptionLanguageListTests: XCTestCase {
     func testLanguagesTranslationHasTranslateIntoYours() {
         let r = rows()
         XCTAssertEqual(row("es-ES", in: r)?.translation, .translates)
-        XCTAssertEqual(row("es-MX", in: r)?.translation, .translates, "a region translation doesn't list still translates")
+        XCTAssertEqual(row("es-MX", in: rows(current: "es-MX"))?.translation, .translates, "a region translation doesn't list still translates")
         XCTAssertEqual(row("ja-JP", in: r)?.translation, .translates)
     }
 

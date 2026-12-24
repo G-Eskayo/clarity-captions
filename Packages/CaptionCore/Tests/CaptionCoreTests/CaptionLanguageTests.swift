@@ -19,14 +19,15 @@ final class CaptionLanguageTests: XCTestCase {
         XCTAssertEqual(c, .use(Locale(identifier: "pt-BR")))
     }
 
-    func testSeveralRegionsAndNoExactMatchAsks() {
+    func testSeveralRegionsAndNoExactMatchUseTheLanguagesRow() {
+        // #419: one row per language. New Zealand English is the British spelling row; Apple has no en-NZ here, so en-GB.
         let c = CaptionLanguage.defaultChoice(preferred: ["en-NZ"], supported: locales("en-US", "en-GB", "en-AU", "fr-FR"))
-        XCTAssertEqual(c, .ask(suggested: locales("en-AU", "en-GB", "en-US")))
+        XCTAssertEqual(c, .use(Locale(identifier: "en-GB")))
     }
 
-    func testABareLanguageWithSeveralRegionsAsks() {
+    func testABareLanguageWithSeveralRegionsUsesItsMainRegion() {
         let c = CaptionLanguage.defaultChoice(preferred: ["fr"], supported: locales("fr-FR", "fr-CA", "en-US"))
-        XCTAssertEqual(c, .ask(suggested: locales("fr-CA", "fr-FR")))
+        XCTAssertEqual(c, .use(Locale(identifier: "fr-FR")))
     }
 
     func testTheNextPreferredLanguageIsUsedWhenTheFirstIsMissing() {

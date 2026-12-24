@@ -126,3 +126,71 @@ def test_hindi_adds_whole_file_arms_when_given():
     res = L.score_hindi(picked, ours, apple, whole)
     assert res["whole_file"]["coreml-pal4"]["wer"] == pytest.approx(0.25)
     assert "live_minus_whole_file" in res["whole_file"]["coreml-pal4"]
+
+
+# --- #417: Mandarin, both engines on the shipped path, scored by #385's character rules -----------------------------
+
+def zh_clip(i, ref="这里几乎都是沙滩"):
+    return {"clip_id": f"c{i}", "group": f"g{i}", "reference": ref, "audio_seconds": 1.0}
+
+
+def ours(text, **over):
+    return {"plan": {"engine": "parakeet"}, "enginesSeen": [{"name": "offline-zipformer"}],
+            "finalEngine": "offline-zipformer", "fallbacks": [], "lines": [{"text": text}], **over}
+
+
+def apple(text, **over):
+    return {"plan": {"engine": "apple"}, "enginesSeen": [{"name": "apple-speechanalyzer"}],
+            "finalEngine": "apple-speechanalyzer", "fallbacks": [], "lines": [{"text": text}], **over}
+
+
+def test_cjk_scores_both_live_arms_by_characters_with_a_paired_interval():
+    pytest.importorskip("opencc")
+    picked = [zh_clip(1), zh_clip(2)]
+    r = L.score_cjk("zh", picked, {"c1": ours("这里几乎都是沙滩"), "c2": ours("这里几乎都是沙")},
+                    {"c1": apple("這裡幾乎都是沙灘。"), "c2": apple("这里")})
+    assert r["clips"] == 2 and r["chars"] == 16
+    assert r["app_cer"] == pytest.approx(1 / 16)
+    assert r["apple_cer"] == pytest.approx(6 / 16), "Traditional characters and punctuation cost nothing"
+    assert r["app_minus_apple"][0] == pytest.approx(-5 / 16)
+    assert len(r["app_cer_ci"]) == 2 and len(r["apple_cer_ci"]) == 2
+    assert r["winner"] in ("ours", "tie", "Apple")
+
+
+def test_cjk_spaces_and_line_breaks_cost_nothing():
+    pytest.importorskip("opencc")
+    s = {"c1": ours("", lines=[{"text": "这里几"}, {"text": "[music]", "soundLabel": "music"}, {"text": "乎 都 是 沙 滩"}])}
+    assert L.score_cjk("zh", [zh_clip(1)], s, {"c1": apple("这里几乎都是沙滩")})["app_cer"] == 0
+
+
+@pytest.mark.parametrize("bad", [
+    ours("x", plan={"engine": "apple"}),
+    ours("x", fallbacks=[{"reason": "noWordsFromSpeech", "at": 3}]),
+    ours("x", finalEngine="apple-speechanalyzer"),
+    ours("x", enginesSeen=[{"name": "offline-zipformer"}, {"name": "apple-speechanalyzer"}]),
+])
+def test_cjk_refuses_a_session_of_ours_that_left_our_engine(bad):
+    with pytest.raises(ValueError, match="did not stay on offline-zipformer"):
+        L.score_cjk("zh", [zh_clip(1)], {"c1": bad}, {"c1": apple("这里")})
+
+
+def test_cjk_refuses_an_apple_session_that_was_not_apple():
+    with pytest.raises(ValueError, match="did not stay on apple"):
+        L.score_cjk("zh", [zh_clip(1)], {"c1": ours("这里")}, {"c1": ours("这里")})
+
+
+def test_cjk_never_scores_a_missing_or_failed_session_as_silence():
+    with pytest.raises(ValueError, match="missing"):
+        L.score_cjk("zh", [zh_clip(1)], {}, {"c1": apple("这里")})
+    with pytest.raises(ValueError, match="missing"):
+        L.score_cjk("zh", [zh_clip(1)], {"c1": ours("这里")}, {})
+    with pytest.raises(ValueError, match="error"):
+        L.score_cjk("zh", [zh_clip(1)], {"c1": ours("x", error="timed out")}, {"c1": apple("这里")})
+
+
+def test_cjk_adds_the_engine_only_numbers_for_the_same_clips():
+    pytest.importorskip("opencc")
+    only = [row(1, "coreml", "这 里 几 乎 都 是 沙 滩"), row(1, L.APPLE_ENGINE, "这里")]
+    r = L.score_cjk("zh", [zh_clip(1)], {"c1": ours("这里几乎都是沙滩")}, {"c1": apple("这里几乎都是沙滩")},
+                    engine_only=only, ours_engine="coreml")
+    assert r["ours_alone_cer"] == 0 and r["apple_alone_cer"] == pytest.approx(6 / 8)

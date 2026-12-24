@@ -28,6 +28,9 @@ enum CaptionEngineFactory {
     /// Hindi's engine (#428, IndicConformer-hi): the copy in a Debug, simulator or Mac build that fetched it
     /// (SEAL_ASR_MODEL=hindi), else its pack.
     static var hindiModelURL: URL? { bundled("HindiIndicConformer") ?? SealPacks.shared.readyURL(.hindi) }
+    /// Mandarin's engine (#417, X-ASR 6-bit): the copy in a Debug, simulator or Mac build that fetched it
+    /// (SEAL_ASR_MODEL=mandarin), else its pack. Apple's engine captions Mandarin until it's here.
+    static var mandarinModelURL: URL? { bundled("MandarinXASR") ?? SealPacks.shared.readyURL(.mandarin) }
     /// Caption languages only Seal has an engine for that are on this device now, so they need no download: Hebrew
     /// (#220) and Greek (#331), in the app or their packs downloaded, and the European languages Parakeet won that Apple's live engine
     /// doesn't have (#332).
@@ -64,6 +67,7 @@ enum CaptionEngineFactory {
         case .hebrewZipformer: hebrewModelURL
         case .parakeetGreek: greekModelURL
         case .hindiFastConformer: hindiModelURL
+        case .mandarinZipformer: mandarinModelURL
         }
     }
     /// The caption language she chose (#37). It picks the engine (#234, #220): Parakeet where it won, Hebrew the zipformer,

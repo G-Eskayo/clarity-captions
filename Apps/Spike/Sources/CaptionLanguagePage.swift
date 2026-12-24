@@ -66,13 +66,15 @@ struct CaptionLanguagePage: View {
         // downloaded (#337), otherwise "Downloads once" like any other language.
         speech = CaptionLanguage.adding(CaptionEngineFactory.sealLanguages, to: speech)
         installed = CaptionLanguage.adding(CaptionEngineFactory.bundledLanguages, to: installed)
+        // One row per language (#419): the phone's region picks the Apple version behind each.
         let rows = CaptionLanguageList.rows(speech: speech, installed: installed, current: current,
-                                            translation: into.map { (into: $0, supported: translatable) })
+                                            translation: into.map { (into: $0, supported: translatable) },
+                                            region: Locale.current.region?.identifier)
         // The chosen language stays first; the rest keep their groups and read in her own alphabet inside each.
         guard let first = rows.first else { return rows }
         return [first] + rows.dropFirst().sorted {
             if $0.translation.listGroup != $1.translation.listGroup { return $0.translation.listGroup < $1.translation.listGroup }
-            return LanguageSettingsState.name($0.locale).localizedStandardCompare(LanguageSettingsState.name($1.locale)) == .orderedAscending
+            return LanguageSettingsState.captionName($0.locale).localizedStandardCompare(LanguageSettingsState.captionName($1.locale)) == .orderedAscending
         }
     }
 }
@@ -94,7 +96,7 @@ struct TranslationTargetPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(String(format: String(localized: "Pick the language you read. Seal translates %@ into it, on this %@."),
-                                LanguageSettingsState.name(language.captions), LanguageSettingsState.deviceWord))
+                                LanguageSettingsState.captionName(language.captions), LanguageSettingsState.deviceWord))
                         .font(.body)
                         .foregroundStyle(mutedColor(style))
                         .padding(.top, 18)
@@ -166,7 +168,7 @@ struct TranslationTargetPage: View {
         switch status[row.id] {
         case .installed: parts.append(String(format: String(localized: "On this %@"), LanguageSettingsState.deviceWord))
         case .supported: parts.append(String(localized: "Downloads once"))
-        case .unsupported: parts.append(String(format: String(localized: "can't translate from %@ yet"), LanguageSettingsState.name(language.captions)))
+        case .unsupported: parts.append(String(format: String(localized: "can't translate from %@ yet"), LanguageSettingsState.captionName(language.captions)))
         default: break
         }
         return parts.joined(separator: " · ")
@@ -193,7 +195,7 @@ struct CaptionLanguageRows: View {
         Button { onChoose?(row.locale) } label: {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: LanguageSettingsState.name(row.locale)).font(.headline.weight(.heavy))
+                    Text(verbatim: LanguageSettingsState.captionName(row.locale)).font(.headline.weight(.heavy))
                     Text(verbatim: detail(row)).font(.subheadline).foregroundStyle(mutedColor(style))
                 }
                 Spacer()
@@ -214,8 +216,7 @@ struct CaptionLanguageRows: View {
     /// Its own name (so the other person can find theirs), then what choosing it means.
     private func detail(_ row: CaptionLanguageList.Row) -> String {
         var parts: [String] = []
-        let own = row.locale.localizedString(forIdentifier: row.locale.identifier) ?? ""
-        if own != LanguageSettingsState.name(row.locale) { parts.append(own) }
+        if let own = LanguageSettingsState.captionOwnName(row.locale) { parts.append(own) }
         if !row.supported {
             parts.append(String(format: String(localized: "Not on this %@ any more"), LanguageSettingsState.deviceWord))
         } else {
@@ -229,7 +230,8 @@ struct CaptionLanguageRows: View {
             parts.append(String(format: String(localized: "can't be translated into %@ yet"), translatingInto.map(LanguageSettingsState.name) ?? ""))
         case .yourLanguage: parts.append(String(localized: "your language, nothing to translate"))
         }
-        return parts.joined(separator: " · ")
+        // A left-to-right mark first: a line starting "עברית" would otherwise read right to left, its parts reversed.
+        return "\u{200E}" + parts.joined(separator: " · ")
     }
 }
 
@@ -246,8 +248,8 @@ struct CaptionLanguageDownloadLine: View {
     var body: some View {
         switch phase {
         case .ready: background
-        case .downloading(let locale, let p): progress(LanguageSettingsState.name(locale), p)
-        case .failed(let locale, let why): stopped(why, LanguageSettingsState.name(locale))
+        case .downloading(let locale, let p): progress(LanguageSettingsState.captionName(locale), p)
+        case .failed(let locale, let why): stopped(why, LanguageSettingsState.captionName(locale))
         }
     }
 
@@ -264,7 +266,7 @@ struct CaptionLanguageDownloadLine: View {
         guard pack != .speakerLabels, let captions else { return String(localized: "speaker labels") }
         // One pack for the whole language, so no region: "English", not "English (United States)" (owner, 2026-12-21).
         return captions.language.languageCode.flatMap { Locale.current.localizedString(forLanguageCode: $0.identifier) }
-            ?? LanguageSettingsState.name(captions)
+            ?? LanguageSettingsState.captionName(captions)
     }
 
     private func progress(_ name: String, _ p: Double) -> some View {

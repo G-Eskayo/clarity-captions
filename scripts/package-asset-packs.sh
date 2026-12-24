@@ -29,6 +29,7 @@ MODELS="${MODELS:-$ROOT/Apps/Spike/Resources/Models}"
 PACKS="speech-he-zipformer-pal4-v1 he-zipformer-pal4 $MODELS/HebrewZipformer
 speech-el-parakeet-pal6-v1 el-parakeet-pal6 $MODELS/ParakeetGreek
 speech-hi-indicconformer-pal4-v1 hi-indicconformer-pal4 $MODELS/HindiIndicConformer
+speech-zh-xasr-pal6-v1 zh-xasr-pal6 $MODELS/MandarinXASR
 speech-parakeet-ultra-pal6-v1 ultra-pal6 $MODELS/ParakeetUltra
 diarizer-sortformer-pal6-v1 sortformer-pal6 $MODELS/Sortformer_v2.1.mlmodelc"
 

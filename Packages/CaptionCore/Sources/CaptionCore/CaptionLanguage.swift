@@ -38,32 +38,36 @@ public enum CaptionLanguage {
         public var locale: Locale? { if case .use(let l) = self { l } else { nil } }
     }
 
-    /// The default caption language. The device's languages are tried in the person's order: an exact match is used;
-    /// the one region the engine has of that language is used; several regions and no exact match means ask. A
-    /// language the engine doesn't have moves on to the person's next language. Scripts count as different languages
-    /// (Traditional Chinese never silently becomes Simplified).
-    public static func defaultChoice(preferred: [String], supported: [Locale]) -> Choice {
-        let supported = supported.sorted { bcp47($0) < bcp47($1) }
+    /// The default caption language (#419: by row, one per language). The device's languages are tried in the person's
+    /// order; each belongs to a row (en-AU to English · British spelling) and the row's Apple version is the one in the
+    /// language's region, else the phone's (`region`), else the row's default (`CaptionLanguageGrouping`). English and
+    /// Portuguese use their other row when the engine lacks theirs. A language the engine doesn't have moves on to the
+    /// person's next language. Scripts are different rows (Traditional Chinese never silently becomes Simplified, and
+    /// Cantonese never becomes Mandarin). Nothing in common with the engine: ask, with the whole list.
+    public static func defaultChoice(preferred: [String], supported: [Locale], region: String? = nil) -> Choice {
         for id in preferred {
             let wanted = Locale(identifier: id)
-            if let exact = supported.first(where: { sameLanguage($0, wanted) && $0.region == wanted.region && wanted.region != nil }) {
-                return .use(exact)
-            }
-            let matches = supported.filter { sameLanguage($0, wanted) }
-            if matches.count == 1 { return .use(matches[0]) }
-            if matches.count > 1 { return .ask(suggested: matches) }
+            let place = wanted.region?.identifier ?? region
+            let row = CaptionLanguageGrouping.label(wanted, region: region)
+            if let locale = CaptionLanguageGrouping.representative(of: row, in: supported, region: place) { return .use(locale) }
+            if let other = CaptionLanguageGrouping.neighbour(of: row),
+               let locale = CaptionLanguageGrouping.representative(of: other, in: supported, region: place) { return .use(locale) }
         }
         return .ask(suggested: [])
     }
 
     /// The caption language to use now: the one she chose, while the engine still has it (or while its list hasn't
-    /// come back), else the device's default.
-    public static func resolve(saved: Locale?, preferred: [String], supported: [Locale]) -> Choice {
+    /// come back). A choice the engine no longer has moves to its row's Apple version without asking (#419: a saved
+    /// en-IE on an engine without it becomes British spelling); with no row of it left, the device's default.
+    public static func resolve(saved: Locale?, preferred: [String], supported: [Locale], region: String? = nil) -> Choice {
         if let saved {
             if supported.isEmpty { return .use(saved) }
             if let match = supported.first(where: { bcp47($0) == bcp47(saved) }) { return .use(match) }
+            if let moved = CaptionLanguageGrouping.representative(of: CaptionLanguageGrouping.label(saved), in: supported, region: region) {
+                return .use(moved)
+            }
         }
-        return defaultChoice(preferred: preferred, supported: supported)
+        return defaultChoice(preferred: preferred, supported: supported, region: region)
     }
 
     /// Where translation goes by default: the first of the person's languages that isn't the caption language. Nil
@@ -140,12 +144,16 @@ public enum CaptionLanguageList {
         public var id: String { CaptionLanguage.bcp47(locale) }
         /// Captions in it have more mistakes than the rest: the list says so.
         public var isEarly: Bool { CaptionLanguage.isEarly(locale) }
+        /// Which row it is (#419): the row's name comes from this, not from the Apple region behind it.
+        public var label: CaptionLanguageGrouping.Label { CaptionLanguageGrouping.label(locale) }
     }
 
-    /// The chosen language first, then every language the engine has, in a fixed order, grouped by `listGroup`.
-    /// `translation`: where captions are translated into and the languages Translation has; nil when it's off.
+    /// The chosen language first, then one row for every other language the engine has (#419: regions of a language are
+    /// one row, the phone's `region` picking the Apple version behind it), in a fixed order, grouped by `listGroup`.
+    /// No language the engine lists is left out. `translation`: where captions are translated into and the languages
+    /// Translation has; nil when it's off.
     public static func rows(speech: [Locale], installed: [Locale], current: Locale,
-                            translation: (into: Locale, supported: [Locale.Language])?) -> [Row] {
+                            translation: (into: Locale, supported: [Locale.Language])?, region: String? = nil) -> [Row] {
         let key = CaptionLanguage.bcp47
         let installedIDs = Set(installed.map(key))
         func row(_ locale: Locale, supported: Bool) -> Row {
@@ -158,8 +166,9 @@ public enum CaptionLanguageList {
             return Row(locale: locale, isCurrent: key(locale) == key(current), onDevice: installedIDs.contains(key(locale)),
                        translation: t, supported: supported)
         }
-        var seen = Set<String>()
-        let others = speech.filter { seen.insert(key($0)).inserted && key($0) != key(current) }.sorted { key($0) < key($1) }
+        let currentRow = CaptionLanguageGrouping.label(current)
+        let others = CaptionLanguageGrouping.collapse(speech, region: region)
+            .filter { CaptionLanguageGrouping.label($0) != currentRow }.sorted { key($0) < key($1) }
         let currentSupported = speech.contains { key($0) == key(current) }
         let rest = others.map { row($0, supported: true) }.enumerated()
             .sorted { ($0.element.translation.listGroup, $0.offset) < ($1.element.translation.listGroup, $1.offset) }.map(\.element)

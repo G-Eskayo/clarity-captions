@@ -98,6 +98,23 @@ WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEM
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+## Mandarin speech model (X-ASR zipformer)
+
+**License:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+
+**Creator:** the X-ASR project ([Gilgamesh-J/X-ASR](https://github.com/Gilgamesh-J/X-ASR), revision `838297cd`), a
+Mandarin and English zipformer transducer, as exported to ONNX by sherpa-onnx
+(`sherpa-onnx-x-asr-zipformer-transducer-zh-en-2026-06-03`)
+
+**Title:** X-ASR zipformer transducer zh-en speech-recognition model
+
+**Changes:** For Seal Speak, the fp32 ONNX export was converted to Core ML (one 30-second offline window), and the
+encoder's weights were compressed to 6 bits (k-means palettization, one table per 16 output channels). Nothing else was
+changed. The model downloads from Apple (iPhone, iPad) or is bundled in the application (Mac), with a `NOTICE.txt`
+beside it.
+
+**Text of License:** as for FluidAudio below (Apache License 2.0).
+
 ## Sortformer
 
 **License:** [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)

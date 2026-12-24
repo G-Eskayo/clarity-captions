@@ -94,6 +94,23 @@ enum OfflineZipformerWords {
         return t
     }
 
+    /// How long a word may be taken to last after the frame that marked it. A transducer marks each piece at one 40 ms
+    /// frame, so a word's end is its start plus 40 ms, and the gap before a character the model wrote late read as a pause
+    /// to the line breaker: the last character of a sentence got a line of its own (#417, simulator replay). A real
+    /// pause still breaks the line: it needs this much more quiet (1.2 s + 0.6 s).
+    static let characterSpan = 0.6
+
+    /// The words with each end moved out to the next word's start, at most `span` after its own: for the line breaks only
+    /// (`ParakeetEmitter`'s groups and piece ends), never for settling words or the words' own times. O(words).
+    static func spanned(_ words: [TimedWord], span: Double = characterSpan) -> [TimedWord] {
+        words.indices.map { i in
+            let w = words[i]
+            let reach = w.start + span
+            let limit = i + 1 < words.count ? min(words[i + 1].start, reach) : reach
+            return TimedWord(text: w.text, start: w.start, end: max(w.end, limit))
+        }
+    }
+
     static func words(from tokens: [(token: Int, seconds: Double)], table: [Int: String], windowStart: Double) -> [TimedWord] {
         var out: [TimedWord] = []
         for (token, seconds) in tokens {
@@ -101,7 +118,11 @@ enum OfflineZipformerWords {
             let start = windowStart + seconds
             let end = start + OfflineZipformerSearch.frameSeconds
             let text = String(piece.drop(while: { $0 == "\u{2581}" }))
-            if piece.hasPrefix("\u{2581}") || out.isEmpty {
+            // A Latin piece straight after a Chinese character starts a word even without "▁": X-ASR sometimes writes
+            // "Z" "OOM" after 个, which would glue ZOOM onto it (#417).
+            let switchesScript = out.last.flatMap { $0.text.unicodeScalars.last }.map(CaptionSpacing.isUnspaced) == true
+                && text.unicodeScalars.first.map { !CaptionSpacing.isUnspaced($0) && !CaptionSpacing.isFullWidthPunctuation($0) } == true
+            if piece.hasPrefix("\u{2581}") || out.isEmpty || switchesScript {
                 guard !text.isEmpty else { continue }
                 out.append(TimedWord(text: text, start: start, end: end))
             } else if let last = out.last {

@@ -4,8 +4,8 @@
 # SEAL_ASR_MODEL=hebrew it fetches the Hebrew engine instead (#220): the ivrit.ai streaming zipformer, compressed for
 # Core ML, into Resources/Models/HebrewZipformer/ of the iPhone app and, with SEAL_MODEL_DEST, the Mac app.
 # SEAL_ASR_MODEL=greek: Greek's (#331), into ParakeetGreek/, the same way. SEAL_ASR_MODEL=hindi: Hindi's (#428),
-# IndicConformer-hi, into HindiIndicConformer/. Its GitHub Release asset isn't published yet (the owner's step), so use
-# SEAL_MODEL_SOURCE=local.
+# IndicConformer-hi, into HindiIndicConformer/. SEAL_ASR_MODEL=mandarin: Mandarin's (#417), X-ASR 6-bit, into
+# MandarinXASR/. Their GitHub Release assets aren't published yet (the owner's step), so use SEAL_MODEL_SOURCE=local.
 #
 # Every file is checked against the size and sha256 in scripts/models/$VARIANT.sha256, whatever the host serves.
 # Idempotent: a folder that already matches the manifest is left alone.
@@ -27,10 +27,12 @@ case "${SEAL_ASR_MODEL:-parakeet}" in
     greek) VARIANT="el-parakeet-pal6"; NAME="ParakeetGreek" ;;
     # AI4Bharat's IndicConformer-hi (#428), built by scripts/engine-eval/fastconformer_coreml (docs/perf/hindi-live-vs-apple.md).
     hindi) VARIANT="hi-indicconformer-pal4"; NAME="HindiIndicConformer" ;;
+    # X-ASR's zh-en offline zipformer (#417), built by scripts/engine-eval/zipformer_coreml (docs/perf/cjk-vs-apple.md §3).
+    mandarin) VARIANT="zh-xasr-pal6"; NAME="MandarinXASR" ;;
     # The speaker-labelling model (#271): our scored 6-bit Sortformer v2.1 (docs/perf/speaker-scoreboard.md, step 2).
     # Called through scripts/fetch-diarizer-models.sh. Not repeatable from its recipe, so only these files ship.
     sortformer) VARIANT="sortformer-pal6"; NAME="Sortformer_v2.1.mlmodelc" ;;
-    *) echo "SEAL_ASR_MODEL must be parakeet, hebrew, greek, hindi or sortformer" >&2; exit 2 ;;
+    *) echo "SEAL_ASR_MODEL must be parakeet, hebrew, greek, hindi, mandarin or sortformer" >&2; exit 2 ;;
 esac
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 MANIFEST="$ROOT/scripts/models/$VARIANT.sha256"
