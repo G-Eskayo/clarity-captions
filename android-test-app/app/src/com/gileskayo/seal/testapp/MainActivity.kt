@@ -57,6 +57,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        actionBar?.hide()   // the screen's own title is enough
         setContentView(layout())
         // Made by the app, so it owns them: adb can push the pack and fixtures in, and the app can still read them.
         packDir().mkdirs(); getExternalFilesDir("fixtures")
@@ -77,16 +78,16 @@ class MainActivity : Activity() {
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             v.setPadding(dp(20) + bars.left, dp(16) + bars.top, dp(20) + bars.right, dp(16) + bars.bottom); insets
         }
-        root.addView(TextView(this).apply { text = getString(R.string.title); textSize = 22f; setTypeface(typeface, Typeface.BOLD) })
+        root.addView(TextView(this).apply { text = getString(R.string.title); textSize = 22f; setTextColor(themeColor(android.R.attr.textColorPrimary)); setTypeface(typeface, Typeface.BOLD) })
         root.addView(TextView(this).apply {
             text = getString(R.string.privacy_note); textSize = 14f; setTextColor(themeColor(android.R.attr.textColorSecondary))
             setPadding(0, dp(4), 0, dp(12))
         })
-        status = TextView(this).apply { text = getString(R.string.status_ready); textSize = 16f; contentDescription = "Status" }
+        status = TextView(this).apply { text = getString(R.string.status_ready); textSize = 16f; setTextColor(themeColor(android.R.attr.textColorPrimary)); contentDescription = "Status" }
         root.addView(status)
-        captions = TextView(this).apply { textSize = 24f; setLineSpacing(0f, 1.15f); setPadding(0, dp(12), 0, dp(12)) }
+        captions = TextView(this).apply { textSize = 24f; setLineSpacing(0f, 1.15f); setTextColor(themeColor(android.R.attr.textColorPrimary)) }
         scroll = ScrollView(this).apply { addView(captions); isFillViewport = true }
-        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = dp(12); bottomMargin = dp(12) })
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         startStop = Button(this).apply { text = getString(R.string.start); minHeight = dp(56); setOnClickListener { if (session == null) start() else stop(EndedBy.STOPPED) } }
         val send = Button(this).apply { text = getString(R.string.send_results); minHeight = dp(56); setOnClickListener { sendResults() } }

@@ -72,6 +72,15 @@ class ConversationRecorderTest {
         assertNull(rec.number("battery_drain_mah_per_hour"))
     }
 
+    @Test fun aChargeCounterThatNeverMovesWhileThePercentFallsIsNotZeroDrain() {
+        val r = ConversationRecorder(0)
+        r.batterySample(BatterySample(100.0, 3_000_000, false, 250), 0)
+        r.batterySample(BatterySample(91.0, 3_000_000, false, 250), 1800 * s)
+        val rec = r.finish(1800 * s, EndedBy.STOPPED, device)
+        assertEquals(18.0, rec.number("battery_drain_percent_per_hour")!!, 1e-9)
+        assertNull(rec.number("battery_drain_mah_per_hour"))
+    }
+
     @Test fun thermalTimeInEachStatusAndTheWorst() {
         val r = ConversationRecorder(0)
         r.thermalSample(0, 0.3f, 0)

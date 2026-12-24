@@ -156,7 +156,9 @@ class ConversationRecorder(private val startNanos: Long, private val startEpochM
             if (ca != null && cb != null && ca > 0 && cb > 0) { uah += (ca - cb).toDouble(); uahSeconds += dt }
         }
         v["battery_drain_percent_per_hour"] = if (pctSeconds >= 300) pctDrop / pctSeconds * 3600 else null
-        v["battery_drain_mah_per_hour"] = if (uahSeconds >= 300) uah / 1000 / uahSeconds * 3600 else null
+        // A counter that never moves while the percentage falls is a stub (the emulator's is): no number, not 0.
+        val counterFrozen = uah == 0.0 && pctDrop > 0
+        v["battery_drain_mah_per_hour"] = if (uahSeconds >= 300 && !counterFrozen) uah / 1000 / uahSeconds * 3600 else null
         v["battery_measured_seconds"] = if (battery.isEmpty()) null else pctSeconds
         v["battery_charging"] = if (battery.isEmpty()) null else battery.any { it.second.plugged }
         fun k(deci: Int?) = deci?.let { it / 10.0 + 273.15 }

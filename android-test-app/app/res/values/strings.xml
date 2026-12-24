@@ -13,7 +13,7 @@
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="send_results">Send results</string>
-    <string name="address_not_set"> · Results address not set yet</string>
+    <string name="address_not_set">\u0020· Results address not set yet</string>
     <plurals name="saved">
         <item quantity="one">%d conversation saved</item>
         <item quantity="other">%d conversations saved</item>
