@@ -197,6 +197,12 @@ The ~1,860 lines of engine logic (§2) must behave the same on Android. Three wa
 logic in Kotlin. C only if a third platform (Windows or web) becomes real. Whichever wins, the golden fixtures are the
 contract.
 
+**Spike B done (#362, [`docs/perf/android-swift-sdk-spike.md`](../perf/android-swift-sdk-spike.md)):** TailCommitter,
+unchanged, gives the Mac's output byte for byte from a Kotlin app on an arm64 emulator (release and debug, Hebrew and
+NFC/NFD Vietnamese). The JNI boundary costs about 1–2 µs per hop. Size per ABI: +21 MB download on all of Foundation,
++4.7 MB on Foundation Essentials. It needs the swift.org toolchain, not Xcode's. 26 of 100 CaptionCore files build as
+they are. The A-or-B choice is the owner's, on the spike's PR.
+
 ## 6. Costs and risks
 
 ### 6.1 App size of bundling ONNX Runtime + sherpa-onnx on iOS (measured)
