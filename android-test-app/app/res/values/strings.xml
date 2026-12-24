@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Seal test</string>
+    <string name="title">Seal Speak test build</string>
+    <string name="privacy_note">Measures caption speed, memory, battery and heat during every conversation. Saves numbers only: no audio and no captions.</string>
+    <string name="status_ready">Ready. Press Start to caption.</string>
+    <string name="status_loading">Loading the speech pack…</string>
+    <string name="status_listening">Listening · %1$d:%2$02d</string>
+    <string name="status_saving">Saving this conversation\'s numbers…</string>
+    <string name="status_saved">Saved. Press Start for another conversation.</string>
+    <string name="status_failed">Could not start: %1$s</string>
+    <string name="status_no_mic">Seal needs the microphone to caption.</string>
+    <string name="captions_waiting">Captions appear here.</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="send_results">Send results</string>
+    <string name="address_not_set"> · Results address not set yet</string>
+    <plurals name="saved">
+        <item quantity="one">%d conversation saved</item>
+        <item quantity="other">%d conversations saved</item>
+    </plurals>
+</resources>

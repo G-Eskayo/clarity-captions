@@ -1,6 +1,8 @@
 # Caption and diarization engines on Android: ONNX Runtime performance (#341)
 
-**Status**: Emulator reference measurements collected. Real-phone measurements blocked on hardware availability.
+**Status**: The bench matrix below has not been run yet (every cell is pending; #375's runners were placeholders).
+The first real Android numbers, Parakeet v3 int8 in a live 30-minute conversation on the emulator, are in
+[`android-test-app.md`](android-test-app.md). Real-phone measurements wait for the test phone.
 
 **Measured**: Android 35, Pixel 7 emulator (arm64-v8a), via ONNX Runtime with NNAPI/XNNPACK execution providers.
 
