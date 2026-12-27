@@ -10,6 +10,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -87,8 +89,14 @@ data class CaptionsUi(
     val state: CaptionState,
     val lines: List<CaptionLine>,
     val veilShown: Boolean,
-    /** [ New ] asked "Start a new conversation?" (the conversation isn't saved: Android has no Save yet). */
+    /** [ New ] asked "Start a new conversation?" (the conversation isn't saved as it stands). */
     val askingNew: Boolean = false,
+    /** [ Save ], [ Saved ], or nothing to save (#442). */
+    val saveButton: com.gileskayo.seal.model.ConversationSession.SaveButton = com.gileskayo.seal.model.ConversationSession.SaveButton.UNAVAILABLE,
+    /** [ ✔ ] for a moment between [ Save ] and [ Saved ]. */
+    val showingSaveCheck: Boolean = false,
+    /** "Hold on empty space to bring back Save and New", the first three times the dim is cleared. */
+    val veilHint: Boolean = false,
     /** "English · American spelling" while listening (#289's language line). */
     val language: String = "English · American spelling",
     val reduceMotion: Boolean = false,
@@ -110,7 +118,8 @@ val OpenDyslexic = FontFamily(
 /**
  * The iPhone's captions screen (Apps/Spike/Sources/ContentView.swift, portrait): the gear and the status on one row,
  * the captions under a soft top fade, and one control at the bottom that is the wide Start pill or, while captioning,
- * the small red Stop circle in the corner. Stopped with words on screen, a dim with [ New ] sits over them.
+ * the small red Stop circle in the corner. Stopped with words on screen, a dim with [ Save ] over [ New ] sits over them;
+ * the list icon opposite the gear opens the saved conversations (#442).
  */
 @Composable
 fun CaptionsScreen(
@@ -120,14 +129,17 @@ fun CaptionsScreen(
     onAnswerNew: (startNew: Boolean) -> Unit,
     onClearVeil: () -> Unit,
     onGear: () -> Unit,
+    onSave: () -> Unit = {},
+    onSavedList: () -> Unit = {},
+    onHoldEmptySpace: () -> Unit = {},
 ) {
     val look = ui.look
     val t = Fluid.Timing(ui.reduceMotion)
     Box(Modifier.fillMaxSize().background(look.background.color())) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TopRow(ui, t, onGear)
-                Captions(ui, t, Modifier.weight(1f), onNew, onAnswerNew, onClearVeil)
+                TopRow(ui, t, onGear, onSavedList)
+                Captions(ui, t, Modifier.weight(1f), onNew, onAnswerNew, onClearVeil, onSave, onHoldEmptySpace)
             }
             ControlBar(PrimaryControl.of(ui.state), look, t, Modifier.align(Alignment.BottomCenter)) { onControl(it) }
         }
@@ -135,7 +147,7 @@ fun CaptionsScreen(
 }
 
 @Composable
-private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit) {
+private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedList: () -> Unit) {
     val look = ui.look
     val headline = StatusWords.headline(ui.state, ui.lines.isNotEmpty())
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -151,6 +163,8 @@ private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(Icons.Outlined.Settings, "Settings", look.gear.color(), onGear)
                 Spacer(Modifier.weight(1f))
+                // Option A (#137): Saved conversations one tap away, opposite the gear, same colour and size.
+                SavedListButton(look.gear.color(), onSavedList)
             }
         }
         StatusWords.detail(ui.state)?.let {
@@ -174,13 +188,35 @@ private fun IconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     }
 }
 
+/** SF Symbols' "list.bullet" at .title2: three round dots and three lines, in the gear's colour. Material's list
+ *  icon has square bullets, so it is drawn here. */
+@Composable
+private fun SavedListButton(tint: Color, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    Box(Modifier.size(44.dp).clickable(source, indication = null, role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = "Saved conversations" }, contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.size(width = 24.dp, height = 17.dp).alpha(if (pressed) 0.5f else 1f)) {
+            val dot = size.height * 0.135f
+            val stroke = size.height * 0.115f
+            for (i in 0..2) {
+                val y = dot + i * (size.height - 2 * dot) / 2
+                drawCircle(tint, dot, androidx.compose.ui.geometry.Offset(dot, y))
+                drawLine(tint, androidx.compose.ui.geometry.Offset(size.width * 0.32f, y), androidx.compose.ui.geometry.Offset(size.width - stroke / 2, y),
+                    stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+        }
+    }
+}
+
 /** Height of the soft fade under the status row; the first caption line starts below it (#117, #137). */
 private val TOP_FADE = 56.dp
 /** The control floats over the captions' bottom; the list keeps this margin so the newest line never sits under it. */
 private val BOTTOM_RESERVE = (72 + 24).dp
 
 @Composable
-private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew: () -> Unit, onAnswerNew: (Boolean) -> Unit, onClearVeil: () -> Unit) {
+private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew: () -> Unit, onAnswerNew: (Boolean) -> Unit, onClearVeil: () -> Unit,
+                     onSave: () -> Unit, onHoldEmptySpace: () -> Unit) {
     val look = ui.look
     val list = rememberLazyListState()
     var following by remember { mutableStateOf(true) }
@@ -199,6 +235,9 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
         LazyColumn(
             state = list,
             modifier = Modifier.fillMaxSize()
+                // Paused with the dim cleared, press and hold brings back the dim and [ Save ] / [ New ] (the words
+                // aren't selectable on Android's captions yet, so a hold anywhere counts as empty space).
+                .pointerInput(Unit) { detectTapGestures(onLongPress = { onHoldEmptySpace() }) }
                 // Captions scrolling up under the status row fade out softly instead of being cut in half.
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
@@ -226,7 +265,11 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
             enter = fadeIn(Fluid.curve(t.fade)), exit = fadeOut(Fluid.curve(t.fade))) {
             RetroWords("↓ Latest", look.text.color(), look.background.color(), 20, "Jump to latest") { following = true }
         }
-        PauseVeil(ui.veilShown, ui.askingNew, look, t, onClearVeil, onNew, onAnswerNew)
+        PauseVeil(ui, t, onClearVeil, onNew, onAnswerNew, onSave)
+        AnimatedVisibility(ui.veilHint, Modifier.align(Alignment.BottomCenter).padding(bottom = BOTTOM_RESERVE + 8.dp),
+            enter = fadeIn(Fluid.curve(t.fade)), exit = fadeOut(Fluid.curve(t.fade))) {
+            HintCapsule(look, "Hold on empty space to bring back Save and New")
+        }
     }
 }
 
@@ -236,8 +279,8 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
  * follow; going away, the words leave first and the dim lifts more slowly.
  */
 @Composable
-private fun PauseVeil(visible: Boolean, asking: Boolean, look: Look, t: Fluid.Timing, onTap: () -> Unit, onNew: () -> Unit,
-                      onAnswerNew: (Boolean) -> Unit) {
+private fun PauseVeil(ui: CaptionsUi, t: Fluid.Timing, onTap: () -> Unit, onNew: () -> Unit, onAnswerNew: (Boolean) -> Unit, onSave: () -> Unit) {
+    val visible = ui.veilShown; val asking = ui.askingNew; val look = ui.look
     val dim by animateFloatAsState(if (visible) 1f else 0f, Fluid.easeInOut(t.dim, if (visible) 0 else t.dimOutDelay), label = "dim")
     val words by animateFloatAsState(if (visible) 1f else 0f, Fluid.curve(t.dimWords, if (visible) t.dimWordsInDelay else 0), label = "words")
     if (dim == 0f && words == 0f) return
@@ -250,10 +293,27 @@ private fun PauseVeil(visible: Boolean, asking: Boolean, look: Look, t: Fluid.Ti
         }, label = "veil words") { isAsking ->
             if (isAsking) NewQuestion(look, visible, onAnswerNew)
             else Column(verticalArrangement = Arrangement.spacedBy(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                SaveButton(ui, visible, onSave)
                 RetroWords("New", look.text.color(), look.background.color(), 28, "Start a new conversation", enabled = visible, onClick = onNew)
             }
         }
     }
+}
+
+/**
+ * [ Save ] → [ ✔ ] → [ Saved ]: one view whose word changes (the brackets ease, the word fades out and in). [ Saved ]
+ * and [ ✔ ] are solid green words, not buttons; nothing to save shows nothing.
+ */
+@Composable
+private fun SaveButton(ui: CaptionsUi, enabled: Boolean, onSave: () -> Unit) {
+    val look = ui.look
+    val b = ui.saveButton
+    if (!ui.showingSaveCheck && b == com.gileskayo.seal.model.ConversationSession.SaveButton.UNAVAILABLE) return
+    val save = !ui.showingSaveCheck && b == com.gileskayo.seal.model.ConversationSession.SaveButton.SAVE
+    MorphingRetroWords(if (ui.showingSaveCheck) "✔" else if (save) "Save" else "Saved",
+        if (save) look.text.color() else look.savedGreen(), look.background.color(), 28,
+        if (save) "Save conversation" else if (ui.showingSaveCheck) "Saved" else "Conversation saved", ui.reduceMotion,
+        if (save && enabled) onSave else null)
 }
 
 /** InPlaceQuestionView, stacked: the question asked in place of [ New ], on the dim. */

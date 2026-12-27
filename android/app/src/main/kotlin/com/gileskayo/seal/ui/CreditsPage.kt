@@ -35,7 +35,7 @@ import com.gileskayo.seal.model.Look
  */
 @Composable
 fun CreditsPage(look: Look, onBack: () -> Unit, onLicenseText: () -> Unit) {
-    Page(look, "Credits", "Settings", onBack) {
+    SubPage(look, "Credits", "Settings", onBack) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 8.dp, end = 8.dp, bottom = 40.dp)) {
             BasicText(CreditsEntry.INTRO, Modifier.padding(top = 18.dp, bottom = 10.dp), style = Type.style(Type.BODY, color = look.mutedColor()))
             CreditsEntry.all.forEachIndexed { i, entry ->
@@ -60,7 +60,7 @@ fun CreditsPage(look: Look, onBack: () -> Unit, onLicenseText: () -> Unit) {
 /** The app's NOTICE.md (assets), read as it is: every licence in full, selectable. */
 @Composable
 fun LicenseTextPage(look: Look, text: String, onBack: () -> Unit) {
-    Page(look, "License text", "Credits", onBack) {
+    SubPage(look, "License text", "Credits", onBack) {
         SelectionContainer {
             BasicText(text, Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 18.dp),
                 style = Type.style(Type.FOOTNOTE, color = look.text.color(), family = FontFamily.Monospace))
@@ -69,7 +69,7 @@ fun LicenseTextPage(look: Look, text: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Page(look: Look, title: String, back: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+internal fun SubPage(look: Look, title: String, back: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxSize().background(look.background.color())) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp)) {
             Box(Modifier.padding(top = 16.dp)) { PageHeader(look, title, back, onBack) }

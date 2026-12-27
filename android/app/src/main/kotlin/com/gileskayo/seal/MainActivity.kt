@@ -50,6 +50,14 @@ import com.gileskayo.seal.packs.PackPlace
 import com.gileskayo.seal.packs.PackSetup
 import com.gileskayo.seal.packs.SetupState
 import com.gileskayo.seal.ui.CaptionsScreen
+import com.gileskayo.seal.ui.SavedConversationPage
+import com.gileskayo.seal.ui.SavedConversationUi
+import com.gileskayo.seal.ui.SavedConversationsPage
+import com.gileskayo.seal.ui.SavedListUi
+import com.gileskayo.seal.model.SavedConversation
+import com.gileskayo.seal.model.SavedConversationExport
+import com.gileskayo.seal.model.SavedConversationStore
+import java.time.Instant
 import com.gileskayo.seal.ui.SetupScreen
 import com.gileskayo.seal.ui.CaptionsUi
 import com.gileskayo.seal.ui.Fluid
@@ -95,14 +103,24 @@ class MainActivity : ComponentActivity() {
     private val words by lazy { LanguageWords(Locale.getDefault(), deviceWord()) }
     private var noticeText: String? = null
 
-    private enum class Page { CAPTIONS, SETTINGS, CAPTION_LANGUAGE, CREDITS, LICENSE, TEST_VERSION }
+    private enum class Page { CAPTIONS, SETTINGS, CAPTION_LANGUAGE, CREDITS, LICENSE, TEST_VERSION, SAVED, SAVED_CONVERSATION }
 
-    /** Settings' own pages go back to Settings; Settings goes back to the captions. */
+    /** Settings' own pages go back to Settings; Settings goes back to the captions. Saved opens only from the captions'
+     *  list icon (the iPhone's Settings has no Saved section), so it goes back there; a saved conversation goes back to
+     *  the list. */
     private fun Page.back(): Page = when (this) {
-        Page.CAPTIONS, Page.SETTINGS -> Page.CAPTIONS
+        Page.CAPTIONS, Page.SETTINGS, Page.SAVED -> Page.CAPTIONS
         Page.LICENSE -> Page.CREDITS
+        Page.SAVED_CONVERSATION -> Page.SAVED
         else -> Page.SETTINGS
     }
+
+    // Saved conversations (#442): one JSON file each in the app's private storage; never backed up or sent.
+    private lateinit var savedStore: SavedConversationStore
+    private lateinit var prefs: android.content.SharedPreferences
+    private var savedList by mutableStateOf<List<SavedConversation>?>(null)
+    private var openConversation by mutableStateOf<SavedConversation?>(null)
+    private val savedIo = Executors.newSingleThreadExecutor()
 
     private val askMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Log.i(CaptionsController.TAG, "MIC_ANSWER granted=$granted")
@@ -113,12 +131,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setup = PackSetup(applicationContext)
-        store = SettingsStore(PrefsValues(getSharedPreferences("seal-settings", MODE_PRIVATE)))
+        prefs = getSharedPreferences("seal-settings", MODE_PRIVATE)
+        store = SettingsStore(PrefsValues(prefs))
+        savedStore = SavedConversationStore(File(filesDir, "SavedConversations"))
+        savedIo.execute { try { savedStore.purgeExpired(Instant.now()) } catch (t: Throwable) { Log.w(CaptionsController.TAG, "purge failed", t) } }
         style = store.style
         idleStop = store.idleStop
         serbianScript = store.serbianScript
         controller = CaptionsController(applicationContext, { fixtureSpec() },
-            model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb, idleStop = { idleStop })
+            model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb, idleStop = { idleStop },
+            saved = savedStore, hintCount = { prefs.getInt(it, 0) }, setHintCount = { k, v -> prefs.edit().putInt(k, v).apply() })
         setUpLanguage()
         if (BuildConfig.DEBUG) controller.pushedPackDir().mkdirs()
         getExternalFilesDir("fixtures")   // made by the app, so adb can push into them
@@ -146,6 +168,7 @@ class MainActivity : ComponentActivity() {
                     when (p) {
                         Page.CAPTIONS -> CaptionsScreen(
                             CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
+                                saveButton = controller.saveButton, showingSaveCheck = controller.showingSaveCheck, veilHint = controller.veilHint,
                                 language = words.captionName(captionLanguage()), reduceMotion = reduceMotion,
                                 captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage())),
                             onControl = ::onControl,
@@ -153,7 +176,20 @@ class MainActivity : ComponentActivity() {
                             onAnswerNew = controller::answerNew,
                             onClearVeil = controller::clearVeil,
                             onGear = { refreshMeasured(); page = Page.SETTINGS },
+                            onSave = { controller.save() },
+                            onSavedList = ::openSavedList,
+                            onHoldEmptySpace = controller::holdOnEmptySpace,
                         )
+                        Page.SAVED -> SavedConversationsPage(SavedListUi(look, savedList), reduceMotion,
+                            onBack = { page = Page.CAPTIONS }, onOpen = ::openSaved, onDeleteAll = ::deleteAllSaved,
+                            askDeleteAll = BuildConfig.DEBUG && intent.getStringExtra("open") == "deleteall")
+                        Page.SAVED_CONVERSATION -> SavedConversationPage(SavedConversationUi(look, openConversation), reduceMotion,
+                            hintsShownBefore = prefs.getInt(SAVED_HINT_KEY, 0),
+                            onHintShown = { prefs.edit().putInt(SAVED_HINT_KEY, prefs.getInt(SAVED_HINT_KEY, 0) + 1).apply() },
+                            onBack = { page = Page.SAVED }, onShare = ::shareSaved, onDelete = ::deleteSaved,
+                            startCleared = BuildConfig.DEBUG && intent.getBooleanExtra("veilCleared", false),
+                            showHint = BuildConfig.DEBUG && intent.getBooleanExtra("veilCleared", false),
+                            askDelete = BuildConfig.DEBUG && intent.getStringExtra("open") == "delete")
                         Page.SETTINGS -> SettingsPage(settingsUi(), settingsActions)
                         Page.CAPTION_LANGUAGE -> CaptionLanguagePage(look, languageRows(), languageSwitch.phase, words,
                             onBack = { page = Page.SETTINGS }, onChoose = ::chooseLanguage, onUseMobileData = ::retrySetup,
@@ -169,6 +205,75 @@ class MainActivity : ComponentActivity() {
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo") else null
         if (demo != null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
         if (BuildConfig.DEBUG) demoPage()?.let { page = it; refreshMeasured() }
+        if (BuildConfig.DEBUG) demoSaved()
+    }
+
+    // MARK: Saved conversations (#442)
+
+    private fun openSavedList() { savedList = null; page = Page.SAVED; loadSaved() }
+
+    private fun loadSaved(then: (List<SavedConversation>) -> Unit = {}) = savedIo.execute {
+        val listing = try { savedStore.all() } catch (t: Throwable) { Log.e(CaptionsController.TAG, "saved list failed", t); SavedConversationStore.Listing(emptyList(), 0) }
+        if (listing.unreadable > 0) Log.w(CaptionsController.TAG, "SAVED_UNREADABLE count=${listing.unreadable}")
+        runOnUiThread { savedList = listing.conversations; then(listing.conversations) }
+    }
+
+    /** A row opens its conversation, read again from the phone: if it has gone meanwhile, the list comes back. */
+    private fun openSaved(id: String) {
+        openConversation = savedList?.firstOrNull { it.id == id }
+        page = Page.SAVED_CONVERSATION
+        savedIo.execute {
+            val c = savedStore.find(id)
+            runOnUiThread {
+                if (page != Page.SAVED_CONVERSATION) return@runOnUiThread
+                if (c == null) { page = Page.SAVED; loadSaved() } else openConversation = c
+            }
+        }
+    }
+
+    private fun deleteSaved(id: String) {
+        page = Page.SAVED
+        savedList = savedList?.filterNot { it.id == id }
+        savedIo.execute {
+            try { savedStore.delete(id) } catch (t: Throwable) { Log.e(CaptionsController.TAG, "delete failed", t) }
+            loadSaved()
+        }
+    }
+
+    private fun deleteAllSaved() {
+        savedList = emptyList()
+        savedIo.execute {
+            try { savedStore.deleteAll() } catch (t: Throwable) { Log.e(CaptionsController.TAG, "delete all failed", t) }
+            loadSaved()
+        }
+    }
+
+    /** [ Share ]: Android's share sheet, only when she taps it. The words go to the app she picks there and nowhere else. */
+    private fun shareSaved(c: SavedConversation) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, SavedConversationExport.text(c))
+            putExtra(Intent.EXTRA_TITLE, SavedConversationExport.fileName(c))
+        }
+        try { startActivity(Intent.createChooser(send, null)) } catch (_: ActivityNotFoundException) { Log.w(CaptionsController.TAG, "no share sheet") }
+    }
+
+    /** Debug screenshots: --es saved seed|empty|rtl|huge|corrupt fills the saved list first (the iPhone's
+     *  -ClarityDemoSavedSeed); --es open saved|deleteall|conversation|delete opens that page; --ez savedState true shows
+     *  [ Saved ] (-ClarityDemoSaved); --ez veilCleared true clears the dim and shows the hint. */
+    private fun demoSaved() {
+        if (intent.getStringExtra("demo") == null) return
+        prefs.edit().remove(CaptionsController.HINT_KEY).remove(SAVED_HINT_KEY).apply()   // every demo shows the hints as a first time would
+        val seed = intent.getStringExtra("saved")
+        val open = intent.getStringExtra("open")
+        if (seed != null) savedIo.execute { DemoSaved.seed(savedStore, seed, Instant.now()) }
+        if (intent.getBooleanExtra("savedState", false)) controller.save()
+        if (intent.getBooleanExtra("veilCleared", false) && open == null) controller.clearVeil()
+        when (open) {
+            null -> Unit
+            "saved", "deleteall" -> { page = Page.SAVED; loadSaved() }
+            else -> { page = Page.SAVED; loadSaved { list -> list.firstOrNull()?.let { openSaved(it.id) } } }
+        }
     }
 
     // MARK: Settings (#440)
@@ -365,9 +470,12 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** SupportLinks.base: the public privacy policy and help pages, published from the repo's site/ folder. */
         const val SUPPORT_BASE = "https://g-eskayo.github.io/clarity-captions/"
+        /** The saved conversation page's hint, shown once ever (SavedConversationPage.hintKey). */
+        const val SAVED_HINT_KEY = "savedVeilHintCount"
     }
 
     override fun onDestroy() {
+        savedIo.shutdown()
         if (isFinishing) controller.stop(EndedBy.APP_CLOSED)
         super.onDestroy()
     }

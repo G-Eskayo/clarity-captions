@@ -102,3 +102,26 @@ Debug extras for Settings: `--es settings main|language|credits|license|test`, `
 
 - Speaker and sound labels (plan step 4, second half).
 - Saved conversations, first run and the tour (plan step 6, their own tickets).
+
+## Saved conversations (#442)
+
+Paused with words on screen, the dim shows **[ Save ]** over **[ New ]**, as on the iPhone: [ Save ] → [ ✔ ] →
+[ Saved ] in green, and [ New ] asks first only when the conversation isn't saved as it stands. Tapping the dim clears
+it; press and hold on the captions brings it back (the first three times a hint says so). The list icon opposite the
+gear opens **Saved**: "Kept for 30 days, then deleted.", a search line, one row per conversation and [ Delete all ]
+asked in place. A row opens the conversation dimmed with [ Share ] over [ Delete ]; tap to read, hold a word to
+select and copy, hold empty space to bring the dim back.
+
+The words stay on the phone: one JSON file per conversation (the iPhone's fields and dates) in the app's private
+`files/SavedConversations`, backup off, deleted after 30 days. [ Share ] hands the text to Android's share sheet only
+when tapped. The rules are pure Kotlin in `model/SavedConversations.kt` and `model/SavedConversationStore.kt`
+(JVM-tested, including damaged files, huge transcripts, right-to-left text and ids that try to be paths).
+
+```sh
+./emulator.sh saved <dir>        # every state, the names tools/iphone-saved-shots.sh gives the iPhone's
+./emulator.sh saved-flow <dir>   # real taps: Save, the list icon, open, the share sheet, hold, Delete
+```
+
+Debug builds also take `--es saved seed|empty|rtl|huge|corrupt` (fill the list first), `--es open
+saved|deleteall|conversation|delete`, `--ez savedState true` (the iPhone's `-ClarityDemoSaved`) and
+`--ez veilCleared true`, with `--es demo paused`.
