@@ -21,7 +21,8 @@ for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt bpe.model SOURCES; do
 done
 [ -f "$DEST/config.json" ] || cp "$WORK/models/sherpa-onnx-zipformer-vi-2025-04-20/config.json" "$DEST/config.json"
 export PYTHONPATH="$REPO/scripts/engine-eval"
-[ -f "$DEST/encoder.int8.onnx" ] || "$PY" -m zipformer_coreml.int8 "$DEST" || exit 1
+INT8_PY="${VI_INT8_PY:-$WORK/ft/venv/bin/python}"  # the int8 build needs onnxruntime; the scoring venv has none
+[ -f "$DEST/encoder.int8.onnx" ] || "$INT8_PY" -m zipformer_coreml.int8 "$DEST" || exit 1
 EVAL_REPO="$REPO" VI_ALT_MODELS=ft-r2 VI_VARIANTS=pal4 VI_STAGES="sherpa convert coreml" \
   "$REPO/scripts/engine-eval/vietnamese-alternatives-driver.sh" || exit 1
 EVAL_REPO="$REPO" VI_FT=ft-r2 "$REPO/scripts/engine-eval/vietnamese-vivos-driver.sh" || exit 1
