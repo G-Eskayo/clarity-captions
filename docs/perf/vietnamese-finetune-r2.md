@@ -82,7 +82,8 @@ Kaggle GPU hours on it (2026-12-27).
 - FLEURS test is never downloaded by the job: only FLEURS train and dev.
 - Any FOSD clip whose normalised text matches a FLEURS test or VIVOS test sentence is dropped. The job carries only
   truncated SHA-1 hashes of those sentences (`scripts/engine-eval/vi_finetune/heldout-vi.json`), never the text; the
-  VIVOS audio and transcripts never leave the Mini.
+  VIVOS audio and transcripts never leave the Mini. (The runs used these hashes written in hex; the file now holds
+  the same 64-bit numbers in decimal, because the repo's patent guard reads hex strings as a marker, #453.)
 - The result is scored on the Mini, on the same two test sets and builds as round 1: FLEURS vi test (857 clips) and
   VIVOS test (760 clips, 19 speakers), against Apple, stock VietASR, round 1 and gipformer.
 

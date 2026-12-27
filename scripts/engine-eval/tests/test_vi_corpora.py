@@ -50,7 +50,7 @@ def test_real_heldout_list_covers_both_test_sets_and_holds_no_text():
     d = json.loads(corpora.HELDOUT.read_text(encoding="utf-8"))
     assert len(d["fleurs_test"]) == 347 and len(d["vivos_test"]) >= 700
     for h in d["fleurs_test"] + d["vivos_test"]:
-        assert len(h) == 16 and int(h, 16) >= 0
+        assert h.isdigit() and int(h) < 2 ** 64
 
 
 def test_dev_slice_is_fixed_and_about_one_in_25():
