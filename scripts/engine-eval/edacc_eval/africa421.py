@@ -296,6 +296,9 @@ def _load(shards_root: Path, results_dir: Path) -> dict:
 
 
 def version_of(model: str) -> str:
+    """'v1' / 'v2' (+ ' + join rule') for Omnilingual; a specialist is named by its folder."""
+    if "omnilingual" not in model:
+        return f"specialist: {model}"
     v = "v2" if "-v2-" in model else "v1"
     return v + " + join rule" if model.endswith(JOIN) else v
 

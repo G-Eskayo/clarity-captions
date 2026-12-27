@@ -36,6 +36,7 @@ def test_readable_not_scored():
 def test_version_of_model_dir_names():
     assert version_of("sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12") == "v1"
     assert version_of("sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05") == "v2"
+    assert version_of("addis-scribe-oromo-streaming-sherpa-onnx") == "specialist: addis-scribe-oromo-streaming-sherpa-onnx"
 
 
 # --- WAXAL ---------------------------------------------------------------------------------------------------------
@@ -159,7 +160,7 @@ def test_join_amharic_proclitics():
     assert africa421.join_amharic_proclitics("ወደ ከተማ ለ") == "ወደ ከተማ ለ"        # trailing proclitic stays
     assert africa421.join_amharic_proclitics("የ የ ቤት") == "የየ ቤት"               # one join per proclitic, no loop
     assert africa421.join_amharic_proclitics("") == ""
-    assert africa421.version_of("x-ctc-v2-int8+am-join") == "v2 + join rule"
+    assert africa421.version_of("omnilingual-ctc-v2-int8+am-join") == "v2 + join rule"
 
 
 def test_amharic_join_rows_are_scored_beside_the_raw_ones(tmp_path):
