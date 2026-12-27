@@ -1,0 +1,61 @@
+# Vietnamese fine-tune, round 2: more data, on Kaggle's free GPU (#319)
+
+**Status: running.** The run is on Kaggle; results go here when it finishes and has been scored on the Mini.
+
+## Why a second round
+
+Round 1 ([`vietnamese-finetune.md`](vietnamese-finetune.md)) trained VietASR (Apache-2.0) on FLEURS vi train alone.
+It beat Apple on FLEURS (word error rate 5.6% vs 9.4%) but only tied on VIVOS (5.9% vs 6.2%, interval includes zero),
+and stayed behind gipformer on VIVOS (4.6%). Most of its gain was specific to FLEURS. Round 1's own next step was
+"more commercially licensed Vietnamese training data that isn't FLEURS". The owner approved spending Seal's free
+Kaggle GPU hours on it (2026-12-27).
+
+## What changes from round 1
+
+| | Round 1 | Round 2 |
+|---|---|---|
+| Base | VietASR 68M (`zzasdf/viet_iter3_pseudo_label` at `e827965a`, Apache-2.0), stock | the same stock weights, not round 1's |
+| Training data | FLEURS vi train, 9.1 h | FLEURS vi train + **FOSD** (about 30 h of read Vietnamese, FPT Corporation) |
+| Choosing the epoch | FLEURS dev word error rate | the mean of FLEURS dev and a fixed FOSD dev slice (1 clip in 25, by a hash of its file name) |
+| Hardware | the owner's laptop (Apple GPU), 6 epochs | Kaggle T4, 4 epochs, checkpoint every 20 min, resumed by `gpu_pool` when cut |
+| Loss | our transducer loss | torchaudio's RNN-T loss on CUDA (ours is the fallback; tests check they agree) |
+| Model code, features, targets, decoder | `vi_finetune` | unchanged |
+
+## Never training on a test set
+
+- FLEURS test is never downloaded by the job: only FLEURS train and dev.
+- Any FOSD clip whose normalised text matches a FLEURS test or VIVOS test sentence is dropped. The job carries only
+  truncated SHA-1 hashes of those sentences (`scripts/engine-eval/vi_finetune/heldout-vi.json`), never the text; the
+  VIVOS audio and transcripts never leave the Mini.
+- The result is scored on the Mini, on the same two test sets and builds as round 1: FLEURS vi test (857 clips) and
+  VIVOS test (760 clips, 19 speakers), against Apple, stock VietASR, round 1 and gipformer.
+
+## Licences
+
+| What | Licence | Use |
+|---|---|---|
+| VietASR 68M weights | Apache-2.0 | base; the fine-tune must credit it and say the weights were changed |
+| FLEURS vi_vn train/dev (`google/fleurs` at `70bb2e8`) | CC BY 4.0 | training, credit needed |
+| FOSD: FPT Open Speech Dataset, 2018 (Mendeley Data DOI 10.17632/k9sxg2twv4.4), read from the unofficial mirror `doof-ferb/fpt_fosd` at `e6ff9504` | FPT Public License ("for any purpose, even commercially"; keep the copyright and permission notice and say what was changed); CC BY 4.0 on the Mendeley record | training, credit and notice needed |
+| VIVOS (AILAB, VNUHCM) | CC BY-NC-SA 4.0 | scoring only, never training |
+
+Considered and left out: VLSP 2020 VinAI 100 h, InfoRe 25 h and LSVSC (third-party mirrors tag them CC BY 4.0, but
+we found no licence from the original publishers); Bud500, viVoice, PhoAudiobook, VietMed, Speech-MASSIVE and
+MMS-ulab (non-commercial or gated); GigaSpeech 2 (Apache-2.0 tag, but gated behind a terms form: the owner would
+have to accept it); Common Voice (gated behind Mozilla's sign-up). YODAS (`espnet/yodas`, Vietnamese manual
+subtitles, CC BY 3.0 videos) is the next candidate: real, unscripted speech, but its subtitle timing is noisy and each
+video needs its own credit.
+
+## How it runs
+
+```sh
+cd scripts/engine-eval
+python -m gpu_pool submit gpu_pool/jobs/vi-ft-r2-smoke   # 1 h end-to-end check: a few hundred clips, then export
+python -m gpu_pool submit gpu_pool/jobs/vi-ft-r2         # the run
+python -m gpu_pool status
+```
+
+The job (`gpu_pool/jobs/vi-ft-r2/job.py`) downloads everything from pinned public sources and checks each file's
+SHA-256, prepares features with the round-1 code, trains, and exports the best epoch into the three ONNX files.
+`gpu_pool bundle` packs the repo code the job lists in `bundle.json` into its one script (no private dataset, no
+secrets); run it before `submit` (`python -m gpu_pool bundle gpu_pool/jobs/vi-ft-r2`).
