@@ -25,6 +25,9 @@ enum CaptionEngineFactory {
     static var hebrewModelURL: URL? { bundledHebrewURL ?? SealPacks.shared.readyURL(.hebrew) }
     /// Greek's engine (#331): the copy in a Debug, simulator or Mac build that fetched it (SEAL_ASR_MODEL=greek), else its pack.
     static var greekModelURL: URL? { bundled("ParakeetGreek") ?? SealPacks.shared.readyURL(.greek) }
+    /// Hindi's engine (#428, IndicConformer-hi): the copy in a Debug, simulator or Mac build that fetched it
+    /// (SEAL_ASR_MODEL=hindi), else its pack.
+    static var hindiModelURL: URL? { bundled("HindiIndicConformer") ?? SealPacks.shared.readyURL(.hindi) }
     /// Mandarin's engine (#417, X-ASR 6-bit): the copy in a Debug, simulator or Mac build that fetched it
     /// (SEAL_ASR_MODEL=mandarin), else its pack. Apple's engine captions Mandarin until it's here.
     static var mandarinModelURL: URL? { bundled("MandarinXASR") ?? SealPacks.shared.readyURL(.mandarin) }
@@ -34,6 +37,7 @@ enum CaptionEngineFactory {
     static var bundledLanguages: [Locale] {
         (hebrewModelURL != nil ? [Locale(identifier: "he-IL")] : [])
             + (greekModelURL != nil ? [Locale(identifier: "el-GR")] : [])
+            + (hindiModelURL != nil && CaptionEngineRouting.hindiOnSeal ? [Locale(identifier: "hi-IN")] : [])
             + (parakeetModelURL != nil ? CaptionEngineRouting.sealOnlyLocales : [])
     }
     /// Every language Seal captions with its own engine that this build can offer: the ones on the device, plus each
@@ -62,6 +66,7 @@ enum CaptionEngineFactory {
         case .parakeetUltra: parakeetModelURL
         case .hebrewZipformer: hebrewModelURL
         case .parakeetGreek: greekModelURL
+        case .hindiFastConformer: hindiModelURL
         case .mandarinZipformer: mandarinModelURL
         }
     }

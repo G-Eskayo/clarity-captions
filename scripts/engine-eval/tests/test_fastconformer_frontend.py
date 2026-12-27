@@ -94,3 +94,12 @@ def test_provisional_arabic_normaliser_strips_tashkeel_alef_forms_digits_and_pun
     assert n("إِنَّ الكِتابَ، جـميلٌ!") == n("ان الكتاب جميل") == "ان الكتاب جميل"
     assert n("في عام ٢٠٢٠ أو آخر") == "في عام 2020 او اخر"
     assert n("على  مستشفى") == "علي مستشفي"
+
+
+def test_output_frames_follow_the_model_subsampling():
+    # #428: IndicConformer subsamples 4x (750 rows for a 3,000-frame window); NVIDIA's FastConformers 8x. Assuming 8x
+    # cut every Hindi clip in half (54% WER on the first Core ML score).
+    from fastconformer_coreml.shard import output_frames
+    assert output_frames(3000, 4) == 750 and output_frames(3000, 8) == 375
+    assert output_frames(101, 4) == 26 and output_frames(101, 8) == 13
+    assert output_frames(1, 4) == 1 and output_frames(5, 4) == 2

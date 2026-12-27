@@ -6,7 +6,7 @@ import SystemReplayKit
 // system-replay (#273): recorded audio through the app's own live path, in real time.
 //
 //   system-replay run   --audio FILE.wav --out SESSION.json --diarizer Sortformer_v2.1.mlmodelc [--parakeet DIR | --model DIR]
-//                       (--model: the folder of whichever Seal model the plan picks for --locale, e.g. MandarinXASR, #417)
+//                       (--model: the folder of whichever Seal model the plan picks for --locale, e.g. Hindi's, #428, or MandarinXASR, #417)
 //                       [--engine parakeet|apple] [--locale en-US] [--rate 48000] [--frames 4096] [--tail 3] [--label L]
 //                       [--path source|replaying]  (replaying: the engine's own startReplaying, the only file path in 1.0)
 //                       [--memory-warnings 5,15]  (#284: a memory warning at these seconds, as the phone would send)

@@ -74,6 +74,8 @@ def score(lang: str, picked: list[dict], sessions: dict[str, dict], engine_only:
     return out
 
 
+OURS_CTC = "fastconformer-ctc"   # FastConformerCTCBackend's name (#428)
+APPLE_DICTATION = "apple-dictation"
 OURS_OFFLINE = "offline-zipformer"   # OfflineZipformerBackend's name (#368)
 
 
@@ -82,6 +84,61 @@ def stayed_on(log: dict, plan_engine: str, name: str) -> bool:
     seen = [e["name"] for e in log.get("enginesSeen", [])]
     return (log.get("plan", {}).get("engine") == plan_engine and not log.get("fallbacks")
             and log.get("finalEngine", "").startswith(name) and bool(seen) and all(s.startswith(name) for s in seen))
+
+
+def score_hindi(picked: list[dict], ours: dict[str, dict], apple_rows: list[dict],
+                whole_file_rows: list[dict] | None = None, seed: int = 428) -> dict:
+    """#428: Hindi on the shipped path. Ours: the app's caption lines (system-replay sessions on our FastConformer).
+    Apple: DictationTranscriber hi-IN on the whole clip (engine-eval rows), because the app's live engine,
+    SpeechTranscriber, has no Hindi: Apple's best case, with no live-path cost. #323's normaliser
+    (`normalize_wave4`: NFKC, candrabindu → anusvara, nukta dropped, punctuation incl. the danda removed), pooled WER
+    and CER over FLEURS sentences, paired bootstrap 95% intervals. Optional whole-file rows of ours (by `model`) show
+    what the live path costs."""
+    from edacc_eval.europe import paired_difference as paired
+    from edacc_eval.wave4 import _group_sums
+    from edacc_eval.wer import bootstrap_ci
+    missing = [r["clip_id"] for r in picked if r["clip_id"] not in ours]
+    if missing:
+        raise ValueError(f"hi: {len(missing)} sessions missing, first {missing[0]}")
+    strays = [r["clip_id"] for r in picked if not stayed_on(ours[r["clip_id"]], "parakeet", OURS_CTC)]
+    if strays:
+        raise ValueError(f"hi: {len(strays)} sessions did not stay on {OURS_CTC}, first {strays[0]}")
+    apple = {r["clip_id"]: r.get("hypothesis") or "" for r in apple_rows
+             if r.get("engine") == APPLE_DICTATION and not r.get("error")}
+    lacking = [r["clip_id"] for r in picked if r["clip_id"] not in apple]
+    if lacking:
+        raise ValueError(f"hi: {len(lacking)} clips have no Apple row, first {lacking[0]}")
+    manifest = {r["clip_id"]: r for r in picked}
+
+    def arm(hyps: dict[str, str]) -> dict:
+        w, c = _group_sums(manifest, hyps, "hi", "wer"), _group_sums(manifest, hyps, "hi", "cer")
+        rate = lambda g: sum(e for e, _ in g.values()) / sum(n for _, n in g.values())  # noqa: E731
+        return {"wer": rate(w), "wer_ci": list(bootstrap_ci(w, seed=seed)), "cer": rate(c),
+                "cer_ci": list(bootstrap_ci(c, seed=seed)), "_w": w, "_c": c}
+
+    live = arm({cid: session_text(ours[cid]) for cid in manifest})
+    app = arm({cid: apple[cid] for cid in manifest})
+    d = paired(live["_w"], app["_w"], seed=seed)
+    dc = paired(live["_c"], app["_c"], seed=seed)
+    verdict = "ours" if d[2] < 0 else "Apple" if d[1] > 0 else "tie"
+    out = {"language": "hi", "clips": len(picked), "sentences": len(live["_w"]),
+           "words": sum(n for _, n in live["_w"].values()), "ours_live": live, "apple": app,
+           "ours_live_minus_apple": list(d), "ours_live_minus_apple_cer": list(dc), "verdict": verdict,
+           "whole_file": {}}
+    by_model: dict[str, dict[str, str]] = {}
+    for r in whole_file_rows or []:
+        if r["clip_id"] in manifest and not r.get("error"):
+            by_model.setdefault(r.get("model", r["engine"]), {})[r["clip_id"]] = r.get("hypothesis") or ""
+    for model, hyps in sorted(by_model.items()):
+        if set(hyps) != set(manifest):
+            continue
+        a = arm(hyps)
+        a["minus_apple"] = list(paired(a["_w"], app["_w"], seed=seed))
+        a["live_minus_whole_file"] = list(paired(live["_w"], a["_w"], seed=seed))
+        out["whole_file"][model] = a
+    for v in [out["ours_live"], out["apple"], *out["whole_file"].values()]:
+        v.pop("_w"), v.pop("_c")
+    return out
 
 
 def score_cjk(lang: str, picked: list[dict], ours: dict[str, dict], apple: dict[str, dict],
@@ -154,6 +211,12 @@ def main(argv: list[str]) -> int:
     p.add_argument("--shard", type=Path, required=True)
     p.add_argument("--n", type=int, default=60)
     p.add_argument("--out", type=Path, required=True)
+    h = sub.add_parser("score-hi", help="#428: Hindi, ours live vs Apple DictationTranscriber whole-file")
+    h.add_argument("--picked", type=Path, required=True)
+    h.add_argument("--ours", type=Path, required=True, help="the sessions folder of our arm")
+    h.add_argument("--apple", type=Path, required=True, help="engine-eval rows of apple-dictation hi-IN")
+    h.add_argument("--whole-file", type=Path, action="append", default=[])
+    h.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score")
     s.add_argument("--lang", required=True)
     s.add_argument("--picked", type=Path, required=True)
@@ -185,6 +248,13 @@ def main(argv: list[str]) -> int:
         (a.out / "picked.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chosen), encoding="utf-8")
         (a.out / "list.jsonl").write_text("".join(json.dumps({"id": r["clip_id"], "file": f"{r['clip_id']}.wav"}) + "\n" for r in chosen))
         print(f"{len(chosen)} clips, {sum(r['audio_seconds'] for r in chosen) / 60:.1f} min")
+        return 0
+    if a.cmd == "score-hi":
+        ours = {f.stem: json.loads(f.read_text()) for f in a.ours.glob("*.json")}
+        whole = [r for p in a.whole_file for r in _rows(p)]
+        res = score_hindi(_rows(a.picked / "picked.jsonl"), ours, _rows(a.apple), whole)
+        a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps({k: res[k] for k in ("clips", "ours_live", "apple", "ours_live_minus_apple", "verdict")}))
         return 0
     sessions = {f.stem: json.loads(f.read_text()) for f in (a.picked / "sessions").glob("*.json")}
     res = score(a.lang, _rows(a.picked / "picked.jsonl"), sessions, _rows(a.engine_only))

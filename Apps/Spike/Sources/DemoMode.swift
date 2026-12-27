@@ -282,7 +282,7 @@ enum DemoMode {
         .line(speaker: 1, text: "Bueno saberlo. Entonces, qué probamos primero"),
     ]
 
-    /// The start of the same conversation in other alphabets, for `-ClarityDemoLanguage ru-RU`, `el-GR` or `he-IL`: how
+    /// The start of the same conversation in other alphabets, for `-ClarityDemoLanguage ru-RU`, `el-GR`, `he-IL` or `hi-IN`: how
     /// each lettering draws them (#400). The Russian has a Latin name inside a line and one that starts with one.
     static let otherAlphabets: [String: [Step]] = [
         "ru": [
@@ -296,6 +296,13 @@ enum DemoMode {
             .line(speaker: 0, text: "Γεια σου! Τα λόγια μου φαίνονται στην οθόνη."),
             .line(speaker: 1, text: "Ναι, τα βλέπω. Είναι καινούριο iPhone;"),
             .line(speaker: 0, text: "Ας κλείσουμε ένα τραπέζι για επτά"),
+        ],
+        // Hindi (#428) as Seal's Hindi engine writes it: Devanagari only, no punctuation, English words in Devanagari.
+        "hi": [
+            .line(speaker: 0, text: "नमस्ते मेरे शब्द स्क्रीन पर दिख रहे हैं"),
+            .line(speaker: 1, text: "हाँ मैं देख रहा हूँ क्या यह नया आईफ़ोन है"),
+            .sound(.laughter),
+            .line(speaker: 0, text: "चलो सात लोगों के लिए एक टेबल बुक करते हैं"),
         ],
         "he": [
             .line(speaker: 0, text: "שלום! המילים שלי מופיעות על המסך."),
