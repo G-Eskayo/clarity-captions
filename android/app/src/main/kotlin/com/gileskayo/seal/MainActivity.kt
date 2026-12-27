@@ -25,10 +25,26 @@ import com.gileskayo.seal.measure.ConversationMeter
 import com.gileskayo.seal.measure.DeviceProbes
 import com.gileskayo.seal.measure.EndedBy
 import com.gileskayo.seal.measure.ResultsShare
+import com.gileskayo.seal.model.CaptionAlphabet
+import com.gileskayo.seal.model.CaptionFont
+import com.gileskayo.seal.model.CaptionLanguage
+import com.gileskayo.seal.model.CaptionLanguageList
+import com.gileskayo.seal.model.CaptionLanguageSwitch
 import com.gileskayo.seal.model.CaptionState
+import com.gileskayo.seal.model.CaptionStyle
+import com.gileskayo.seal.model.CaptionTextSize
 import com.gileskayo.seal.model.ControlAction
+import com.gileskayo.seal.model.IdleStopSetting
+import com.gileskayo.seal.model.KeyValues
+import com.gileskayo.seal.model.Lang
+import com.gileskayo.seal.model.LanguageWords
 import com.gileskayo.seal.model.Look
 import com.gileskayo.seal.model.MicrophoneAccess
+import com.gileskayo.seal.model.SerbianScript
+import com.gileskayo.seal.model.SettingsStore
+import com.gileskayo.seal.packs.LanguageChooser
+import com.gileskayo.seal.packs.LanguagePacks
+import com.gileskayo.seal.packs.SealPacks
 import com.gileskayo.seal.packs.DownloadProblem
 import com.gileskayo.seal.packs.PackPlace
 import com.gileskayo.seal.packs.PackSetup
@@ -38,6 +54,18 @@ import com.gileskayo.seal.ui.SetupScreen
 import com.gileskayo.seal.ui.CaptionsUi
 import com.gileskayo.seal.ui.Fluid
 import com.gileskayo.seal.ui.TestVersionPage
+import com.gileskayo.seal.ui.CaptionLanguagePage
+import com.gileskayo.seal.ui.CreditsPage
+import com.gileskayo.seal.ui.LanguageUi
+import com.gileskayo.seal.ui.LicenseTextPage
+import com.gileskayo.seal.ui.SettingsActions
+import com.gileskayo.seal.ui.SettingsPage
+import com.gileskayo.seal.ui.SettingsUi
+import com.gileskayo.seal.ui.orderedRows
+import android.content.ActivityNotFoundException
+import android.os.LocaleList
+import java.text.Collator
+import java.util.Locale
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -50,12 +78,31 @@ import java.util.concurrent.Executors
 class MainActivity : ComponentActivity() {
     private lateinit var controller: CaptionsController
     private lateinit var setup: PackSetup
-    private var look by mutableStateOf(Look.standard)
+    private lateinit var store: SettingsStore
+    private var style by mutableStateOf(CaptionStyle())
+    private val look: Look get() = style.look
+    private var idleStop by mutableStateOf(IdleStopSetting.standard)
     private var page by mutableStateOf(Page.CAPTIONS)
     private var measured by mutableIntStateOf(0)
     private val io = Executors.newSingleThreadExecutor()
 
-    private enum class Page { CAPTIONS, TEST_VERSION }
+    // The caption language (#440): Android's own packs, the saved choice or the phone's language, and its switch.
+    private lateinit var languagePacks: LanguagePacks
+    private lateinit var chooser: LanguageChooser
+    private var languageSwitch by mutableStateOf(CaptionLanguageSwitch(Lang.of("en-US")))
+    private var followsDevice by mutableStateOf(true)
+    private var serbianScript by mutableStateOf(SerbianScript.standard)
+    private val words by lazy { LanguageWords(Locale.getDefault(), deviceWord()) }
+    private var noticeText: String? = null
+
+    private enum class Page { CAPTIONS, SETTINGS, CAPTION_LANGUAGE, CREDITS, LICENSE, TEST_VERSION }
+
+    /** Settings' own pages go back to Settings; Settings goes back to the captions. */
+    private fun Page.back(): Page = when (this) {
+        Page.CAPTIONS, Page.SETTINGS -> Page.CAPTIONS
+        Page.LICENSE -> Page.CREDITS
+        else -> Page.SETTINGS
+    }
 
     private val askMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Log.i(CaptionsController.TAG, "MIC_ANSWER granted=$granted")
@@ -66,14 +113,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setup = PackSetup(applicationContext)
+        store = SettingsStore(PrefsValues(getSharedPreferences("seal-settings", MODE_PRIVATE)))
+        style = store.style
+        idleStop = store.idleStop
+        serbianScript = store.serbianScript
         controller = CaptionsController(applicationContext, { fixtureSpec() },
-            model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb)
+            model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb, idleStop = { idleStop })
+        setUpLanguage()
         if (BuildConfig.DEBUG) controller.pushedPackDir().mkdirs()
         getExternalFilesDir("fixtures")   // made by the app, so adb can push into them
         if (BuildConfig.DEBUG) demoSetup()?.let(setup::show)
         // The demo conversation needs no engine: straight to the captions screen.
         if (BuildConfig.DEBUG && intent.getStringExtra("demo") != null) setup.show(SetupState.Ready(PackPlace.Folder(controller.pushedPackDir())))
-        if (BuildConfig.DEBUG) Look.namedOrNull(intent.getStringExtra("theme"))?.let { look = it }
+        if (BuildConfig.DEBUG) demoLook()
         applySystemBars()
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         setContent {
@@ -81,7 +133,8 @@ class MainActivity : ComponentActivity() {
                 if (controller.state == CaptionState.Listening) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
-            BackHandler(page != Page.CAPTIONS) { page = Page.CAPTIONS }
+            BackHandler(page != Page.CAPTIONS) { page = page.back() }
+            LaunchedEffect(style.look) { applySystemBars() }
             val ready = setup.state is SetupState.Ready
             // Autostart (the emulator runs) waits for the pack, as a person would.
             LaunchedEffect(ready) {
@@ -93,14 +146,21 @@ class MainActivity : ComponentActivity() {
                     when (p) {
                         Page.CAPTIONS -> CaptionsScreen(
                             CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
-                                reduceMotion = reduceMotion),
+                                language = words.captionName(captionLanguage()), reduceMotion = reduceMotion,
+                                captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage())),
                             onControl = ::onControl,
                             onNew = controller::requestNew,
                             onAnswerNew = controller::answerNew,
                             onClearVeil = controller::clearVeil,
-                            onGear = { refreshMeasured(); page = Page.TEST_VERSION },
+                            onGear = { refreshMeasured(); page = Page.SETTINGS },
                         )
-                        Page.TEST_VERSION -> TestVersionPage(look, measured, onSend = ::sendResults, onBack = { page = Page.CAPTIONS })
+                        Page.SETTINGS -> SettingsPage(settingsUi(), settingsActions)
+                        Page.CAPTION_LANGUAGE -> CaptionLanguagePage(look, languageRows(), languageSwitch.phase, words,
+                            onBack = { page = Page.SETTINGS }, onChoose = ::chooseLanguage, onUseMobileData = ::retrySetup,
+                            scrollToRow = if (BuildConfig.DEBUG) intent.getStringExtra("languageRow") else null)
+                        Page.CREDITS -> CreditsPage(look, onBack = { page = Page.SETTINGS }, onLicenseText = { page = Page.LICENSE })
+                        Page.LICENSE -> LicenseTextPage(look, notice(), onBack = { page = Page.CREDITS })
+                        Page.TEST_VERSION -> TestVersionPage(look, measured, onSend = ::sendResults, onBack = { page = Page.SETTINGS })
                     }
                 }
             }
@@ -108,6 +168,111 @@ class MainActivity : ComponentActivity() {
         setup.begin()
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo") else null
         if (demo != null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
+        if (BuildConfig.DEBUG) demoPage()?.let { page = it; refreshMeasured() }
+    }
+
+    // MARK: Settings (#440)
+
+    private val settingsActions by lazy {
+        SettingsActions(
+            onGear = { page = Page.CAPTIONS },
+            onStyle = { style = it; store.style = it },
+            onIdleStop = { idleStop = it; store.idleStop = it },
+            onChooseCaptionLanguage = { page = Page.CAPTION_LANGUAGE },
+            onSerbianScript = { serbianScript = it; store.serbianScript = it },
+            onUseMobileData = ::retrySetup,
+            onTestVersion = { refreshMeasured(); page = Page.TEST_VERSION },
+            onPrivacyPolicy = { open(SUPPORT_BASE + "privacy.html") },
+            onHelp = { open(SUPPORT_BASE + "support.html") },
+            onCredits = { page = Page.CREDITS },
+        )
+    }
+
+    private fun settingsUi(): SettingsUi {
+        val captions = captionLanguage()
+        return SettingsUi(style, idleStop,
+            LanguageUi(languageSwitch.current, followsDevice, SerbianScript.of(captions)?.let { serbianScript }, languageSwitch.phase),
+            words, testVersion = if (BuildConfig.TEST_BUILD) measured else null,
+            scrollTo = if (BuildConfig.DEBUG) intent.getStringExtra("section") else null)
+    }
+
+    /** What captions are in now: the switch's language, Serbian in its chosen script. */
+    private fun captionLanguage(): Lang = languageSwitch.current.let { if (SerbianScript.of(it) != null) serbianScript.applied(it) else it }
+
+    private fun setUpLanguage() {
+        languagePacks = if (BuildConfig.DEBUG && intent.getStringExtra("languages") == "iphone") DemoLanguages.packs(setup.pack) else LanguagePacks.of(setup.pack)
+        val saved = store.captionLanguage
+        val preferred = LocaleList.getDefault().toLanguageTags().split(',').filter { it.isNotBlank() }
+        val region = Locale.getDefault().country.ifEmpty { null }
+        val start = CaptionLanguage.settle(CaptionLanguage.resolve(saved, preferred, languagePacks.languages, region))
+        followsDevice = saved == null
+        chooser = LanguageChooser(start, languagePacks, isReady = setup::isHere, install = { p, progress, stop -> setup.install(p, progress, stop) },
+            background = io::execute, onChange = { s -> runOnUiThread { languageSwitch = s } })
+        languageSwitch = chooser.switch
+    }
+
+    private fun chooseLanguage(l: Lang) {
+        chooser.choose(l)
+        followsDevice = false
+        store.captionLanguage = l
+    }
+
+    private fun languageRows(): List<CaptionLanguageList.Row> {
+        val all = languagePacks.languages
+        val installed = if (BuildConfig.DEBUG && intent.getStringExtra("languages") == "iphone")
+            DemoLanguages.installed(packDemo = intent.getStringExtra("languageDownload") != null)
+            else all.filter { l -> languagePacks.packFor(l)?.let(setup::isHere) ?: true }
+        val rows = CaptionLanguageList.rows(all, installed, languageSwitch.current, Locale.getDefault().country.ifEmpty { null })
+        return orderedRows(rows, words, Collator.getInstance(Locale.getDefault()))
+    }
+
+    /** "phone", or "tablet" on a big screen: for "matches this phone" and "On this phone". */
+    private fun deviceWord(): String = if (resources.configuration.smallestScreenWidthDp >= 600) "tablet" else "phone"
+
+    private fun open(url: String) {
+        try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: ActivityNotFoundException) { Log.w(CaptionsController.TAG, "no browser for $url") }
+    }
+
+    /** The licence page: assets/NOTICE.md, written by android/tools/make_notice.py. */
+    private fun notice(): String = noticeText ?: (try { assets.open("NOTICE.md").bufferedReader().use { it.readText() } }
+        catch (_: Exception) { "The license text could not be loaded from this build." }).also { noticeText = it }
+
+    /** Debug screenshots (the iPhone's -ClarityDemo* flags): --es theme paper|harbor, --es font <id>, --ei size 0-4,
+     *  --es language <tag>, --es serbian latin, --es languageDownload <tag> [--ef progress 0.42] [--es languageProblem offline]. */
+    private fun demoLook() {
+        Look.namedOrNull(intent.getStringExtra("theme"))?.let { style = style.copy(look = it) }
+        intent.getStringExtra("font")?.let { style = style.copy(font = CaptionFont.of(it)) }
+        if (intent.hasExtra("size")) style = style.copy(size = CaptionTextSize.of(intent.getIntExtra("size", 2)))
+        intent.getStringExtra("serbian")?.let { serbianScript = SerbianScript.chosen(it) }
+        intent.getStringExtra("idle")?.let { idleStop = IdleStopSetting.of(it) }
+        intent.getStringExtra("language")?.let { id ->
+            val l = Lang.of(id)
+            languageSwitch = CaptionLanguageSwitch(l)
+            followsDevice = LocaleList.getDefault()[0]?.toLanguageTag() == l.tag
+        }
+        intent.getStringExtra("languageDownload")?.let { id ->
+            val l = Lang.of(id)
+            val problem = when (intent.getStringExtra("languageProblem")) {
+                null -> null
+                "offline" -> DownloadProblem.Offline
+                "nospace" -> DownloadProblem.NoSpace
+                "mobile" -> DownloadProblem.MobileData(setup.pack.expectedBytes)
+                "stalled" -> DownloadProblem.Stalled
+                else -> DownloadProblem.Failed
+            }
+            languageSwitch = languageSwitch.copy(phase = problem?.let { CaptionLanguageSwitch.Phase.Failed(l, it) }
+                ?: CaptionLanguageSwitch.Phase.Downloading(l, intent.getFloatExtra("progress", 0.42f).toDouble()))
+        }
+    }
+
+    /** --es settings main|language|credits|license|test opens that page (the iPhone's -ClarityDemoSettings / SettingsPush). */
+    private fun demoPage(): Page? = when (intent.getStringExtra("settings")) {
+        null -> null
+        "language" -> Page.CAPTION_LANGUAGE
+        "credits" -> Page.CREDITS
+        "license" -> Page.LICENSE
+        "test" -> Page.TEST_VERSION
+        else -> Page.SETTINGS
     }
 
     /** Try again (checks and downloads again); Use mobile data first shows Google Play's own question. */
@@ -162,6 +327,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        controller.resumed()
         // Recorded audio needs no microphone, and the demo conversation shows a pretend state.
         if (fixtureSpec() != null || (BuildConfig.DEBUG && intent.getStringExtra("demo") != null)) return
         val before = controller.state
@@ -185,7 +351,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshMeasured() = io.execute {
-        val n = ConversationMeter.store(this).conversations().size
+        val n = if (BuildConfig.DEBUG && intent.hasExtra("measured")) intent.getIntExtra("measured", 0)
+            else ConversationMeter.store(this).conversations().size
         runOnUiThread { measured = n }
     }
 
@@ -195,8 +362,21 @@ class MainActivity : ComponentActivity() {
         runOnUiThread { startActivity(chooser) }
     }
 
+    companion object {
+        /** SupportLinks.base: the public privacy policy and help pages, published from the repo's site/ folder. */
+        const val SUPPORT_BASE = "https://g-eskayo.github.io/clarity-captions/"
+    }
+
     override fun onDestroy() {
         if (isFinishing) controller.stop(EndedBy.APP_CLOSED)
         super.onDestroy()
     }
+}
+
+/** Settings saved in SharedPreferences (the iPhone's UserDefaults). */
+private class PrefsValues(private val prefs: android.content.SharedPreferences) : KeyValues {
+    override fun string(key: String): String? = try { prefs.getString(key, null) } catch (_: ClassCastException) { null }
+    override fun int(key: String): Int? = if (!prefs.contains(key)) null else try { prefs.getInt(key, 0) } catch (_: ClassCastException) { null }
+    override fun put(key: String, value: String?) { prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply() }
+    override fun put(key: String, value: Int) { prefs.edit().putInt(key, value).apply() }
 }

@@ -34,3 +34,25 @@ object Demo {
         }
     }
 }
+
+/**
+ * Debug screenshots only (--es languages iphone): the iPhone's own demo language list (CaptionLanguagePage.swift's
+ * DemoLanguages, what Apple's engine reported on the Mini, plus Seal's own languages), so the language page can be
+ * compared with the iPhone's row for row, a right-to-left language (Hebrew) included. A real Android build lists only
+ * what its own packs caption ([com.gileskayo.seal.packs.LanguagePacks.parakeet]).
+ */
+object DemoLanguages {
+    private val speech = listOf("de-AT", "de-CH", "de-DE", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-SG", "en-US",
+        "en-ZA", "es-CL", "es-ES", "es-MX", "es-US", "fr-BE", "fr-CA", "fr-CH", "fr-FR", "it-CH", "it-IT",
+        "ja-JP", "ko-KR", "pt-BR", "pt-PT", "yue-CN", "zh-CN", "zh-HK", "zh-TW")
+    /** CaptionEngineRouting.sealOnlyLocales, then Hebrew and Greek (their packs, #337 / #331). */
+    private val seal = listOf("cs-CZ", "da-DK", "fi-FI", "hr-HR", "hu-HU", "nl-NL", "pl-PL", "ro-RO", "ru-RU", "sk-SK", "sv-SE", "uk-UA",
+        "sr-RS", "he-IL", "el-GR")
+    /** A phone set to English with Spanish captions, plus Parakeet's languages in the Debug app; in the pack demo
+     *  (-ClarityDemoPack) Seal's own pack isn't here yet, so only Apple's two are, as on the iPhone. */
+    fun installed(packDemo: Boolean): List<com.gileskayo.seal.model.Lang> =
+        (listOf("en-US", "es-ES") + if (packDemo) emptyList() else seal.dropLast(2)).map(com.gileskayo.seal.model.Lang::of)
+
+    fun packs(english: com.gileskayo.seal.packs.PackSpec) =
+        com.gileskayo.seal.packs.LanguagePacks(listOf(english to (speech + seal).map(com.gileskayo.seal.model.Lang::of)))
+}

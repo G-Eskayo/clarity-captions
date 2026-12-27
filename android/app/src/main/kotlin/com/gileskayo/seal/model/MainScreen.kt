@@ -11,6 +11,8 @@ sealed interface CaptionState {
     data class Failed(val reason: String) : CaptionState
     /** No microphone permission (Android asks on the captions screen; the iPhone asks during first run). */
     data class MicrophoneOff(val canAsk: Boolean) : CaptionState
+    /** Settings' "Stop when it's quiet" ended it (ADR 0019): no captioned speech for [minutes]. */
+    data class PausedQuiet(val minutes: Int) : CaptionState
 }
 
 enum class ControlAction { START, STOP, NONE, OPEN_SETTINGS }
@@ -27,7 +29,7 @@ data class PrimaryControl(val title: String, val action: ControlAction, val isEn
             CaptionState.Idle -> PrimaryControl("Start captions", ControlAction.START, true)
             CaptionState.Preparing -> PrimaryControl("Getting ready…", ControlAction.NONE, false)
             CaptionState.Listening -> PrimaryControl("Stop", ControlAction.STOP, true, compact = true)
-            is CaptionState.Failed -> PrimaryControl("Start again", ControlAction.START, true)
+            is CaptionState.Failed, is CaptionState.PausedQuiet -> PrimaryControl("Start again", ControlAction.START, true)
             // FirstRunCopy(.microphoneDenied).button. While Android can still show its own question, Start asks it.
             is CaptionState.MicrophoneOff ->
                 if (state.canAsk) PrimaryControl("Start captions", ControlAction.START, true)
@@ -44,12 +46,14 @@ object StatusWords {
         CaptionState.Listening -> "Listening"
         is CaptionState.Failed -> "Captions stopped"
         is CaptionState.MicrophoneOff -> "The microphone is off."
+        is CaptionState.PausedQuiet -> "Captions paused"
     }
 
     fun detail(state: CaptionState): String? = when (state) {
         is CaptionState.Failed -> state.reason
         is CaptionState.MicrophoneOff -> if (state.canAsk) "Seal needs the microphone. What it hears stays on this phone."
             else "Captions need it. Open Settings and turn on Microphone for Seal Speak."
+        is CaptionState.PausedQuiet -> "No one talked for ${state.minutes} minutes"
         else -> null
     }
 }

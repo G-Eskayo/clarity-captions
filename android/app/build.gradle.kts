@@ -34,6 +34,9 @@ android {
         buildConfigField("String", "ENGLISH_PACK", "\"$englishPack\"")
         buildConfigField("String", "ENGLISH_DELIVERY", "\"$englishDelivery\"")
         buildConfigField("long", "ENGLISH_PACK_BYTES", "${englishBytes.toLong()}L")
+        // Settings' "Test version" section (Send results), the iPhone's TestFlight-only one (#440). On for every build until
+        // the store release: -Pseal.testBuild=false hides it.
+        buildConfigField("boolean", "TEST_BUILD", providers.gradleProperty("seal.testBuild").orElse("true").get())
         ndk { abiFilters += "arm64-v8a" }   // #362: the Swift core is built for arm64-v8a only
     }
     signingConfigs {

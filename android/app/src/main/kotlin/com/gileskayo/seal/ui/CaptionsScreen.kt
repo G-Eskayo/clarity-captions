@@ -92,6 +92,10 @@ data class CaptionsUi(
     /** "English · American spelling" while listening (#289's language line). */
     val language: String = "English · American spelling",
     val reduceMotion: Boolean = false,
+    /** Settings' lettering and size (#440); its look is [look]. */
+    val captionStyle: com.gileskayo.seal.model.CaptionStyle = com.gileskayo.seal.model.CaptionStyle(look),
+    /** What the caption language is written in: lettering without those letters draws as Standard (#400). */
+    val alphabet: com.gileskayo.seal.model.CaptionAlphabet = com.gileskayo.seal.model.CaptionAlphabet.Latin,
 )
 
 fun Rgba.color() = Color(argb())
@@ -102,8 +106,6 @@ val OpenDyslexic = FontFamily(
     Font(R.font.opendyslexic_italic, FontWeight.Normal, FontStyle.Italic),
 )
 
-/** Caption size: CaptionTextSize.medium on a phone at the default text size (28 pt) → 28 sp. */
-const val CAPTION_SP = 28
 
 /**
  * The iPhone's captions screen (Apps/Spike/Sources/ContentView.swift, portrait): the gear and the status on one row,
@@ -193,7 +195,6 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
         if (following && ui.lines.isNotEmpty()) list.scrollToItem(ui.lines.size)   // the spacer is item 0
     }
     val volatileAlpha = look.volatileOpacity.toFloat()
-    val captionStyle = TextStyle(color = look.text.color(), fontSize = CAPTION_SP.sp, fontFamily = OpenDyslexic)
     Box(modifier.fillMaxWidth()) {
         LazyColumn(
             state = list,
@@ -215,7 +216,7 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
                         BasicText("Speaker ${sp + 1}", style = TextStyle(color = look.speakers[sp % look.speakers.size].color(),
                             fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
                     }
-                    BasicText(line.text, style = if (line.isSound) captionStyle.copy(fontStyle = FontStyle.Italic) else captionStyle,
+                    BasicText(line.text, style = captionTextStyle(ui.captionStyle, line.text, ui.alphabet, italic = line.isSound),
                         modifier = Modifier.alpha(if (line.isFinal) 1f else volatileAlpha))
                 }
             }
