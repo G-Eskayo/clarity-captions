@@ -41,7 +41,7 @@ models, so this ticket adds a CTC path to `scripts/engine-eval/vi_finetune` firs
 - Only FLEURS ms_my **train** is trained on; **dev** chooses the epoch; **test** is never read by the job
   (`prepare_fleurs` refuses it).
 - FLEURS splits by sentence, so no test sentence should be in train. To make sure, the job drops any clip whose
-  sentence matches one of the 337 FLEURS ms test sentences. It carries only 16-character SHA-1 hashes of those
+  sentence matches one of the 337 FLEURS ms test sentences. It carries only 64-bit SHA-1 hashes (in decimal) of those
   sentences (`vi_finetune/heldout-ms.json`), with case, punctuation and spacing removed first. No train or dev
   clip matched.
 - Clips with a letter Scicom's vocabulary can't spell (ł, ö, ñ, ç: 25 of 2,667 train, 4 of 324 dev) are left out.

@@ -34,7 +34,7 @@ for m in "$TAG" scicom-requant; do
     --results "$W/results/ms-$m.jsonl" --threads 4 --model-name "scicom-$m" || failed=1
 done
 "$QPY" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from vi_finetune.ms_report import main; main(sys.argv[2:])' "$SRC" \
-  --shards "$T427/shards" --results "$W/results" --out "$REPO/docs/perf/malay-finetune-results.md" \
+  --shards "$T427/shards/ms" --results "$W/results" --out "$REPO/docs/perf/malay-finetune-results.md" \
   --json-out "$REPO/docs/perf/malay-finetune.json" || failed=1
 echo "$(date '+%F %T') MS-FT-SCORE-DONE (errors: $failed)"
 exit $failed

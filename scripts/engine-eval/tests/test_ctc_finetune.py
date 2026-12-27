@@ -305,7 +305,7 @@ def test_ctc_model_trains_and_writes_back(tmp_path):
 def test_text_key_ignores_case_punctuation_and_spacing():
     a = ctc.text_key("Saya makan, nasi!")
     assert a == ctc.text_key("saya  makan nasi") and a != ctc.text_key("saya makan roti")
-    assert len(a) == 16
+    assert a.isdigit() and int(a) < 2 ** 64
 
 
 def test_prepare_refuses_test_and_drops_held_out_sentences(tmp_path):
@@ -321,7 +321,7 @@ def test_prepare_refuses_test_and_drops_held_out_sentences(tmp_path):
 def test_heldout_ms_file_has_hashes_only():
     from pathlib import Path
     d = json.loads((Path(ctc.__file__).with_name("heldout-ms.json")).read_text(encoding="utf-8"))
-    assert d["fleurs_ms_test"] and all(len(h) == 16 and int(h, 16) >= 0 for h in d["fleurs_ms_test"])
+    assert d["fleurs_ms_test"] and all(h.isdigit() for h in d["fleurs_ms_test"])
     assert set(d) == {"fleurs_ms_test", "method", "source"}  # no sentence text travels with the job
 
 

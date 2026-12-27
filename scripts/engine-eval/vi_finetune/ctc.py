@@ -16,7 +16,7 @@ bits are turned back into fp32 first (`vi_finetune.dequant`).
   letter or digit the vocabulary can't spell is left out.
 - Targets keep the case and punctuation of FLEURS' raw transcription, because the model writes cased, punctuated
   text; the scorer normalises both sides.
-- `text_key`: a hash of a sentence with case, punctuation and spacing removed. Any training clip whose key is a test
+- `text_key`: a hash of a sentence with case, punctuation and spacing removed (64 bits of SHA-1, in decimal). Any training clip whose key is a test
   sentence's is dropped; `heldout-ms.json` holds only these hashes.
 - FLEURS test is never read for training (`prepare_fleurs` refuses it).
 
@@ -203,7 +203,9 @@ def plain(text: str) -> str:
 
 
 def text_key(text: str) -> str:
-    return hashlib.sha1(plain(text).encode("utf-8")).hexdigest()[:16]
+    """The first 64 bits of sha1(plain(text)), in decimal: digits only, so no hash can spell a word a repo guard
+    looks for (test_patent_watch flagged hex hashes holding its three-letter marker)."""
+    return str(int(hashlib.sha1(plain(text).encode("utf-8")).hexdigest()[:16], 16))
 
 
 def load_heldout(path: Path = HELDOUT_MS) -> set[str]:
@@ -296,7 +298,7 @@ def split_dev(rows: list[dict], every: int = 20) -> tuple[list[int], list[int]]:
 
 def build_heldout(test_tsv: Path, out: Path, source: str) -> int:
     keys = sorted({text_key(r[2]) for r in read_rows(test_tsv)})
-    out.write_text(json.dumps({"source": source, "method": "sha1(plain(raw transcription))[:16], vi_finetune.ctc",
+    out.write_text(json.dumps({"source": source, "method": "int(sha1(plain(raw transcription))[:16], 16), vi_finetune.ctc.text_key",
                                "fleurs_ms_test": keys}, indent=0) + "\n", encoding="utf-8")
     return len(keys)
 
