@@ -1,0 +1,62 @@
+--- a/Packages/CaptionCore/Sources/CaptionCore/TailCommitter.swift
++++ b/Packages/CaptionCore/Sources/CaptionCore/TailCommitter.swift
+@@ -1,4 +1,8 @@
++#if canImport(FoundationEssentials)
++import FoundationEssentials
++#else
+ import Foundation
++#endif
+ 
+ /// One recognized word with its audio span, in seconds since the first fed sample (the same clock as the diarizer).
+ public struct TimedWord: Sendable, Equatable {
+@@ -131,7 +135,14 @@
+ 
+     /// Text for matching: case and punctuation can change between decodes of the same word.
+     private static func key(_ text: String) -> String {
+-        String(text.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) })
++        String(String.UnicodeScalarView(text.lowercased().unicodeScalars.filter { scalar in
++            // CharacterSet.alphanumerics is general categories L*, M* and N*; the standard library has them too.
++            switch scalar.properties.generalCategory {
++            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
++                 .nonspacingMark, .spacingMark, .enclosingMark, .decimalNumber, .letterNumber, .otherNumber: return true
++            default: return false
++            }
++        }))
+     }
+ }
+ 
+--- a/android-spike/swift/Sources/CaptionCoreSlice/AndroidShims.swift
++++ b/android-spike/swift/Sources/CaptionCoreSlice/AndroidShims.swift
+@@ -1,5 +1,9 @@
+ #if os(Android)
++#if canImport(FoundationEssentials)
++import FoundationEssentials
++#else
+ import Foundation
++#endif
+ 
+ // The one thing TailCommitter.swift needs that Android's Foundation lacks: ProcessInfo.ThermalState (used by
+ // AdaptiveHop, not by TailCommitter). Android reports heat through PowerManager.getCurrentThermalStatus, so the app
+--- a/android-spike/swift/Sources/SpikeHarness/Harness.swift
++++ b/android-spike/swift/Sources/SpikeHarness/Harness.swift
+@@ -1,5 +1,9 @@
+ import CaptionCoreSlice
++#if canImport(FoundationEssentials)
++import FoundationEssentials
++#else
+ import Foundation
++#endif
+ 
+ /// Runs TailCommitter scenarios and prints every step the same way on every platform, so the Mac's output and the
+ /// Android app's output can be compared byte for byte (spike #362). Input is UTF-8 JSON; output is UTF-8 text.
+--- a/android-spike/swift/Sources/SpikeCLI/main.swift
++++ b/android-spike/swift/Sources/SpikeCLI/main.swift
+@@ -1,4 +1,8 @@
++#if canImport(FoundationEssentials)
++import FoundationEssentials
++#else
+ import Foundation
++#endif
+ import SpikeHarness
+ 
+ // Mac reference. spike-cli scenarios.json > mac-output.txt;  spike-cli --bench

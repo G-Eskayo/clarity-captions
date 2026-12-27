@@ -63,6 +63,58 @@ iPad) or is bundled in the application (Mac), with a `NOTICE.txt` beside it.
 
 **Text of License:** as for Parakeet Ultra above (Creative Commons Attribution 4.0 International).
 
+## Hindi speech model (IndicConformer, AI4Bharat)
+
+**License:** [MIT License](https://opensource.org/license/mit)
+
+**Creator:** AI4Bharat ([ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large](https://huggingface.co/ai4bharat/indicconformer_stt_hi_hybrid_ctc_rnnt_large)),
+as exported to ONNX by OpenVoiceOS ([OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx](https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx),
+revision `8960b861`)
+
+**Title:** IndicConformer Hindi (hybrid CTC/RNN-T large) speech-recognition model
+
+**Changes:** For Seal Speak, the fp32 ONNX export's CTC head was converted to Core ML (one 30-second offline window),
+and the encoder's linear and 1-D convolution weights were compressed to 4 bits (k-means palettization, one table per 16
+output channels); the input convolutions stay 16-bit floats. Nothing else was changed. The model downloads from Apple (iPhone,
+iPad) or is bundled in the application (Mac), with a `NOTICE.txt` beside it. The Android build uses the ONNX export
+unchanged.
+
+**Text of License:**
+
+MIT License
+
+Copyright (c) AI4Bharat
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Mandarin speech model (X-ASR zipformer)
+
+**License:** [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
+
+**Creator:** the X-ASR project ([Gilgamesh-J/X-ASR](https://github.com/Gilgamesh-J/X-ASR), revision `838297cd`), a
+Mandarin and English zipformer transducer, as exported to ONNX by sherpa-onnx
+(`sherpa-onnx-x-asr-zipformer-transducer-zh-en-2026-06-03`)
+
+**Title:** X-ASR zipformer transducer zh-en speech-recognition model
+
+**Changes:** For Seal Speak, the fp32 ONNX export was converted to Core ML (one 30-second offline window), and the
+encoder's weights were compressed to 6 bits (k-means palettization, one table per 16 output channels). Nothing else was
+changed. The model downloads from Apple (iPhone, iPad) or is bundled in the application (Mac), with a `NOTICE.txt`
+beside it.
+
+**Text of License:** as for FluidAudio below (Apache License 2.0).
+
 ## Sortformer
 
 **License:** [NVIDIA Open Model License](https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/)

@@ -29,6 +29,7 @@ Rules this text follows (docs/app-store-compliance.md, App Review Guidelines 1.4
 | Secondary category | | Productivity | |
 | Support URL | | `<host>/support.html` (site/support.html, PR #77) | |
 | Privacy policy URL | | `<host>/privacy.html` (site/privacy.html, PR #77) | |
+| Accessibility URL | | `<host>/accessibility.html` (site/accessibility.html, #412); optional, set it once the page is live | |
 | Marketing URL | | Optional, leave empty until #44 | |
 | Copyright | | 2026 Gil Brandon Eskayo | |
 

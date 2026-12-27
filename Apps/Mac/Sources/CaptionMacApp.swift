@@ -105,7 +105,7 @@ struct CallPopupWindow: View {
                     captionsOverlay: AnyView(pauseVeil),
                     roomLevelDBFS: model.roomLevelDBFS,
                     statusOverride: calls.statusWords(for: model.state),
-                    languageName: LanguageSettingsState.name(model.captionLocale),
+                    languageName: LanguageSettingsState.captionName(model.captionLocale),
                     languageWarning: CaptionLanguageMatch.check(captions: model.captionLocale, devicePreferred: Locale.preferredLanguages).warning(deviceWord: "Mac"),
                     note: model.captionNote?.words
                 )

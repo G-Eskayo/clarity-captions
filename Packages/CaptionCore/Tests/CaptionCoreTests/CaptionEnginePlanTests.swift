@@ -33,7 +33,9 @@ final class CaptionEnginePlanTests: XCTestCase {
     }
 
     func testALostOrUncoveredLanguageRunsAppleInThatLanguage() {
-        for id in ["ja-JP", "ko-KR", "zh-CN", "zh-TW", "zh-HK", "yue-CN"] + CaptionEngineRoutingExpectations.lost {
+        // zh-CN: on Seal's X-ASR while it holds its live-path result (#417, MandarinRoutingTests).
+        for id in ["ja-JP", "ko-KR", "zh-TW", "zh-HK", "yue-CN"] + (CaptionEngineRouting.mandarinOnSeal ? [] : ["zh-CN"])
+            + CaptionEngineRoutingExpectations.lost {
             let p = plan(id)
             XCTAssertEqual(p.selection, EngineSelection(engine: .apple, reason: .locale), id)
             XCTAssertEqual(p.locale.identifier(.bcp47), id)

@@ -1,0 +1,7 @@
+# hi-indicconformer-onnx (#428): the Android build, OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-hi-onnx at revision
+# 8960b8611af5b8c375d442d52907360176410c8b (MIT), unchanged. fp32 = model.onnx + model.onnx_data; int8 = model.int8.onnx. sha256  size  path
+3ed6bfab7afc58a7b6924c6f45c060c75e7d45172dd624e51c38482f882514cc  685514  model.onnx
+a0338251d4a7d7e6e2add39ddaff009c7cc97d9f569ae3df4cc31bc31aab40fb  481381380  model.onnx_data
+c2044177b6d44494fe40be755466845a4c7bd1b5a5d1f6a15b33b2b4ba6011cd  137677313  model.int8.onnx
+152e58dc9469feb8f74fb006245616ad7cd91b3f7a5ace72ec53f970db10c981  2700  vocab.txt
+4bfb1d53736f8b675b784d6ece61f5b8e7ae73ca2c0ed4c232e9135ac44ab909  119  config.json

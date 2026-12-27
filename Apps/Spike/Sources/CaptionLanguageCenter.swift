@@ -38,6 +38,8 @@ final class CaptionLanguageCenter: ObservableObject {
 
     private let store: CaptionLanguageStore
     private let preferred: [String]
+    /// The device's region (#419): it picks the Apple version behind each row of the language list.
+    private var region: String? { Locale.current.region?.identifier }
 
     init(store: CaptionLanguageStore = CaptionLanguageStore(), preferred: [String] = Locale.preferredLanguages) {
         self.store = store
@@ -71,12 +73,19 @@ final class CaptionLanguageCenter: ObservableObject {
         #if os(macOS)
         // Nothing chosen: follow the Mac's languages, without asking (#378). A language downloading right now is a choice.
         if followsDevice, change.phase == .ready {
-            let locale = MacCaptionLanguage.settle(CaptionLanguage.defaultChoice(preferred: preferred, supported: list))
+            let locale = MacCaptionLanguage.settle(CaptionLanguage.defaultChoice(preferred: preferred, supported: list, region: region))
             change = CaptionLanguageSwitch(current: locale)
             set(locale, chosen: false)
+        } else if !followsDevice, change.phase == .ready,
+                  let moved = CaptionLanguage.resolve(saved: current, preferred: preferred, supported: list, region: region).locale,
+                  CaptionLanguage.bcp47(moved) != CaptionLanguage.bcp47(current) {
+            // A saved region the engine no longer has moves to its row, like the iPhone (#419).
+            change = CaptionLanguageSwitch(current: moved)
+            set(moved, chosen: true)
         }
         #else
-        switch CaptionLanguage.resolve(saved: followsDevice ? nil : current, preferred: preferred, supported: list) {
+        // One row per language (#419): a saved region the engine no longer has moves to its row without asking.
+        switch CaptionLanguage.resolve(saved: followsDevice ? nil : current, preferred: preferred, supported: list, region: region) {
         case .use(let locale):
             needsChoice = false
             if CaptionLanguage.bcp47(locale) != CaptionLanguage.bcp47(current) { set(locale, chosen: !followsDevice) }

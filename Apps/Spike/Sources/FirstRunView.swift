@@ -116,7 +116,7 @@ final class FirstRunModel: ObservableObject {
             // Always ends: installed, or plain words and Try again -- never a spinner that runs forever (#81).
             switch await system.speechDownload.run(onProgress: { p in Task { @MainActor in self.progress = p } }) {
             case .installed: break
-            case .failed(let why): problem = why.message(language: LanguageSettingsState.name(CaptionLanguageCenter.engineLocale)); downloadProblem = why
+            case .failed(let why): problem = why.message(language: LanguageSettingsState.captionName(CaptionLanguageCenter.engineLocale)); downloadProblem = why
             case .alreadyRunning: working = false; return
             }
             if problem == nil {
@@ -182,7 +182,7 @@ struct FirstRunView: View {
 
     /// What this screen says: a stopped download gets its own words, with the reason on the second line.
     private var copy: FirstRunCopy {
-        let language = LanguageSettingsState.name(CaptionLanguageCenter.engineLocale)
+        let language = LanguageSettingsState.captionName(CaptionLanguageCenter.engineLocale)
         if model.step == .speechModel, let why = model.downloadProblem {
             return FirstRunCopy.downloadStopped(why, language: language)
         }

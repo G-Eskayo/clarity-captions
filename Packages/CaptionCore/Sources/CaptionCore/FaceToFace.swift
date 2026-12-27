@@ -134,7 +134,7 @@ public enum FaceToFace {
         }
         if kept.count == piece.words.count { return piece }
         if kept.isEmpty { return nil }
-        return RecognizedPiece(text: kept.map(\.text).joined(separator: " "), isFinal: piece.isFinal, words: kept)
+        return RecognizedPiece(text: CaptionSpacing.join(kept.map(\.text)), isFinal: piece.isFinal, words: kept)
     }
 
     /// Word times moved to where the engine's audio resumed, for words that start before a skip and end after it (#60):

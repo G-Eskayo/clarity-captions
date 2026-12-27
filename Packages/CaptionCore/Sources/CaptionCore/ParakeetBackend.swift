@@ -9,36 +9,51 @@ import Foundation
 ///   tail instead of committing a stale one beside it.
 struct ParakeetEmitter: Sendable {
     let pauseSeconds: Double
+    /// 0 (Parakeet): a word ends where the model says. The offline zipformer (#417) marks a word at one frame, so for line
+    /// breaks each word reaches to the next one's start, at most this long after its own (`OfflineZipformerWords.spanned`).
+    /// Word times inside the pieces (lag, speaker labels) stay the model's.
+    let characterSpan: Double
     private var openTail: [TimedWord] = []
 
-    init(pauseSeconds: Double = CaptionStream.defaultPauseSeconds) { self.pauseSeconds = pauseSeconds }
+    init(pauseSeconds: Double = CaptionStream.defaultPauseSeconds, characterSpan: Double = 0) {
+        self.pauseSeconds = pauseSeconds
+        self.characterSpan = characterSpan
+    }
 
     mutating func pieces(final: [TimedWord], volatile: [TimedWord]) -> [RecognizedPiece] {
         var out: [RecognizedPiece] = []
-        var groups: [[TimedWord]] = []
-        for word in final {
-            if let last = groups.last?.last, word.start - last.end >= pauseSeconds { groups.append([word]) }
-            else if groups.isEmpty { groups.append([word]) }
-            else { groups[groups.count - 1].append(word) }
+        let reach = reaches(final)
+        var groups: [Range<Int>] = []
+        for i in final.indices {
+            if let last = groups.last, final[i].start - reach[i - 1] < pauseSeconds {
+                groups[groups.count - 1] = last.lowerBound..<(i + 1)
+            } else {
+                groups.append(i..<(i + 1))
+            }
         }
         var tailStart = openTail.first?.start
         for group in groups {
-            out.append(Self.piece(group, isFinal: true, widenTo: tailStart))
+            out.append(Self.piece(Array(final[group]), isFinal: true, widenTo: tailStart, end: reach[group].max()))
             tailStart = nil
         }
         if !final.isEmpty { openTail = [] }
         if !volatile.isEmpty, volatile != openTail {
-            out.append(Self.piece(volatile, isFinal: false, widenTo: tailStart))
+            out.append(Self.piece(volatile, isFinal: false, widenTo: tailStart, end: reaches(volatile).max()))
             openTail = volatile
         }
         return out
     }
 
-    private static func piece(_ words: [TimedWord], isFinal: Bool, widenTo tailStart: Double?) -> RecognizedPiece {
+    /// Where each word reaches for line breaks: its own end, or with `characterSpan` the next word's start.
+    private func reaches(_ words: [TimedWord]) -> [Double] {
+        characterSpan > 0 ? OfflineZipformerWords.spanned(words, span: characterSpan).map(\.end) : words.map(\.end)
+    }
+
+    private static func piece(_ words: [TimedWord], isFinal: Bool, widenTo tailStart: Double?, end: Double?) -> RecognizedPiece {
         let start = min(words[0].start, tailStart ?? .infinity)
-        return RecognizedPiece(text: words.map(\.text).joined(separator: " "), isFinal: isFinal,
+        return RecognizedPiece(text: CaptionSpacing.join(words.map(\.text)), isFinal: isFinal,
                                words: words.map { RecognizedWord(text: $0.text, range: min($0.start, $0.end)...max($0.start, $0.end)) },
-                               start: start, end: words.map(\.end).max())
+                               start: start, end: end)
     }
 }
 
@@ -116,6 +131,8 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
     private let alphabet: ParakeetAlphabet?
     /// Serbian only (#204): the script its captions are written in. Applied to what goes out, after the words settle.
     private let script: SerbianScript?
+    /// English · British spelling (#419): Parakeet writes American spelling, so what goes out is turned into British.
+    private let britishSpelling: Bool
     private var loop: Task<Void, Never>?
     private var continuation: AsyncThrowingStream<RecognizedPiece, Error>.Continuation?
     private var memorySource: DispatchSourceMemoryPressure?
@@ -130,6 +147,7 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
         self.name = "parakeet-" + (locale.flatMap(SealModel.forLanguage) == .parakeetGreek ? Self.greekVariant : Self.variant)
         self.alphabet = locale.flatMap(Self.alphabet(for:))
         self.script = locale.flatMap(SerbianScript.init(locale:))
+        self.britishSpelling = locale.map(BritishSpelling.applies) ?? false
     }
 
     /// Live windows are short, and on little audio the model sometimes starts in the wrong alphabet ("Energija" for
@@ -238,7 +256,8 @@ final class ParakeetBackend: SpeechRecognizerBackend, @unchecked Sendable {
 
     private func yield(_ piece: RecognizedPiece) {
         let c = lock.withLock { continuation }
-        c?.yield(script.map { piece.rewritten($0.render) } ?? piece)
+        let written = script.map { piece.rewritten($0.render) } ?? piece
+        c?.yield(britishSpelling ? written.inBritishSpelling() : written)
     }
 
     func finish() async {

@@ -191,3 +191,50 @@ def test_to_program_folds_a_fixed_input_given_as_a_constant():
                     compute_units=ct.ComputeUnit.CPU_ONLY, minimum_deployment_target=ct.target.iOS18)
     assert [i.name for i in ml.get_spec().description.input] == ["x"]
     np.testing.assert_allclose(ml.predict({"x": x})["y"].reshape(want.shape), want, atol=1e-6)
+
+
+# --- #428: IndicConformer's export also has Floor (the subsampled length) and Sqrt (its layer norms, unfused) ---
+
+@needs_mac
+def test_floor_on_run_time_floats_including_negatives_and_exact_halves():
+    x = np.array([[-2.5, -1.0, -0.5, 0.0, 0.49, 0.5, 1.0, 2.999, 1e6 + 0.5]], np.float32)
+    m = _model([helper.make_node("Floor", ["x"], ["y"])], [("x", F, list(x.shape))], [("y", F)])
+    ref = _check(m, {"x": x})
+    np.testing.assert_array_equal(ref["y"], np.floor(x))
+
+
+@needs_mac
+def test_floor_in_a_subsampled_length_chain_as_nemo_exports_it():
+    # NeMo's calc_length: floor((L + 2*pad - k) / stride + 1), three times, cast back to int64.
+    nodes, prev = [helper.make_node("Cast", ["length"], ["l0"], to=F)], "l0"
+    inits = [("two", np.array(2.0, np.float32)), ("minus1", np.array(-1.0, np.float32)), ("one", np.array(1.0, np.float32))]
+    for k in range(3):
+        nodes += [helper.make_node("Add", [prev, "minus1"], [f"a{k}"]),
+                  helper.make_node("Div", [f"a{k}", "two"], [f"d{k}"]),
+                  helper.make_node("Add", [f"d{k}", "one"], [f"p{k}"]),
+                  helper.make_node("Floor", [f"p{k}"], [f"f{k}"])]
+        prev = f"f{k}"
+    nodes.append(helper.make_node("Cast", [prev], ["out"], to=I64))
+    m = _model(nodes, [("length", I64, [1])], [("out", I64)], inits)
+    for L in (1, 2, 7, 8, 9, 101, 1500, 2999, 3000):
+        ref = _check(m, {"length": np.array([L], np.int64)})
+        n = L
+        for _ in range(3):
+            n = (n - 1) // 2 + 1
+        assert int(np.asarray(ref["out"]).ravel()[0]) == n, L
+
+
+@needs_mac
+def test_sqrt_matches_on_positive_values_and_zero():
+    x = np.abs(rng.standard_normal((2, 5)).astype(np.float32)) * 10
+    x[0, 0] = 0.0
+    m = _model([helper.make_node("Sqrt", ["x"], ["y"])], [("x", F, list(x.shape))], [("y", F)])
+    _check(m, {"x": x})
+
+
+def test_floor_and_sqrt_fold_on_constants():
+    m = _model([helper.make_node("Floor", ["c"], ["f"]), helper.make_node("Sqrt", ["c2"], ["s"])], [], [("f", F), ("s", F)],
+               [("c", np.array([1.5, -1.5], np.float32)), ("c2", np.array([4.0, 9.0], np.float32))])
+    ref = onnx_mil.evaluate(m, {})
+    np.testing.assert_array_equal(ref["f"], [1.0, -2.0])
+    np.testing.assert_array_equal(ref["s"], [2.0, 3.0])

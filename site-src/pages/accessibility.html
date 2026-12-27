@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="{{@lang}}" dir="{{@dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{accessibility.title}}</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64">
+<meta name="description" content="{{accessibility.description}}">
+<style>
+  :root { --bg: #FBE8D2; --text: #2B1A10; --muted: #6B5545; --accent: #6E2E0A; --rule: #EDCFAF; }  /* Peach, like the home page */
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #173331; --text: #ECE4D3; --muted: #B9B3A6; --accent: #A3E3D9; --rule: #2C4B48; }  /* Harbor */
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
+  h1, h2 { overflow-wrap: break-word; hyphens: auto; }  /* the biggest text on the narrowest phone never runs off the side */
+  p, li { overflow-wrap: break-word; margin: 0 0 .75rem; }
+  .muted { color: var(--muted); }
+  .summary { border-inline-start: 4px solid var(--accent); padding-block: .25rem; padding-inline: 1rem 0; margin: 1.5rem 0; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  nav { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 1rem; }
+</style>
+{{@robots}}{{@alternates}}</head>
+<body>
+{{@draft}}{{@langs}}<main>
+  <h1>{{accessibility.title}}</h1>
+  <p class="muted">{{accessibility.tagline}}</p>
+
+  <p class="summary">{{accessibility.summary}}</p>
+  <p>{{accessibility.scope}}</p>
+
+  <h2 id="captions">{{accessibility.captions-h}}</h2>
+  <p>{{accessibility.captions-p}}</p>
+
+  <h2 id="larger-text">{{accessibility.text-h}}</h2>
+  <p>{{accessibility.text-p}}</p>
+  <ul>
+    <li>{{accessibility.text-device}}</li>
+    <li>{{accessibility.text-app}}</li>
+    <li>{{accessibility.text-lettering}}</li>
+  </ul>
+  <p>{{accessibility.text-fixed}}</p>
+
+  <h2 id="dark-interface">{{accessibility.dark-h}}</h2>
+  <p>{{accessibility.dark-p}}</p>
+  <p>{{accessibility.dark-note}}</p>
+
+  <h2 id="without-color">{{accessibility.color-h}}</h2>
+  <p>{{accessibility.color-p}}</p>
+  <ul>
+    <li>{{accessibility.color-speakers}}</li>
+    <li>{{accessibility.color-status}}</li>
+    <li>{{accessibility.color-controls}}</li>
+    <li>{{accessibility.color-choice}}</li>
+  </ul>
+
+  <h2 id="contrast">{{accessibility.contrast-h}}</h2>
+  <p>{{accessibility.contrast-p}}</p>
+  <p>{{accessibility.contrast-label}}</p>
+
+  <h2 id="reduced-motion">{{accessibility.motion-h}}</h2>
+  <p>{{accessibility.motion-p}}</p>
+  <p>{{accessibility.motion-how}}</p>
+
+  <h2 id="voiceover">{{accessibility.voice-h}}</h2>
+  <p>{{accessibility.voice-status}}</p>
+  <ul>
+    <li>{{accessibility.voice-labels}}</li>
+    <li>{{accessibility.voice-announce}}</li>
+    <li>{{accessibility.voice-captions}}</li>
+  </ul>
+
+  <h2 id="not-supported">{{accessibility.not-h}}</h2>
+  <ul>
+    <li>{{accessibility.not-audio}}</li>
+    <li>{{accessibility.not-watch}}</li>
+    <li>{{accessibility.not-mac}}</li>
+  </ul>
+
+  <h2 id="report">{{accessibility.report-h}}</h2>
+  <p>{{accessibility.report-p}}</p>
+
+  <nav aria-label="{{index.footer}}">{{accessibility.nav}}</nav>
+</main>
+</body>
+</html>

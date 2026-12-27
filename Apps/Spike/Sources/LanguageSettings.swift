@@ -79,6 +79,41 @@ struct LanguageSettingsState: Equatable {
         Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier
     }
 
+    /// A caption language by its row (#419): one name per language, never the Apple region behind it ("English · British
+    /// spelling", not "English (Australia)"). Translation's Into list keeps `name`: there zh-HK is written Chinese.
+    static func captionName(_ locale: Locale) -> String {
+        func language(_ code: String) -> String { Locale.current.localizedString(forLanguageCode: code) ?? code }
+        switch CaptionLanguageGrouping.label(locale) {
+        case .english(let british):
+            return String(format: british ? String(localized: "%@ · British spelling") : String(localized: "%@ · American spelling"), language("en"))
+        case .mandarin(let traditional):
+            return traditional ? String(localized: "Mandarin · traditional characters") : String(localized: "Mandarin · simplified characters")
+        case .cantonese:
+            return language("yue")
+        case .portuguese(let portugal):
+            return String(format: String(localized: "%@ · %@"), language("pt"),
+                          Locale.current.localizedString(forRegionCode: portugal ? "PT" : "BR") ?? (portugal ? "Portugal" : "Brazil"))
+        case .language(let code):
+            return Locale.current.localizedString(forIdentifier: code) ?? name(locale)
+        }
+    }
+
+    /// The row's second line starts with the language in its own words, so the person around her can find theirs
+    /// (#419 mockup). English says what its spelling looks like. Nil when it would only repeat the name.
+    static func captionOwnName(_ locale: Locale) -> String? {
+        let own: String
+        switch CaptionLanguageGrouping.label(locale) {
+        case .english(let british): own = british ? "colour, organise" : "color, organize"
+        case .mandarin(let traditional):
+            own = traditional ? "國語 · " + (Locale.current.localizedString(forRegionCode: "TW") ?? "Taiwan")
+                              : "普通话 · " + String(localized: "mainland China")
+        case .cantonese: own = "粵語 · " + String(localized: "traditional characters")
+        case .portuguese(let portugal): own = portugal ? "português europeu" : "português do Brasil"
+        case .language(let code): own = Locale(identifier: code).localizedString(forIdentifier: code) ?? ""
+        }
+        return own.isEmpty || own == captionName(locale) ? nil : own
+    }
+
     /// "iPad", "iPhone" or "Mac", for "matches this iPad".
     static var deviceWord: String {
         #if os(iOS)
