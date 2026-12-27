@@ -55,6 +55,26 @@ all worked. It waited about 1 h 50 min in Kaggle's GPU queue and then used 0.04 
 run (about 39 h of audio, 4 epochs) should need about 2 to 3 GPU-hours, most of it data preparation and dev passes.
 Four FOSD clips of the first 600 matched a held-out test sentence and were dropped.
 
+## The run, 2026-12-27
+
+`vi-ft-r2` version 1 ran on a Kaggle T4 from 10:58 to 12:33 UTC (after about 1 h 50 min in the queue), 5,728 steps,
+no skipped batches. Kaggle counted 1.6 GPU-hours for it and the smoke run together.
+
+- **Data:** FLEURS train 2,994 clips (9.1 h) and FOSD 24,781 clips (28.9 h) for training; dev 361 FLEURS clips and
+  1,021 FOSD clips. 113 FOSD clips matched a held-out test sentence and were dropped, 2 were over 30 s.
+- **Word error rate on dev, by epoch** (greedy, the scorer's normaliser; the epoch is chosen on the mean of the two):
+
+| Epoch | FLEURS dev | FOSD dev |
+|---|---|---|
+| 0 (stock VietASR) | 7.31% | 10.47% |
+| 1 | 5.19% | 7.68% |
+| 2 | 5.08% | 7.06% |
+| 3 | 4.82% | 6.91% |
+| **4 (kept)** | **4.79%** | **6.79%** |
+
+Round 1's best FLEURS dev was 5.05% (epoch 5 of 6). Both dev sets were still improving at epoch 4, so a second run
+with 8 epochs (`vi-ft-r2-e8`, same data and code) was submitted; it is scored the same way when it finishes.
+
 ## How it runs
 
 ```sh
