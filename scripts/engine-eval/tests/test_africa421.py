@@ -85,23 +85,23 @@ def test_build_waxal_round_trip(tmp_path):
 # --- BibleTTS ------------------------------------------------------------------------------------------------------
 
 def test_bibletts_clips_pairs_test_flac_with_text_and_groups_by_chapter():
-    names = ["yoruba/test/GEN/GEN_001_001.flac", "yoruba/test/GEN/GEN_001_001.txt",
-             "yoruba/test/GEN/GEN_001_002.flac",                                       # no transcript: skipped
-             "yoruba/train/GEN/GEN_002_001.flac", "yoruba/train/GEN/GEN_002_001.txt",  # not test: skipped
-             "yoruba/test/MAT/MAT_005_003.flac", "yoruba/test/MAT/MAT_005_003.txt"]
-    texts = {"yoruba/test/GEN/GEN_001_001.txt": "Ní àtètèkọ́ṣe\n", "yoruba/test/MAT/MAT_005_003.txt": "  "}
+    names = ["yoruba/test/GEN/GEN_001_Verse_001.flac", "yoruba/test/GEN/GEN_001_Verse_001.txt",
+             "yoruba/test/GEN/GEN_001_Verse_002.flac",                                       # no transcript: skipped
+             "yoruba/train/GEN/GEN_002_Verse_001.flac", "yoruba/train/GEN/GEN_002_Verse_001.txt",  # not test: skipped
+             "yoruba/test/MAT/MAT_005_Verse_003.flac", "yoruba/test/MAT/MAT_005_Verse_003.txt"]
+    texts = {"yoruba/test/GEN/GEN_001_Verse_001.txt": "Ní àtètèkọ́ṣe\n", "yoruba/test/MAT/MAT_005_Verse_003.txt": "  "}
     clips = bibletts_clips(names, lambda n: texts[n], "yo")
-    assert [c.clip_id for c in clips] == ["yo-bibletts-GEN_001_001"]   # the blank MAT transcript is dropped
+    assert [c.clip_id for c in clips] == ["yo-bibletts-GEN_001_Verse_001"]   # the blank MAT transcript is dropped
     assert clips[0].group == "yo-ch-GEN_001" and clips[0].reference == "Ní àtètèkọ́ṣe"
 
 
 def test_build_bibletts_round_trip(tmp_path):
     tgz = tmp_path / "yoruba.tgz"
     with tarfile.open(tgz, "w:gz") as tar:
-        for name, data in [("yoruba/test/GEN/GEN_001_001.flac", _wav_bytes()),
-                           ("yoruba/test/GEN/GEN_001_001.txt", "ọlọ́run dá ọ̀run".encode()),
-                           ("yoruba/test/GEN/GEN_001_002.flac", _wav_bytes()),
-                           ("yoruba/test/GEN/GEN_001_002.txt", "ẹsẹ 3".encode())]:
+        for name, data in [("yoruba/test/GEN/GEN_001_Verse_001.flac", _wav_bytes()),
+                           ("yoruba/test/GEN/GEN_001_Verse_001.txt", "ọlọ́run dá ọ̀run".encode()),
+                           ("yoruba/test/GEN/GEN_001_Verse_002.flac", _wav_bytes()),
+                           ("yoruba/test/GEN/GEN_001_Verse_002.txt", "ẹsẹ 3".encode())]:
             ti = tarfile.TarInfo(name)
             ti.size = len(data)
             tar.addfile(ti, io.BytesIO(data))

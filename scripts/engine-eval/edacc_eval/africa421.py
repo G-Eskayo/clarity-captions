@@ -146,13 +146,14 @@ def build_waxal(parquets: list[Path], lang: str, out: Path, max_clips: int = 300
 
 
 def bibletts_clips(names: list[str], read_text, lang: str) -> list[Clip]:
-    """BibleTTS members: <lang>/test/<BOOK>/<BOOK>_<chapter>_<verse>.flac with a .txt beside it. The group is the
+    """BibleTTS members: <lang>/test/<BOOK>/<BOOK>_<chapter>_Verse_<n>.flac with a .txt beside it. The group is the
     chapter (one speaker)."""
     out = []
+    have = set(names)
     flacs = {n[:-5]: n for n in names if n.endswith(".flac") and "/test/" in n}
     for stem in sorted(flacs):
         txt = stem + ".txt"
-        if txt not in names:
+        if txt not in have:
             continue
         text = " ".join(read_text(txt).split())
         if not text:
@@ -179,12 +180,22 @@ def build_bibletts(tgz: Path, lang: str, out: Path, max_clips: int = 300) -> dic
     clips = bibletts_clips(sorted(nameset), lambda n: texts[n], lang)
     chosen = select_clips(clips, max_clips)
     want = {c.source: c for c in chosen}
-    audio: dict[str, bytes] = {}
-    with tarfile.open(tgz, "r:gz") as tar:
+    import soundfile as sf
+    from .shards import TARGET_SR
+    (Path(out) / "shard-001" / "audio").mkdir(parents=True, exist_ok=True)
+    with tarfile.open(tgz, "r:gz") as tar:  # each chosen clip straight to its WAV: one in memory at a time
         for m in tar:
-            if m.name in want:
-                audio[m.name] = tar.extractfile(m).read()
-    return _write(out, lang, "bibletts", chosen, lambda c: audio[c.source],
+            c = want.get(m.name)
+            if c is None:
+                continue
+            wav = Path(out) / "shard-001" / "audio" / f"{c.clip_id}.wav"
+            tmp = wav.with_suffix(".wav.tmp")
+            sf.write(tmp, _to_16k_mono(tar.extractfile(m).read()), TARGET_SR, format="WAV", subtype="PCM_16")
+            tmp.replace(wav)
+
+    def missing(c: Clip) -> bytes:
+        raise FileNotFoundError(f"{lang}: {c.source} not in {tgz}")
+    return _write(out, lang, "bibletts", chosen, missing,
                   {"clips_in_split": len(clips), "excluded_digits": sum(any(ch.isdigit() for ch in c.reference)
                                                                          for c in clips),
                    "max_clips": max_clips, "source": f"OpenSLR 129 {Path(tgz).name}, test split"})
