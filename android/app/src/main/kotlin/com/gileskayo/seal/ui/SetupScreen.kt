@@ -114,7 +114,7 @@ fun SetupScreen(look: Look, state: SetupState, reduceMotion: Boolean, onButton: 
 
 /** The iPhone's linear ProgressView: a 4 dp rounded track, filled in the gear colour. */
 @Composable
-private fun ProgressBar(progress: Double, look: Look, modifier: Modifier) {
+internal fun ProgressBar(progress: Double, look: Look, modifier: Modifier) {
     val p = progress.coerceIn(0.0, 1.0).toFloat()
     val track = look.text.withAlpha(0.15).composited(look.background).color()
     Canvas(modifier.fillMaxWidth().height(4.dp).semantics {

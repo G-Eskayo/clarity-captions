@@ -72,7 +72,33 @@ python3 tools/compare_shots.py <iphone.png> <android.png> <out> <name>   # pixel
 Debug builds also take `--es demo static|paused --es theme paper|harbor` (the iPhone's `-ClarityDemoStatic` /
 `-ClarityDemoPaused` / `-ClarityDemoTheme`).
 
+## Settings (#440)
+
+The gear opens Settings, the iPhone's page (`SettingsPage.swift`) on the captions' own background: the sample caption,
+Colors, Size, Lettering, Stop when it's quiet, Test version (Send results; test builds only, `-Pseal.testBuild=false`
+hides it), Caption language and About (Privacy policy, Help and contact, Credits → Full license texts). Every choice
+is saved (`SettingsStore`) and the captions screen draws in it at once.
+
+- **Caption language** lists what Android's own packs caption (`packs/LanguagePacks.kt`: today Parakeet v3's 21 rows).
+  The rules (one row per language, the phone's region, the default and saved choice) are a Kotlin port of CaptionCore's,
+  because CaptionCore needs full Foundation (ICU) there and `libSealCore.so` is Foundation Essentials only (#362).
+  `CaptionLanguageParityTest` holds the port to the Swift answers: `tools/language-golden/run.sh` runs the shipped
+  CaptionCore on `app/src/test/resources/caption-language-cases.json` and writes `caption-language-golden.json`.
+- **Licences:** `app/src/main/assets/NOTICE.md` is written by `tools/make_notice.py` from `notice-android.md` (what only
+  Android ships) and the repo's `NOTICE.md` (the fonts, the Apache text); `NoticeTest` checks the copy and that every
+  native library is credited.
+
+```sh
+./emulator.sh settings <dir>                           # every Settings pair, Paper and Harbor, large text, Hebrew row
+tools/iphone-settings-shots.sh <CaptionSpike.app> <dir> # the iPhone 17 simulator side, same names
+```
+
+Debug extras for Settings: `--es settings main|language|credits|license|test`, `--es section lettering|idleStop|language|about`,
+`--es language <tag>`, `--es font <id>`, `--ei size 0-4`, `--es languages iphone` (the iPhone's demo list, Hebrew included),
+`--es languageRow he-IL`, `--es languageDownload <tag> [--ef progress 0.42] [--es languageProblem offline|nospace|mobile]`,
+`--ei measured N`.
+
 ## Not here yet
 
 - Speaker and sound labels (plan step 4, second half).
-- Settings and Saved conversations are plan step 6. Until then the gear opens the Test version page (Send results).
+- Saved conversations, first run and the tour (plan step 6, their own tickets).

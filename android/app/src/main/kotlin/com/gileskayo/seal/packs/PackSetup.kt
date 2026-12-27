@@ -76,5 +76,12 @@ class PackSetup(ctx: Context, val pack: PackSpec = SealPacks.english) {
 
     fun show(s: SetupState) { frozen = true; state = s }
 
+    /** Whether a pack is on the phone now, without checking its files (Settings' language list, #440). This setup's
+     *  own pack counts once it is ready. Never touches the network. */
+    fun isHere(p: PackSpec): Boolean = if (p.id == pack.id) state is SetupState.Ready else play.local(p.id) != null
+
+    /** Downloads and checks another language's pack (Settings' caption language, #440). Off the main thread. */
+    fun install(p: PackSpec, progress: (Double) -> Unit, stop: StopSignal): PackPlace = packs.install(p, progress, stop)
+
     companion object { const val TAG = "SealSpeak" }
 }

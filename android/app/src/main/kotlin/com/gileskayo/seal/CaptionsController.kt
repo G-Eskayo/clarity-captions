@@ -21,6 +21,8 @@ import com.gileskayo.seal.measure.EndedBy
 import com.gileskayo.seal.model.CaptionLines
 import com.gileskayo.seal.model.CaptionState
 import com.gileskayo.seal.model.DelayWindows
+import com.gileskayo.seal.model.IdleStopClock
+import com.gileskayo.seal.model.IdleStopSetting
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -39,6 +41,8 @@ class CaptionsController(
     private val model: () -> ModelFiles,
     /** After every stop, once the conversation's numbers are saved (on the main thread). */
     private val onStopped: () -> Unit = {},
+    /** Settings' "Stop when it's quiet", read every tick so a change applies mid-conversation (ADR 0019). */
+    private val idleStop: () -> IdleStopSetting = { IdleStopSetting.NEVER },
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val work = Executors.newSingleThreadExecutor { r -> Thread(r, "seal-session") }
@@ -58,6 +62,28 @@ class CaptionsController(
     private var delayWindows = DelayWindows()
 
     val isRunning: Boolean get() = session != null
+
+    /** The quiet clock and its once-a-second check while captioning (CaptionSessionController.tick). */
+    private var idleClock = IdleStopClock(IdleStopSetting.NEVER)
+    private val idleTick = object : Runnable {
+        override fun run() {
+            if (session == null) return
+            val now = SystemClock.elapsedRealtime()
+            idleClock.change(idleStop(), now)
+            val minutes = idleClock.setting.minutes
+            if (minutes != null && idleClock.shouldStop(now)) {
+                Log.i(TAG, "IDLE_STOP minutes=$minutes")
+                quietMinutes = minutes
+                stop(EndedBy.STOPPED)
+                return
+            }
+            main.postDelayed(this, 1_000)
+        }
+    }
+    private var quietMinutes: Int? = null
+
+    /** Back from the background: time away isn't silence the app heard. */
+    fun resumed() = idleClock.resumed(SystemClock.elapsedRealtime())
 
     /** Debug builds: where the #411 emulator script pushes the pack with adb. */
     fun pushedPackDir(): File = File(ctx.getExternalFilesDir(null), "packs/${ParakeetEngine.PACK_ID}")
@@ -81,7 +107,12 @@ class CaptionsController(
                 val s = Session(meter, captioner, source, startedAt)
                 captioner.start()
                 source.start(onChunk = captioner::feed, onEnd = { main.post { if (session === s) stop(EndedBy.STOPPED) } })
-                main.post { session = s; state = CaptionState.Listening }
+                main.post {
+                    session = s; state = CaptionState.Listening
+                    quietMinutes = null
+                    idleClock = IdleStopClock(idleStop()).also { it.begin(SystemClock.elapsedRealtime()) }
+                    main.removeCallbacks(idleTick); main.postDelayed(idleTick, 1_000)
+                }
                 Log.i(TAG, "CONVERSATION_STARTED")
             } catch (t: Throwable) {
                 Log.e(TAG, "start failed", t)
@@ -97,6 +128,7 @@ class CaptionsController(
     }
 
     private fun show(final: List<CaptionWord>, volatile: List<CaptionWord>, startedAt: Long) {
+        if ((final + volatile).any { it.text.isNotBlank() }) idleClock.recordSpeech(SystemClock.elapsedRealtime())
         captionLines.apply(final, volatile)
         lines = captionLines.lines
         val now = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
@@ -114,6 +146,7 @@ class CaptionsController(
     fun stop(endedBy: EndedBy = EndedBy.STOPPED) {
         val s = session ?: return
         session = null
+        main.removeCallbacks(idleTick); idleClock.end()
         work.execute {
             s.source.stop()
             s.captioner.stop()
@@ -121,7 +154,7 @@ class CaptionsController(
             val rec = s.meter.stop(endedBy)
             Log.i(TAG, "CONVERSATION_DONE seconds=${rec?.number("conversation_seconds")}")
             main.post {
-                state = CaptionState.Idle
+                state = quietMinutes?.let { CaptionState.PausedQuiet(it) } ?: CaptionState.Idle
                 veilShown = !captionLines.isEmpty
                 onStopped()
             }

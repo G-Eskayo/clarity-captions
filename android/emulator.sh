@@ -8,6 +8,7 @@
 #   emulator.sh mic <dir>                  microphone: denied, denied for good, Open Settings, turned on, Start
 #   emulator.sh conversation <secs> [fixture]   one conversation, real time; memory every 5 min; results pulled
 #   emulator.sh latency <runs>             the iPhone's latency check: latency-fixture at real time, a warm-up, then <runs>
+#   emulator.sh settings <dir>             Settings and its pages (#440), the pairs tools/iphone-settings-shots.sh takes
 #   emulator.sh kill                       shut the emulator down
 # Results land in $SEAL_ANDROID_ROOT/emulator/.
 set -euo pipefail
@@ -85,6 +86,42 @@ shots)
       "$ADB" exec-out screencap -p > "$dir/$name-$theme.png"; log "$dir/$name-$theme.png"
     done
   done
+  ;;
+settings)
+  # #440: every Settings state the iPhone pairs have (tools/iphone-settings-shots.sh, same names), Paper and Harbor.
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  shot() {   # shot <name> <extras...>
+    local name=$1; shift
+    "$ADB" shell am force-stop $PKG
+    "$ADB" shell am start -W -n "$ACT" --es demo paused "$@" >/dev/null; sleep 4
+    "$ADB" exec-out screencap -p > "$dir/$name.png"; log "$dir/$name.png"
+  }
+  "$ADB" shell settings put system font_scale 1.0
+  for t in paper harbor; do
+    shot settings-top-$t --es settings main --es theme $t
+    shot settings-quiet-$t --es settings main --es theme $t --es section idleStop --ei measured 4
+    shot settings-language-$t --es settings main --es theme $t --es section language
+    shot language-list-$t --es settings language --es theme $t --es languages iphone
+    shot credits-$t --es settings credits --es theme $t
+  done
+  shot settings-about-paper --es settings main --es theme paper --es section about
+  shot settings-serbian-paper --es settings main --es theme paper --es language sr-RS --es section language
+  shot settings-serbian-lettering-paper --es settings main --es theme paper --es language sr-RS --es section lettering
+  shot language-list-hebrew-paper --es settings language --es theme paper --es languages iphone --es languageRow he-IL
+  shot language-list-hebrew-harbor --es settings language --es theme harbor --es languages iphone --es languageRow he-IL
+  shot language-downloading-paper --es settings language --es theme paper --es languages iphone --es languageDownload he-IL --ef progress 0.42
+  shot language-offline-paper --es settings language --es theme paper --es languages iphone --es languageDownload he-IL --es languageProblem offline
+  shot language-list-android-paper --es settings language --es theme paper
+  shot license-paper --es settings license --es theme paper
+  shot test-version-paper --es settings test --es theme paper --ei measured 4
+  shot settings-harbor-typewriter-largest --es settings main --es theme harbor --es font monospaced --ei size 4
+  # The iPhone's largest standard text size (xxxLarge, body 23 pt against 17: 1.353) as Android's font scale.
+  "$ADB" shell settings put system font_scale 1.353; sleep 2
+  shot settings-top-large-paper --es settings main --es theme paper
+  shot settings-quiet-large-paper --es settings main --es theme paper --es section idleStop --ei measured 4
+  shot language-list-large-paper --es settings language --es theme paper --es languages iphone
+  "$ADB" shell settings put system font_scale 1.0
+  "$ADB" shell am force-stop $PKG
   ;;
 live)
   dir=${2:?dir}; mkdir -p "$dir"; demo_bar
