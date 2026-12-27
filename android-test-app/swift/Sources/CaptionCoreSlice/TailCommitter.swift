@@ -1,0 +1,1 @@
+../../../../Packages/CaptionCore/Sources/CaptionCore/TailCommitter.swift

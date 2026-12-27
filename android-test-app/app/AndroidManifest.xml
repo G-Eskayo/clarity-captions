@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seal Speak Android test build (#341): measures itself during every conversation. No INTERNET permission:
+     nothing can upload; results leave only through the share sheet when the tester presses Send. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.gileskayo.seal.test" android:versionCode="VERSION_CODE" android:versionName="VERSION_NAME">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <application android:name="com.gileskayo.seal.testapp.SealTestApp" android:label="@string/app_name"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight" android:debuggable="DEBUGGABLE"
+        android:extractNativeLibs="false" android:allowBackup="false">
+        <activity android:name="com.gileskayo.seal.testapp.MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider android:name="com.gileskayo.seal.measure.ResultsProvider"
+            android:authorities="com.gileskayo.seal.test.results"
+            android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>
