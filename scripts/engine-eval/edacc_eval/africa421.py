@@ -212,7 +212,34 @@ def build_bibletts(tgz: Path, lang: str, out: Path, max_clips: int = 300) -> dic
 
 # --- report --------------------------------------------------------------------------------------------------------
 
-def version_gap(lang: str, manifest_rows: list[dict], result_rows: list[dict]) -> dict | None:
+# Amharic writes the one-letter prepositions የ (of), በ (in), ከ (from) and ለ (for) joined to the next word (የቤተ, በሮም).
+# v2 often writes them as their own word (የ ቤተ), which FLEURS counts as two errors per word; the FLEURS and WAXAL
+# references almost never do (2 and 5 times in 1,597 and 8,124 words). Joining them back is a display rule like Greek's
+# final sigma: it changes spacing only, never a letter.
+AMHARIC_PROCLITICS = frozenset({"የ", "በ", "ከ", "ለ"})
+JOIN = "+am-join"
+
+
+def join_amharic_proclitics(text: str) -> str:
+    """'የ ቤተ ክርስቲያን' -> 'የቤተ ክርስቲያን'. A proclitic at the end stays. O(words)."""
+    words, out, i = text.split(), [], 0
+    while i < len(words):
+        if words[i] in AMHARIC_PROCLITICS and i + 1 < len(words):
+            out.append(words[i] + words[i + 1])
+            i += 2
+        else:
+            out.append(words[i])
+            i += 1
+    return " ".join(out)
+
+
+def with_amharic_join(rows: list[dict]) -> list[dict]:
+    """Each Omnilingual row again, under `<model>+am-join`, with the join rule applied to the hypothesis."""
+    return rows + [dict(r, model=r["model"] + JOIN, hypothesis=join_amharic_proclitics(r.get("hypothesis") or ""))
+                   for r in rows if "omnilingual" in r.get("model", "") and not r["model"].endswith(JOIN)]
+
+
+def version_gap(lang: str, manifest_rows: list[dict], result_rows: list[dict], joined: bool = False) -> dict | None:
     """v2 minus v1, paired over the clips both finished (95% bootstrap over the set's groups), for WER and CER.
     None unless both versions were run. O(rows * clip length^2 + 1,000 * groups)."""
     from .europe import paired_difference
@@ -220,8 +247,9 @@ def version_gap(lang: str, manifest_rows: list[dict], result_rows: list[dict]) -
     manifest = {m["clip_id"]: m for m in manifest_rows}
     hyps: dict[str, dict] = {"v1": {}, "v2": {}}
     for r in result_rows:
-        if r.get("clip_id") in manifest and int(r.get("repeat", 1)) == 1 and "omnilingual" in r.get("model", ""):
-            hyps[version_of(r["model"])][r["clip_id"]] = r.get("hypothesis") or ""
+        if r.get("clip_id") in manifest and int(r.get("repeat", 1)) == 1 and "omnilingual" in r.get("model", "") \
+                and r["model"].endswith(JOIN) == joined:
+            hyps[version_of(r["model"])[:2]][r["clip_id"]] = r.get("hypothesis") or ""
     common = sorted(set(hyps["v1"]) & set(hyps["v2"]))
     if not common:
         return None
@@ -249,15 +277,18 @@ def _load(shards_root: Path, results_dir: Path) -> dict:
         ids = {m["clip_id"] for m in manifest}
         mine = [r for r in rows if r["clip_id"] in ids]
         if mine:
-            res = score_language(lang, manifest, mine)
+            res = score_language(lang, manifest, with_amharic_join(mine) if lang == "am" else mine)
             for s in res["models"].values():
                 s["readable"] = readable(lang, s["wer"], s["cer"])
             out[lang] = {"index": index, "result": res, "v2_minus_v1": version_gap(lang, manifest, mine)}
+            if lang == "am":
+                out[lang]["v2_minus_v1_joined"] = version_gap(lang, manifest, with_amharic_join(mine), joined=True)
     return out
 
 
 def version_of(model: str) -> str:
-    return "v2" if "-v2-" in model else "v1"
+    v = "v2" if "-v2-" in model else "v1"
+    return v + " + join rule" if model.endswith(JOIN) else v
 
 
 def score_all(fleurs_shards: Path, fleurs_results: Path, heldout_shards: Path | None,
@@ -302,13 +333,17 @@ def render(sets: dict) -> str:
             continue
         for set_name in ("fleurs", "heldout"):
             got = sets.get(set_name, {}).get(lang)
-            g = got and got.get("v2_minus_v1")
-            if not g:
+            if not got:
                 continue
             label = "FLEURS" if set_name == "fleurs" else {"waxal": "WAXAL", "bibletts": "BibleTTS"}.get(
                 got["index"].get("set"), "held-out")
-            pts = lambda m: f"{100 * g[m]['diff']:+.1f} ({100 * g[m]['ci'][0]:+.1f} to {100 * g[m]['ci'][1]:+.1f})"
-            out.append(f"| {L.name} | {label} | {g['clips']} | {pts('wer')} | {pts('cer')} | {g['wer']['better']} |")
+            for key, note in (("v2_minus_v1", ""), ("v2_minus_v1_joined", ", both with the join rule")):
+                g = got.get(key)
+                if not g:
+                    continue
+                pts = lambda m: f"{100 * g[m]['diff']:+.1f} ({100 * g[m]['ci'][0]:+.1f} to {100 * g[m]['ci'][1]:+.1f})"
+                out.append(f"| {L.name}{note} | {label} | {g['clips']} | {pts('wer')} | {pts('cer')} | "
+                           f"{g['wer']['better']} |")
     return "\n".join(out) + "\n"
 
 

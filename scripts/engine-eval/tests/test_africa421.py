@@ -152,3 +152,25 @@ def test_report_end_to_end_fleurs_and_heldout(tmp_path):
     assert gap["clips"] == 2 and gap["wer"]["diff"] == pytest.approx(-3 / 5)
     assert sets["heldout"]["yo"]["v2_minus_v1"] is None      # only v1 ran there
     assert "| Yoruba | FLEURS | 2 | -60.0" in md
+
+
+def test_join_amharic_proclitics():
+    assert africa421.join_amharic_proclitics("የ ቤተ ክርስቲያኑ በ ሮም") == "የቤተ ክርስቲያኑ በሮም"
+    assert africa421.join_amharic_proclitics("ወደ ከተማ ለ") == "ወደ ከተማ ለ"        # trailing proclitic stays
+    assert africa421.join_amharic_proclitics("የ የ ቤት") == "የየ ቤት"               # one join per proclitic, no loop
+    assert africa421.join_amharic_proclitics("") == ""
+    assert africa421.version_of("x-ctc-v2-int8+am-join") == "v2 + join rule"
+
+
+def test_amharic_join_rows_are_scored_beside_the_raw_ones(tmp_path):
+    v2 = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05"
+    v1 = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12"
+    _shard(tmp_path / "fs", "am", {"a": "የቤተ ክርስቲያኑ በሮም"}, {})
+    _res(tmp_path / "fr", "am-omnilingual-v2.jsonl", v2, {"a": "የ ቤተ ክርስቲያኑ በ ሮም"})
+    _res(tmp_path / "fr", "am-omnilingual.jsonl", v1, {"a": "የቤተ ክርስቲያኑ በሮም"})
+    sets = score_all(tmp_path / "fs", tmp_path / "fr", None, None)
+    m = sets["fleurs"]["am"]["result"]["models"]
+    assert m[v2]["wer"] > 1.0 and m[v2 + africa421.JOIN]["wer"] == 0
+    assert sets["fleurs"]["am"]["v2_minus_v1"]["wer"]["better"] in ("v1", "tie")   # raw v2 vs raw v1
+    assert sets["fleurs"]["am"]["v2_minus_v1_joined"]["wer"]["diff"] == 0      # the rule closes it
+    assert "| Amharic | FLEURS | v2 + join rule | 1 |" in render(sets)
