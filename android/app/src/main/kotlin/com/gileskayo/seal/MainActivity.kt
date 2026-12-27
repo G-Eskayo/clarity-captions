@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -122,6 +123,13 @@ class MainActivity : ComponentActivity() {
     private var openConversation by mutableStateOf<SavedConversation?>(null)
     private val savedIo = Executors.newSingleThreadExecutor()
 
+    // The face-to-face split (#443): 1.2 with translation; a 1.1 build never opens it. Debug demos force it on.
+    private lateinit var faceToFace: FaceToFaceHost
+    private val faceToFaceDemo: DemoFaceToFace.Step? get() = if (!BuildConfig.DEBUG) null
+        else intent.getStringExtra("facetoface")?.let { s -> DemoFaceToFace.Step.entries.firstOrNull { it.name.equals(s, ignoreCase = true) } }
+    private val features: com.gileskayo.seal.model.SealFeatures get() =
+        com.gileskayo.seal.model.SealFeatures(translation = BuildConfig.SEAL_TRANSLATION || faceToFaceDemo != null)
+
     private val askMicrophone = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Log.i(CaptionsController.TAG, "MIC_ANSWER granted=$granted")
         val next = MicrophoneAccess.answered(granted, shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO))
@@ -142,6 +150,8 @@ class MainActivity : ComponentActivity() {
             model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb, idleStop = { idleStop },
             saved = savedStore, hintCount = { prefs.getInt(it, 0) }, setHintCount = { k, v -> prefs.edit().putInt(k, v).apply() })
         setUpLanguage()
+        faceToFace = FaceToFaceHost(features, controller, lifecycleScope,
+            demo = faceToFaceDemo != null, demoSpeed = if (BuildConfig.DEBUG && intent.getBooleanExtra("fast", false)) 0.0 else 1.0)
         if (BuildConfig.DEBUG) controller.pushedPackDir().mkdirs()
         getExternalFilesDir("fixtures")   // made by the app, so adb can push into them
         if (BuildConfig.DEBUG) demoSetup()?.let(setup::show)
@@ -156,6 +166,15 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
             BackHandler(page != Page.CAPTIONS) { page = page.back() }
+            // Android's back gesture in the split leaves it, as Stop does (the iPhone has no back gesture there).
+            BackHandler(page == Page.CAPTIONS && faceToFace.isOpen) { faceToFace.back() }
+            // Captions that stop on their own (the quiet stop, an error) leave the split open, paused.
+            LaunchedEffect(controller.state) {
+                val s = controller.state
+                if (faceToFace.isOpen && faceToFaceDemo == null && (s == CaptionState.Idle || s is CaptionState.Failed || s is CaptionState.PausedQuiet))
+                    faceToFace.captionsEnded()
+            }
+            LaunchedEffect(faceToFace.needsSetup) { if (faceToFace.needsSetup) { faceToFace.setupShown(); page = Page.SETTINGS } }
             LaunchedEffect(style.look) { applySystemBars() }
             val ready = setup.state is SetupState.Ready
             // Autostart (the emulator runs) waits for the pack, as a person would.
@@ -166,11 +185,16 @@ class MainActivity : ComponentActivity() {
                 if (!isReady) SetupScreen(look, setup.state, reduceMotion, onButton = ::retrySetup)
                 else Crossfade(page, animationSpec = Fluid.curve(Fluid.Timing(reduceMotion).fade), label = "page") { p ->
                     when (p) {
-                        Page.CAPTIONS -> CaptionsScreen(
+                        Page.CAPTIONS -> if (faceToFace.isOpen && offersFaceToFace(androidx.compose.ui.platform.LocalConfiguration.current)) com.gileskayo.seal.ui.FaceToFaceScreen(
+                            faceToFace.ui(style, controller.state, tablet = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600,
+                                reduceMotion = reduceMotion, demoOpensNewestSaid = BuildConfig.DEBUG && intent.getBooleanExtra("saidOpen", false)),
+                            choose = faceToFace::pick, pickAgain = faceToFace::pickAgain,
+                            onControl = { faceToFace.perform() }, onLeave = faceToFace::leave,
+                        ) else CaptionsScreen(
                             CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
                                 saveButton = controller.saveButton, showingSaveCheck = controller.showingSaveCheck, veilHint = controller.veilHint,
                                 language = words.captionName(captionLanguage()), reduceMotion = reduceMotion,
-                                captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage())),
+                                captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage()), offersFaceToFace = offersFaceToFace(androidx.compose.ui.platform.LocalConfiguration.current)),
                             onControl = ::onControl,
                             onNew = controller::requestNew,
                             onAnswerNew = controller::answerNew,
@@ -179,6 +203,7 @@ class MainActivity : ComponentActivity() {
                             onSave = { controller.save() },
                             onSavedList = ::openSavedList,
                             onHoldEmptySpace = controller::holdOnEmptySpace,
+                            onFaceToFace = { faceToFace.open() },
                         )
                         Page.SAVED -> SavedConversationsPage(SavedListUi(look, savedList), reduceMotion,
                             onBack = { page = Page.CAPTIONS }, onOpen = ::openSaved, onDeleteAll = ::deleteAllSaved,
@@ -203,9 +228,20 @@ class MainActivity : ComponentActivity() {
         }
         setup.begin()
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo") else null
-        if (demo != null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
+        // The split's demo starts from an empty screen, as the iPhone's (its one-way script is empty in face to face).
+        if (demo != null && faceToFaceDemo == null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
         if (BuildConfig.DEBUG) demoPage()?.let { page = it; refreshMeasured() }
         if (BuildConfig.DEBUG) demoSaved()
+        faceToFaceDemo?.let { faceToFace.runFlow(it) }
+    }
+
+    /**
+     * Whether this window offers the split: big enough for two halves (FaceToFace.offersSplit on the window's dp),
+     * with translation on. Android has no translation yet (1.2), so only a build with it, or the debug demo, says yes.
+     */
+    private fun offersFaceToFace(c: android.content.res.Configuration = resources.configuration): Boolean {
+        val translationOn = features.translation
+        return com.gileskayo.seal.model.FaceToFace.offersSplit(c.screenWidthDp.toDouble(), c.screenHeightDp.toDouble(), translationOn)
     }
 
     // MARK: Saved conversations (#442)
@@ -423,7 +459,7 @@ class MainActivity : ComponentActivity() {
                 fixtureSpec() != null || hasMicrophone() -> controller.start()
                 else -> askMicrophone.launch(Manifest.permission.RECORD_AUDIO)
             }
-            ControlAction.STOP -> controller.stop(EndedBy.STOPPED)
+            ControlAction.STOP -> if (faceToFace.isOpen) faceToFace.leave() else controller.stop(EndedBy.STOPPED)
             ControlAction.OPEN_SETTINGS -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             ControlAction.NONE -> Unit

@@ -125,3 +125,29 @@ when tapped. The rules are pure Kotlin in `model/SavedConversations.kt` and `mod
 Debug builds also take `--es saved seed|empty|rtl|huge|corrupt` (fill the list first), `--es open
 saved|deleteall|conversation|delete`, `--ez savedState true` (the iPhone's `-ClarityDemoSaved`) and
 `--ez veilCleared true`, with `--es demo paused`.
+
+## Face to face (#443)
+
+The iPhone's face-to-face split (`FaceToFaceView.swift`), for a tablet or an unfolded foldable: her half at the
+bottom, the other person's half turned 180° at the top, a short line between. Each half picks its language from a
+stacked list, says what is happening ("Tap your language to start", "Listening"), shows its own speaker's words as
+said and the other person's translated (a tap shows what was said), and her half has Stop, or Start and [ Leave ]
+while paused. Android's back gesture leaves it, as Stop does.
+
+Like the iPhone's, it is part of translation (1.2, ADR 0034): it is offered only on a screen whose short side is 600 dp
+or more, with translation on, and a 1.1 build has none (`BuildConfig.SEAL_TRANSLATION`, `-Pseal.translation=true`
+for one build). Android has no translator, second speech engine or voice matcher yet, so outside the debug demo
+nothing is ever ready and the split doesn't open. The rules are pure Kotlin in `model/FaceToFace.kt` and
+`model/FaceToFaceSession.kt` (JVM-tested); the screen is `ui/FaceToFaceScreen.kt`; `FaceToFaceHost.kt` ties them to
+the captions.
+
+```sh
+SEAL_AVD=seal-443 ./emulator.sh boot      # the iPad mini simulator's size: 1488x2266 px at 2x (744x1133 dp)
+./emulator.sh facetoface <dir>             # every state, the names tools/iphone-facetoface-shots.sh gives the iPad's
+./emulator.sh facetoface-flow <dir>        # real taps: pick, pick across, pick again, sideways, font size, back, Stop
+SEAL_SCALE=2 SEAL_INSETS=24,20,24,24 python3 tools/compare_shots.py <ipad.png> <android.png> <out> <name>
+```
+
+Debug builds take `--es facetoface choose|one|both|repick|paused|resumed` (the iPhone's
+`-ClarityDemoFaceToFaceUntil`: the iPhone's own flow and stand-in words, held at that step), `--ez fast true` (no
+waits) and `--ez saidOpen true` (`-ClarityDemoSaidOpen`), with `--es demo paused`.

@@ -9,6 +9,8 @@ data class CaptionLine(
     val isFinal: Boolean,
     val speaker: Int? = null,
     val isSound: Boolean = false,
+    /** In the face-to-face split with both languages picked: the engine (the half's language) that wrote it (#443). */
+    val lane: FaceToFaceHalf? = null,
 )
 
 /**
@@ -51,9 +53,25 @@ class CaptionLines(private val pauseSeconds: Double = DEFAULT_PAUSE_SECONDS) {
     }
 
     /** A line of its own, e.g. a sound label from the demo conversation. */
-    fun addLine(text: String, isFinal: Boolean, speaker: Int? = null, isSound: Boolean = false) {
+    fun addLine(text: String, isFinal: Boolean, speaker: Int? = null, isSound: Boolean = false, lane: FaceToFaceHalf? = null) {
         settleTail(); closeOpen()
-        closed += CaptionLine(nextId++, text, isFinal, speaker, isSound)
+        closed += CaptionLine(nextId++, text, isFinal, speaker, isSound, lane)
+        rebuild()
+    }
+
+    /** The newest line's words, as a live engine's update grows it (the face-to-face demo); a new line when there is
+     *  none or the newest is settled. */
+    fun updateLast(text: String, isFinal: Boolean, speaker: Int? = null, lane: FaceToFaceHalf? = null) {
+        val last = closed.lastOrNull()
+        if (last == null || last.isFinal || last.speaker != speaker || last.lane != lane || open != null || tail.isNotEmpty()) return addLine(text, isFinal, speaker, lane = lane)
+        closed[closed.size - 1] = last.copy(text = text, isFinal = isFinal)
+        rebuild()
+    }
+
+    /** Takes lines out by id (the face-to-face split: the other engine's try at the same words, #443). */
+    fun remove(ids: Set<Long>) {
+        if (ids.isEmpty()) return
+        closed.removeAll { it.id in ids }
         rebuild()
     }
 

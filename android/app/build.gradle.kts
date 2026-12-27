@@ -37,6 +37,9 @@ android {
         // Settings' "Test version" section (Send results), the iPhone's TestFlight-only one (#440). On for every build until
         // the store release: -Pseal.testBuild=false hides it.
         buildConfigField("boolean", "TEST_BUILD", providers.gradleProperty("seal.testBuild").orElse("true").get())
+        // ADR 0034 (#346, #443): translation, face to face with it, is 1.2. Off for 1.1, as the iPhone's SEAL_TRANSLATION;
+        // -Pseal.translation=true turns it on for one build. Debug demos (--es facetoface) show the split either way.
+        buildConfigField("boolean", "SEAL_TRANSLATION", providers.gradleProperty("seal.translation").orElse("false").get())
         ndk { abiFilters += "arm64-v8a" }   // #362: the Swift core is built for arm64-v8a only
     }
     signingConfigs {
