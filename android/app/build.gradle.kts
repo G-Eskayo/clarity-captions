@@ -8,6 +8,17 @@ plugins {
 
 val testApp = "../../android-test-app"
 
+// The English pack (#437): its id, size and delivery reach the app through BuildConfig, read from the committed pack.json.
+val englishPack = "speech_parakeet_v3_int8_v1"
+val englishDelivery = providers.gradleProperty("seal.englishDelivery").orElse("install-time").get()
+@Suppress("UNCHECKED_CAST")
+val englishBytes = (groovy.json.JsonSlurper().parse(rootProject.file("../scripts/models/packs/$englishPack.pack.json")) as Map<String, Any>)["sizeOnDisk"] as Number
+
+// Release signing (#437, docs/android/release-signing.md): the upload key lives outside the repo and is named by
+// environment variables; nothing about it is ever committed. A release build without it stops instead of signing with
+// a throwaway key.
+val uploadStore = providers.environmentVariable("SEAL_UPLOAD_KEYSTORE")
+
 android {
     namespace = "com.gileskayo.seal"
     // Compose 1.13 must be compiled against Android 17 QPR1 (37.1); the app still targets 36 (targetSdk).
@@ -17,14 +28,32 @@ android {
         applicationId = "com.gileskayo.captions"
         minSdk = 29          // Android 10 (plan section 2)
         targetSdk = 36       // Google Play's minimum for new apps since 2026-08-31
-        versionCode = 1
-        versionName = "1.1.0-android.1"
+        // One number up for every upload to Google Play (Play refuses a repeat): -Pseal.versionCode=N.
+        versionCode = providers.gradleProperty("seal.versionCode").orElse("1").get().toInt()
+        versionName = "1.1.0-android.$versionCode"
+        buildConfigField("String", "ENGLISH_PACK", "\"$englishPack\"")
+        buildConfigField("String", "ENGLISH_DELIVERY", "\"$englishDelivery\"")
+        buildConfigField("long", "ENGLISH_PACK_BYTES", "${englishBytes.toLong()}L")
         ndk { abiFilters += "arm64-v8a" }   // #362: the Swift core is built for arm64-v8a only
     }
-    buildTypes {
-        // Debug builds are signed with the Android SDK's throwaway debug key; no real signing key exists here.
-        getByName("release") { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("debug") }
+    signingConfigs {
+        if (uploadStore.isPresent) create("upload") {
+            storeFile = file(uploadStore.get())
+            storePassword = providers.environmentVariable("SEAL_UPLOAD_STORE_PASSWORD").orNull
+            keyAlias = providers.environmentVariable("SEAL_UPLOAD_KEY_ALIAS").orElse("upload").get()
+            keyPassword = providers.environmentVariable("SEAL_UPLOAD_KEY_PASSWORD").orElse(
+                providers.environmentVariable("SEAL_UPLOAD_STORE_PASSWORD")).orNull
+        }
     }
+    buildTypes {
+        // Debug builds are signed with the Android SDK's throwaway debug key. Release builds only with the upload key.
+        getByName("release") { isMinifyEnabled = false; signingConfig = signingConfigs.findByName("upload") }
+    }
+    // The speech pack stays uncompressed inside the APKs: sherpa-onnx reads an install-time pack straight from the
+    // AssetManager, and a compressed 653 MB encoder would be inflated into memory first. Play still compresses the
+    // download itself.
+    androidResources { noCompress += listOf("onnx") }
+    assetPacks += listOf(":$englishPack")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
     packaging { jniLibs { useLegacyPackaging = false } }
@@ -69,5 +98,18 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.activity:activity-compose:1.13.1")
+    // Play Asset Delivery (#437): the speech packs come from Google Play, never a server of ours.
+    implementation("com.google.android.play:asset-delivery:2.3.0")
+    // asset-delivery brings an old androidx.fragment (before 1.3), whose activity results are broken; lint stops the release.
+    implementation("androidx.fragment:fragment:1.9.2")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")   // pack.json in JVM tests (Android's own org.json is a stub there)
+}
+
+// A release build needs the upload key; say how, rather than build something Play would refuse.
+gradle.taskGraph.whenReady {
+    val release = allTasks.any { it.project == project && Regex("(bundle|assemble|package|sign)Release.*").matches(it.name) }
+    if (release && !uploadStore.isPresent) throw GradleException(
+        "No upload key: set SEAL_UPLOAD_KEYSTORE (and SEAL_UPLOAD_STORE_PASSWORD, SEAL_UPLOAD_KEY_ALIAS). " +
+        "See docs/android/release-signing.md. Keys never go in the repo.")
 }

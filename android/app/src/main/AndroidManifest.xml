@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Seal Speak for Android (#411). No INTERNET permission: captions never leave the phone; measurements leave only
-     through the share sheet when the tester presses Send results. -->
+     through the share sheet when the tester presses Send results. The speech packs are downloaded by the Play Store,
+     not by the app (#437); ACCESS_NETWORK_STATE only lets setup say "needs the internet" at once when there is none. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application android:name=".SealApp" android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Seal" android:allowBackup="false" android:supportsRtl="true">
         <activity android:name=".MainActivity" android:exported="true"

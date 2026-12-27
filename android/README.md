@@ -27,14 +27,39 @@ from `build-swift.sh`, and `libsherpa-onnx-jni.so` + `libonnxruntime.so` from sh
 `env.sh` says where; a missing one stops the build with what to run. arm64-v8a only.
 
 Compile SDK 37.1 (Compose 1.13 requires it), target SDK 36, minimum SDK 29 (Android 10). Debug builds are signed with
-the SDK's throwaway debug key; there is no release key here.
+the SDK's throwaway debug key. Release builds need the owner's upload key, named by environment variables
+(`docs/android/release-signing.md`); without it `bundleRelease` stops and says so.
+
+## The Google Play bundle (#437)
+
+```sh
+export SEAL_UPLOAD_KEYSTORE=... SEAL_UPLOAD_KEY_ALIAS=upload SEAL_UPLOAD_STORE_PASSWORD=...   # see the signing runbook
+./gradlew bundleRelease -Pseal.versionCode=N        # app/build/outputs/bundle/release/app-release.aab
+```
+
+The speech pack is a **Play Asset Delivery** pack, the module `packs/speech_parakeet_v3_int8_v1`. Its files never enter
+the repo: `stagePack` copies them from `PARAKEET_PACK` and checks each against the committed
+`scripts/models/packs/speech_parakeet_v3_int8_v1.pack.json`. English is **install-time**: it comes with the app from
+Google Play, so captions can start at once (Android has no Apple engine to cover a download). The app checks every file
+against `pack.json` once per version (the "Getting ready" screen), then opens the captions.
+
+Later language packs are **on-demand**, downloaded during setup with the iPhone's first-run screen (progress, Try again,
+Use mobile data). `-Pseal.englishDelivery=on-demand` builds English that way, which is how that path is tested.
+`docs/android/play-asset-delivery.md` has the sizes against Google Play's limits and the test results.
+
+```sh
+./play-local-test.sh fresh                                  # a new, wiped seal-437 emulator
+./play-local-test.sh install app/build/outputs/bundle/release/app-release.aab
+./play-local-test.sh captions <dir>                         # pack arrives, captions run; no adb push of the pack
+./play-local-test.sh killed|full|offline|corrupt <dir>      # the ways a download can go wrong (on-demand bundle)
+```
 
 ## Run on the emulator
 
 The `seal-411` emulator is the iPhone 17 simulator's size (1206×2622 px at 3×), so screenshots compare pixel for pixel.
 
 ```sh
-./emulator.sh boot && ./emulator.sh install      # the APK, the speech pack (about 640 MB, pushed) and the fixtures
+./emulator.sh boot && ./emulator.sh install      # debug APK, speech pack pushed by adb (debug builds only), fixtures
 ./emulator.sh shots <dir>        # the iPhone's demo conversation, Paper and Harbor, listening and paused
 ./emulator.sh live <dir>         # real captions from a recorded clip played in as the microphone
 ./emulator.sh mic <dir>          # microphone denied, denied for good, Open Settings, turned on, Start
@@ -49,5 +74,5 @@ Debug builds also take `--es demo static|paused --es theme paper|harbor` (the iP
 
 ## Not here yet
 
-- The speech pack is pushed with adb; delivery from Google Play is plan step 4, with speaker and sound labels.
+- Speaker and sound labels (plan step 4, second half).
 - Settings and Saved conversations are plan step 6. Until then the gear opens the Test version page (Send results).

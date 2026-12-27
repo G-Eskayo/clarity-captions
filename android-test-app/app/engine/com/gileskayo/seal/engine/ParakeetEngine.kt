@@ -12,24 +12,27 @@ import java.io.File
 /**
  * Parakeet v3 int8 (the sherpa-onnx export, the pack #375's fetch_models.py names) through sherpa-onnx's offline
  * recognizer: one decode of one window of audio, as words with times relative to the window.
- * The pack folder holds encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx and tokens.txt.
+ * The pack holds encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx and tokens.txt, in a folder or (an install-time
+ * Play asset pack, #437) inside the app's APKs.
  */
-class ParakeetEngine(packDir: File, val threads: Int = THREADS, val provider: String = "cpu") : AutoCloseable {
+class ParakeetEngine(model: ModelFiles, val threads: Int = THREADS, val provider: String = "cpu") : AutoCloseable {
+    constructor(packDir: File, threads: Int = THREADS, provider: String = "cpu") : this(ModelFiles.folder(packDir), threads, provider)
+
     private val recognizer: OfflineRecognizer
 
     init {
         val need = listOf("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
-        val missing = need.filterNot { File(packDir, it).isFile }
-        require(missing.isEmpty()) { "speech pack incomplete in ${packDir.path}: missing ${missing.joinToString()}" }
-        recognizer = OfflineRecognizer(config = OfflineRecognizerConfig(
+        val missing = need.filterNot { model.has(it) }
+        require(missing.isEmpty()) { "speech pack incomplete in $model: missing ${missing.joinToString()}" }
+        recognizer = OfflineRecognizer(assetManager = model.assets, config = OfflineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = RATE, featureDim = 80),
             modelConfig = OfflineModelConfig(
                 transducer = OfflineTransducerModelConfig(
-                    encoder = File(packDir, "encoder.int8.onnx").path,
-                    decoder = File(packDir, "decoder.int8.onnx").path,
-                    joiner = File(packDir, "joiner.int8.onnx").path,
+                    encoder = model.path("encoder.int8.onnx"),
+                    decoder = model.path("decoder.int8.onnx"),
+                    joiner = model.path("joiner.int8.onnx"),
                 ),
-                tokens = File(packDir, "tokens.txt").path,
+                tokens = model.path("tokens.txt"),
                 modelType = "nemo_transducer", numThreads = threads, provider = provider,
             ),
         ))

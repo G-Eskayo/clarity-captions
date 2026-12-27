@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.gileskayo.seal.engine.AudioSource
 import com.gileskayo.seal.engine.FixtureSource
 import com.gileskayo.seal.engine.LiveCaptioner
+import com.gileskayo.seal.engine.ModelFiles
 import com.gileskayo.seal.engine.MicSource
 import com.gileskayo.seal.engine.ParakeetEngine
 import com.gileskayo.seal.measure.CaptionWord
@@ -34,6 +35,8 @@ data class FixtureSpec(val file: File, val seconds: Double, val speed: Double)
 class CaptionsController(
     private val ctx: Context,
     private val fixture: () -> FixtureSpec?,
+    /** The speech pack's files, once setup has it ready (#437): inside the app, or downloaded by Google Play. */
+    private val model: () -> ModelFiles,
     /** After every stop, once the conversation's numbers are saved (on the main thread). */
     private val onStopped: () -> Unit = {},
 ) {
@@ -56,7 +59,8 @@ class CaptionsController(
 
     val isRunning: Boolean get() = session != null
 
-    fun packDir(): File = File(ctx.getExternalFilesDir(null), "packs/${ParakeetEngine.PACK_ID}")
+    /** Debug builds: where the #411 emulator script pushes the pack with adb. */
+    fun pushedPackDir(): File = File(ctx.getExternalFilesDir(null), "packs/${ParakeetEngine.PACK_ID}")
 
     /** Start captions (or resume: a stopped conversation continues on a new line, as the iPhone's does). */
     fun start() {
@@ -67,7 +71,7 @@ class CaptionsController(
         val fx = fixture()
         work.execute {
             try {
-                val engine = engine ?: ParakeetEngine(packDir()).also { engine = it }
+                val engine = engine ?: ParakeetEngine(model()).also { engine = it }
                 val meter = ConversationMeter.start(ctx, ParakeetEngine.PACK_ID, engine.threads, engine.provider)
                 val startedAt = SystemClock.elapsedRealtime()
                 firstCaptionLogged = false
