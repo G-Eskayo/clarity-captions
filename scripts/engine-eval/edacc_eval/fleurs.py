@@ -40,6 +40,10 @@ LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g i
 from .wave4 import LANGUAGES as _W4  # noqa: E402
 
 LANGUAGES.update({k: Language(g.config, g.locales, "apple-dictation") for k, g in _W4.items()})
+# #385: Japanese, Korean, Mandarin, Cantonese (cjk.LANGUAGES), on SpeechTranscriber, the app's engine for them.
+from .cjk import LANGUAGES as _CJK  # noqa: E402
+
+LANGUAGES.update({k: Language(g.config, g.locales, "apple") for k, g in _CJK.items()})
 
 
 @dataclass(frozen=True)

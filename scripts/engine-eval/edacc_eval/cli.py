@@ -100,6 +100,20 @@ def main(argv: list[str] | None = None) -> int:
     w4.add_argument("--model-dir", type=Path, required=True)
     w4.add_argument("--kind", required=True, choices=["omnilingual", "dolphin", "onnx-asr", "nemotron"])
     w4.add_argument("--threads", type=int, default=4)
+    cj = sub.add_parser("cjk-run", help="#385: one open model (sherpa-onnx) over one ja/ko/zh/yue shard")
+    cj.add_argument("--shard-dir", type=Path, required=True)
+    cj.add_argument("--results", type=Path, required=True)
+    cj.add_argument("--model-dir", type=Path, required=True)
+    cj.add_argument("--kind", required=True)
+    cj.add_argument("--lang", required=True, choices=["ja", "ko", "zh", "yue"])
+    cj.add_argument("--threads", type=int, default=4)
+    cj.add_argument("--model-name", default=None)
+    cjr = sub.add_parser("report-cjk", help="#385: score ja/ko/zh/yue against Apple and write the report")
+    cjr.add_argument("--shards", type=Path, required=True)
+    cjr.add_argument("--results", type=Path, required=True)
+    cjr.add_argument("--out", type=Path, required=True)
+    cjr.add_argument("--json-out", type=Path)
+    cjr.add_argument("--models-json", type=Path, help="model -> {fleurs_trained, size_mb, licence}")
     w4r = sub.add_parser("report-wave4", help="#323: score the wave 4 screen and write the report")
     w4r.add_argument("--shards", type=Path, required=True)
     w4r.add_argument("--results", type=Path, required=True)
@@ -202,6 +216,14 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "wave4-run":
         from .wave4 import run_shard as run_w4
         print(run_w4(a.shard_dir, a.results, a.model_dir, a.kind, a.threads))
+    elif a.cmd == "cjk-run":
+        from .cjk import run_shard as run_cjk
+        print(run_cjk(a.shard_dir, a.results, a.model_dir, a.kind, a.lang, a.threads, a.model_name))
+    elif a.cmd == "report-cjk":
+        from .cjk import write_report as write_cjk
+        for lang, r in write_cjk(a.shards, a.results, a.out, a.json_out, a.models_json).items():
+            print(lang, {m: round(s["cer"], 4) for m, s in r["models"].items()},
+                  "apple", None if not r["apple"] else round(r["apple"]["cer"], 4))
     elif a.cmd == "report-wave4":
         from .wave4 import write_report as write_w4
         for lang, r in write_w4(a.shards, a.results, a.out, a.json_out).items():
