@@ -19,11 +19,15 @@ import com.gileskayo.seal.measure.ConversationMeter
 import com.gileskayo.seal.measure.DeviceProbes
 import com.gileskayo.seal.measure.EndedBy
 import com.gileskayo.seal.model.CaptionLines
+import com.gileskayo.seal.model.ConversationSession
+import com.gileskayo.seal.model.PauseVeilHint
+import com.gileskayo.seal.model.SavedConversationStore
 import com.gileskayo.seal.model.CaptionState
 import com.gileskayo.seal.model.DelayWindows
 import com.gileskayo.seal.model.IdleStopClock
 import com.gileskayo.seal.model.IdleStopSetting
 import java.io.File
+import java.time.Instant
 import java.util.concurrent.Executors
 
 /** Recorded audio played in as the microphone (the emulator has none): intent extras, as the #341 test build. */
@@ -43,6 +47,11 @@ class CaptionsController(
     private val onStopped: () -> Unit = {},
     /** Settings' "Stop when it's quiet", read every tick so a change applies mid-conversation (ADR 0019). */
     private val idleStop: () -> IdleStopSetting = { IdleStopSetting.NEVER },
+    /** Where [ Save ] writes (#442); null in a build without one. Saving runs off the main thread. */
+    private val saved: SavedConversationStore? = null,
+    /** Hint counts kept across launches (the iPhone's UserDefaults): "pauseVeilHintCount". */
+    private val hintCount: (String) -> Int = { 0 },
+    private val setHintCount: (String, Int) -> Unit = { _, _ -> },
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val work = Executors.newSingleThreadExecutor { r -> Thread(r, "seal-session") }
@@ -53,6 +62,18 @@ class CaptionsController(
         private set
     var veilShown by mutableStateOf(false)
     var askingNew by mutableStateOf(false)
+    /** The conversation on screen as a saved one sees it (#442): its id, when it began, what was last saved. */
+    var conversation by mutableStateOf(ConversationSession())
+        private set
+    /** [ ✔ ] between [ Save ] and [ Saved ]. */
+    var showingSaveCheck by mutableStateOf(false)
+        private set
+    /** "Hold on empty space to bring back Save and New". */
+    var veilHint by mutableStateOf(false)
+        private set
+    private val saveWork = Executors.newSingleThreadExecutor { r -> Thread(r, "seal-saved") }
+
+    val saveButton: ConversationSession.SaveButton get() = conversation.saveButton(lines)
 
     private class Session(val meter: ConversationMeter, val captioner: LiveCaptioner, val source: AudioSource, val startedAt: Long)
     private var session: Session? = null
@@ -92,7 +113,8 @@ class CaptionsController(
     fun start() {
         if (session != null || state == CaptionState.Preparing) return
         state = CaptionState.Preparing
-        veilShown = false; askingNew = false
+        veilShown = false; askingNew = false; veilHint = false
+        conversation = conversation.captioningStarted(Instant.now())
         if (!captionLines.isEmpty) { captionLines.breakLine(); lines = captionLines.lines }
         val fx = fixture()
         work.execute {
@@ -161,26 +183,76 @@ class CaptionsController(
         }
     }
 
-    /** [ New ] asks first, in place, as the iPhone does for a conversation that isn't saved. */
-    fun requestNew() { askingNew = true }
+    /** [ New ]: asks first, in place, only when the conversation isn't saved as it stands (NewConversationQuestion). */
+    fun requestNew() {
+        if (conversation.hasUnsavedChanges(lines)) askingNew = true else startNew()
+    }
 
     fun answerNew(startNew: Boolean) {
         askingNew = false
-        if (startNew) { captionLines.clear(); lines = captionLines.lines; veilShown = false }
+        if (startNew) startNew()
     }
 
-    /** A tap on the dim clears it (and answers a pending question like [ Keep it ]: nothing is lost). */
-    fun clearVeil() { askingNew = false; veilShown = false }
+    private fun startNew() {
+        captionLines.clear(); lines = captionLines.lines; veilShown = false; veilHint = false
+        conversation = ConversationSession(); showingSaveCheck = false; saveGeneration++
+    }
+
+    private var saveGeneration = 0
+
+    /**
+     * [ Save ]: writes the conversation to the saved list (kept 30 days); saving again updates the same one. [ ✔ ]
+     * shows for saveCheckHold (0.7 s), then eases into [ Saved ]. If writing fails, the session goes back to unsaved,
+     * so [ Save ] comes back and [ New ] still asks: nothing is lost silently.
+     */
+    fun save(now: Instant = Instant.now()) {
+        val before = conversation
+        val (saving, after) = conversation.makeSaved(lines, now) ?: return
+        conversation = after
+        showingSaveCheck = true
+        val generation = saveGeneration
+        saveWork.execute {
+            val ok = try {
+                saved?.save(saving)
+                saved?.purgeExpired(Instant.now())
+                true
+            } catch (t: Throwable) { Log.e(TAG, "save failed", t); false }
+            main.post { if (!ok && generation == saveGeneration && conversation == after) conversation = before }
+        }
+        main.postDelayed({ if (generation == saveGeneration) showingSaveCheck = false }, SAVE_CHECK_HOLD_MS)
+    }
+
+    /** A tap on the dim clears it (and answers a pending question like [ Keep it ]: nothing is lost). The first
+     *  three times, a hint says how to bring it back. */
+    fun clearVeil() {
+        askingNew = false
+        if (!veilShown) return
+        veilShown = false
+        val shown = hintCount(HINT_KEY)
+        if (PauseVeilHint.shows(shown)) { setHintCount(HINT_KEY, shown + 1); veilHint = true }
+    }
+
+    /** Press and hold on the captions, paused with the dim cleared: the dim and [ Save ] / [ New ] come back. */
+    fun holdOnEmptySpace() {
+        if (state == CaptionState.Listening || state == CaptionState.Preparing || captionLines.isEmpty || veilShown) return
+        veilShown = true; veilHint = false
+    }
 
     /** Demo mode only: the scripted conversation, straight onto the screen. */
     fun demoShow(build: CaptionLines.() -> Unit, listening: Boolean) {
         captionLines.clear(); captionLines.build(); lines = captionLines.lines
         state = if (listening) CaptionState.Listening else CaptionState.Idle
         veilShown = !listening
+        conversation = ConversationSession()
     }
 
     /** For the emulator runs: run [block] on the session thread after everything queued there (the stop's save). */
     fun afterWork(block: () -> Unit) = work.execute(block)
 
-    companion object { const val TAG = "SealSpeak" }
+    companion object {
+        const val TAG = "SealSpeak"
+        /** FluidTiming.saveCheckHold. */
+        const val SAVE_CHECK_HOLD_MS = 700L
+        const val HINT_KEY = "pauseVeilHintCount"
+    }
 }

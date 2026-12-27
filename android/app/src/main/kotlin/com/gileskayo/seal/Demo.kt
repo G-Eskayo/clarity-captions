@@ -56,3 +56,36 @@ object DemoLanguages {
     fun packs(english: com.gileskayo.seal.packs.PackSpec) =
         com.gileskayo.seal.packs.LanguagePacks(listOf(english to (speech + seal).map(com.gileskayo.seal.model.Lang::of)))
 }
+
+/**
+ * Debug screenshots only (--es saved ...): the iPhone's seedDemoSaved (ContentView.swift), the three saved
+ * conversations of mock-up round2/02, word for word and at the same times; and the states the pairs need beyond it.
+ */
+object DemoSaved {
+    private val iphone = listOf(
+        Triple(-1, 19 to 12, "Speaker 1: So we finally tried the new place on Fifth, Luigi's.\nSpeaker 2: Oh, how was it? I heard the pasta is homemade."),
+        Triple(0, 8 to 55, "Speaker 2: It's catching every word, even from across the table.\nSpeaker 1: That's the idea."),
+        Triple(0, 8 to 56, "Speaker 1: Happy birthday, Mom. Watch the screen while we talk.\nSpeaker 2: Oh, I can read all of it!"),
+    )
+    /** Right-to-left words: Hebrew, then Arabic, as Seal would save them. */
+    const val RTL = "Speaker 1: שלום, מה שלומך היום?\nSpeaker 2: טוב מאוד, תודה. אני קוראת הכול על המסך.\nSpeaker 1: مرحبا، كيف حالك؟\nSpeaker 2: بخير، شكرا. أستطيع قراءة كل شيء."
+
+    fun seed(store: com.gileskayo.seal.model.SavedConversationStore, kind: String, now: java.time.Instant) {
+        store.deleteAll()
+        val zone = java.time.ZoneId.systemDefault()
+        val today = now.atZone(zone).toLocalDate()
+        fun at(days: Int, hm: Pair<Int, Int>) = today.plusDays(days.toLong()).atTime(hm.first, hm.second).atZone(zone).toInstant()
+        fun put(whenAt: java.time.Instant, text: String) =
+            store.save(com.gileskayo.seal.model.SavedConversation(com.gileskayo.seal.model.SavedConversation.newId(), whenAt, whenAt, text))
+        when (kind) {
+            "empty" -> Unit
+            "rtl" -> { for ((d, hm, text) in iphone.take(2)) put(at(d, hm), text); put(at(0, 8 to 56), RTL) }
+            "huge" -> put(at(0, 8 to 56), buildString { repeat(40_000) { append("Speaker ${it % 2 + 1}: Line ${it + 1} of a very long conversation.\n") } })
+            else -> {
+                for ((d, hm, text) in iphone) put(at(d, hm), text)
+                if (kind == "corrupt") java.io.File(store.directory, "${com.gileskayo.seal.model.SavedConversation.newId()}.json").writeText("{\"id\": \"cut off mid-wr")
+            }
+        }
+    }
+
+}

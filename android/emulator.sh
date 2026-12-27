@@ -9,6 +9,8 @@
 #   emulator.sh conversation <secs> [fixture]   one conversation, real time; memory every 5 min; results pulled
 #   emulator.sh latency <runs>             the iPhone's latency check: latency-fixture at real time, a warm-up, then <runs>
 #   emulator.sh settings <dir>             Settings and its pages (#440), the pairs tools/iphone-settings-shots.sh takes
+#   emulator.sh saved <dir>                Save on the dim and Saved conversations (#442), the pairs tools/iphone-saved-shots.sh takes
+#   emulator.sh saved-flow <dir>           #442 by real taps: Save, the list icon, open, Share sheet, hold, Delete
 #   emulator.sh kill                       shut the emulator down
 # Results land in $SEAL_ANDROID_ROOT/emulator/.
 set -euo pipefail
@@ -123,6 +125,72 @@ settings)
   "$ADB" shell settings put system font_scale 1.0
   "$ADB" shell am force-stop $PKG
   ;;
+saved)
+  # #442: every Saved state the iPhone pairs have (tools/iphone-saved-shots.sh, same names), plus Android-only ones.
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  shot() {   # shot <name> <extras...>
+    local name=$1; shift
+    "$ADB" shell am force-stop $PKG
+    "$ADB" shell am start -W -n "$ACT" --es demo paused "$@" >/dev/null; sleep ${WAIT:-4}
+    "$ADB" exec-out screencap -p > "$dir/$name.png"; log "$dir/$name.png"
+  }
+  "$ADB" shell settings put system font_scale 1.0
+  for t in paper harbor; do shot paused-save-$t --es theme $t --es saved empty; done
+  WAIT=5 shot paused-saved-paper --es theme paper --ez savedState true --es saved empty
+  shot paused-cleared-paper --es theme paper --ez veilCleared true
+  shot saved-empty-paper --es theme paper --es saved empty --es open saved
+  for t in paper harbor; do shot saved-list-$t --es theme $t --es saved seed --es open saved; done
+  shot saved-deleteall-paper --es theme paper --es saved seed --es open deleteall
+  for t in paper harbor; do shot conversation-$t --es theme $t --es saved seed --es open conversation; done
+  shot conversation-cleared-paper --es theme paper --es saved seed --es open conversation --ez veilCleared true
+  shot saved-corrupt-paper --es theme paper --es saved corrupt --es open saved
+  shot saved-rtl-paper --es theme paper --es saved rtl --es open saved
+  # Android only (no iPhone flag reaches them): [ Delete ]'s question, Hebrew/Arabic opened, hours of words.
+  shot conversation-delete-paper --es theme paper --es saved seed --es open delete
+  shot conversation-rtl-paper --es theme paper --es saved rtl --es open conversation --ez veilCleared true
+  WAIT=6 shot conversation-huge-paper --es theme paper --es saved huge --es open conversation --ez veilCleared true
+  # Turned sideways: the page follows (the activity keeps its state through rotation).
+  "$ADB" shell settings put system accelerometer_rotation 0; "$ADB" shell settings put system user_rotation 1; sleep 2; demo_bar
+  WAIT=5 shot conversation-landscape-paper --es theme paper --es saved seed --es open conversation
+  "$ADB" shell settings put system user_rotation 0; sleep 2
+  # The iPhone's largest standard text size (xxxLarge, body 23 pt against 17: 1.353) as Android's font scale.
+  "$ADB" shell settings put system font_scale 1.353; sleep 2; demo_bar   # a font change leaves demo mode
+  shot saved-list-large-paper --es theme paper --es saved seed --es open saved
+  shot conversation-large-paper --es theme paper --es saved seed --es open conversation
+  shot paused-save-large-paper --es theme paper --es saved empty
+  "$ADB" shell settings put system font_scale 1.0
+  "$ADB" shell am force-stop $PKG
+  ;;
+saved-flow)
+  # #442: the real taps, no demo flags for the saving: Save on the dim, the list icon, open, Share, Delete.
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  "$ADB" shell am force-stop $PKG
+  "$ADB" shell am start -W -n "$ACT" --es demo paused --es theme paper --es saved empty >/dev/null; sleep 4
+  log "1. [ Save ] on the dim"; tap_text "Save conversation"; sleep 0.3
+  "$ADB" exec-out screencap -p > "$dir/flow-1-check.png"; sleep 1.5
+  expect "Conversation saved" "$dir"; "$ADB" exec-out screencap -p > "$dir/flow-2-saved.png"
+  log "2. [ New ] now starts at once (nothing unsaved)"; tap_text "Start a new conversation"; sleep 1.5
+  expect "Ready" "$dir"
+  log "3. the list icon"; tap_text "Saved conversations"; sleep 2
+  expect "Kept for 30 days, then deleted." "$dir"; "$ADB" exec-out screencap -p > "$dir/flow-3-list.png"
+  log "4. open it"; tap_text "Today, .*"; sleep 2
+  expect "Share this conversation" "$dir"; "$ADB" exec-out screencap -p > "$dir/flow-4-open.png"
+  log "5. Share opens Android's share sheet"; tap_text "Share this conversation"; sleep 3
+  "$ADB" exec-out screencap -p > "$dir/flow-5-share.png"
+  top=$("$ADB" shell dumpsys activity activities | grep -E "topResumedActivity" | head -1); echo "   top: $top"
+  echo "$top" | grep -qiE "chooser|resolver|intentresolver" && log "  ok: share sheet" || log "  FAIL: no share sheet"
+  "$ADB" shell input keyevent BACK; sleep 2
+  log "6. tap the dim, then hold empty space brings it back"; tap_text "Saved conversation"; sleep 1.5
+  "$ADB" exec-out screencap -p > "$dir/flow-6-cleared.png"
+  "$ADB" shell input swipe 600 2300 600 2300 1200; sleep 1.5
+  expect "Delete this conversation" "$dir"
+  log "7. [ Delete ] asks, [ Delete ] deletes, back on the empty list"; tap_text "Delete this conversation"; sleep 1.5
+  "$ADB" exec-out screencap -p > "$dir/flow-7-asking.png"
+  tap_text "Delete"; sleep 2
+  expect "Conversations you save show up here." "$dir"; "$ADB" exec-out screencap -p > "$dir/flow-8-empty.png"
+  "$ADB" logcat -d -s SealSpeak:* AndroidRuntime:E | grep -E "FATAL|save failed|delete failed" | head -5 || true
+  "$ADB" shell am force-stop $PKG
+  ;;
 live)
   dir=${2:?dir}; mkdir -p "$dir"; demo_bar
   "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
@@ -205,5 +273,5 @@ latency)
   done
   ;;
 kill) "$ADB" emu kill >/dev/null 2>&1 || true ;;
-*) sed -n 2,13p "$0"; exit 2 ;;
+*) sed -n 2,15p "$0"; exit 2 ;;
 esac
