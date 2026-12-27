@@ -38,6 +38,9 @@ LANGUAGES = {
     "am": Wave4Language("Amharic", "am_et", (), "Africa"),
     "ha": Wave4Language("Hausa", "ha_ng", (), "Africa"),
     "yo": Wave4Language("Yoruba", "yo_ng", (), "Africa"),
+    # #427: Malay (DictationTranscriber ms-MY) and Tagalog/Filipino (Apple has nothing; FLEURS calls it fil_ph).
+    "ms": Wave4Language("Malay", "ms_my", ("ms-MY",), "Asia"),
+    "tl": Wave4Language("Tagalog/Filipino", "fil_ph", (), "Asia"),
 }
 # Thai is written without spaces between words, and FLEURS' Thai spacing is phrase-level and inconsistent, so its
 # headline is CER over characters with every space removed. Every other language: WER.
@@ -64,7 +67,7 @@ APPLE_ENGINE = "apple-dictation"
 # Latin-script languages also get an accent-blind WER (combining marks stripped after NFD): Yoruba's tone marks and
 # under-dots are often left off in everyday writing, so it shows how much of a gap is diacritics. Never for scripts
 # whose vowels are marks (Devanagari, Thai), where stripping them would erase letters.
-LATIN = frozenset({"id", "tr", "sw", "ha", "yo"})
+LATIN = frozenset({"id", "tr", "sw", "ha", "yo", "ms", "tl"})
 
 
 def strip_marks(text: str) -> str:
@@ -285,21 +288,46 @@ def write_report(shards_root: Path, results_dir: Path, out: Path, json_out: Path
 
 # --- runners (ONNX as data; sherpa-onnx / onnx-asr are runtimes, no upstream model code) ----------------------------
 
-KINDS = ("omnilingual", "dolphin", "onnx-asr", "nemotron")
+KINDS = ("omnilingual", "dolphin", "onnx-asr", "nemotron", "zipformer-ctc", "zipformer2-ctc-streaming")
 
 
-def make_transcriber(model_dir: Path, kind: str, threads: int):
+def make_transcriber(model_dir: Path, kind: str, threads: int, quantization: str | None = "int8",
+                     model_type: str | None = None):
+    """quantization: the onnx-asr export variant ("int8" = <part>.int8.onnx, None = the fp32 <part>.onnx; #427 scores
+    both). model_type overrides config.json's, e.g. "nemo-conformer-ctc" for a hybrid export's CTC head (#427)."""
     import soundfile as sf
     model_dir = Path(model_dir)
+    if kind not in KINDS:
+        raise ValueError(f"kind {kind!r}: one of {KINDS}")
     if kind == "onnx-asr":
         import onnx_asr
-        mtype = json.loads((model_dir / "config.json").read_text())["model_type"]  # e.g. nemo-conformer-tdt
-        mdl = onnx_asr.load_model(mtype, str(model_dir), quantization="int8")
+        mtype = model_type or json.loads((model_dir / "config.json").read_text())["model_type"]  # nemo-conformer-tdt
+        mdl = onnx_asr.load_model(mtype, str(model_dir), quantization=quantization)
 
         def t(path: Path) -> str:
             return str(mdl.recognize(str(path))).strip()
-        return t, f"onnx-asr {onnx_asr.__version__}"
+        return t, f"onnx-asr {onnx_asr.__version__} {mtype} {quantization or 'fp32'}"
     import sherpa_onnx
+    if kind == "zipformer-ctc":  # #427 Scicom Tiny-Malaysian-STT-CTC: whole clips, as its card runs it
+        rec = sherpa_onnx.OfflineRecognizer.from_zipformer_ctc(
+            model=str(model_dir / "model.int8.onnx"), tokens=str(model_dir / "tokens.txt"), num_threads=threads,
+            sample_rate=16000, feature_dim=80)
+    elif kind == "zipformer2-ctc-streaming":  # #427 the same weights exported for live audio, chunked
+        import numpy as np
+        orec = sherpa_onnx.OnlineRecognizer.from_zipformer2_ctc(
+            model=str(model_dir / "model.int8.onnx"), tokens=str(model_dir / "tokens.txt"), num_threads=threads,
+            sample_rate=16000, feature_dim=80, decoding_method="greedy_search")
+
+        def live_t(path: Path) -> str:
+            samples, sr = sf.read(str(path), dtype="float32")
+            st = orec.create_stream()
+            st.accept_waveform(sr, samples)
+            st.accept_waveform(sr, np.zeros(int(sr * 1.0), dtype=np.float32))  # flush the look-ahead
+            st.input_finished()
+            while orec.is_ready(st):
+                orec.decode_stream(st)
+            return str(orec.get_result(st)).strip()
+        return live_t, f"sherpa-onnx {sherpa_onnx.__version__} streaming, {threads} threads"
     if kind == "nemotron":  # streaming transducer, language auto-detected; whole clip fed, then 1.5 s of silence
         import numpy as np
         rec = sherpa_onnx.OnlineRecognizer.from_transducer(
@@ -317,9 +345,11 @@ def make_transcriber(model_dir: Path, kind: str, threads: int):
                 rec.decode_stream(st)
             return str(rec.get_result(st)).strip()
         return stream_t, f"sherpa-onnx {sherpa_onnx.__version__} streaming, {threads} threads"
-    factory = {"omnilingual": sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc,
-               "dolphin": sherpa_onnx.OfflineRecognizer.from_dolphin_ctc}[kind]
-    rec = factory(model=str(model_dir / "model.int8.onnx"), tokens=str(model_dir / "tokens.txt"), num_threads=threads)
+    if kind != "zipformer-ctc":
+        factory = {"omnilingual": sherpa_onnx.OfflineRecognizer.from_omnilingual_asr_ctc,
+                   "dolphin": sherpa_onnx.OfflineRecognizer.from_dolphin_ctc}[kind]
+        rec = factory(model=str(model_dir / "model.int8.onnx"), tokens=str(model_dir / "tokens.txt"),
+                      num_threads=threads)
 
     def transcribe(path: Path) -> str:
         samples, sr = sf.read(str(path), dtype="float32")
@@ -330,11 +360,13 @@ def make_transcriber(model_dir: Path, kind: str, threads: int):
     return transcribe, f"sherpa-onnx {sherpa_onnx.__version__}, {threads} threads"
 
 
-def run_shard(shard_dir: Path, results: Path, model_dir: Path, kind: str, threads: int) -> dict:
+def run_shard(shard_dir: Path, results: Path, model_dir: Path, kind: str, threads: int,
+              quantization: str | None = "int8", model_type: str | None = None, model_name: str | None = None) -> dict:
+    """model_name labels the results (default: the model folder's name); #427 runs one folder as several builds."""
     from .runner import run_loop
     from .shards import read_manifest
-    transcribe, version = make_transcriber(model_dir, kind, threads)
+    transcribe, version = make_transcriber(model_dir, kind, threads, quantization, model_type)
     engine = "onnx-asr" if kind == "onnx-asr" else "sherpa-onnx"
     return run_loop(read_manifest(Path(shard_dir)), Path(shard_dir), Path(results), engine=engine,
-                    model=Path(model_dir).name, version=version, repeats=1, transcribe=transcribe,
+                    model=model_name or Path(model_dir).name, version=version, repeats=1, transcribe=transcribe,
                     shard_number=int(Path(shard_dir).name.split("-")[-1]), host=socket.gethostname())

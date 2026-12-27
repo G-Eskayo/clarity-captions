@@ -123,7 +123,7 @@ def test_score_empty_hypothesis_is_all_deletions():
 
 def test_languages_table_is_consistent():
     for code, lang in wave4.LANGUAGES.items():
-        assert lang.config.startswith(code if code != "yo" else "yo")
+        assert lang.config.startswith({"tl": "fil"}.get(code, code))   # FLEURS calls Tagalog/Filipino fil_ph
         for loc in lang.locales:
             assert loc.split("-")[0] == code
     assert wave4.LANGUAGES["sw"].locales == ()   # Apple has no Swahili on device (macOS 26.7.3 probe)
@@ -153,3 +153,16 @@ def test_accent_blind_only_for_latin_scripts():
     res = score_language("hi", [_m("a", "हिन्दी")], [_r("a", "sherpa-onnx", "omni", "हिन्दी")])
     assert res["models"]["omni"]["wer_accent_blind"] is None
     assert wave4.strip_marks("ọ́") == "o"
+
+
+def test_427_languages_malay_on_apple_tagalog_not():
+    assert wave4.LANGUAGES["ms"].locales == ("ms-MY",)   # DictationTranscriber ms-MY (macOS 26.7.3 probe)
+    assert wave4.LANGUAGES["tl"].locales == () and wave4.LANGUAGES["tl"].config == "fil_ph"
+    assert {"ms", "tl"} <= wave4.LATIN
+    assert normalize_wave4("Makipag-away, ako!", "tl") == "makipag away ako"
+
+
+def test_unknown_kind_is_refused(tmp_path):
+    import pytest
+    with pytest.raises(ValueError):
+        wave4.make_transcriber(tmp_path, "whisper", 1)

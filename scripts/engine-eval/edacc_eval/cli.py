@@ -98,13 +98,27 @@ def main(argv: list[str] | None = None) -> int:
     w4.add_argument("--shard-dir", type=Path, required=True)
     w4.add_argument("--results", type=Path, required=True)
     w4.add_argument("--model-dir", type=Path, required=True)
-    w4.add_argument("--kind", required=True, choices=["omnilingual", "dolphin", "onnx-asr", "nemotron"])
+    w4.add_argument("--kind", required=True, choices=["omnilingual", "dolphin", "onnx-asr", "nemotron",
+                                                      "zipformer-ctc", "zipformer2-ctc-streaming"])
     w4.add_argument("--threads", type=int, default=4)
+    w4.add_argument("--quantization", default="int8", help="onnx-asr export variant; 'fp32' for the plain files (#427)")
+    w4.add_argument("--model-type", default=None, help="onnx-asr model type, overriding config.json (#427)")
+    w4.add_argument("--model-name", default=None, help="label for the results (default: model folder name)")
     w4r = sub.add_parser("report-wave4", help="#323: score the wave 4 screen and write the report")
     w4r.add_argument("--shards", type=Path, required=True)
     w4r.add_argument("--results", type=Path, required=True)
     w4r.add_argument("--out", type=Path, required=True)
     w4r.add_argument("--json-out", type=Path)
+    si = sub.add_parser("silencio-shards", help="#427: held-out Tagalog (Silencio sample) cut at pauses, one shard")
+    si.add_argument("--parquet", type=Path, required=True, help="folder with the dataset's test-*.parquet files")
+    si.add_argument("--out", type=Path, required=True)
+    si.add_argument("--revision", required=True, help="the dataset commit the files came from")
+    si.add_argument("--max-seconds", type=float, default=20.0)
+    r427 = sub.add_parser("report-427", help="#427: score the Malay + Tagalog screen and write the report")
+    r427.add_argument("--shards", type=Path, required=True)
+    r427.add_argument("--results", type=Path, required=True)
+    r427.add_argument("--out", type=Path, required=True)
+    r427.add_argument("--json-out", type=Path)
     hr = sub.add_parser("hebrew-run", help="one open Hebrew engine over one shard (#201)")
     hr.add_argument("--engine", required=True, help="zipformer, nemotron, parakeet-he or whisper-ivrit")
     hr.add_argument("--shard-dir", type=Path, required=True)
@@ -201,12 +215,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{lang}: {res.verdict.verdict} ({res.score.clips_compared} clips compared)")
     elif a.cmd == "wave4-run":
         from .wave4 import run_shard as run_w4
-        print(run_w4(a.shard_dir, a.results, a.model_dir, a.kind, a.threads))
+        print(run_w4(a.shard_dir, a.results, a.model_dir, a.kind, a.threads,
+                     None if a.quantization == "fp32" else a.quantization, a.model_type, a.model_name))
     elif a.cmd == "report-wave4":
         from .wave4 import write_report as write_w4
         for lang, r in write_w4(a.shards, a.results, a.out, a.json_out).items():
             print(lang, {m: round(s[r["headline"]], 4) for m, s in r["models"].items()},
                   "apple", None if not r["apple"] else round(r["apple"][r["headline"]], 4))
+    elif a.cmd == "silencio-shards":
+        from .silencio import build_shard as build_silencio
+        print(json.dumps(build_silencio(a.parquet, a.out, a.revision, a.max_seconds), indent=2))
+    elif a.cmd == "report-427":
+        from .sea427 import write_report as write_427
+        for r in write_427(a.shards, a.results, a.out, a.json_out):
+            s = r["score"]
+            print(r["language"], r["set"], {m: round(v["wer"], 4) for m, v in s["models"].items()},
+                  "apple", None if not s["apple"] else round(s["apple"]["wer"], 4))
     elif a.cmd == "report-europe":
         from .europe import write_report as write_europe
         for lang, res in write_europe(a.shards, a.results, a.out, a.json_out).items():
