@@ -1,6 +1,58 @@
 # Vietnamese fine-tune, round 2: more data, on Kaggle's free GPU (#319)
 
-**Status: running.** The run is on Kaggle; results go here when it finishes and has been scored on the Mini.
+**Round 2 beats Apple on both test sets.** On VIVOS, where round 1 only tied Apple, the iPhone build now makes 1.1
+points fewer word errors than Apple (5.1% vs 6.2%), and the interval is clear of zero. On FLEURS it holds round 1's
+lead (5.8% vs Apple's 9.4%). Same model size, same engine, same decoder: it can replace round 1 in the pack.
+
+Every build and interval: [`vietnamese-finetune-r2-results.md`](vietnamese-finetune-r2-results.md) (generated) and
+[`vietnamese-finetune-r2.json`](vietnamese-finetune-r2.json).
+
+## Results
+
+Word error rate of the iPhone build (Core ML 4-bit, 39.7 MB), paired 95% intervals in percentage points (negative =
+fewer errors):
+
+| | FLEURS vi test (857 clips) | VIVOS test (760 clips, 19 speakers) |
+|---|---|---|
+| **Round 2** | **5.8%** | **5.1%** |
+| Round 1 (e5) | 5.6% | 5.9% |
+| VietASR, stock | 8.2% | 6.6% |
+| Apple DictationTranscriber | 9.4% | 6.2% |
+| gipformer (MIT revision only) | 6.4% | 4.6% |
+| Round 2 minus Apple | −3.6 (−4.2 to −3.1) | **−1.1 (−1.8 to −0.5)** |
+| Round 2 minus round 1 | +0.2 (−0.0 to +0.5) | −0.8 (−1.1 to −0.4) |
+| Round 2 minus stock | −2.4 (−2.8 to −2.0) | −1.5 (−2.1 to −1.0) |
+| Round 2 minus gipformer | −0.6 (−1.0 to −0.2) | +0.5 (−0.1 to +1.0) |
+
+- **ADR 0032's "beats Apple" now holds on both test sets**, on words and on characters (VIVOS CER 2.6% vs 3.2%,
+  −0.7, −1.1 to −0.3), in the iPhone and the Android builds.
+- **The new data moved VIVOS, not FLEURS.** Round 2 is 0.8 points better than round 1 on VIVOS and level with it on
+  FLEURS (the interval touches zero). That is the gain round 1 was missing: speech that isn't FLEURS.
+- **gipformer no longer clearly leads on VIVOS:** +0.5 points, interval −0.1 to +1.0 (a tie). Round 2 stays ahead
+  of it on FLEURS.
+- **Compression still costs little:** Android int8 4.9% and iPhone 4-bit 5.1% on VIVOS; 5.7% and 5.8% on FLEURS.
+
+### Limits
+
+- Both test sets are still clean read speech, and so is FOSD. Neither shows conversation, noise or several speakers.
+- VIVOS has 19 speakers, so its intervals are wide. Whether VietASR or gipformer saw VIVOS in training is still unknown.
+- Apple's numbers are round 1's (macOS 26.7.3 for FLEURS, 26.7.4 for VIVOS); the clips are the same.
+
+## Builds and next steps
+
+| | iPhone | Android |
+|---|---|---|
+| Format | Core ML 4-bit (`zipformer_coreml.convert`, unchanged) | ONNX: int8 encoder and joiner, fp32 decoder (`zipformer_coreml.int8`) |
+| Size | 39.7 MB | 77 MB |
+
+The export, both builds and the training log are on the Mini's cold drive:
+`/Volumes/MARVIN-Cold/cache/seal-engines/vi/models/vietasr-ft-r2/`, `.../vi/alt/ft-r2/builds/` and
+`.../gpu-pool/jobs/vi-ft-r2/v1/`.
+
+1. Score the 8-epoch run (`vi-ft-r2-e8`) the same way; keep whichever is better on VIVOS without losing FLEURS.
+2. Build the Vietnamese pack from the chosen fine-tune (with the VietASR, FLEURS and FPT credits and the "weights
+   changed" note), then the iPhone checks.
+3. A conversational test set with a known origin (YODAS Vietnamese manual subtitles are the candidate).
 
 ## Why a second round
 

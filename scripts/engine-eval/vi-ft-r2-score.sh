@@ -26,5 +26,5 @@ INT8_PY="${VI_INT8_PY:-$WORK/ft/venv/bin/python}"  # the int8 build needs onnxru
 EVAL_REPO="$REPO" VI_ALT_MODELS=ft-r2 VI_VARIANTS=pal4 VI_STAGES="sherpa convert coreml" \
   "$REPO/scripts/engine-eval/vietnamese-alternatives-driver.sh" || exit 1
 EVAL_REPO="$REPO" VI_FT=ft-r2 "$REPO/scripts/engine-eval/vietnamese-vivos-driver.sh" || exit 1
-"$PY" -m vi_finetune.report --work "$WORK" --tag r2 --out "$REPO/docs/perf/vietnamese-finetune-r2-results.md" \
+"$PY" -m vi_finetune.report --work "$WORK" --tag r2 --against e5 --out "$REPO/docs/perf/vietnamese-finetune-r2-results.md" \
   --json-out "$REPO/docs/perf/vietnamese-finetune-r2.json"

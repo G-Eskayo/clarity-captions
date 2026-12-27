@@ -54,3 +54,21 @@ def test_the_page_never_carries_a_transcript(tmp_path):
     page = render_all([d])
     assert "VIVOS test: 3 clips, 2 speakers" in page
     assert "năm" not in page + json.dumps(d, ensure_ascii=False) and "BỐN" not in page
+
+
+def test_against_an_earlier_fine_tune_pairs_each_build_with_its_own_kind(tmp_path):
+    """Round 2 against round 1 (#319): same build kind only, and the old run's rows carry no 'minus' of their own."""
+    r2 = "vietasr-ft-r2-vi"
+    hyps = {**HYPS, f"{r2}-onnx-int8": ONE_WRONG, f"{r2}-coreml-pal4": PERFECT}
+    d = collect(work(tmp_path, SETS[0], hyps), "r2", SETS[0], against="e5")
+    rows = {r["label"]: r for r in d["rows"]}
+    assert rows[f"{r2}-onnx-int8"]["minus_prev"]["wer"] == pytest.approx((0.25, 0.25, 0.25))
+    assert rows[f"{r2}-coreml-pal4"]["minus_prev"]["wer"] == pytest.approx((-0.25, -0.25, -0.25))
+    assert "minus_prev" not in rows[f"{FT}-onnx-int8"]
+    page = render_all([d])
+    assert "WER minus e5" in page and "VietASR fine-tune (e5)" in page
+
+
+def test_without_against_the_page_is_unchanged(tmp_path):
+    page = render_all([collect(work(tmp_path, SETS[0], HYPS), "e5", SETS[0])])
+    assert "minus e5" not in page and page.count("| WER minus gipformer |") == 1
