@@ -266,6 +266,10 @@ def main():
          "history": pos["history"]}) + "\n", encoding="utf-8")
     log("done", best=pos["best"], history=pos["history"])
     save_all(done=True)
+    # a finished run is never resumed, and the export holds the best weights: drop the 300M-parameter checkpoint
+    # (weights + optimizer, ~4.8 GB) so the Mini's pull is the export alone
+    for f in ("state.pt", "best.pt"):
+        (ck / f).unlink(missing_ok=True)
 
 
 main()

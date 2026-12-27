@@ -30,8 +30,13 @@ def _token() -> str:
     return p.stdout.strip()
 
 
-def _default_run(args: Sequence[str], env: dict) -> "subprocess.CompletedProcess[str]":
-    return subprocess.run(list(args), capture_output=True, text=True, env=env, timeout=600)
+CLI_TIMEOUT_S = 600
+# A finished run's whole output is pulled at once; a 300M-parameter run's checkpoint is ~5 GB (#453)
+OUTPUT_TIMEOUT_S = 3600
+
+
+def _default_run(args: Sequence[str], env: dict, timeout: int = CLI_TIMEOUT_S) -> "subprocess.CompletedProcess[str]":
+    return subprocess.run(list(args), capture_output=True, text=True, env=env, timeout=timeout)
 
 
 @dataclass
@@ -48,9 +53,12 @@ class Kaggle:
         self._sleep = sleep
         self._token = token
 
-    def _cli(self, *args: str) -> str:
+    def _cli(self, *args: str, timeout: int = CLI_TIMEOUT_S) -> str:
         env = {**os.environ, "KAGGLE_API_TOKEN": self._token()}
-        p = self._run([*CLI, *args], env)
+        try:  # a timeout is the CLI failing too: as a KaggleError it stays inside its own job's sweep row
+            p = self._run([*CLI, *args], env, **({} if timeout == CLI_TIMEOUT_S else {"timeout": timeout}))
+        except subprocess.TimeoutExpired:
+            raise KaggleError(f"kaggle {args[0]} {args[1] if len(args) > 1 else ''}: timed out after {timeout} s")
         if p.returncode != 0:
             # The CLI never echoes the token; still, scrub anything token-shaped before it reaches a log.
             msg = re.sub(r"KGAT_[A-Za-z0-9]+", "<token>", (p.stderr or p.stdout or "").strip())
@@ -86,7 +94,7 @@ class Kaggle:
 
     def output(self, slug: str, dest: Path) -> None:
         dest.mkdir(parents=True, exist_ok=True)
-        self._cli("kernels", "output", slug, "-p", str(dest), "-o")
+        self._cli("kernels", "output", slug, "-p", str(dest), "-o", timeout=OUTPUT_TIMEOUT_S)
 
     def quota(self) -> dict[str, Quota]:
         rows = json.loads(self._cli("quota", "--format", "json"))

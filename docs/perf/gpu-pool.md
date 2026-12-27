@@ -18,6 +18,9 @@ python -m gpu_pool unblock <name>                       # after the owner fixes 
 - **Push.** The pushed script is a header (`SEAL_MAX_RUN_S`), the kernel-side helper `checkpoint.py` and the job's
   script. Kernels are private, have no internet unless the job asks, and get no secrets: only the datasets the job
   lists and, on a resume, their own previous output.
+- **Big outputs (#453).** A finished run's output is pulled whole, so a pull gets an hour (other CLI calls keep
+  600 s), and a CLI timeout counts as a Kaggle error: it shows on that job's row instead of stopping the sweep for
+  every job. A 300M-parameter run's checkpoint is about 5 GB; the Luganda job deletes it once its export is written.
 - **Repo code and settings (#319).** A job that needs our own modules keeps its source and a `bundle.json`
   (`source`, `include`: paths relative to `scripts/engine-eval`, `env`: plain settings) next to `job.json`, whose
   `script` is `kernel.py`. `python -m gpu_pool bundle <job folder>` writes `kernel.py`: the settings as environment

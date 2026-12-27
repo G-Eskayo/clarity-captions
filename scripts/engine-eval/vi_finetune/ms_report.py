@@ -30,9 +30,19 @@ def score(manifest_rows: list[dict], result_rows: list[dict], base: str, lang: s
     s = score_language(lang, manifest_rows, result_rows)
     manifest = {m["clip_id"]: m for m in manifest_rows}
     hyps: dict[str, dict] = {}
+    apple: dict[str, str] = {}
     for r in result_rows:
-        if r.get("clip_id") in manifest and int(r.get("repeat", 1)) == 1 and r["engine"] != APPLE_ENGINE:
-            hyps.setdefault(r["model"], {})[r["clip_id"]] = r.get("hypothesis") or ""
+        if r.get("clip_id") in manifest and int(r.get("repeat", 1)) == 1:
+            if r["engine"] != APPLE_ENGINE:
+                hyps.setdefault(r["model"], {})[r["clip_id"]] = r.get("hypothesis") or ""
+            elif s["apple"] and r["model"] == s["apple"]["model"]:
+                apple[r["clip_id"]] = r.get("hypothesis") or ""
+    for model, h in hyps.items():  # characters too: Scicom's lead over Apple is on spelling, not words
+        common = sorted(set(h) & set(apple))
+        if common and model in s["vs_apple"]:
+            a = _group_sums(manifest, {k: h[k] for k in common}, lang, "cer")
+            b = _group_sums(manifest, {k: apple[k] for k in common}, lang, "cer")
+            s["vs_apple"][model]["cer"] = list(paired_difference(a, b, seed=453))
     vs_base = {}
     for model, h in hyps.items():
         if model == base or base not in hyps:
@@ -59,19 +69,20 @@ def render(s: dict, clips: int, title: str = "Malay fine-tune: numbers (#453)",
            f"{now}. {test_set}, {clips} digit-free clips (the screen's set). WER pooled over clips, CER over "
            f"characters, both after wave 4's normaliser. 95% intervals: 1,000 bootstrap resamples of {unit}. "
            "Differences are paired on the clips both finished, in points; below 0 the first is ahead.", "",
-           f"| Model | Clips | WER (95% CI) | CER (95% CI) | Minus Apple, WER | Winner vs Apple | Minus `{s['base']}`, "
-           "WER | Minus base, CER |", "|---|---:|---|---|---|---|---|---|"]
+           f"| Model | Clips | WER (95% CI) | CER (95% CI) | Minus Apple, WER | Winner vs Apple (WER) | Minus Apple, CER "
+           f"| Minus `{s['base']}`, WER | Minus base, CER |", "|---|---:|---|---|---|---|---|---|---|"]
     for model, m in sorted(s["models"].items(), key=lambda kv: kv[1]["wer"]):
         v = s["vs_apple"].get(model)
         b = s["vs_base"].get(model)
         out.append(f"| `{model}` | {m['clips']} | {_ci(m['wer'], m['wer_ci'])} | {_ci(m['cer'], m['cer_ci'])} | "
                    f"{_pts((v['diff'], *v['ci'])) if v else '–'} | {v['winner'] if v else '–'} | "
+                   f"{_pts(v['cer']) if v and 'cer' in v else '–'} | "
                    f"{_pts(b['wer']) if b else '(base)' if model == s['base'] else '–'} | "
                    f"{_pts(b['cer']) if b else '–'} |")
     if s["apple"]:
         a = s["apple"]
         out.append(f"| `{a['model']}` (Apple) | {a['clips']} | {_ci(a['wer'], a['wer_ci'])} | "
-                   f"{_ci(a['cer'], a['cer_ci'])} | – | – | – | – |")
+                   f"{_ci(a['cer'], a['cer_ci'])} | – | – | – | – | – |")
     return "\n".join(out) + "\n"
 
 
