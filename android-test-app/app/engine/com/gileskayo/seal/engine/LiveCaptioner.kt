@@ -1,4 +1,4 @@
-package com.gileskayo.seal.testapp
+package com.gileskayo.seal.engine
 
 import android.os.SystemClock
 import android.util.Log

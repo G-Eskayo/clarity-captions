@@ -37,7 +37,7 @@ object DeviceProbes {
     fun thermalStatus(ctx: Context): Int = ctx.getSystemService(PowerManager::class.java)?.currentThermalStatus ?: -1
 
     /** PowerManager.getThermalHeadroom (API 30): 1.0 means throttling; NaN when the phone doesn't say. */
-    fun thermalHeadroom(ctx: Context): Float? =
+    fun thermalHeadroom(ctx: Context): Float? = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) null else
         ctx.getSystemService(PowerManager::class.java)?.getThermalHeadroom(0)?.takeIf { it.isFinite() }
 
     fun isEmulator(): Boolean = Build.FINGERPRINT.startsWith("generic") || Build.FINGERPRINT.contains("emulator") ||
@@ -54,8 +54,8 @@ object DeviceProbes {
         )
     }
 
-    /** Every exit Android remembers for this app (API 30), reduced to time and reason. */
-    fun exits(ctx: Context): List<ExitEvent> = try {
+    /** Every exit Android remembers for this app (API 30), reduced to time and reason. Android 10 keeps none. */
+    fun exits(ctx: Context): List<ExitEvent> = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) emptyList() else try {
         ctx.getSystemService(ActivityManager::class.java)
             ?.getHistoricalProcessExitReasons(ctx.packageName, 0, 0)
             ?.map { ExitEvent(it.timestamp, it.reason) } ?: emptyList()

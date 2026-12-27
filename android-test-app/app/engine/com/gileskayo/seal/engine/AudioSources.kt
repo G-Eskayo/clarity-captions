@@ -1,4 +1,4 @@
-package com.gileskayo.seal.testapp
+package com.gileskayo.seal.engine
 
 import android.annotation.SuppressLint
 import android.media.AudioFormat

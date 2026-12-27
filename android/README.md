@@ -1,0 +1,53 @@
+# Seal Speak for Android (#411)
+
+The real Android app, starting with its one screen: live captions in English from the microphone. Kotlin + Jetpack
+Compose, built with Gradle. The north star is the iPhone's captions screen, 1:1: same words, colours, lettering,
+spacing and fades. Every forced difference is listed in the PR for the owner.
+
+## What it is built from
+
+| Piece | Where | Shared with |
+|---|---|---|
+| The screen (Compose) | `app/src/main/kotlin/com/gileskayo/seal/ui/` | ports `Apps/Spike/Sources/ContentView.swift`, `MorphingControl.swift`, `OneScreenPieces.swift` |
+| States, words, looks, line breaks | `app/src/main/kotlin/com/gileskayo/seal/model/` (pure Kotlin, JVM-tested) | ports `CaptionCore`'s `MainScreen.swift`, `CaptionStyle.swift`, `CaptionStream`'s pause rule |
+| The caption loop, Parakeet through sherpa-onnx, audio sources | `../android-test-app/app/engine/` | the #341 test build (one copy, both apps build it) |
+| TailCommitter + AdaptiveHop | `libSealCore.so`, the Swift `CaptionCore` code over JNI (#362's choice) | the iPhone, unchanged |
+| Measuring every conversation | `../android-test-app/measure/` (the `:measure` module) | the #341 test build |
+
+## Build
+
+```sh
+source env.sh                  # Gradle caches, SDK and emulator on the cold drive; never the Mini's system disk
+../android-test-app/build-swift.sh   # libSealCore.so (once, or after CaptionCore changes)
+./gradlew assembleDebug test   # the APK + every JVM test (the app's and the measure module's)
+```
+
+Native libraries are built outside Gradle and copied in by `copyNativeLibs`: `libSealCore.so` + `libc++_shared.so`
+from `build-swift.sh`, and `libsherpa-onnx-jni.so` + `libonnxruntime.so` from sherpa-onnx 1.13.8's Android release.
+`env.sh` says where; a missing one stops the build with what to run. arm64-v8a only.
+
+Compile SDK 37.1 (Compose 1.13 requires it), target SDK 36, minimum SDK 29 (Android 10). Debug builds are signed with
+the SDK's throwaway debug key; there is no release key here.
+
+## Run on the emulator
+
+The `seal-411` emulator is the iPhone 17 simulator's size (1206×2622 px at 3×), so screenshots compare pixel for pixel.
+
+```sh
+./emulator.sh boot && ./emulator.sh install      # the APK, the speech pack (about 640 MB, pushed) and the fixtures
+./emulator.sh shots <dir>        # the iPhone's demo conversation, Paper and Harbor, listening and paused
+./emulator.sh live <dir>         # real captions from a recorded clip played in as the microphone
+./emulator.sh mic <dir>          # microphone denied, denied for good, Open Settings, turned on, Start
+./emulator.sh latency 3          # the iPhone's latency check: latency-fixture.wav at real time, three runs
+./emulator.sh conversation 1800  # 30 minutes; memory every 5 minutes; numbers-only results pulled
+./emulator.sh kill
+python3 tools/compare_shots.py <iphone.png> <android.png> <out> <name>   # pixel comparison, every difference listed
+```
+
+Debug builds also take `--es demo static|paused --es theme paper|harbor` (the iPhone's `-ClarityDemoStatic` /
+`-ClarityDemoPaused` / `-ClarityDemoTheme`).
+
+## Not here yet
+
+- The speech pack is pushed with adb; delivery from Google Play is plan step 4, with speaker and sound labels.
+- Settings and Saved conversations are plan step 6. Until then the gear opens the Test version page (Send results).

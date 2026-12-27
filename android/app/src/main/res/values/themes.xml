@@ -1,0 +1,9 @@
+<resources>
+    <!-- Paper's background behind the first frame, so the launch never flashes white or black. -->
+    <style name="Theme.Seal" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="paper_background">#FAF5E6</color>
+</resources>

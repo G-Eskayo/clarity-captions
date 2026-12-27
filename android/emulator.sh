@@ -1,0 +1,166 @@
+#!/bin/bash
+# Drives Seal Speak (#411) on an emulator the iPhone 17's size (1206x2622 px at 3x, so 402x874 dp = the simulator's
+# 402x874 pt). The emulator has no microphone: recorded audio is played in instead (--es fixture). Steps:
+#   emulator.sh boot                       boot the seal-411 AVD headless (API 35 image, arm64, 4 GB)
+#   emulator.sh install                    install the debug APK, push the speech pack and the fixtures
+#   emulator.sh shots <dir>                the iPhone demo conversation, Paper and Harbor, listening and paused
+#   emulator.sh live <dir>                 real captions from a recorded clip, screenshot mid-conversation
+#   emulator.sh mic <dir>                  microphone: denied, denied for good, Open Settings, turned on, Start
+#   emulator.sh conversation <secs> [fixture]   one conversation, real time; memory every 5 min; results pulled
+#   emulator.sh latency <runs>             the iPhone's latency check: latency-fixture at real time, <runs> times
+#   emulator.sh kill                       shut the emulator down
+# Results land in $SEAL_ANDROID_ROOT/emulator/.
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/env.sh"
+ADB="$ANDROID_HOME/platform-tools/adb"
+PKG=com.gileskayo.captions
+ACT=$PKG/com.gileskayo.seal.MainActivity
+AVD=seal-411
+OUT="$SEAL_ANDROID_ROOT/emulator"; mkdir -p "$OUT"
+EXT=/sdcard/Android/data/$PKG/files
+APK="$HERE/app/build/outputs/apk/debug/app-debug.apk"
+log() { echo "$(date '+%H:%M:%S') $*"; }
+
+wait_log() {   # wait_log <pattern> <timeout s>
+  local end=$(( $(date +%s) + $2 ))
+  while [ "$(date +%s)" -lt "$end" ]; do
+    "$ADB" logcat -d -s SealSpeak:I AndroidRuntime:E 2>/dev/null | grep -qE "$1" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+ui_dump() { "$ADB" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; "$ADB" shell cat /sdcard/ui.xml; }
+on_screen() { ui_dump | grep -qE "(text|content-desc)=\"$1\""; }
+tap_text() {   # tap the first view whose text or content-desc matches
+  local b; b=$(ui_dump | tr '>' '\n' | grep -E "(text|content-desc)=\"$1\"" | head -1 | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')
+  [ -n "$b" ] || { echo "no view '$1' on screen"; return 1; }
+  set -- $b; "$ADB" shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+expect() { if on_screen "$1"; then log "  ok: \"$1\" on screen"; else log "  FAIL: \"$1\" not on screen"; ui_dump > "$2/ui-fail.xml"; return 1; fi; }
+
+# Android's status bar in demo mode: 9:41, full battery, like the simulator's override.
+demo_bar() {
+  "$ADB" shell settings put global sysui_demo_allowed 1
+  "$ADB" shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null
+  "$ADB" shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941 >/dev/null
+  "$ADB" shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null
+  "$ADB" shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null
+  "$ADB" shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null
+}
+
+case "${1:-}" in
+boot)
+  if "$ADB" devices | grep -q "emulator-.*device$"; then log "emulator already up"; exit 0; fi
+  nohup "$ANDROID_HOME/emulator/emulator" -avd "$AVD" -no-window -no-boot-anim -no-snapshot -no-audio \
+    > "$OUT/emulator.log" 2>&1 &
+  until "$ADB" devices | grep -q "emulator-.*device$"; do sleep 3; done
+  until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 3; done
+  log "booted: $("$ADB" shell wm size | tr -d '\r' | tail -1), density $("$ADB" shell wm density | tr -d '\r' | tail -1), API $("$ADB" shell getprop ro.build.version.sdk | tr -d '\r')"
+  # Window transitions off (screenshots settle sooner); the app's own animations stay on.
+  "$ADB" shell settings put global window_animation_scale 0; "$ADB" shell settings put global transition_animation_scale 0
+  "$ADB" shell settings put system screen_off_timeout 3600000; "$ADB" shell svc power stayon true
+  ;;
+install)
+  "$ADB" install -r "$APK" >/dev/null
+  "$ADB" shell am start -W -n "$ACT" >/dev/null; sleep 2; "$ADB" shell am force-stop $PKG
+  if [ "$("$ADB" shell ls $EXT/packs/parakeet-v3-int8/ 2>/dev/null | grep -c onnx)" != 3 ]; then
+    for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do
+      "$ADB" push "$PARAKEET_PACK/$f" $EXT/packs/parakeet-v3-int8/ >/dev/null
+    done
+  fi
+  for f in "$SEAL_ANDROID_ROOT"/fixtures/*.pcm; do "$ADB" push "$f" $EXT/fixtures/ >/dev/null; done
+  log "installed $(stat -f %z "$APK") bytes; pack: $("$ADB" shell du -sh $EXT/packs | tr -d '\r')"
+  ;;
+shots)
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  for theme in paper harbor; do
+    for demo in static paused; do
+      "$ADB" shell am force-stop $PKG
+      "$ADB" shell am start -W -n "$ACT" --es demo $demo --es theme $theme >/dev/null; sleep 4
+      name=$([ $demo = static ] && echo listening || echo paused)
+      "$ADB" exec-out screencap -p > "$dir/$name-$theme.png"; log "$dir/$name-$theme.png"
+    done
+  done
+  ;;
+live)
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
+  "$ADB" shell am start -n "$ACT" --es fixture conversation-loop.pcm --ed fixture_seconds 75 --ez autostart true >/dev/null
+  wait_log "CONVERSATION_STARTED|start failed" 300; sleep 45
+  "$ADB" exec-out screencap -p > "$dir/live-captioning.png"; log "$dir/live-captioning.png"
+  wait_log RESULTS_EXPORTED 300 || true; sleep 2
+  "$ADB" exec-out screencap -p > "$dir/live-stopped.png"; log "$dir/live-stopped.png"
+  ;;
+mic)
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  "$ADB" shell am force-stop $PKG
+  "$ADB" shell pm revoke $PKG android.permission.RECORD_AUDIO 2>/dev/null || true
+  "$ADB" shell pm clear-permission-flags $PKG android.permission.RECORD_AUDIO user-set user-fixed 2>/dev/null || true
+  "$ADB" logcat -c
+  "$ADB" shell am start -W -n "$ACT" >/dev/null; sleep 3
+  log "1. fresh: Ready, Start captions"; expect "Ready" "$dir"; expect "Start captions" "$dir"
+  "$ADB" exec-out screencap -p > "$dir/mic-1-ready.png"
+  tap_text "Start captions"; sleep 3
+  "$ADB" exec-out screencap -p > "$dir/mic-2-android-asks.png"
+  log "2. Android asks; say no"; tap_text "Don.t allow"; sleep 2
+  expect "The microphone is off." "$dir"; expect "Start captions" "$dir"
+  "$ADB" exec-out screencap -p > "$dir/mic-3-denied-once.png"
+  log "3. Start again asks again; no for good"; tap_text "Start captions"; sleep 3; tap_text "Don.t allow"; sleep 2
+  expect "Open Settings" "$dir"
+  "$ADB" exec-out screencap -p > "$dir/mic-4-denied-for-good.png"
+  log "4. Open Settings opens the app's page"; tap_text "Open Settings"; sleep 3
+  top=$("$ADB" shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -1)
+  echo "   top: $top"; echo "$top" | grep -q settings || { log "  FAIL: Settings did not open"; exit 1; }
+  "$ADB" exec-out screencap -p > "$dir/mic-5-settings.png"
+  log "5. turned on there (what the switch does), then back"
+  "$ADB" shell pm grant $PKG android.permission.RECORD_AUDIO; sleep 1
+  "$ADB" shell input keyevent BACK; sleep 3
+  expect "Ready" "$dir"; expect "Start captions" "$dir"
+  "$ADB" exec-out screencap -p > "$dir/mic-6-back-ready.png"
+  log "6. Start captions now starts (no question)"; tap_text "Start captions"
+  wait_log "CONVERSATION_STARTED|start failed" 300 || true; sleep 3
+  "$ADB" exec-out screencap -p > "$dir/mic-7-started.png"
+  "$ADB" logcat -d -s SealSpeak:I | grep -E "MIC_|CONVERSATION|start failed" | tee "$dir/mic-log.txt"
+  if on_screen "Stop captions"; then log "  ok: captioning from the microphone"; else log "  (did not reach Listening: see mic-7-started.png)"; fi
+  "$ADB" shell am force-stop $PKG
+  ;;
+conversation)
+  secs=${2:?seconds}; fixture=${3:-conversation-loop.pcm}
+  name="conversation-${secs}s-${fixture%.pcm}"; d="$OUT/$name"; rm -rf "$d"; mkdir -p "$d"
+  "$ADB" shell am force-stop $PKG; "$ADB" shell rm -rf $EXT/results; "$ADB" logcat -c
+  "$ADB" shell am start -n "$ACT" --es fixture "$fixture" --ed fixture_seconds "$secs" --ez autostart true >/dev/null
+  wait_log "CONVERSATION_STARTED|start failed" 600 || true
+  "$ADB" logcat -d -s SealSpeak:I | grep -q CONVERSATION_STARTED || { log "did not start"; "$ADB" logcat -d > "$d/logcat.txt"; exit 1; }
+  log "started: $secs s of $fixture"
+  t0=$(date +%s); last=-300
+  while ! "$ADB" logcat -d -s SealSpeak:I | grep -q RESULTS_EXPORTED; do
+    sleep 10
+    el=$(( $(date +%s) - t0 ))
+    if [ $(( el - last )) -ge 300 ]; then
+      last=$el
+      pss=$("$ADB" shell dumpsys meminfo $PKG | grep -E "TOTAL PSS" | head -1 | tr -s ' ')
+      echo "t=${el}s $pss" | tee -a "$d/meminfo.txt"
+    fi
+    "$ADB" shell pidof $PKG >/dev/null || { log "app died"; break; }
+    [ $el -gt $(( secs * 2 + 900 )) ] && { log "timeout"; break; }
+  done
+  "$ADB" logcat -d > "$d/logcat.txt"
+  "$ADB" pull $EXT/results/seal-results.json "$d/" >/dev/null && "$ADB" pull $EXT/results/seal-results.txt "$d/" >/dev/null
+  grep -E "FIRST_CAPTION" "$d/logcat.txt" | head -1 || true
+  log "done in $(( $(date +%s) - t0 )) s; results in $d"
+  grep -E "FATAL" "$d/logcat.txt" | head -5 || true
+  ;;
+latency)
+  runs=${2:-3}
+  for i in $(seq 1 "$runs"); do
+    "$0" conversation 22 latency-fixture.pcm >/dev/null
+    d="$OUT/conversation-22s-latency-fixture"; mkdir -p "$OUT/latency-$i"; cp "$d"/* "$OUT/latency-$i/"
+    first=$(grep -o "FIRST_CAPTION ms=[0-9]*" "$d/logcat.txt" | head -1 | cut -d= -f2)
+    python3 -c "import json,sys; c=json.load(open('$d/seal-results.json'))['conversations'][-1]; print('run $i: caption delay median', c.get('caption_delay_median_ms'), 'ms, p95', c.get('caption_delay_p95_ms'), 'ms, words', c.get('caption_delay_samples'), ', first caption $first ms')"
+  done
+  ;;
+kill) "$ADB" emu kill >/dev/null 2>&1 || true ;;
+*) sed -n 2,13p "$0"; exit 2 ;;
+esac
