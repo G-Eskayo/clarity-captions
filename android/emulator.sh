@@ -7,7 +7,7 @@
 #   emulator.sh live <dir>                 real captions from a recorded clip, screenshot mid-conversation
 #   emulator.sh mic <dir>                  microphone: denied, denied for good, Open Settings, turned on, Start
 #   emulator.sh conversation <secs> [fixture]   one conversation, real time; memory every 5 min; results pulled
-#   emulator.sh latency <runs>             the iPhone's latency check: latency-fixture at real time, <runs> times
+#   emulator.sh latency <runs>             the iPhone's latency check: latency-fixture at real time, a warm-up, then <runs>
 #   emulator.sh kill                       shut the emulator down
 # Results land in $SEAL_ANDROID_ROOT/emulator/.
 set -euo pipefail
@@ -102,7 +102,7 @@ mic)
   "$ADB" shell am start -W -n "$ACT" >/dev/null; sleep 3
   log "1. fresh: Ready, Start captions"; expect "Ready" "$dir"; expect "Start captions" "$dir"
   "$ADB" exec-out screencap -p > "$dir/mic-1-ready.png"
-  tap_text "Start captions"; sleep 3
+  tap_text "Start captions"; sleep 6
   "$ADB" exec-out screencap -p > "$dir/mic-2-android-asks.png"
   log "2. Android asks; say no"; tap_text "Don.t allow"; sleep 2
   expect "The microphone is off." "$dir"; expect "Start captions" "$dir"
@@ -149,11 +149,15 @@ conversation)
   "$ADB" logcat -d > "$d/logcat.txt"
   "$ADB" pull $EXT/results/seal-results.json "$d/" >/dev/null && "$ADB" pull $EXT/results/seal-results.txt "$d/" >/dev/null
   grep -E "FIRST_CAPTION" "$d/logcat.txt" | head -1 || true
+  grep -oE "DELAY_WINDOW .*" "$d/logcat.txt" | tee "$d/delay-windows.txt" || true
   log "done in $(( $(date +%s) - t0 )) s; results in $d"
   grep -E "FATAL" "$d/logcat.txt" | head -5 || true
   ;;
 latency)
   runs=${2:-3}
+  # One warm-up conversation first, discarded: the first decodes after a launch also pay for loading the pack from
+  # flash and onnxruntime's first-run setup (the iPhone's check measures a loaded engine too; first caption is apart).
+  "$0" conversation 22 latency-fixture.pcm >/dev/null
   for i in $(seq 1 "$runs"); do
     "$0" conversation 22 latency-fixture.pcm >/dev/null
     d="$OUT/conversation-22s-latency-fixture"; mkdir -p "$OUT/latency-$i"; cp "$d"/* "$OUT/latency-$i/"

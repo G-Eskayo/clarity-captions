@@ -189,7 +189,7 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
             if (bottom) following = true else if (dragging) following = false
         }
     }
-    LaunchedEffect(ui.lines.size, ui.lines.lastOrNull()?.text) {
+    LaunchedEffect(ui.lines.size, ui.lines.lastOrNull()?.text, following) {
         if (following && ui.lines.isNotEmpty()) list.scrollToItem(ui.lines.size)   // the spacer is item 0
     }
     val volatileAlpha = look.volatileOpacity.toFloat()
@@ -221,7 +221,7 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
             }
         }
         // Approved in #120 as A: retro words, [ ↓ Latest ], fading in and out like everything else.
-        AnimatedVisibility(!following && !ui.veilShown, Modifier.align(Alignment.BottomCenter).padding(bottom = BOTTOM_RESERVE - 72.dp + 8.dp),
+        AnimatedVisibility(!following && !ui.veilShown, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
             enter = fadeIn(Fluid.curve(t.fade)), exit = fadeOut(Fluid.curve(t.fade))) {
             RetroWords("↓ Latest", look.text.color(), look.background.color(), 20, "Jump to latest") { following = true }
         }

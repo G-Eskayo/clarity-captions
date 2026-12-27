@@ -15,7 +15,8 @@ It has two parts:
 - **`app/`, a minimal test screen.** Start/Stop, the live captions, Send results. Live captions come from the
   Parakeet v3 int8 pack through sherpa-onnx, and the shared Swift `TailCommitter` and `AdaptiveHop` from
   `Packages/CaptionCore`, compiled with the Swift SDK for Android on Foundation Essentials (the #362 choice) and called
-  through JNI (`swift/`, `libSealCore.so`). Deliberately plain: the real screen is #411's.
+  through JNI (`swift/`, `libSealCore.so`). Deliberately plain: the real screen is #411's (`../android/`).
+  The caption loop, the engine and the audio sources live in `app/engine/`, which both apps build.
 
 ## Plugging the meter into a captions screen
 

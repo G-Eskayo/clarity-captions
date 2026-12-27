@@ -121,7 +121,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (fixtureSpec() != null) return
+        // Recorded audio needs no microphone, and the demo conversation shows a pretend state.
+        if (fixtureSpec() != null || (BuildConfig.DEBUG && intent.getStringExtra("demo") != null)) return
         val before = controller.state
         controller.state = MicrophoneAccess.resumed(hasMicrophone(),
             shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO), before)

@@ -25,6 +25,7 @@ from PIL import Image
 SCALE = 3.0          # px per pt / dp
 TOLERANCE = 24       # per channel, 0-255: antialiasing noise below this is not a difference
 MIN_BAND_PX = 6      # rows of ink shorter than this are noise or a fade, not a band
+INSETS = (62, 34, 24, 24)   # pt: iPhone top, iPhone bottom, Android top, Android bottom (override: SEAL_INSETS=62,34,24,24)
 
 
 def load(p: str) -> np.ndarray:
@@ -88,24 +89,42 @@ def compare(ios_p: str, android_p: str, out_dir: str, name: str) -> dict:
     result["background"] = {"iphone": hexc(bga), "android": hexc(bgb), "same": bool((bga == bgb).all())}
     ba, bb = bands(a, bga), bands(b, bgb)
     result["bands_iphone"], result["bands_android"] = ba, bb
-    # Pair bands in order; list position, size and ink differences.
-    pairs = []
-    for i in range(max(len(ba), len(bb))):
-        x = ba[i] if i < len(ba) else None
-        y = bb[i] if i < len(bb) else None
+    # The system bars differ in height: the iPhone 17's safe area is 62 pt at the top and 34 pt at the bottom, the
+    # emulator's (Android 15, gesture navigation) 24 dp and 24 dp. The top row (gear, status, language line) hangs from
+    # the top inset; the captions, scrolled to the newest line, and the control stand on the bottom one. Bands are paired after the shift that applies to them; the shift column
+    # is what is left over, i.e. real layout differences.
+    it, ib, at, ab = INSETS
+    top_shift, bottom_shift = at - it, ib - ab
+    result["top_shift_pt"], result["bottom_shift_pt"] = top_shift, bottom_shift
+    def shift_for(x):
+        return top_shift if x["top"] < (it + 16 + 44 + 30) * SCALE else bottom_shift
+    # The same pixel count with each part moved by its shift (status bars themselves left out): what really differs.
+    split = int((it + 16 + 44 + 30) * SCALE)
+    def moved(y0, y1, d):
+        d = int(d * SCALE)
+        lo, hi = max(y0, -d, 0), min(y1, h - d, h)
+        return np.abs(a[lo:hi] - b[lo + d:hi + d]).max(axis=2) > TOLERANCE
+    top_part = moved(int(it * SCALE), split, top_shift)
+    rest = moved(split, int(h - ib * SCALE), bottom_shift)
+    result["pixels_differing_after_shift_pct"] = round(100 * (top_part.sum() + rest.sum()) / (top_part.size + rest.size), 2)
+    used, pairs = set(), []
+    for i, x in enumerate(ba):
+        best = min(((abs(y["top"] - x["top"] - shift_for(x) * SCALE), j) for j, y in enumerate(bb) if j not in used), default=None)
         row = {"n": i + 1}
-        if x and y:
+        if best and best[0] <= 14 * SCALE:
+            j = best[1]; used.add(j); y = bb[j]
             row.update({
-                "iphone_top_pt": pt(x["top"]), "android_top_pt": pt(y["top"]), "top_shift_pt": pt(y["top"] - x["top"]),
+                "iphone_top_pt": pt(x["top"]), "android_top_pt": pt(y["top"]), "top_shift_pt": pt(y["top"] - x["top"] - shift_for(x) * SCALE),
                 "iphone_height_pt": pt(x["bottom"] - x["top"]), "android_height_pt": pt(y["bottom"] - y["top"]),
                 "left_shift_pt": pt(y["left"] - x["left"]), "width_shift_pt": pt((y["right"] - y["left"]) - (x["right"] - x["left"])),
                 "iphone_ink": x["ink"], "android_ink": y["ink"], "same_ink": x["ink"] == y["ink"],
             })
         else:
-            only = x or y
-            row.update({"only_in": "iphone" if x else "android", "top_pt": pt(only["top"]), "height_pt": pt(only["bottom"] - only["top"]),
-                        "ink": only["ink"]})
+            row.update({"only_in": "iphone", "top_pt": pt(x["top"]), "height_pt": pt(x["bottom"] - x["top"]), "ink": x["ink"]})
         pairs.append(row)
+    for j, y in enumerate(bb):
+        if j not in used:
+            pairs.append({"n": len(pairs) + 1, "only_in": "android", "top_pt": pt(y["top"]), "height_pt": pt(y["bottom"] - y["top"]), "ink": y["ink"]})
     result["bands"] = pairs
 
     # Pictures: the diff in red over a faded iPhone shot, and the three side by side.
@@ -119,7 +138,11 @@ def compare(ios_p: str, android_p: str, out_dir: str, name: str) -> dict:
     lines = [f"# {name}: iPhone vs Android, {w}x{h} px", "",
              f"- Pixels differing (any channel > {TOLERANCE}/255): **{result['pixels_differing_pct']} %**",
              f"- Background: iPhone {result['background']['iphone']}, Android {result['background']['android']}"
-             f" ({'same' if result['background']['same'] else 'DIFFERENT'})", "",
+             f" ({'same' if result['background']['same'] else 'DIFFERENT'})",
+             f"- Pixels differing once each part is moved by its system-bar shift (bars left out): "
+             f"**{result['pixels_differing_after_shift_pct']} %**",
+             f"- Shift from the system bars: top row **{top_shift:+} pt**, captions and control **{bottom_shift:+} pt**"
+             " (the shift column below is what is left after it)", "",
              "| # | iPhone top (pt) | Android top (pt) | shift | height iPhone / Android (pt) | left shift | width shift | ink iPhone / Android |",
              "|---|---|---|---|---|---|---|---|"]
     for r in pairs:
@@ -135,6 +158,9 @@ def compare(ios_p: str, android_p: str, out_dir: str, name: str) -> dict:
 
 
 if __name__ == "__main__":
+    import os
+    if os.environ.get("SEAL_INSETS"):
+        INSETS = tuple(int(v) for v in os.environ["SEAL_INSETS"].split(","))
     if len(sys.argv) != 5:
         print(__doc__); sys.exit(2)
     r = compare(*sys.argv[1:5])

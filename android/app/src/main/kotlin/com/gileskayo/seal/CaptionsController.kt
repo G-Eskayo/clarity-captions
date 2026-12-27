@@ -19,6 +19,7 @@ import com.gileskayo.seal.measure.DeviceProbes
 import com.gileskayo.seal.measure.EndedBy
 import com.gileskayo.seal.model.CaptionLines
 import com.gileskayo.seal.model.CaptionState
+import com.gileskayo.seal.model.DelayWindows
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -50,6 +51,8 @@ class CaptionsController(
     private var session: Session? = null
     private var engine: ParakeetEngine? = null
     private var firstCaptionLogged = false
+    /** Caption delay per 5 minutes, logged (numbers only) so a long run shows whether it grows. */
+    private var delayWindows = DelayWindows()
 
     val isRunning: Boolean get() = session != null
 
@@ -68,6 +71,7 @@ class CaptionsController(
                 val meter = ConversationMeter.start(ctx, ParakeetEngine.PACK_ID, engine.threads, engine.provider)
                 val startedAt = SystemClock.elapsedRealtime()
                 firstCaptionLogged = false
+                delayWindows = DelayWindows()
                 val captioner = LiveCaptioner(engine, meter, { DeviceProbes.thermalStatus(ctx) }) { f, v -> main.post { show(f, v, startedAt) } }
                 val source: AudioSource = if (fx != null) FixtureSource(fx.file, fx.seconds, fx.speed) else MicSource()
                 val s = Session(meter, captioner, source, startedAt)
@@ -91,11 +95,16 @@ class CaptionsController(
     private fun show(final: List<CaptionWord>, volatile: List<CaptionWord>, startedAt: Long) {
         captionLines.apply(final, volatile)
         lines = captionLines.lines
+        val now = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
+        for (w in delayWindows.shown(final + volatile, now)) logWindow(w)
         if (!firstCaptionLogged && (final.isNotEmpty() || volatile.isNotEmpty())) {
             firstCaptionLogged = true
             Log.i(TAG, "FIRST_CAPTION ms=${SystemClock.elapsedRealtime() - startedAt}")
         }
     }
+
+    private fun logWindow(w: DelayWindows.Window) = Log.i(TAG, "DELAY_WINDOW n=${w.index} words=${w.words} " +
+        "median_ms=${w.medianMs.toInt()} p95_ms=${w.p95Ms.toInt()} rss_mb=${DeviceProbes.rssBytes() / 1_048_576}")
 
     /** Stop: settles the open words, saves the conversation's numbers, and shows the dim with [ New ]. */
     fun stop(endedBy: EndedBy = EndedBy.STOPPED) {
@@ -104,6 +113,7 @@ class CaptionsController(
         work.execute {
             s.source.stop()
             s.captioner.stop()
+            main.post { delayWindows.finish()?.let(::logWindow) }
             val rec = s.meter.stop(endedBy)
             Log.i(TAG, "CONVERSATION_DONE seconds=${rec?.number("conversation_seconds")}")
             main.post {
