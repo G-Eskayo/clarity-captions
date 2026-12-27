@@ -1,0 +1,9 @@
+1. `scripts/engine-eval/langid_eval/` package: `candidates.py` (model table: HF repo, licence, language coverage — excludes non-commercial licences per Decision above's logic), `score.py` (accuracy + bootstrap CI, reusing `wer.bootstrap_ci`'s shape), `cli.py`, `report.py`.
+2. Tests 1–6 above, against `langid_eval`, written before the scorer's real logic.
+3. Fetch/run each surviving open language-ID candidate against the FLEURS shards from `edacc_eval.fleurs.build_fleurs_shards` for every language in `LANGUAGES`; record accuracy, on-disk size, wall-clock latency on the Mac mini.
+4. `docs/perf/language-id-comparison.md` (results table) + `docs/perf/language-id-design.md` (method) + one evidence entry per licence call.
+5. Extend `Packages/EarSpike`: add a `voice-compare` command (or sibling Python tool for the non-Apple engines) that renders the same `SampleLines` text through `AVSpeechSynthesizer` (existing `SynthLag`/`Voices`) and through each surviving open-TTS candidate, writing one short clip per language per engine via `AudioFiles.write`/`.writeM4A`.
+6. Tests 7–10 above, against the voice-compare harness, written before wiring in the real TTS candidates.
+7. Run voice-compare for every caption language that has a voice in at least one candidate; record size and speed next to the clips.
+8. `docs/perf/voice-comparison.md` (size/speed table, links to the listening clips via `marvin-show`) + an evidence entry.
+9. PR: state plainly which criteria are met vs open for follow-up (no routing change, no UI change — no screenshots needed), carrying the Decision above for the owner's buttons if still open.
