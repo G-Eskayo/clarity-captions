@@ -15,6 +15,10 @@
 #                                          the pairs tools/iphone-facetoface-shots.sh takes on the iPad mini simulator
 #   emulator.sh facetoface-flow <dir>      #443 by real taps: pick, pick across, pick again, turn sideways and font size
 #                                          mid-conversation, the back gesture, Face to face again, Stop
+#   emulator.sh labels <dir>               #438: the Listening light, "no one is talking", can't hear, the sound labels
+#                                          demo; the pairs tools/iphone-labels-shots.sh takes
+#   emulator.sh labels-live <dir>          #438: real captions of the golden AMI meeting with live speaker labels from the
+#                                          iPhone engine's own segments (a scripted speaker engine: no Android model yet)
 #   emulator.sh kill                       shut the emulator down
 # Results land in $SEAL_ANDROID_ROOT/emulator/.
 set -euo pipefail
@@ -273,6 +277,44 @@ facetoface-flow)
   "$ADB" shell am force-stop $PKG
   log "facetoface-flow: $([ $fail = 0 ] && echo PASS || echo FAIL)"
   ;;
+labels)
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  for theme in paper harbor; do
+    for show in static listening noonetalking canthear sounds; do
+      "$ADB" shell am force-stop $PKG
+      case $show in
+        static) extra=(--es demo static) ;;
+        sounds) extra=(--es demo sounds) ;;
+        *) extra=(--es demo static --es show $show) ;;
+      esac
+      "$ADB" shell am start -W -n "$ACT" "${extra[@]}" --es theme $theme >/dev/null; sleep ${WAIT:-6}
+      "$ADB" exec-out screencap -p > "$dir/$show-$theme.png"; log "$dir/$show-$theme.png"
+    done
+  done
+  # The light over time: it eases between the pretend room's levels every 0.6 s.
+  "$ADB" shell am force-stop $PKG
+  "$ADB" shell am start -W -n "$ACT" --es demo static --es show listening --es theme paper >/dev/null; sleep 6
+  for i in 1 2 3 4 5 6; do "$ADB" exec-out screencap -p > "$dir/light-seq-$i.png"; sleep 0.3; done
+  "$ADB" shell am force-stop $PKG
+  ;;
+labels-live)
+  # Needs fixtures/golden's AMI minute pushed as ami-meeting.pcm and its golden speakers file (labels-live does both).
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  G="$HERE/../fixtures/golden/speakers"
+  python3 -c "import wave,sys; w=wave.open(sys.argv[1]); assert (w.getframerate(),w.getnchannels(),w.getsampwidth())==(16000,1,2); open(sys.argv[2],'wb').write(w.readframes(w.getnframes()))" \
+    "$G/audio/ami-ES2004a-Array1-01-08m00s-60s.wav" "$OUT/ami-meeting.pcm"
+  "$ADB" push "$OUT/ami-meeting.pcm" $EXT/fixtures/ >/dev/null; "$ADB" push "$G/speakers-ami-overlap.json" $EXT/fixtures/ >/dev/null
+  "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
+  "$ADB" shell am start -n "$ACT" --es fixture ami-meeting.pcm --es speakers speakers-ami-overlap.json --ed fixture_seconds ${SECS:-75} \
+    --ez autostart true --es theme ${THEME:-paper} >/dev/null
+  wait_log "CONVERSATION_STARTED|start failed" 300
+  for t in 20 40 58; do sleep 20; "$ADB" exec-out screencap -p > "$dir/live-labels-$t.png"; ui_dump > "$dir/labels-ui-$t.xml"; log "$dir/live-labels-$t.png"; done
+  wait_log RESULTS_EXPORTED 300 || true; sleep 2
+  "$ADB" exec-out screencap -p > "$dir/live-labels-stopped.png"; log "$dir/live-labels-stopped.png"
+  "$ADB" logcat -d -s SealSpeak:I | grep -E "SPEAKER_ENGINE|SOUND_ENGINE|ACTIVITY|CONVERSATION|FIRST_CAPTION|DELAY_WINDOW" | tee "$dir/labels-log.txt"
+  ui_dump > "$dir/labels-ui.xml"
+  "$ADB" logcat -d -s AndroidRuntime:E | grep -E "FATAL" | head -5 || true
+  ;;
 live)
   dir=${2:?dir}; mkdir -p "$dir"; demo_bar
   "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
@@ -319,7 +361,8 @@ conversation)
   secs=${2:?seconds}; fixture=${3:-conversation-loop.pcm}
   name="conversation-${secs}s-${fixture%.pcm}"; d="$OUT/$name"; rm -rf "$d"; mkdir -p "$d"
   "$ADB" shell am force-stop $PKG; "$ADB" shell rm -rf $EXT/results; "$ADB" logcat -c
-  "$ADB" shell am start -n "$ACT" --es fixture "$fixture" --ed fixture_seconds "$secs" --ez autostart true >/dev/null
+  # EXTRA: more intent extras, e.g. EXTRA="--es speakers speakers-ami-overlap.json" (#438: labels on, after labels-live)
+  "$ADB" shell am start -n "$ACT" --es fixture "$fixture" --ed fixture_seconds "$secs" --ez autostart true ${EXTRA:-} >/dev/null
   wait_log "CONVERSATION_STARTED|start failed" 600 || true
   "$ADB" logcat -d -s SealSpeak:I | grep -q CONVERSATION_STARTED || { log "did not start"; "$ADB" logcat -d > "$d/logcat.txt"; exit 1; }
   log "started: $secs s of $fixture"

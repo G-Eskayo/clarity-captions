@@ -10,6 +10,10 @@ import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
+import com.gileskayo.seal.labels.LabelEngines
+import com.gileskayo.seal.model.ListeningActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -148,7 +152,8 @@ class MainActivity : ComponentActivity() {
         serbianScript = store.serbianScript
         controller = CaptionsController(applicationContext, { fixtureSpec() },
             model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb, idleStop = { idleStop },
-            saved = savedStore, hintCount = { prefs.getInt(it, 0) }, setHintCount = { k, v -> prefs.edit().putInt(k, v).apply() })
+            saved = savedStore, hintCount = { prefs.getInt(it, 0) }, setHintCount = { k, v -> prefs.edit().putInt(k, v).apply() },
+            speakerEngine = ::speakerEngine, soundClassifier = { LabelEngines.sound(getExternalFilesDir("packs")) })
         setUpLanguage()
         faceToFace = FaceToFaceHost(features, controller, lifecycleScope,
             demo = faceToFaceDemo != null, demoSpeed = if (BuildConfig.DEBUG && intent.getBooleanExtra("fast", false)) 0.0 else 1.0)
@@ -194,7 +199,8 @@ class MainActivity : ComponentActivity() {
                             CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
                                 saveButton = controller.saveButton, showingSaveCheck = controller.showingSaveCheck, veilHint = controller.veilHint,
                                 language = words.captionName(captionLanguage()), reduceMotion = reduceMotion,
-                                captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage()), offersFaceToFace = offersFaceToFace(androidx.compose.ui.platform.LocalConfiguration.current)),
+                                captionStyle = style, alphabet = CaptionAlphabet.of(captionLanguage()), offersFaceToFace = offersFaceToFace(androidx.compose.ui.platform.LocalConfiguration.current),
+                                activity = controller.activity, roomLevelDbfs = controller.roomLevelDbfs, labelsSpeakers = controller.labelsSpeakers),
                             onControl = ::onControl,
                             onNew = controller::requestNew,
                             onAnswerNew = controller::answerNew,
@@ -229,7 +235,11 @@ class MainActivity : ComponentActivity() {
         setup.begin()
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo") else null
         // The split's demo starts from an empty screen, as the iPhone's (its one-way script is empty in face to face).
-        if (demo != null && faceToFaceDemo == null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
+        if (demo != null && faceToFaceDemo == null) {
+            if (demo == "sounds") controller.demoLines { Demo.sounds(this) }
+            else controller.demoShow({ Demo.static(this) }, listening = demo == "static")
+        }
+        if (BuildConfig.DEBUG) demoRoom()
         if (BuildConfig.DEBUG) demoPage()?.let { page = it; refreshMeasured() }
         if (BuildConfig.DEBUG) demoSaved()
         faceToFaceDemo?.let { faceToFace.runFlow(it) }
@@ -445,6 +455,41 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(style, style)
     }
 
+    /**
+     * The speaker engine for a new conversation (#438): none on a phone today (the model waits on the owner's OK).
+     * Debug builds with `--es speakers <golden speakers file in fixtures>` replay the iPhone engine's segments for the
+     * fixture recording, so the whole Android label path runs on real captions.
+     */
+    private fun speakerEngine(): com.gileskayo.seal.labels.SpeakerEngine? {
+        val name = if (BuildConfig.DEBUG) intent.getStringExtra("speakers") else null
+        if (name == null) return LabelEngines.speaker(getExternalFilesDir("packs"))
+        val fx = fixtureSpec() ?: return null
+        val loop = fx.file.length() / 2 / 16_000.0
+        Log.i(CaptionsController.TAG, "SPEAKER_ENGINE scripted $name loop=${loop}s")
+        return com.gileskayo.seal.labels.ScriptedSpeakers.fromGolden(File(getExternalFilesDir("fixtures"), name).readText(), loop)
+    }
+
+    /**
+     * Debug only (--es show listening|canthear|noonetalking, the iPhone's -ClarityDemoShow): the room as those states
+     * draw it. listening: someone talks, pauses, talks louder (AliveDemoView.roomLevels, every 0.6 s).
+     */
+    private fun demoRoom() {
+        when (intent.getStringExtra("show")) {
+            // As on the simulator: the demo's words never reach the activity tracker, so after its first second the
+            // iPhone's own activity loop says "No one is talking right now" while the light follows the pretend room.
+            "listening" -> lifecycleScope.launch {
+                val t0 = android.os.SystemClock.elapsedRealtime()
+                repeat(20) { for (level in ROOM_LEVELS) {
+                    val quiet = android.os.SystemClock.elapsedRealtime() - t0 >= 1000
+                    controller.demoRoom(if (quiet) ListeningActivity.NO_ONE_TALKING else ListeningActivity.ACTIVELY_LISTENING, level)
+                    delay(600)
+                } }
+            }
+            "noonetalking" -> controller.demoRoom(ListeningActivity.NO_ONE_TALKING, intent.getStringExtra("level")?.toDoubleOrNull() ?: -50.0)
+            "canthear" -> controller.demoRoom(ListeningActivity.CANT_HEAR_ANYTHING, -70.0)
+        }
+    }
+
     private fun fixtureSpec(): FixtureSpec? {
         val name = intent.getStringExtra("fixture") ?: return null
         return FixtureSpec(File(getExternalFilesDir("fixtures"), name), intent.getDoubleExtra("fixture_seconds", 60.0),
@@ -508,6 +553,8 @@ class MainActivity : ComponentActivity() {
         const val SUPPORT_BASE = "https://g-eskayo.github.io/clarity-captions/"
         /** The saved conversation page's hint, shown once ever (SavedConversationPage.hintKey). */
         const val SAVED_HINT_KEY = "savedVeilHintCount"
+        /** AliveDemoView.roomLevels: a pretend room for the Listening light. */
+        val ROOM_LEVELS = listOf(-50.0, -40.0, -34.0, -45.0, -58.0, -38.0, -31.0, -48.0)
     }
 
     override fun onDestroy() {

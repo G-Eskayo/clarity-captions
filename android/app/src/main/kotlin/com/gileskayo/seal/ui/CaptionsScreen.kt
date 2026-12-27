@@ -80,6 +80,9 @@ import com.gileskayo.seal.model.ControlAction
 import com.gileskayo.seal.model.Look
 import com.gileskayo.seal.model.PrimaryControl
 import com.gileskayo.seal.model.Rgba
+import com.gileskayo.seal.model.SpeakerLabelState
+import com.gileskayo.seal.model.SpeakerPalette
+import com.gileskayo.seal.model.SpeakerWords
 import com.gileskayo.seal.model.StatusWords
 import com.gileskayo.seal.model.StopRed
 
@@ -106,6 +109,11 @@ data class CaptionsUi(
     val alphabet: com.gileskayo.seal.model.CaptionAlphabet = com.gileskayo.seal.model.CaptionAlphabet.Latin,
     /** [ Face to face ] in the top row (#443): a screen big enough for two halves, with translation on (1.2 only). */
     val offersFaceToFace: Boolean = false,
+    /** What the room is doing while listening (#438): the Listening light and the "no one is talking" lines. */
+    val activity: com.gileskayo.seal.model.ListeningActivity? = null,
+    val roomLevelDbfs: Double? = null,
+    /** Speaker labels run in this conversation: a line without a speaker says "Speaker" / "Speaker unknown". */
+    val labelsSpeakers: Boolean = false,
 )
 
 fun Rgba.color() = Color(argb())
@@ -152,16 +160,26 @@ fun CaptionsScreen(
 @Composable
 private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedList: () -> Unit, onFaceToFace: () -> Unit) {
     val look = ui.look
-    val headline = StatusWords.headline(ui.state, ui.lines.isNotEmpty())
+    val headline = StatusWords.headline(ui.state, ui.activity, ui.lines.isNotEmpty())
+    // TalkBack hears the change, as VoiceOver does (StatusWords.announcement).
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(ui.activity) {
+        if (ui.activity != null) view.announceForAccessibility(StatusWords.announcement(ui.state, ui.activity, ui.lines.isNotEmpty()))
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().height(44.dp), contentAlignment = Alignment.Center) {
-            // Each status word is its own view, so a change fades out then in, in one spot.
-            AnimatedContent(headline, transitionSpec = {
-                fadeIn(Fluid.curve(t.wordIn, t.wordInDelay)) togetherWith fadeOut(Fluid.curve(t.wordOut))
-            }, modifier = Modifier.padding(horizontal = 52.dp), label = "status") { words ->
-                BasicText(words, style = TextStyle(color = look.text.color(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alpha(0.8f))
+            // The light and the headline side by side, 6 apart (statusLine's HStack). Each status word is its own view,
+            // so a change fades out then in, in one spot.
+            Row(Modifier.padding(horizontal = 52.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                StatusDotView(com.gileskayo.seal.model.StatusDot.select(ui.state, ui.activity, ui.roomLevelDbfs), look, ui.reduceMotion)
+                AnimatedContent(headline, transitionSpec = {
+                    fadeIn(Fluid.curve(t.wordIn, t.wordInDelay)) togetherWith fadeOut(Fluid.curve(t.wordOut))
+                }, label = "status") { words ->
+                    BasicText(words, style = TextStyle(color = look.text.color(), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.alpha(0.8f))
+                }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(Icons.Outlined.Settings, "Settings", look.gear.color(), onGear)
@@ -175,7 +193,7 @@ private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedL
                 SavedListButton(look.gear.color(), onSavedList)
             }
         }
-        StatusWords.detail(ui.state)?.let {
+        StatusWords.secondLine(ui.state, ui.activity)?.let {
             BasicText(it, style = TextStyle(color = look.text.color(), fontSize = 13.sp, textAlign = TextAlign.Center),
                 modifier = Modifier.alpha(0.7f).padding(horizontal = 8.dp))
         }
@@ -183,6 +201,36 @@ private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedL
             BasicText(ui.language, style = TextStyle(color = look.gear.color(), fontSize = 12.sp, fontWeight = FontWeight.Medium))
         }
     }
+}
+
+/**
+ * The dot beside the status (StatusDot): the Listening light (#180), red, following the room in colour only, easing
+ * between levels over 0.6 s; flat amber when nothing is heard; nothing otherwise. Hidden from TalkBack.
+ */
+@Composable
+private fun StatusDotView(dot: com.gileskayo.seal.model.StatusDot, look: Look, reduceMotion: Boolean) {
+    val target = when (dot) {
+        is com.gileskayo.seal.model.StatusDot.Pulsing ->
+            com.gileskayo.seal.model.ListeningLight.color(look.background, dot.levelDbfs, reduceMotion).color()
+        com.gileskayo.seal.model.StatusDot.FlatAmber -> com.gileskayo.seal.model.StatusDot.AMBER.color()
+        com.gileskayo.seal.model.StatusDot.Hidden -> return
+    }
+    val c by androidx.compose.animation.animateColorAsState(target,
+        if (reduceMotion) androidx.compose.animation.core.snap() else Fluid.easeInOut(com.gileskayo.seal.model.ListeningLight.EASE_MS),
+        label = "light")
+    Box(Modifier.size(com.gileskayo.seal.model.ListeningLight.SIZE_DP.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c))
+}
+
+/** The row over a caption line (speakerLabelRow): "Speaker 2" in their colour, or quiet "Speaker" / "Speaker unknown". */
+@Composable
+private fun SpeakerLabelRow(state: SpeakerLabelState, look: Look) {
+    val (words, ink) = when (state) {
+        SpeakerLabelState.None -> return
+        SpeakerLabelState.Pending -> SpeakerWords.PENDING to SpeakerPalette.placeholder(look)
+        is SpeakerLabelState.Resolved -> SpeakerWords.resolved(state.speaker) to SpeakerPalette.color(look, state.speaker)
+        SpeakerLabelState.Unknown -> SpeakerWords.UNKNOWN to SpeakerPalette.placeholder(look)
+    }
+    BasicText(words, style = TextStyle(color = ink.color(), fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
 }
 
 @Composable
@@ -259,12 +307,10 @@ private fun Captions(ui: CaptionsUi, t: Fluid.Timing, modifier: Modifier, onNew:
             item(key = "top") { Spacer(Modifier.height(TOP_FADE - 16.dp)) }
             itemsIndexed(ui.lines, key = { i, l -> if (l.id < 0) "tail-$i" else l.id }) { _, line ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    line.speaker?.let { sp ->
-                        BasicText("Speaker ${sp + 1}", style = TextStyle(color = look.speakers[sp % look.speakers.size].color(),
-                            fontSize = 17.sp, fontWeight = FontWeight.SemiBold))
-                    }
+                    SpeakerLabelRow(SpeakerLabelState.of(line, ui.labelsSpeakers), look)
                     BasicText(line.text, style = captionTextStyle(ui.captionStyle, line.text, ui.alphabet, italic = line.isSound),
-                        modifier = Modifier.alpha(if (line.isFinal) 1f else volatileAlpha))
+                        modifier = Modifier.alpha(if (line.isFinal) 1f else volatileAlpha)
+                            .then(line.sound?.let { k -> Modifier.semantics { contentDescription = k.accessibilityText } } ?: Modifier))
                 }
             }
         }

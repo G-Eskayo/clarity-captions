@@ -56,6 +56,28 @@ object StatusWords {
         is CaptionState.PausedQuiet -> "No one talked for ${state.minutes} minutes"
         else -> null
     }
+
+    /** While listening, what the room is doing changes the words (#438): the same for all but "can't hear". */
+    fun headline(state: CaptionState, activity: ListeningActivity?, hasConversation: Boolean): String {
+        if (state != CaptionState.Listening || activity == null) return headline(state, hasConversation)
+        return if (activity == ListeningActivity.CANT_HEAR_ANYTHING) "I can't hear anything" else "Listening"
+    }
+
+    /** The second line: "No one is talking right now", or the microphone question; otherwise [detail]. */
+    fun secondLine(state: CaptionState, activity: ListeningActivity?): String? {
+        if (state != CaptionState.Listening || activity == null) return detail(state)
+        return when (activity) {
+            ListeningActivity.ACTIVELY_LISTENING -> null
+            ListeningActivity.NO_ONE_TALKING -> "No one is talking right now"
+            ListeningActivity.CANT_HEAR_ANYTHING -> "Is something covering the microphone?"
+        }
+    }
+
+    /** What TalkBack announces when the activity changes (StatusWords.announcement(for:activity:)). */
+    fun announcement(state: CaptionState, activity: ListeningActivity?, hasConversation: Boolean = false): String {
+        val head = headline(state, activity, hasConversation)
+        return secondLine(state, activity)?.let { "$head. $it" } ?: head
+    }
 }
 
 /**
