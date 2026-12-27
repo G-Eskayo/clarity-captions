@@ -87,12 +87,15 @@ def test_build_waxal_round_trip(tmp_path):
 def test_bibletts_clips_pairs_test_flac_with_text_and_groups_by_chapter():
     names = ["yoruba/test/GEN/GEN_001_Verse_001.flac", "yoruba/test/GEN/GEN_001_Verse_001.txt",
              "yoruba/test/GEN/GEN_001_Verse_002.flac",                                       # no transcript: skipped
-             "yoruba/train/GEN/GEN_002_Verse_001.flac", "yoruba/train/GEN/GEN_002_Verse_001.txt",  # not test: skipped
+             "yoruba/train/GEN/GEN_002_Verse_001.flac", "yoruba/train/GEN/GEN_002_Verse_001.txt",  # train: skipped
+             "yoruba/dev/EZR/EZR_002_Verse_000.flac", "yoruba/dev/EZR/EZR_002_Verse_000.txt",      # dev: kept
              "yoruba/test/MAT/MAT_005_Verse_003.flac", "yoruba/test/MAT/MAT_005_Verse_003.txt"]
-    texts = {"yoruba/test/GEN/GEN_001_Verse_001.txt": "Ní àtètèkọ́ṣe\n", "yoruba/test/MAT/MAT_005_Verse_003.txt": "  "}
+    texts = {"yoruba/test/GEN/GEN_001_Verse_001.txt": "Ní àtètèkọ́ṣe\n", "yoruba/test/MAT/MAT_005_Verse_003.txt": "  ",
+             "yoruba/dev/EZR/EZR_002_Verse_000.txt": "Ẹsírà"}
     clips = bibletts_clips(names, lambda n: texts[n], "yo")
-    assert [c.clip_id for c in clips] == ["yo-bibletts-GEN_001_Verse_001"]   # the blank MAT transcript is dropped
-    assert clips[0].group == "yo-ch-GEN_001" and clips[0].reference == "Ní àtètèkọ́ṣe"
+    # the blank MAT transcript is dropped; train never appears
+    assert [c.clip_id for c in clips] == ["yo-bibletts-dev-EZR_002_Verse_000", "yo-bibletts-test-GEN_001_Verse_001"]
+    assert clips[1].group == "yo-ch-GEN_001" and clips[1].reference == "Ní àtètèkọ́ṣe"
 
 
 def test_build_bibletts_round_trip(tmp_path):
@@ -145,3 +148,7 @@ def test_report_end_to_end_fleurs_and_heldout(tmp_path):
     assert "| Yoruba | FLEURS | v1 | 2 |" in md and "| Yoruba | BibleTTS | v1 | 1 |" in md
     assert md.index("| Yoruba | FLEURS | v1") < md.index("| Yoruba | FLEURS | v2")
     assert "Swahili" not in md      # no shard, no row
+    gap = sets["fleurs"]["yo"]["v2_minus_v1"]
+    assert gap["clips"] == 2 and gap["wer"]["diff"] == pytest.approx(-3 / 5)
+    assert sets["heldout"]["yo"]["v2_minus_v1"] is None      # only v1 ran there
+    assert "| Yoruba | FLEURS | 2 | -60.0" in md

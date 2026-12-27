@@ -9,7 +9,8 @@
 Held-out sets (method and licences: docs/perf/africa421-screen.md):
 - WAXAL ASR test split (google/WaxalNLP at v2.0, 735f368; natural speech describing pictures, CC BY-SA 4.0 for the four
   languages used here): Amharic, Oromo, Lingala, Luganda. The bootstrap unit is the speaker.
-- BibleTTS test split (OpenSLR 129, CC BY-SA 4.0; one studio speaker reading Bible verses): Yoruba, Hausa. The unit is
+- BibleTTS test and dev splits (OpenSLR 129, CC BY-SA 4.0; one studio speaker reading Bible verses; Yoruba's test
+  split is only 40 verses, so dev is scored with it, and neither is trained on): Yoruba, Hausa. The unit is
   the chapter, since there is one speaker.
 
 Clips follow #318's rule (no digit in the reference, then the first n by sha1 of the clip id), shards are wave4's
@@ -145,12 +146,19 @@ def build_waxal(parquets: list[Path], lang: str, out: Path, max_clips: int = 300
                    "max_clips": max_clips, "source": "google/WaxalNLP v2.0 735f3682, test split"})
 
 
+BIBLETTS_SPLITS = ("test", "dev")
+
+
+def _split_of(name: str) -> str | None:
+    return next((s for s in BIBLETTS_SPLITS if f"/{s}/" in name), None)
+
+
 def bibletts_clips(names: list[str], read_text, lang: str) -> list[Clip]:
-    """BibleTTS members: <lang>/test/<BOOK>/<BOOK>_<chapter>_Verse_<n>.flac with a .txt beside it. The group is the
+    """BibleTTS members: <lang>/{test,dev}/<BOOK>/<BOOK>_<chapter>_Verse_<n>.flac with a .txt beside it. The group is the
     chapter (one speaker)."""
     out = []
     have = set(names)
-    flacs = {n[:-5]: n for n in names if n.endswith(".flac") and "/test/" in n}
+    flacs = {n[:-5]: n for n in names if n.endswith(".flac") and _split_of(n)}
     for stem in sorted(flacs):
         txt = stem + ".txt"
         if txt not in have:
@@ -161,7 +169,8 @@ def bibletts_clips(names: list[str], read_text, lang: str) -> list[Clip]:
         base = Path(stem).name
         parts = base.split("_")
         chapter = "_".join(parts[:2]) if len(parts) >= 3 else base
-        out.append(Clip(f"{lang}-bibletts-{_safe(base)}", f"{lang}-ch-{_safe(chapter)}", text, "", flacs[stem]))
+        out.append(Clip(f"{lang}-bibletts-{_split_of(stem)}-{_safe(base)}", f"{lang}-ch-{_safe(chapter)}", text, "",
+                        flacs[stem]))
     return out
 
 
@@ -171,7 +180,7 @@ def build_bibletts(tgz: Path, lang: str, out: Path, max_clips: int = 300) -> dic
     names: list[str] = []
     with tarfile.open(tgz, "r:gz") as tar:
         for m in tar:
-            if not m.isfile() or "/test/" not in m.name:
+            if not m.isfile() or not _split_of(m.name):
                 continue
             names.append(m.name)
             if m.name.endswith(".txt"):
@@ -198,10 +207,33 @@ def build_bibletts(tgz: Path, lang: str, out: Path, max_clips: int = 300) -> dic
     return _write(out, lang, "bibletts", chosen, missing,
                   {"clips_in_split": len(clips), "excluded_digits": sum(any(ch.isdigit() for ch in c.reference)
                                                                          for c in clips),
-                   "max_clips": max_clips, "source": f"OpenSLR 129 {Path(tgz).name}, test split"})
+                   "max_clips": max_clips, "source": f"OpenSLR 129 {Path(tgz).name}, test + dev splits"})
 
 
 # --- report --------------------------------------------------------------------------------------------------------
+
+def version_gap(lang: str, manifest_rows: list[dict], result_rows: list[dict]) -> dict | None:
+    """v2 minus v1, paired over the clips both finished (95% bootstrap over the set's groups), for WER and CER.
+    None unless both versions were run. O(rows * clip length^2 + 1,000 * groups)."""
+    from .europe import paired_difference
+    from .wave4 import _group_sums
+    manifest = {m["clip_id"]: m for m in manifest_rows}
+    hyps: dict[str, dict] = {"v1": {}, "v2": {}}
+    for r in result_rows:
+        if r.get("clip_id") in manifest and int(r.get("repeat", 1)) == 1 and "omnilingual" in r.get("model", ""):
+            hyps[version_of(r["model"])][r["clip_id"]] = r.get("hypothesis") or ""
+    common = sorted(set(hyps["v1"]) & set(hyps["v2"]))
+    if not common:
+        return None
+    out = {"clips": len(common)}
+    for metric in ("wer", "cer"):
+        a = _group_sums(manifest, {k: hyps["v2"][k] for k in common}, lang, metric)
+        b = _group_sums(manifest, {k: hyps["v1"][k] for k in common}, lang, metric)
+        d, lo, hi = paired_difference(a, b, seed=421)
+        out[metric] = {"diff": d, "ci": [lo, hi],
+                       "better": "v2" if hi < 0 else "v1" if lo > 0 else "tie"}
+    return out
+
 
 def _load(shards_root: Path, results_dir: Path) -> dict:
     from .results import load_results
@@ -220,7 +252,7 @@ def _load(shards_root: Path, results_dir: Path) -> dict:
             res = score_language(lang, manifest, mine)
             for s in res["models"].values():
                 s["readable"] = readable(lang, s["wer"], s["cer"])
-            out[lang] = {"index": index, "result": res}
+            out[lang] = {"index": index, "result": res, "v2_minus_v1": version_gap(lang, manifest, mine)}
     return out
 
 
@@ -263,6 +295,20 @@ def render(sets: dict) -> str:
                 out.append(f"| {L.name} | {label} | {version_of(model)} | {s['clips']} | {_ci(s['wer'], s['wer_ci'])} "
                            f"| {_ci(s['cer'], s['cer_ci'])} | {blind if lang in LATIN else '–'} | "
                            f"{s['x_realtime']:.1f}x | {s['readable']} |")
+    out += ["", "**v2 minus v1**, paired over the same clips, points (95% CI); below 0 v2 is better.", "",
+            "| Language | Set | Clips | WER | CER | Better (WER) |", "|---|---|---:|---|---|---|"]
+    for lang, L in LANGUAGES.items():
+        if L.region != "Africa":
+            continue
+        for set_name in ("fleurs", "heldout"):
+            got = sets.get(set_name, {}).get(lang)
+            g = got and got.get("v2_minus_v1")
+            if not g:
+                continue
+            label = "FLEURS" if set_name == "fleurs" else {"waxal": "WAXAL", "bibletts": "BibleTTS"}.get(
+                got["index"].get("set"), "held-out")
+            pts = lambda m: f"{100 * g[m]['diff']:+.1f} ({100 * g[m]['ci'][0]:+.1f} to {100 * g[m]['ci'][1]:+.1f})"
+            out.append(f"| {L.name} | {label} | {g['clips']} | {pts('wer')} | {pts('cer')} | {g['wer']['better']} |")
     return "\n".join(out) + "\n"
 
 
