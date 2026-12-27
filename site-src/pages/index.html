@@ -37,10 +37,13 @@
   .skip:focus { inset-inline-start: 1rem; top: 1rem; background: var(--bg); padding: .5rem 1rem; z-index: 10; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  header.top { display: flex; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  header.top { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 1.25rem 0; }
+  /* Text at 200%: columns shrink to the screen and long words break, so nothing runs off the side. */
+  main { overflow-wrap: break-word; }
+  .hero > *, .story-card > *, .grid3 > *, .scene-grid > *, .stats > *, .why > *, .results > *, .wrap > * { min-width: 0; }
   header.top img { width: 40px; height: 40px; }
   header.top .name { font-weight: 800; letter-spacing: .02em; }
-  header.top nav { margin-inline-start: auto; display: flex; gap: 1.1rem; font-size: .95rem; }
+  header.top nav { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .95rem; }
   header.top nav a { color: var(--muted); text-decoration: none; }
   header.top nav a:hover { color: var(--text); }
   @media (max-width: 34rem) { header.top nav a[href^="#"] { display: none; } }
@@ -53,7 +56,7 @@
   .facts li { background: var(--card); border-radius: 999px; padding: .3rem .8rem; font-size: .9rem; }
 
   /* Gummy button A (the app's GummyButtonStyle): a flat pill on a flat lip, squished when pressed. */
-  .gummy { display: inline-flex; align-items: center; gap: .6rem; border: 0; border-radius: 999px; padding: 0 1.75rem; height: 56px;
+  .gummy { display: inline-flex; align-items: center; gap: .6rem; border: 0; border-radius: 999px; padding: .4rem 1.75rem; min-height: 56px; max-width: 100%; text-align: center;
            background: var(--text); color: var(--bg); font-family: inherit; font-weight: 800; font-size: 1.1rem; line-height: 1; letter-spacing: .04em;
            box-shadow: 0 3px 0 var(--lip); text-decoration: none; }
   a.gummy:hover { transform: translateY(1px); box-shadow: 0 2px 0 var(--lip); }
@@ -201,7 +204,7 @@
   .card { background: var(--card); border-radius: 22px; padding: 1.4rem 1.4rem 1.2rem; }
   .card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
   .card p { margin: 0; }
-  .step-n { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff;
+  .step-n { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #0E5A56; color: #fff;
             font-weight: 800; margin-bottom: .6rem; }
   ul.ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem; max-width: 46rem; }
   ul.ticks li { padding-inline-start: 1.9rem; position: relative; }
@@ -245,9 +248,9 @@
   /* Light (Peach): the seal's deep teal, like its app icon. Dark (Harbor): the seal's cream. */
   section.band.story { background: #0E5A56; color: #FBF3E4; border-top: 0; }
   .story-card { display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center; max-width: 54rem; }
-  @media (max-width: 40rem) { .story-card { grid-template-columns: 1fr; gap: 1rem; justify-items: start; } .story-seal { width: 96px !important; } }
+  @media (max-width: 40rem) { .story-card { grid-template-columns: minmax(0, 1fr); gap: 1rem; justify-items: start; } .story-seal { width: 96px !important; } }
   .story-seal { width: 160px; height: auto; display: block; }
-  .story-quote { margin: 0; }
+  .story-quote { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
   .story-quote blockquote { margin: 0; }
   .story-kicker { font-size: .85rem !important; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .75rem !important; color: #D6EAE6; }
   .story p { margin: 0 0 .75rem; max-width: 36rem; }
@@ -616,12 +619,12 @@
     <p class="device-name">{{index.f-translation}}</p>
     <div class="hero">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="live-translation">{{index.f-in-11}}</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="live-translation">{{index.f-in-12}}</span></p>
         <h1>{{index.f-tr-h1}}</h1>
         <p class="lede">{{index.f-tr-lede}}</p>
-        <ul class="works-on" aria-label="{{index.f-works-on}}"><li class="soon">{{index.f-dev-iphone}} <small data-in="1.1" data-feat="live-translation">{{index.f-in-11-lower}}</small></li><li class="soon">{{index.f-dev-ipad}} <small data-in="1.1" data-feat="live-translation">{{index.f-in-11-lower}}</small></li><li class="soon">{{index.f-dev-duo}} <small data-in="1.1" data-feat="live-translation">{{index.f-in-11-lower}}</small></li><li class="soon">{{index.f-dev-mac}} <small>{{index.f-coming-lower}}</small></li></ul>
+        <ul class="works-on" aria-label="{{index.f-works-on}}"><li class="soon">{{index.f-dev-iphone}} <small data-in="1.2" data-feat="live-translation">{{index.f-in-12-lower}}</small></li><li class="soon">{{index.f-dev-ipad}} <small data-in="1.2" data-feat="live-translation">{{index.f-in-12-lower}}</small></li><li class="soon">{{index.f-dev-duo}} <small data-in="1.2" data-feat="live-translation">{{index.f-in-12-lower}}</small></li><li class="soon">{{index.f-dev-mac}} <small>{{index.f-coming-lower}}</small></li></ul>
         <div class="get">
-          <span class="gummy gummy-soon" aria-disabled="true">{{index.f-tr-download}} <small data-in="1.1" data-feat="live-translation">{{index.f-in-11-lower}}</small></span>
+          <span class="gummy gummy-soon" aria-disabled="true">{{index.f-tr-download}} <small data-in="1.2" data-feat="live-translation">{{index.f-in-12-lower}}</small></span>
         </div>
         <p class="price-note">{{index.f-tr-price}}</p>
       </div>
@@ -646,7 +649,7 @@
   <section class="band scene" id="ipad-screen" aria-labelledby="ipad-screen-h">
     <div class="wrap scene-grid">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="face-to-face">{{index.f-in-11}}</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="face-to-face">{{index.f-in-12}}</span></p>
         <h2 id="ipad-screen-h">{{index.f-f2f-h}}</h2>
         <p class="intro">{{index.f-f2f-lead}}</p>
         <ul class="why-split">
@@ -677,7 +680,7 @@
        the simulator's own screenshots. -->
   <section class="band scene duo-section" id="face-to-face" aria-labelledby="f2f-h" data-duo>
     <div class="wrap duo-words">
-      <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="duo">{{index.f-in-11}}</span></p>
+      <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="face-to-face">{{index.f-in-12}}</span></p>
       <h2 id="f2f-h">{{index.talk-across-the-table}}</h2>
       <p class="intro">{{index.f-f2f-intro}}</p>
     </div>
@@ -719,7 +722,7 @@
   <section class="band scene" id="ear" aria-labelledby="ear-h">
     <div class="wrap scene-grid">
       <div>
-        <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="in-your-ear">{{index.f-in-11}}</span></p>
+        <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="in-your-ear">{{index.f-in-12}}</span></p>
         <h2 id="ear-h">{{index.f-ear-h}}</h2>
         <p class="intro">{{index.f-ear-intro}}</p>
       </div>
@@ -739,7 +742,7 @@
 
   <section class="band scene" id="ipad-languages" aria-labelledby="ipad-languages-h">
     <div class="wrap">
-      <p class="in-11-lead"><span class="in-11" data-in="1.1" data-feat="live-translation">{{index.f-in-11}}</span></p>
+      <p class="in-11-lead"><span class="in-11" data-in="1.2" data-feat="live-translation">{{index.f-in-12}}</span></p>
       <h2 id="ipad-languages-h">{{index.19-languages-as-fast}}</h2>
       <div class="stats">
         <p class="stat"><span class="stat-n" data-count="{{index.70-ms}}">{{index.70-ms}}</span><span class="stat-l">{{index.or-less-to-translate}}</span></p>
@@ -914,7 +917,7 @@
         <thead><tr><td></td><th scope="col">{{index.f-dev-iphone}}</th><th scope="col">{{index.f-dev-ipad}}</th><th scope="col">{{index.f-dev-duo}}</th><th scope="col">{{index.f-dev-mac}}</th></tr></thead>
         <tbody>
           <tr data-row="captions"><th scope="row"><a href="#panel-captions">{{index.f-captions}}</a></th><td class="yes" data-dev="{{index.f-dev-iphone}}">{{index.f-t-cap-iphone}}</td><td class="yes" data-dev="{{index.f-dev-ipad}}">{{index.f-t-cap-ipad}} <span class="in-11" data-in="1.1" data-feat="ipad-full-screen">{{index.f-in-11}}</span></td><td class="soon" data-dev="{{index.f-dev-duo}}">{{index.f-t-cap-duo}} <span class="in-11" data-in="1.1" data-feat="duo">{{index.f-in-11}}</span></td><td class="soon" data-dev="{{index.f-dev-mac}}">{{index.f-t-cap-mac}}</td></tr>
-          <tr data-row="translation"><th scope="row"><a href="#panel-translation">{{index.f-translation}}</a> <span class="in-11" data-in="1.1" data-feat="live-translation">{{index.f-in-11}}</span></th><td class="soon" data-dev="{{index.f-dev-iphone}}">{{index.f-t-tr-iphone}}</td><td class="soon" data-dev="{{index.f-dev-ipad}}">{{index.f-t-tr-ipad}}</td><td class="soon" data-dev="{{index.f-dev-duo}}">{{index.f-t-tr-duo}}</td><td class="soon" data-dev="{{index.f-dev-mac}}">{{index.f-t-tr-mac}}</td></tr>
+          <tr data-row="translation"><th scope="row"><a href="#panel-translation">{{index.f-translation}}</a> <span class="in-11" data-in="1.2" data-feat="live-translation">{{index.f-in-12}}</span></th><td class="soon" data-dev="{{index.f-dev-iphone}}">{{index.f-t-tr-iphone}}</td><td class="soon" data-dev="{{index.f-dev-ipad}}">{{index.f-t-tr-ipad}}</td><td class="soon" data-dev="{{index.f-dev-duo}}">{{index.f-t-tr-duo}}</td><td class="soon" data-dev="{{index.f-dev-mac}}">{{index.f-t-tr-mac}}</td></tr>
           <tr data-row="calls"><th scope="row"><a href="#panel-calls">{{index.f-calls}}</a></th><td class="no" data-dev="{{index.f-dev-iphone}}">{{index.f-t-calls-iphone}}</td><td class="no" data-dev="{{index.f-dev-ipad}}">{{index.f-t-calls-ipad}}</td><td class="no" data-dev="{{index.f-dev-duo}}">{{index.f-t-calls-duo}}</td><td class="soon" data-dev="{{index.f-dev-mac}}">{{index.f-t-calls-mac}}</td></tr>
           <tr class="need"><th scope="row">{{index.f-you-need}}</th><td data-dev="{{index.f-dev-iphone}}">{{index.f-t-need-iphone}}</td><td data-dev="{{index.f-dev-ipad}}">{{index.f-t-need-ipad}}</td><td data-dev="{{index.f-dev-duo}}">{{index.f-t-need-duo}}</td><td data-dev="{{index.f-dev-mac}}">{{index.f-t-need-mac}}</td></tr>
         </tbody>
@@ -958,9 +961,11 @@
         <p>{{index.iphone-12-or-newer}}</p>
         <h3>{{index.does-it-record-or}}</h3>
         <p>{{index.no-sound-is-turned}}</p>
-        <h3>{{index.does-translation-need-the}} <span class="in-11" data-in="1.1" data-feat="live-translation">{{index.f-in-11}}</span></h3>
+        <h3>{{index.f-faq-size-q}} <span class="in-11" data-in="1.1" data-feat="caption-languages">{{index.f-in-11}}</span></h3>
+        <p>{{index.f-faq-size-a}}</p>
+        <h3>{{index.does-translation-need-the}} <span class="in-11" data-in="1.2" data-feat="live-translation">{{index.f-in-12}}</span></h3>
         <p>{{index.f-faq-tr-net}}</p>
-        <h3>{{index.f-faq-family-q}} <span class="in-11" data-in="1.1" data-feat="live-translation">{{index.f-in-11}}</span></h3>
+        <h3>{{index.f-faq-family-q}} <span class="in-11" data-in="1.2" data-feat="live-translation">{{index.f-in-12}}</span></h3>
         <p>{{index.f-faq-family-a}}</p>
         <h3>{{index.how-long-are-saved}}</h3>
         <p>{{index.30-days-then-they}}</p>

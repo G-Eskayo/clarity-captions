@@ -44,7 +44,7 @@ for (const scheme of ['light', 'dark']) for (const width of [390, 1280]) {
   check(JSON.stringify(await visible(fresh)) === '["v1-1"]', `${scheme} ${width}: fresh load of #languages opens 1.1`)
   check(await fresh.evaluate(() => Math.abs(document.getElementById('languages').getBoundingClientRect().top) < 5 || scrollY >= document.documentElement.scrollHeight - innerHeight - 1), `${scheme} ${width}: fresh load jumps straight to #languages`)
   await fresh.close()
-  check(JSON.stringify(await visible(page)) === '["v1-1"]', `${scheme} ${width}: #translation opens 1.1`)
+  check(JSON.stringify(await visible(page)) === '["v1-2"]', `${scheme} ${width}: #translation opens 1.2 (translation moved there, ADR 0034)`)
   await page.goto(base + '#v1-0-1'); await page.waitForTimeout(1500)
   check(JSON.stringify(await visible(page)) === '["v1-0"]', `${scheme} ${width}: #v1-0-1 opens 1.0`)
   check(JSON.stringify(await current(page)) === '["1.0"]', `${scheme} ${width}: #v1-0-1 marks 1.0 current`)

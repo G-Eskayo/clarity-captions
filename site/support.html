@@ -14,7 +14,7 @@
     :root { --bg: #173331; --text: #ECE4D3; --muted: #B9B3A6; --accent: #A3E3D9; --rule: #2C4B48; }  /* Harbor */
   }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text);
+  body { margin: 0; overflow-wrap: break-word; background: var(--bg); color: var(--text);
          font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
   h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .25rem; }
@@ -39,8 +39,16 @@
   <h2>Questions</h2>
 
   <h3>Does Seal need the internet?</h3>
-  <p>Only once. The first time you start, your device may download Apple's speech files. After that,
-  Seal captions with no internet connection, including in airplane mode.</p>
+  <p>Only to get set up. In 1.0, your device may download Apple's speech files the first time you start. In 1.1, the
+  speaker labels and the engine for your caption language download once, and choosing another language may need another download.
+  After that, Seal captions with no internet connection, including in airplane mode.</p>
+
+  <h3>How big is the download?</h3>
+  <p>This is about 1.1, which is coming. The app itself is about 5&nbsp;MB. The speaker labels, 94&nbsp;MB, start downloading with
+  the install; until they're here, captions show without them. The engine for a caption language downloads only when you use that
+  language: 493&nbsp;MB for English and the 18 other languages on Parakeet, 493&nbsp;MB for Greek, 37&nbsp;MB for Hebrew. Japanese,
+  Korean, Chinese and Cantonese use Apple's speech files. An engine over 50&nbsp;MB waits for Wi-Fi unless you tap
+  [&nbsp;Use mobile data&nbsp;].</p>
 
   <h3>Does Seal record or upload my conversations?</h3>
   <p>No. Sound is turned into text on your device and the audio is never kept. If you tap [&nbsp;Save&nbsp;],
@@ -48,17 +56,17 @@
   <a href="privacy.html">privacy policy</a>.</p>
 
   <h3>What does Seal cost?</h3>
-  <p>$4.99, once, on iPhone. No ads, no subscriptions. Coming in 1.1: Live Translation as an optional add-on, $4.99 once, on iPhone, iPad and iPhone Duo. The Mac app, in testing, is its own purchase: $4.99, and Live Translation is $1.99 on the Mac.</p>
+  <p>$4.99, once, on iPhone and iPad. No ads, no subscriptions. Planned for 1.2: Live Translation as an optional add-on, $4.99 once, on iPhone, iPad and iPhone Duo. The Mac app, in testing, is its own purchase: $4.99, and Live Translation is planned at $1.99 on the Mac.</p>
 
   <h3>Which devices and languages does it work with?</h3>
-  <p>iPhone 12 or newer, on iOS 26 or later. An iPad with an A14 chip or newer runs it in the iPhone layout. Captions are in English. Coming in 1.1: the full-screen iPad layout, iPhone Duo, and captions in more languages, see <a href="versions.html">Versions</a>. The Mac app is in testing and needs Apple silicon (M1 or later) on macOS 26.</p>
+  <p>iPhone 12 or newer, on iOS 26 or later. An iPad with an A14 chip or newer runs it in the iPhone layout. Captions are in English. Coming in 1.1: the full-screen iPad layout, iPhone Duo, and captions in English, Spanish, French, German, Italian, Portuguese, Russian, Ukrainian, Polish, Dutch, Slovak, Romanian, Finnish, Czech, Swedish, Hungarian, Croatian, Danish and Serbian, Hebrew, Greek, Japanese, Korean, Chinese and Cantonese. Serbian is early and makes more mistakes. The app's own screens stay in English. See <a href="versions.html#v1-1">Versions</a>. The Mac app is in testing and needs Apple silicon (M1 or later) on macOS 26.</p>
 
   <h3>Why does it say "Speaker 1" and "Speaker 2"?</h3>
   <p>Seal starts a new line when the voice changes and labels it Speaker 1, Speaker 2. It goes by the
   sound of the voice, so it can mix people up, especially similar voices. It doesn't know who anyone is.</p>
 
   <h3>The captions got a name or word wrong.</h3>
-  <p>Captions come from your phone's speech recognition and can get words wrong, names most of all.
+  <p>Captions come from speech recognition on your device and can get words wrong, names most of all.
   For anything important, check with the person speaking.</p>
 
   <h3>The screen says "I can't hear anything".</h3>
