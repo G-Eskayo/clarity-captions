@@ -1,6 +1,7 @@
 """#323: wave 4 screen (Asia + Africa). Normalizer, clip choice, scoring and the verdict, tried hard."""
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -153,3 +154,17 @@ def test_accent_blind_only_for_latin_scripts():
     res = score_language("hi", [_m("a", "हिन्दी")], [_r("a", "sherpa-onnx", "omni", "हिन्दी")])
     assert res["models"]["omni"]["wer_accent_blind"] is None
     assert wave4.strip_marks("ọ́") == "o"
+
+
+def test_africa_languages_have_no_apple_locale_on_device():
+    """#421: every African language in the table is checked against the macOS 26.7.3 locale probe, not assumed."""
+    probe = Path(__file__).resolve().parents[3] / "docs/research/apple-speech-locales-macos-26.7.3.json"
+    data = json.loads(probe.read_text(encoding="utf-8"))
+    on_device = {str(loc).replace("_", "-").split("-")[0].lower()
+                 for key, locs in data.items() if key.endswith("Locales") for loc in locs}
+    africa = {code for code, lang in wave4.LANGUAGES.items() if lang.region == "Africa"}
+    assert {"sw", "ha", "am", "yo", "om", "ig", "so", "zu", "xh", "wo", "af"} <= africa
+    for code in africa:
+        assert wave4.LANGUAGES[code].locales == ()
+        assert code not in on_device, f"{code}: Apple lists it; the screen must compare against Apple"
+        assert code in wave4.LATIN or code == "am"   # Amharic is Ethiopic; the rest are Latin-script

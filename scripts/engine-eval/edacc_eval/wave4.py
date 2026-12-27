@@ -38,6 +38,17 @@ LANGUAGES = {
     "am": Wave4Language("Amharic", "am_et", (), "Africa"),
     "ha": Wave4Language("Hausa", "ha_ng", (), "Africa"),
     "yo": Wave4Language("Yoruba", "yo_ng", (), "Africa"),
+    # #421: the rest of the wave 4 Africa table that FLEURS has (Kinyarwanda isn't in FLEURS), plus Luganda and
+    # Lingala, which cost one more download each. Apple has none of them on device.
+    "om": Wave4Language("Oromo", "om_et", (), "Africa"),
+    "ig": Wave4Language("Igbo", "ig_ng", (), "Africa"),
+    "so": Wave4Language("Somali", "so_so", (), "Africa"),
+    "zu": Wave4Language("Zulu", "zu_za", (), "Africa"),
+    "xh": Wave4Language("Xhosa", "xh_za", (), "Africa"),
+    "wo": Wave4Language("Wolof", "wo_sn", (), "Africa"),
+    "af": Wave4Language("Afrikaans", "af_za", (), "Africa"),
+    "lg": Wave4Language("Luganda", "lg_ug", (), "Africa"),
+    "ln": Wave4Language("Lingala", "ln_cd", (), "Africa"),
 }
 # Thai is written without spaces between words, and FLEURS' Thai spacing is phrase-level and inconsistent, so its
 # headline is CER over characters with every space removed. Every other language: WER.
@@ -64,7 +75,7 @@ APPLE_ENGINE = "apple-dictation"
 # Latin-script languages also get an accent-blind WER (combining marks stripped after NFD): Yoruba's tone marks and
 # under-dots are often left off in everyday writing, so it shows how much of a gap is diacritics. Never for scripts
 # whose vowels are marks (Devanagari, Thai), where stripping them would erase letters.
-LATIN = frozenset({"id", "tr", "sw", "ha", "yo"})
+LATIN = frozenset({"id", "tr", "sw", "ha", "yo", "om", "ig", "so", "zu", "xh", "wo", "af", "lg", "ln"})
 
 
 def strip_marks(text: str) -> str:
@@ -189,9 +200,10 @@ def score_language(lang: str, manifest_rows: list[dict], result_rows: list[dict]
     def summary(hyps):
         w, c = _group_sums(manifest, hyps, lang, "wer"), _group_sums(manifest, hyps, lang, "cer")
         cw, cc = _cell(w), _cell(c)
-        blind = _cell(_group_sums(manifest, hyps, lang, "blind"))["rate"] if lang in LATIN else None
+        blind = _cell(_group_sums(manifest, hyps, lang, "blind")) if lang in LATIN else None
         return {"clips": len(hyps), "wer": cw["rate"], "wer_ci": cw["ci"], "cer": cc["rate"], "cer_ci": cc["ci"],
-                "wer_accent_blind": blind}, w, c
+                "wer_accent_blind": blind["rate"] if blind else None,
+                "wer_accent_blind_ci": blind["ci"] if blind else None}, w, c
 
     models, apple = {}, None
     for (engine, model), hyps in sorted(by_model.items()):
