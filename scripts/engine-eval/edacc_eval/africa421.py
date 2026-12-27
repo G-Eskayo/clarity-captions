@@ -263,6 +263,11 @@ def version_gap(lang: str, manifest_rows: list[dict], result_rows: list[dict], j
     return out
 
 
+# WAXAL v3's audit removed "~1.0 s recording cutoffs (lin, mlg, sna)": recordings that end after a second while the
+# transcript runs on. 20 of our 300 Lingala clips are 1.0 s long (none in am, om or lg); they are left out of scoring.
+WAXAL_MIN_SECONDS = 1.1
+
+
 def _load(shards_root: Path, results_dir: Path) -> dict:
     from .results import load_results
     from .shards import read_manifest
@@ -274,6 +279,10 @@ def _load(shards_root: Path, results_dir: Path) -> dict:
             continue
         index = json.loads(ip.read_text(encoding="utf-8"))
         manifest = [m for name in index["shards"] for m in read_manifest(Path(shards_root) / lang / name)]
+        if index.get("set") == "waxal":  # WAXAL's own v3 audit: some Lingala recordings stop at about 1.0 s
+            kept = [m for m in manifest if float(m.get("audio_seconds", 0)) >= WAXAL_MIN_SECONDS]
+            index = dict(index, excluded_truncated=len(manifest) - len(kept))
+            manifest = kept
         ids = {m["clip_id"] for m in manifest}
         mine = [r for r in rows if r["clip_id"] in ids]
         if mine:

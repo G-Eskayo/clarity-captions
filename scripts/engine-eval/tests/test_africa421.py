@@ -174,3 +174,17 @@ def test_amharic_join_rows_are_scored_beside_the_raw_ones(tmp_path):
     assert sets["fleurs"]["am"]["v2_minus_v1"]["wer"]["better"] in ("v1", "tie")   # raw v2 vs raw v1
     assert sets["fleurs"]["am"]["v2_minus_v1_joined"]["wer"]["diff"] == 0      # the rule closes it
     assert "| Amharic | FLEURS | v2 + join rule | 1 |" in render(sets)
+
+
+def test_waxal_cut_off_recordings_are_left_out_of_scoring(tmp_path):
+    v1 = "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12"
+    d = tmp_path / "hs" / "ln" / "shard-001"
+    d.mkdir(parents=True)
+    rows = [{"clip_id": "ok", "file": "audio/ok.wav", "group": "s1", "reference": "mbote", "audio_seconds": 4.0},
+            {"clip_id": "cut", "file": "audio/cut.wav", "group": "s2", "reference": "mbote na yo", "audio_seconds": 1.008}]
+    d.joinpath("manifest.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (tmp_path / "hs" / "ln" / "index.json").write_text(json.dumps({"shards": ["shard-001"], "set": "waxal"}))
+    _res(tmp_path / "hr", "ln-omnilingual.jsonl", v1, {"ok": "mbote", "cut": ""})
+    got = score_all(tmp_path / "fs", tmp_path / "fr", tmp_path / "hs", tmp_path / "hr")["heldout"]["ln"]
+    assert got["index"]["excluded_truncated"] == 1
+    assert got["result"]["models"][v1]["clips"] == 1 and got["result"]["models"][v1]["wer"] == 0
