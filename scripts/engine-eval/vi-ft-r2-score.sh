@@ -10,11 +10,13 @@ WORK="${VI_WORK:-/Volumes/MARVIN-Cold/cache/seal-engines/vi}"
 PY="${VI_PY:-$WORK/venv/bin/python}"
 POOL="${SEAL_GPU_POOL_ROOT:-/Volumes/MARVIN-Cold/cache/seal-engines/gpu-pool}"
 EXPORT="${1:-}"
+TAG="${VI_FT_TAG:-r2}"        # r2, or r2e8 for the 8-epoch run
+JOB="${VI_FT_JOB:-vi-ft-r2}"  # its gpu_pool job
 if [ -z "$EXPORT" ]; then
-  EXPORT=$(ls -d "$POOL"/jobs/vi-ft-r2/v*/export 2>/dev/null | sort -V | tail -1)
+  EXPORT=$(ls -d "$POOL"/jobs/$JOB/v*/export 2>/dev/null | sort -V | tail -1)
 fi
 [ -f "$EXPORT/encoder.onnx" ] || { echo "no export with encoder.onnx at '$EXPORT'"; exit 1; }
-DEST="$WORK/models/vietasr-ft-r2"
+DEST="$WORK/models/vietasr-ft-$TAG"
 mkdir -p "$DEST"
 for f in encoder.onnx decoder.onnx joiner.onnx tokens.txt bpe.model SOURCES; do
   [ -f "$EXPORT/$f" ] && cp "$EXPORT/$f" "$DEST/$f"
@@ -23,8 +25,8 @@ done
 export PYTHONPATH="$REPO/scripts/engine-eval"
 INT8_PY="${VI_INT8_PY:-$WORK/ft/venv/bin/python}"  # the int8 build needs onnxruntime; the scoring venv has none
 [ -f "$DEST/encoder.int8.onnx" ] || "$INT8_PY" -m zipformer_coreml.int8 "$DEST" || exit 1
-EVAL_REPO="$REPO" VI_ALT_MODELS=ft-r2 VI_VARIANTS=pal4 VI_STAGES="sherpa convert coreml" \
+EVAL_REPO="$REPO" VI_ALT_MODELS=ft-$TAG VI_VARIANTS=pal4 VI_STAGES="sherpa convert coreml" \
   "$REPO/scripts/engine-eval/vietnamese-alternatives-driver.sh" || exit 1
-EVAL_REPO="$REPO" VI_FT=ft-r2 "$REPO/scripts/engine-eval/vietnamese-vivos-driver.sh" || exit 1
-"$PY" -m vi_finetune.report --work "$WORK" --tag r2 --against e5 --out "$REPO/docs/perf/vietnamese-finetune-r2-results.md" \
-  --json-out "$REPO/docs/perf/vietnamese-finetune-r2.json"
+EVAL_REPO="$REPO" VI_FT=ft-$TAG "$REPO/scripts/engine-eval/vietnamese-vivos-driver.sh" || exit 1
+"$PY" -m vi_finetune.report --work "$WORK" --tag "$TAG" --against e5 --out "$REPO/docs/perf/vietnamese-finetune-$TAG-results.md" \
+  --json-out "$REPO/docs/perf/vietnamese-finetune-$TAG.json"

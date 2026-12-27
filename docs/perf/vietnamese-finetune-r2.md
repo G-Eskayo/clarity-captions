@@ -49,7 +49,11 @@ The export, both builds and the training log are on the Mini's cold drive:
 `/Volumes/MARVIN-Cold/cache/seal-engines/vi/models/vietasr-ft-r2/`, `.../vi/alt/ft-r2/builds/` and
 `.../gpu-pool/jobs/vi-ft-r2/v1/`.
 
-1. Score the 8-epoch run (`vi-ft-r2-e8`) the same way; keep whichever is better on VIVOS without losing FLEURS.
+1. **Done: the 8-epoch run (`vi-ft-r2-e8`, 3.0 GPU-hours, best dev at epoch 8: FLEURS 4.67%, FOSD 6.45%)** is
+   in [`vietnamese-finetune-r2e8-results.md`](vietnamese-finetune-r2e8-results.md). iPhone build: FLEURS 5.6%
+   (minus Apple −3.9, −4.5 to −3.4), VIVOS 5.2% (minus Apple −1.0, −1.8 to −0.4). Android: 5.5% and 4.9%.
+   It matches the 4-epoch run on VIVOS and is slightly better on FLEURS. Either one beats Apple on both sets.
+   Recommendation: ship the 8-epoch run.
 2. Build the Vietnamese pack from the chosen fine-tune (with the VietASR, FLEURS and FPT credits and the "weights
    changed" note), then the iPhone checks.
 3. A conversational test set with a known origin (YODAS Vietnamese manual subtitles are the candidate).
