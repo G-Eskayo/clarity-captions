@@ -1,0 +1,136 @@
+{
+  "language": "ms",
+  "headline": "wer",
+  "models": {
+    "scicom-dry": {
+      "clips": 622,
+      "wer": 0.14138104838709678,
+      "wer_ci": [
+        0.12840662096639358,
+        0.15483002356109055
+      ],
+      "cer": 0.04198792160981548,
+      "cer_ci": [
+        0.03739248214306387,
+        0.04696122845207978
+      ],
+      "wer_accent_blind": 0.1412970430107527,
+      "engine": "sherpa-onnx",
+      "x_realtime": 100.50142158761558,
+      "version": "sherpa-onnx 1.13.8, 4 threads"
+    },
+    "scicom-scicom-requant": {
+      "clips": 622,
+      "wer": 0.14138104838709678,
+      "wer_ci": [
+        0.12840662096639358,
+        0.15483002356109055
+      ],
+      "cer": 0.04198792160981548,
+      "cer_ci": [
+        0.03739248214306387,
+        0.04696122845207978
+      ],
+      "wer_accent_blind": 0.1412970430107527,
+      "engine": "sherpa-onnx",
+      "x_realtime": 132.44193718259916,
+      "version": "sherpa-onnx 1.13.8, 4 threads"
+    },
+    "scicom-tiny-malaysian-ctc-v6": {
+      "clips": 622,
+      "wer": 0.14138104838709678,
+      "wer_ci": [
+        0.12840662096639358,
+        0.15483002356109055
+      ],
+      "cer": 0.04198792160981548,
+      "cer_ci": [
+        0.03739248214306387,
+        0.04696122845207978
+      ],
+      "wer_accent_blind": 0.1412970430107527,
+      "engine": "sherpa-onnx",
+      "x_realtime": 103.92231054567205,
+      "version": "sherpa-onnx 1.13.8, 4 threads"
+    }
+  },
+  "apple": {
+    "clips": 622,
+    "wer": 0.13743279569892472,
+    "wer_ci": [
+      0.1250636780438105,
+      0.15126545026486168
+    ],
+    "cer": 0.05502112524765474,
+    "cer_ci": [
+      0.04906511852017252,
+      0.061588783910310196
+    ],
+    "wer_accent_blind": 0.13734879032258066,
+    "engine": "apple-dictation",
+    "x_realtime": 32.59776827614978,
+    "version": "macOS Version 26.7.4 (Build 25G429)",
+    "model": "DictationTranscriber ms-MY"
+  },
+  "vs_apple": {
+    "scicom-dry": {
+      "clips": 622,
+      "diff": 0.00394825268817206,
+      "ci": [
+        -0.005566974991435436,
+        0.0146934639419017
+      ],
+      "winner": "tie",
+      "reason": "+0.4 points (95% CI -0.6 to +1.5)"
+    },
+    "scicom-scicom-requant": {
+      "clips": 622,
+      "diff": 0.00394825268817206,
+      "ci": [
+        -0.005566974991435436,
+        0.0146934639419017
+      ],
+      "winner": "tie",
+      "reason": "+0.4 points (95% CI -0.6 to +1.5)"
+    },
+    "scicom-tiny-malaysian-ctc-v6": {
+      "clips": 622,
+      "diff": 0.00394825268817206,
+      "ci": [
+        -0.005566974991435436,
+        0.0146934639419017
+      ],
+      "winner": "tie",
+      "reason": "+0.4 points (95% CI -0.6 to +1.5)"
+    }
+  },
+  "base": "scicom-tiny-malaysian-ctc-v6",
+  "vs_base": {
+    "scicom-dry": {
+      "clips": 622,
+      "wer": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cer": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "scicom-scicom-requant": {
+      "clips": 622,
+      "wer": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cer": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

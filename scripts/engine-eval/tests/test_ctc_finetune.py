@@ -187,6 +187,9 @@ def test_requantize_round_trip_keeps_the_weights(tmp_path):
     for k in ("W1_quantized", "W2_quantized"):
         assert np.abs(a[k].astype(int) - b[k].astype(int)).max() <= 1
     assert {n.op_type for n in onnx.load(str(q2)).graph.node} >= {"MatMulInteger", "DynamicQuantizeLinear"}
+    dequant.requantize(dq, tmp_path / "q3.onnx", unsigned=True)
+    c = {i.name: numpy_helper.to_array(i) for i in onnx.load(str(tmp_path / "q3.onnx")).graph.initializer}
+    assert c["W1_quantized"].dtype == np.uint8
 
 
 # -- tokens and CTC ---------------------------------------------------------------------------------------------------
@@ -320,3 +323,90 @@ def test_heldout_ms_file_has_hashes_only():
     d = json.loads((Path(ctc.__file__).with_name("heldout-ms.json")).read_text(encoding="utf-8"))
     assert d["fleurs_ms_test"] and all(len(h) == 16 and int(h, 16) >= 0 for h in d["fleurs_ms_test"])
     assert set(d) == {"fleurs_ms_test", "method", "source"}  # no sentence text travels with the job
+
+
+# -- waveform CTC (Omnilingual) ---------------------------------------------------------------------------------------
+CHARS = ["<s>", "<pad>", "</s>", "<unk>", " ", "R", "a", "b", "'", "k", "n", "o", ",", "e"]
+
+
+def test_char_vocab_spells_letter_by_letter_lower_case_without_punctuation(tmp_path):
+    v = ctc.Vocab(_tokens(tmp_path, CHARS))
+    assert v.chars and v.blank == 0
+    ids = v.encode("Bano, ab'ne!")
+    assert v.decode(ids) == "bano ab'ne"   # Omnilingual writes lower case, apostrophes, no punctuation
+    assert v.encode("bano z") is None and v.encode(" , ") is None
+
+
+def test_normalise_wave_is_zero_mean_unit_variance():
+    x = torch.randn(1, 16000) * 0.1 + 0.3
+    y = ctc.normalise_wave(x)
+    assert abs(float(y.mean())) < 1e-5 and abs(float(y.var(unbiased=False)) - 1) < 1e-3
+
+
+def test_wave_ctc_model_scores_each_clip_alone_so_padding_never_counts(tmp_path):
+    rng = np.random.default_rng(8)
+    W = (rng.standard_normal((5, 1, 4)) * 0.3).astype(np.float32)   # a strided conv front end, then logits
+    nodes = [_const("ax", np.array([1], np.int64)), helper.make_node("Unsqueeze", ["x", "ax"], ["x3"]),
+             helper.make_node("Conv", ["x3", "W"], ["c"], strides=[4]),
+             helper.make_node("Transpose", ["c"], ["logits"], perm=[0, 2, 1])]
+    p = _save(tmp_path, nodes, [helper.make_tensor_value_info("x", TensorProto.FLOAT, ["N", "S"])],
+              [helper.make_tensor_value_info("logits", TensorProto.FLOAT, None)],
+              [numpy_helper.from_array(W, "W")], "wave.onnx")
+    m = ctc.WaveCtcModel(p)
+    a = torch.from_numpy(rng.standard_normal(40).astype(np.float32))
+    b = torch.from_numpy(rng.standard_normal(24).astype(np.float32))
+    x, lens = torch.zeros(2, 40, 1), torch.tensor([40, 24])
+    x[0, :, 0], x[1, :24, 0] = a, b
+    toks = [[1, 2], [3]]
+    both = m.loss(x, lens, toks, torch.device("cpu"))
+    alone = m.loss(b[None, :, None], torch.tensor([24]), [[3]], torch.device("cpu"))
+    first = m.loss(a[None, :, None], torch.tensor([40]), [[1, 2]], torch.device("cpu"))
+    assert torch.allclose(both, (alone + first) / 2, atol=1e-5)
+    assert len(m.greedy(x, lens, torch.device("cpu"))) == 2
+    with torch.no_grad():  # the model sees the clip normalised, as sherpa-onnx feeds it
+        lp, _ = m(b[None])
+        ref = torch.log_softmax(torch.from_numpy(ort.InferenceSession(str(p), providers=["CPUExecutionProvider"])
+                                                 .run(None, {"x": ctc.normalise_wave(b[None]).numpy()})[0]), -1)
+    assert torch.allclose(lp, ref, atol=1e-5)
+
+
+def _fleurs(tmp_path, rows):
+    """A tiny FLEURS-shaped corpus: <split>.tsv and audio/<split>.tar.gz of 16 kHz wavs."""
+    import io
+    import tarfile
+    import soundfile as sf
+    corpus = tmp_path / "fleurs"
+    (corpus / "audio").mkdir(parents=True)
+    lines = []
+    with tarfile.open(corpus / "audio" / "train.tar.gz", "w:gz") as tar:
+        for k, (name, sid, text, secs) in enumerate(rows):
+            buf = io.BytesIO()
+            sf.write(buf, (np.random.default_rng(k).standard_normal(int(16000 * secs)) * 0.05).astype(np.float32),
+                     16000, format="WAV")
+            info = tarfile.TarInfo(f"train/{name}")
+            info.size = buf.tell()
+            buf.seek(0)
+            tar.addfile(info, buf)
+            lines.append("\t".join([sid, name, text, text.lower(), "x", "1", "M"]))
+    (corpus / "train.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return corpus
+
+
+@pytest.mark.parametrize("wave", [False, True])
+def test_prepare_fleurs_writes_features_or_samples_and_drops_held_out(tmp_path, wave):
+    pytest.importorskip("soundfile")
+    pytest.importorskip("scipy")
+    pieces = CHARS if wave else PIECES
+    corpus = _fleurs(tmp_path, [("a.wav", "1", "bano ab'ne" if wave else "saya makan", 2.0),
+                                ("b.wav", "2", "bano" if wave else "saya", 1.0),
+                                ("c.wav", "3", "kona" if wave else "makan", 1.5)])
+    v = ctc.Vocab(_tokens(tmp_path, pieces))
+    held = {ctc.text_key("Bano" if wave else "Saya.")}
+    s = ctc.prepare_fleurs(corpus, v, tmp_path / "out", splits=("train",), heldout=held, wave=wave)
+    from vi_finetune.train import Split
+    sp = Split(tmp_path / "out", "train")
+    assert [r["clip"] for r in sp.rows] == ["a", "c"] and s["train"]["dropped"] == {"held_out": 1}
+    x = sp.get(0)
+    assert x.shape == ((32000, 1) if wave else (200, 80))
+    assert sp.rows[0]["tokens"] == v.encode(sp.rows[0]["text"])
+    assert abs(s["train"]["hours"] - 3.5 / 3600) < 0.002

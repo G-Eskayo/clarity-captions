@@ -9,8 +9,8 @@ Some bases are published only in 8 bits (Scicom's Tiny-Malaysian-STT-CTC: `model
 `dequantize` replaces each such chain with `MatMul(x, W)`, where W = (Wq - W_zero) * W_scale, exactly the weights the
 int8 model computes with (per tensor or per output column). Activations go back to fp32, which is what training
 needs; nothing else in the graph changes. A quantized op in any other shape is refused, not guessed at.
-`requantize` runs `quantize_dynamic` again (MatMul only, signed int8 weights, per tensor: what the Scicom file has),
-for the Android build of a fine-tune. O(nodes + weights).
+`requantize` runs `quantize_dynamic` again (MatMul only, per tensor; signed int8 weights as in the Scicom file, or
+unsigned as sherpa-onnx made Omnilingual's), for the Android build of a fine-tune. O(nodes + weights).
 
     python -m vi_finetune.dequant <model.int8.onnx> <model.fp32.onnx>
 """
@@ -125,10 +125,11 @@ def _prune(nodes, outputs: set) -> list:
         nodes = keep
 
 
-def requantize(src: str | Path, dst: str | Path) -> None:
+def requantize(src: str | Path, dst: str | Path, unsigned: bool = False) -> None:
+    """Signed 8-bit weights (Scicom's file), or unsigned with `unsigned` (sherpa-onnx's Omnilingual int8)."""
     from onnxruntime.quantization import QuantType, quantize_dynamic
-    quantize_dynamic(str(src), str(dst), op_types_to_quantize=["MatMul"], weight_type=QuantType.QInt8,
-                     per_channel=False)
+    quantize_dynamic(str(src), str(dst), op_types_to_quantize=["MatMul"], per_channel=False,
+                     weight_type=QuantType.QUInt8 if unsigned else QuantType.QInt8)
 
 
 def main(argv=None):
@@ -136,9 +137,10 @@ def main(argv=None):
     ap.add_argument("src", type=Path)
     ap.add_argument("dst", type=Path)
     ap.add_argument("--requantize", action="store_true", help="fp32 -> dynamic int8 instead")
+    ap.add_argument("--uint8", action="store_true", help="with --requantize: unsigned weights (Omnilingual)")
     a = ap.parse_args(argv)
     if a.requantize:
-        requantize(a.src, a.dst)
+        requantize(a.src, a.dst, unsigned=a.uint8)
         print(json.dumps({"requantized": str(a.dst)}))
     else:
         print(json.dumps(dequantize(a.src, a.dst)))

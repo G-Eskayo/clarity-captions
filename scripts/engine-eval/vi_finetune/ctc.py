@@ -10,6 +10,8 @@ bits are turned back into fp32 first (`vi_finetune.dequant`).
   its merged pieces in merge order (single characters last), so a word ("▁" + word) is spelled by BPE again: merge
   the adjacent pair whose piece has the lowest id, until none is left. On 60 FLEURS clips this matches the pieces
   Scicom itself writes for 1,134 of 1,141 words; the fewest-pieces spelling matched 1,012.
+- A character vocabulary (Omnilingual: no "▁" pieces, a " " token) is spelled letter by letter, lower-cased and
+  without punctuation other than apostrophes, the way Omnilingual writes.
 - Characters the vocabulary lacks: curly quotes become straight ones; other punctuation is dropped; a clip with a
   letter or digit the vocabulary can't spell is left out.
 - Targets keep the case and punctuation of FLEURS' raw transcription, because the model writes cased, punctuated
@@ -39,6 +41,7 @@ from .onnx_torch import OnnxModule
 HELDOUT_MS = Path(__file__).with_name("heldout-ms.json")
 FLEURS_REV = "70bb2e8"
 MAX_FRAMES = 3000  # 30 s, the longest clip the card says the model takes whole
+WAVE_HOP = 320     # samples per Omnilingual output frame (its convolutional front end, 20 ms)
 
 
 QUOTES = str.maketrans({"“": '"', "”": '"', "„": '"', "‘": "'", "’": "'", "–": "-", "—": "-"})
@@ -48,14 +51,12 @@ class Vocab:
     def __init__(self, tokens: str | Path):
         self.pieces: dict[int, str] = {}
         for line in Path(tokens).read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            piece, idx = line.rsplit(" ", 1) if " " in line.strip() else (line, None)
-            if idx is None:
-                continue
-            self.pieces[int(idx)] = piece
+            parts = line.rsplit(" ", 1)  # "<piece> <id>"; the piece may itself be a space (Omnilingual)
+            if len(parts) == 2 and parts[1].isdigit():
+                self.pieces[int(parts[1])] = parts[0]
         self.ids = {p: i for i, p in self.pieces.items()}
         self.blank = self.ids.get("<blk>", 0)
+        self.chars = " " in self.ids and not any(p.startswith("▁") for p in self.ids)
 
     def _word(self, w: str) -> list[int] | None:
         """BPE by merge rank (w starts with "▁"). O(len(w)^2)."""
@@ -77,12 +78,19 @@ class Vocab:
     def clean(self, text: str) -> str:
         t = unicodedata.normalize("NFKC", text)
         t = t.translate(QUOTES)
+        if self.chars:
+            t = "".join(" " if unicodedata.category(c)[0] == "P" and c != "'" else c for c in t.lower())
         t = "".join(c if c in self.ids or c.isspace() or unicodedata.category(c)[0] in "LN" else " " for c in t)
         return re.sub(r"\s+", " ", t).strip()
 
     def encode(self, text: str) -> list[int] | None:
         """Token ids, or None when a letter or digit has no piece (or the text is empty)."""
         ids = []
+        if self.chars:
+            t = self.clean(text)
+            if not any(c.isalnum() for c in t) or any(c not in self.ids for c in t):
+                return None
+            return [self.ids[c] for c in t]
         for w in self.clean(text).split():
             got = self._word("▁" + w)
             if got is None:
@@ -91,7 +99,8 @@ class Vocab:
         return ids or None
 
     def decode(self, ids) -> str:
-        return "".join(self.pieces[int(i)] for i in ids).replace("▁", " ").strip()
+        t = "".join(self.pieces[int(i)] for i in ids)
+        return re.sub(r" +", " ", t).strip() if self.chars else t.replace("▁", " ").strip()
 
 
 def greedy(log_probs: torch.Tensor, lens: torch.Tensor) -> list[list[int]]:
@@ -150,6 +159,42 @@ class CtcModel(torch.nn.Module):
                 w.copy_(st[n])
 
 
+def normalise_wave(x: torch.Tensor) -> torch.Tensor:
+    """Each clip to zero mean and unit variance (eps 1e-5), what sherpa-onnx does before Omnilingual."""
+    m = x.mean(dim=-1, keepdim=True)
+    v = x.var(dim=-1, unbiased=False, keepdim=True)
+    return (x - m) / torch.sqrt(v + 1e-5)
+
+
+class WaveCtcModel(CtcModel):
+    """Omnilingual: (N, samples) waveform -> logits (N, frames, V), no lengths and no padding mask, so every clip
+    runs alone (padding would change its output). `x` from `pad_batch` is (N, S, 1)."""
+
+    def forward(self, wave, lens=None):
+        out = self.module(**{self.in_names[0]: normalise_wave(wave)})
+        lp = torch.log_softmax(out[self.out_names[0]].float(), dim=-1)
+        return lp, torch.full((lp.shape[0],), lp.shape[1], dtype=torch.long)
+
+    def _clips(self, x, x_lens, device):
+        for b in range(x.shape[0]):
+            yield x[b:b + 1, : int(x_lens[b]), 0].to(device)
+
+    def loss(self, x, x_lens, toks, device) -> torch.Tensor:
+        losses = []
+        for wave, t in zip(self._clips(x, x_lens, device), toks):
+            lp, lens = self(wave)
+            losses.append(ctc_loss(lp, lens, [t]))
+        return torch.stack(losses).mean()
+
+    @torch.no_grad()
+    def greedy(self, x, x_lens, device) -> list[list[int]]:
+        out = []
+        for wave in self._clips(x, x_lens, device):
+            lp, lens = self(wave)
+            out += greedy(lp, lens)
+        return out
+
+
 def plain(text: str) -> str:
     """Lower case, letters and digits only, single spaces: for matching sentences, not for scoring."""
     t = unicodedata.normalize("NFKC", text).lower()
@@ -162,7 +207,10 @@ def text_key(text: str) -> str:
 
 
 def load_heldout(path: Path = HELDOUT_MS) -> set[str]:
-    return set(json.loads(path.read_text(encoding="utf-8"))["fleurs_ms_test"])
+    """Every hash list in a held-out file (heldout-ms.json: FLEURS ms test; heldout-lg.json: FLEURS lg and WAXAL
+    lg test)."""
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    return {h for v in d.values() if isinstance(v, list) for h in v}
 
 
 def read_rows(tsv: Path) -> list[tuple[str, str, str]]:
@@ -189,9 +237,10 @@ def select_rows(rows, vocab: Vocab, heldout: set[str]):
 
 
 def prepare_fleurs(corpus: Path, vocab: Vocab | None, out: Path, splits=("train", "dev"), heldout=None,
-                   source: str = "", limit: int | None = None) -> dict:
+                   source: str = "", limit: int | None = None, wave: bool = False) -> dict:
     """FLEURS train/dev -> `<split>.feats.npy` + `<split>.jsonl` (the #319 format, `vi_finetune.train.Split` reads
-    it). Features are the scorer's fbank (`zipformer_coreml.decode.fbank`, what sherpa-onnx computes)."""
+    it). Features are the scorer's fbank (`zipformer_coreml.decode.fbank`, what sherpa-onnx computes), or with
+    `wave` the 16 kHz samples themselves as (samples, 1) for a waveform model (Omnilingual: 320 samples a frame)."""
     if "test" in splits:
         raise ValueError("FLEURS test is held out for scoring")
     from edacc_eval.fleurs import _to_16k_mono
@@ -211,12 +260,14 @@ def prepare_fleurs(corpus: Path, vocab: Vocab | None, out: Path, splits=("train"
                 if not member.isfile() or name not in by_name:
                     continue
                 _, sid, raw = by_name[name]
-                f = fbank(_to_16k_mono(tar.extractfile(member).read())).astype(np.float16)
+                pcm = _to_16k_mono(tar.extractfile(member).read())
+                f = (pcm[:, None] if wave else fbank(pcm)).astype(np.float16)
+                per_frame, longest = (WAVE_HOP, MAX_FRAMES * 160) if wave else (4, MAX_FRAMES)
                 ids = vocab.encode(raw)
-                if len(f) > MAX_FRAMES:
+                if len(f) > longest:
                     why["too_long"] = why.get("too_long", 0) + 1
                     continue
-                if len(ids) > len(f) // 4 - 1:  # CTC needs a frame per token (plus room for repeats)
+                if len(ids) > len(f) // per_frame - 1:  # CTC needs a frame per token (plus room for repeats)
                     why["too_many_tokens"] = why.get("too_many_tokens", 0) + 1
                     continue
                 feats.append(f)
@@ -227,7 +278,8 @@ def prepare_fleurs(corpus: Path, vocab: Vocab | None, out: Path, splits=("train"
         with open(out / f"{split}.jsonl", "w", encoding="utf-8") as fh:
             for r in index:
                 fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-        summary[split] = {"clips": len(index), "hours": round(offset / 100 / 3600, 3), "dropped": why}
+        summary[split] = {"clips": len(index), "hours": round(offset / (16000 if wave else 100) / 3600, 3),
+                          "dropped": why}
     (out / "SOURCES").write_text(source + "\n" + json.dumps(summary) + "\n", encoding="utf-8")
     return summary
 
