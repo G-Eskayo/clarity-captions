@@ -57,7 +57,9 @@ def labels(tag: str) -> list[tuple[str, str, str]]:
     return out
 
 
-def collect(work: Path, tag: str, test: TestSet = SETS[0]) -> dict:
+def collect(work: Path, tag: str, test: TestSet = SETS[0], against: str | None = None) -> dict:
+    """`against`: an earlier fine-tune's tag (round 1 is `e5`), shown as its own rows and as "minus <tag>" on this
+    run's rows, each build against the same kind of build."""
     work = Path(work)
     root = work / "shards" / test.shards
     index = json.loads((root / "index.json").read_text())
@@ -66,6 +68,9 @@ def collect(work: Path, tag: str, test: TestSet = SETS[0]) -> dict:
     files = [f for g in test.results for f in sorted(work.glob(g))]
     rows, _ = load_results(files)
     want = labels(tag)
+    prev_name = f"VietASR fine-tune ({against})" if against else None
+    if against:
+        want = want[:len(BUILDS)] + labels(against)[:len(BUILDS)] + want[len(BUILDS):]
     wanted = {APPLE} | {lab for _, _, lab in want}
     rows = [r for r in rows if r["model"] in wanted]
     by_label: dict = {}
@@ -80,7 +85,9 @@ def collect(work: Path, tag: str, test: TestSet = SETS[0]) -> dict:
     counts = {lab: {k: _group_counts(by_label[lab], clips, compared, k) for k in ("cer", "wer")}
               for lab in [APPLE] + [w[2] for w in present]}
     rivals = {field: {key: lab for name, key, lab in present if name == model}
-              for field, model in (("minus_base", BASE), ("minus_gipformer", GIPFORMER))}
+              for field, model in (("minus_base", BASE), ("minus_gipformer", GIPFORMER), ("minus_prev", prev_name))
+              if model}
+    this_run = f"VietASR fine-tune ({tag})"
     table = []
     for name, key, lab in present:
         c = cells[lab]
@@ -89,12 +96,14 @@ def collect(work: Path, tag: str, test: TestSet = SETS[0]) -> dict:
                "minus_apple": {k: paired_diff_ci(counts[lab][k], counts[APPLE][k]) for k in ("cer", "wer")},
                "x_realtime_scoring": c.x_realtime}
         for field, by_build in rivals.items():
+            if field == "minus_prev" and name != this_run:
+                continue
             if key in by_build and by_build[key] != lab:
                 row[field] = {k: paired_diff_ci(counts[lab][k], counts[by_build[key]][k]) for k in ("cer", "wer")}
         table.append(row)
     a = cells[APPLE]
     return {"test_set": test.title, "groups": test.groups, "n_groups": len(counts[APPLE]["wer"]),
-            "clips": len(compared), "tag": tag, "rows": table,
+            "clips": len(compared), "tag": tag, "against": against, "rows": table,
             "apple": {"cer": [a.cer.value, a.cer.low, a.cer.high], "wer": [a.wer.value, a.wer.low, a.wer.high],
                       "x_realtime_scoring": a.x_realtime}}
 
@@ -108,15 +117,17 @@ def _d(v) -> str:
 
 
 def render(data: dict) -> str:
+    prev = data.get("against")
+    fields = ("minus_apple", "minus_base", "minus_gipformer") + (("minus_prev",) if prev else ())
+    names = ["Apple", "base", "gipformer"] + ([prev] if prev else [])
+    head = " | ".join(f"{m} minus {n}" for m in ("WER", "CER") for n in names)
     L = [f"### {data['test_set']}: {data['clips']} clips, {data['n_groups']} {data['groups']}s", "",
-         "| Model | Build | CER (95% CI) | WER (95% CI) | WER minus Apple | WER minus base | WER minus gipformer | "
-         "CER minus Apple | CER minus base | CER minus gipformer |", "|---|---|---|---|---|---|---|---|---|---|"]
+         f"| Model | Build | CER (95% CI) | WER (95% CI) | {head} |", "|---|---|---|---|" + "---|" * (2 * len(fields))]
     for r in data["rows"]:
-        d = [_d(r[f][k]) if f in r else "–" for k in ("wer", "cer")
-             for f in ("minus_apple", "minus_base", "minus_gipformer")]
+        d = [_d(r[f][k]) if f in r else "–" for k in ("wer", "cer") for f in fields]
         L.append(f"| {r['model']} | {r['build']} | {_r(r['cer'])} | {_r(r['wer'])} | {' | '.join(d)} |")
     a = data["apple"]
-    L.append(f"| Apple DictationTranscriber vi-VN | system | {_r(a['cer'])} | {_r(a['wer'])} |" + " – |" * 6)
+    L.append(f"| Apple DictationTranscriber vi-VN | system | {_r(a['cer'])} | {_r(a['wer'])} |" + " – |" * (2 * len(fields)))
     return "\n".join(L) + "\n"
 
 
@@ -135,8 +146,9 @@ def main(argv=None):
     ap.add_argument("--tag", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--json-out", type=Path)
+    ap.add_argument("--against", help="an earlier fine-tune's tag to compare with, e.g. e5")
     a = ap.parse_args(argv)
-    sets = [collect(a.work, a.tag, t) for t in SETS]
+    sets = [collect(a.work, a.tag, t, a.against) for t in SETS]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(render_all(sets), encoding="utf-8")
     if a.json_out:

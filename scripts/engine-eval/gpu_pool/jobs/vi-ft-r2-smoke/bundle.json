@@ -1,0 +1,1 @@
+{"source": "../vi-ft-r2/job.py", "include": ["vi_finetune", "zipformer_coreml/__init__.py", "zipformer_coreml/decode.py", "edacc_eval/__init__.py", "edacc_eval/normalize.py", "edacc_eval/hebrew.py", "edacc_eval/europe.py", "edacc_eval/wer.py", "edacc_eval/wave4.py", "edacc_eval/shards.py", "edacc_eval/fleurs.py"], "env": {"VI_FT_SMOKE": "1"}}

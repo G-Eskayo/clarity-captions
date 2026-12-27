@@ -18,6 +18,13 @@ python -m gpu_pool unblock <name>                       # after the owner fixes 
 - **Push.** The pushed script is a header (`SEAL_MAX_RUN_S`), the kernel-side helper `checkpoint.py` and the job's
   script. Kernels are private, have no internet unless the job asks, and get no secrets: only the datasets the job
   lists and, on a resume, their own previous output.
+- **Repo code and settings (#319).** A job that needs our own modules keeps its source and a `bundle.json`
+  (`source`, `include`: paths relative to `scripts/engine-eval`, `env`: plain settings) next to `job.json`, whose
+  `script` is `kernel.py`. `python -m gpu_pool bundle <job folder>` writes `kernel.py`: the settings as environment
+  defaults, the included files zipped in and unpacked at run time to `/tmp/seal-src` (outside the output folder, so
+  never pulled back) on `sys.path`, then the source. Paths leaving `scripts/engine-eval` and credential-like setting
+  names are refused; the same inputs give the same file. `job.json` keeps its schema, so the launchd sweep from any
+  checkout can still resume the job. `kernel.py` is generated, not committed: rerun `bundle` after changing the source.
 - **Checkpoints.** The job calls `resume_dir()`, then `save(step, done, ...)` after each checkpoint, and stops cleanly
   when `out_of_time()` says it is within 15 minutes of its own limit (`max_run_hours`, under Kaggle's 12 h).
   `progress.json` is written after the checkpoint files, with the device the run had.

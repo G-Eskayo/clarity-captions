@@ -1,4 +1,5 @@
-"""python -m gpu_pool submit <job-folder> [--cpu] | sweep | status | unblock <name>   (run from scripts/engine-eval)"""
+"""python -m gpu_pool submit <job-folder> [--cpu] | sweep | status | unblock <name> | bundle <job-folder>
+(run from scripts/engine-eval)"""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +18,14 @@ def main(argv=None) -> int:
     sub.add_parser("status")
     u = sub.add_parser("unblock")
     u.add_argument("name")
+    b = sub.add_parser("bundle")
+    b.add_argument("folder", type=Path)
     a = ap.parse_args(argv)
+    if a.cmd == "bundle":
+        from .bundle import bundle
+        out = bundle(a.folder)
+        print(f"wrote {out} ({out.stat().st_size // 1024} KB)")
+        return 0
     pool = Pool()
     if a.cmd == "submit":
         Job.load(a.folder)  # validate before any network call
