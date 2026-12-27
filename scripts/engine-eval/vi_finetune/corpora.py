@@ -39,9 +39,11 @@ SUBSAMPLE = 4           # fbank frames (100 Hz) per encoder frame (25 Hz)
 
 
 def text_key(text: str) -> str:
-    """Hash of the scorer's normalised text: equal sentences, whatever their punctuation or case, share a key."""
+    """Hash of the scorer's normalised text: equal sentences, whatever their punctuation or case, share a key. The
+    first 64 bits of the SHA-1, in decimal: digits only, so no hash can spell a marker test_patent_watch looks for
+    (hex hashes did)."""
     from edacc_eval.normalize import normalize
-    return hashlib.sha1(normalize(text, "vi").encode("utf-8")).hexdigest()[:16]
+    return str(int(hashlib.sha1(normalize(text, "vi").encode("utf-8")).hexdigest()[:16], 16))
 
 
 def load_heldout(path: Path = HELDOUT) -> set[str]:
@@ -182,8 +184,8 @@ def build_heldout(fleurs_test_tsv: Path, vivos_prompts: Path, out: Path = HELDOU
     fleurs = sorted({text_key(raw) for _, raw in read_rows(fleurs_test_tsv).values()})
     vivos = sorted({text_key(line.split(" ", 1)[1]) for line in vivos_prompts.read_text(encoding="utf-8").splitlines()
                     if " " in line})
-    d = {"about": "truncated SHA-1 of edacc_eval.normalize(text, 'vi') for every FLEURS vi_vn test and VIVOS test "
-                  "sentence; training data matching one is dropped (#319)",
+    d = {"about": "first 64 bits of SHA-1 of edacc_eval.normalize(text, 'vi'), in decimal, for every FLEURS vi_vn "
+                  "test and VIVOS test sentence; training data matching one is dropped (#319)",
          "fleurs_test": fleurs, "vivos_test": vivos}
     out.write_text(json.dumps(d, indent=0) + "\n", encoding="utf-8")
     return {"fleurs_test": len(fleurs), "vivos_test": len(vivos)}
