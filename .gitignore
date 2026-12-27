@@ -22,3 +22,6 @@ scripts/system-replay/**/__pycache__/
 
 # Apple-hosted asset packs built by scripts/package-asset-packs.sh (#337): uploaded, never committed.
 build/asset-packs/
+
+# Android speech packs (#437): staged from the model cache by stagePack at build time, never committed.
+android/packs/*/src/main/assets/

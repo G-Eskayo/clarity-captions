@@ -29,7 +29,12 @@ import com.gileskayo.seal.model.CaptionState
 import com.gileskayo.seal.model.ControlAction
 import com.gileskayo.seal.model.Look
 import com.gileskayo.seal.model.MicrophoneAccess
+import com.gileskayo.seal.packs.DownloadProblem
+import com.gileskayo.seal.packs.PackPlace
+import com.gileskayo.seal.packs.PackSetup
+import com.gileskayo.seal.packs.SetupState
 import com.gileskayo.seal.ui.CaptionsScreen
+import com.gileskayo.seal.ui.SetupScreen
 import com.gileskayo.seal.ui.CaptionsUi
 import com.gileskayo.seal.ui.Fluid
 import com.gileskayo.seal.ui.TestVersionPage
@@ -44,6 +49,7 @@ import java.util.concurrent.Executors
  */
 class MainActivity : ComponentActivity() {
     private lateinit var controller: CaptionsController
+    private lateinit var setup: PackSetup
     private var look by mutableStateOf(Look.standard)
     private var page by mutableStateOf(Page.CAPTIONS)
     private var measured by mutableIntStateOf(0)
@@ -59,8 +65,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        controller = CaptionsController(applicationContext, { fixtureSpec() }, onStopped = ::exportForAdb)
-        controller.packDir().mkdirs(); getExternalFilesDir("fixtures")   // made by the app, so adb can push into them
+        setup = PackSetup(applicationContext)
+        controller = CaptionsController(applicationContext, { fixtureSpec() },
+            model = { (setup.state as SetupState.Ready).place.model }, onStopped = ::exportForAdb)
+        if (BuildConfig.DEBUG) controller.pushedPackDir().mkdirs()
+        getExternalFilesDir("fixtures")   // made by the app, so adb can push into them
+        if (BuildConfig.DEBUG) demoSetup()?.let(setup::show)
+        // The demo conversation needs no engine: straight to the captions screen.
+        if (BuildConfig.DEBUG && intent.getStringExtra("demo") != null) setup.show(SetupState.Ready(PackPlace.Folder(controller.pushedPackDir())))
         if (BuildConfig.DEBUG) Look.namedOrNull(intent.getStringExtra("theme"))?.let { look = it }
         applySystemBars()
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -70,26 +82,55 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
             BackHandler(page != Page.CAPTIONS) { page = Page.CAPTIONS }
-            Crossfade(page, animationSpec = Fluid.curve(Fluid.Timing(reduceMotion).fade), label = "page") { p ->
-                when (p) {
-                    Page.CAPTIONS -> CaptionsScreen(
-                        CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
-                            reduceMotion = reduceMotion),
-                        onControl = ::onControl,
-                        onNew = controller::requestNew,
-                        onAnswerNew = controller::answerNew,
-                        onClearVeil = controller::clearVeil,
-                        onGear = { refreshMeasured(); page = Page.TEST_VERSION },
-                    )
-                    Page.TEST_VERSION -> TestVersionPage(look, measured, onSend = ::sendResults, onBack = { page = Page.CAPTIONS })
+            val ready = setup.state is SetupState.Ready
+            // Autostart (the emulator runs) waits for the pack, as a person would.
+            LaunchedEffect(ready) {
+                if (ready && intent.getBooleanExtra("autostart", false) && !controller.isRunning) onControl(ControlAction.START)
+            }
+            Crossfade(ready, animationSpec = Fluid.curve(Fluid.Timing(reduceMotion).fade), label = "setup") { isReady ->
+                if (!isReady) SetupScreen(look, setup.state, reduceMotion, onButton = ::retrySetup)
+                else Crossfade(page, animationSpec = Fluid.curve(Fluid.Timing(reduceMotion).fade), label = "page") { p ->
+                    when (p) {
+                        Page.CAPTIONS -> CaptionsScreen(
+                            CaptionsUi(look, controller.state, controller.lines, controller.veilShown, askingNew = controller.askingNew,
+                                reduceMotion = reduceMotion),
+                            onControl = ::onControl,
+                            onNew = controller::requestNew,
+                            onAnswerNew = controller::answerNew,
+                            onClearVeil = controller::clearVeil,
+                            onGear = { refreshMeasured(); page = Page.TEST_VERSION },
+                        )
+                        Page.TEST_VERSION -> TestVersionPage(look, measured, onSend = ::sendResults, onBack = { page = Page.CAPTIONS })
+                    }
                 }
             }
         }
+        setup.begin()
         val demo = if (BuildConfig.DEBUG) intent.getStringExtra("demo") else null
-        when {
-            demo != null -> controller.demoShow({ Demo.static(this) }, listening = demo == "static")
-            intent.getBooleanExtra("autostart", false) -> window.decorView.postDelayed({ onControl(ControlAction.START) }, 500)
-        }
+        if (demo != null) controller.demoShow({ Demo.static(this) }, listening = demo == "static")
+    }
+
+    /** Try again (checks and downloads again); Use mobile data first shows Google Play's own question. */
+    private fun retrySetup() {
+        if (!setup.play.confirm(confirmDownload)) setup.begin()
+    }
+
+    private val confirmDownload = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        Log.i(CaptionsController.TAG, "PACK_CONFIRM result=${r.resultCode}")
+        setup.begin()
+    }
+
+    /** Debug screenshots: --es setup checking|downloading|offline|stalled|failed|nospace|mobile|reinstall [--ef progress 0.42]. */
+    private fun demoSetup(): SetupState? = when (intent.getStringExtra("setup")) {
+        null -> null
+        "checking" -> SetupState.Checking
+        "downloading" -> SetupState.Downloading(intent.getFloatExtra("progress", 0.42f).toDouble())
+        "offline" -> SetupState.Stopped(DownloadProblem.Offline)
+        "stalled" -> SetupState.Stopped(DownloadProblem.Stalled)
+        "nospace" -> SetupState.Stopped(DownloadProblem.NoSpace)
+        "mobile" -> SetupState.Stopped(DownloadProblem.MobileData(setup.pack.expectedBytes))
+        "reinstall" -> SetupState.Stopped(DownloadProblem.Reinstall)
+        else -> SetupState.Stopped(DownloadProblem.Failed)
     }
 
     private fun applySystemBars() {

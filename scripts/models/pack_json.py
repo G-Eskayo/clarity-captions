@@ -5,8 +5,8 @@
 
 The sha256 list (scripts/models/<variant>.sha256, ADR 0025) stays the one source for which files a model has and
 what they hash to; pack.json is the same list as JSON, plus the pack's id, languages and credit. The app checks every
-file against it before first use. `builds.coreml` repeats `files` (cross-device-backend §3.4): the Android build adds
-`builds.onnx` when Play Asset Delivery packs exist. O(lines).
+file against it before first use. `builds.<runtime>` repeats `files` (cross-device-backend §3.4): `coreml` for the
+Apple packs, `onnx` (`--runtime onnx`) for the Android packs Play Asset Delivery carries (#437). O(lines).
 """
 from __future__ import annotations
 
@@ -37,9 +37,9 @@ def read_sha256_list(text: str) -> list[dict]:
 
 
 def pack_json(files: list[dict], *, pack_id: str, languages: list[str], engine: str, min_app_build: int,
-              credit: str, kind: str = "speech") -> dict:
+              credit: str, kind: str = "speech", runtime: str = "coreml") -> dict:
     return {"id": pack_id, "kind": kind, "languages": languages, "engine": engine, "minAppBuild": min_app_build,
-            "sizeOnDisk": sum(f["size"] for f in files), "files": files, "builds": {"coreml": files}, "credit": credit}
+            "sizeOnDisk": sum(f["size"] for f in files), "files": files, "builds": {runtime: files}, "credit": credit}
 
 
 def main(argv=None) -> int:
@@ -51,12 +51,13 @@ def main(argv=None) -> int:
     ap.add_argument("--kind", default="speech", choices=["speech", "diarizer"])
     ap.add_argument("--min-app-build", type=int, required=True)
     ap.add_argument("--credit", required=True)
+    ap.add_argument("--runtime", default="coreml", choices=["coreml", "onnx"], help="onnx: an Android pack (#437)")
     a = ap.parse_args(argv)
     if (a.kind == "speech") != bool(a.language):
         ap.error("a speech pack names its languages; a diarizer pack has none")
     files = read_sha256_list((MODELS / f"{a.variant}.sha256").read_text(encoding="utf-8"))
     doc = pack_json(files, pack_id=a.id, languages=a.language, engine=a.engine, min_app_build=a.min_app_build,
-                    credit=a.credit, kind=a.kind)
+                    credit=a.credit, kind=a.kind, runtime=a.runtime)
     sys.stdout.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
     return 0
 

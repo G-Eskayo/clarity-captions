@@ -1,0 +1,81 @@
+{
+  "id": "speech_parakeet_v3_int8_v1",
+  "kind": "speech",
+  "languages": [
+    "bg",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "fi",
+    "fr",
+    "hr",
+    "hu",
+    "it",
+    "lt",
+    "lv",
+    "mt",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sk",
+    "sl",
+    "sv",
+    "uk"
+  ],
+  "engine": "parakeet",
+  "minAppBuild": 1,
+  "sizeOnDisk": 671607391,
+  "files": [
+    {
+      "path": "decoder.int8.onnx",
+      "size": 11845274,
+      "sha256": "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"
+    },
+    {
+      "path": "encoder.int8.onnx",
+      "size": 653312901,
+      "sha256": "269c3819b33395c9a85b68afa6378d76cb52ccb2f38cb9e657285c23e0a1ebe8"
+    },
+    {
+      "path": "joiner.int8.onnx",
+      "size": 6355277,
+      "sha256": "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"
+    },
+    {
+      "path": "tokens.txt",
+      "size": 93939,
+      "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+    }
+  ],
+  "builds": {
+    "onnx": [
+      {
+        "path": "decoder.int8.onnx",
+        "size": 11845274,
+        "sha256": "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"
+      },
+      {
+        "path": "encoder.int8.onnx",
+        "size": 653312901,
+        "sha256": "269c3819b33395c9a85b68afa6378d76cb52ccb2f38cb9e657285c23e0a1ebe8"
+      },
+      {
+        "path": "joiner.int8.onnx",
+        "size": 6355277,
+        "sha256": "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"
+      },
+      {
+        "path": "tokens.txt",
+        "size": 93939,
+        "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+      }
+    ]
+  },
+  "credit": "NVIDIA Parakeet TDT 0.6B v3 (CC BY 4.0), int8 ONNX export by k2-fsa sherpa-onnx (csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8@47ae16f)"
+}
