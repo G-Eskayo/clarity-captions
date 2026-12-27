@@ -5,11 +5,11 @@ object ResultsConfig {
     const val PLACEHOLDER = "RESULTS_EMAIL_TBD"
 
     /**
-     * The owner's address for test results. ONE place to set it. Still the placeholder on purpose: the owner chooses
-     * the address (it must not be guessed or copied in from anywhere). While it is the placeholder, the share sheet
-     * opens with the "To" line empty and the tester types it.
+     * Where test results go: MARVIN's own mailbox, so MARVIN files them and can follow up with testers who haven't sent
+     * any (owner, 2026-12-27). ONE place to set it. If it is ever set back to [PLACEHOLDER], the share sheet opens with
+     * the "To" line empty and the tester types it.
      */
-    const val RESULTS_EMAIL = PLACEHOLDER
+    const val RESULTS_EMAIL = "marvin@gileskayo.me"
 
     /** The mail sorter (MARVIN side, follow-up) files emails by this subject. */
     const val SUBJECT_PREFIX = "Seal Speak Android test results"

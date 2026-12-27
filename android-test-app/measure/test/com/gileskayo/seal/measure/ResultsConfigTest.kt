@@ -14,6 +14,10 @@ class ResultsConfigTest {
         assertArrayEquals(arrayOf("tester@example.com"), ResultsConfig.recipients("  tester@example.com "))
     }
 
+    @Test fun theConfiguredAddressIsMarvinsMailboxAndGoesInTheEmail() {
+        assertArrayEquals(arrayOf("marvin@gileskayo.me"), ResultsConfig.recipients())
+    }
+
     @Test fun garbageIsNotAnAddress() {
         for (bad in listOf("", " ", "no-at-sign", "a@b", "two@@example.com", "x@example.com, y@example.com", "a b@example.com"))
             assertArrayEquals(bad, emptyArray<String>(), ResultsConfig.recipients(bad))

@@ -32,8 +32,9 @@ meter.stop()
 startActivity(ResultsShare.intent(context, DeviceProbes.device(context, pack, threads, provider)))  // "Send results"
 ```
 
-The results email goes to `ResultsConfig.RESULTS_EMAIL` (`measure/src/.../ResultsConfig.kt`), which is still the
-placeholder `RESULTS_EMAIL_TBD`: until the owner sets it, the share sheet opens with an empty "To" line.
+The results email goes to `ResultsConfig.RESULTS_EMAIL` (`measure/src/.../ResultsConfig.kt`): MARVIN's own mailbox,
+so MARVIN files the results and can follow up with quiet testers. Set back to the placeholder `RESULTS_EMAIL_TBD`, the
+share sheet opens with an empty "To" line.
 
 ## Results file
 
