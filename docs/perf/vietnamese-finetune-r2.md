@@ -46,6 +46,15 @@ have to accept it); Common Voice (gated behind Mozilla's sign-up). YODAS (`espne
 subtitles, CC BY 3.0 videos) is the next candidate: real, unscripted speech, but its subtitle timing is noisy and each
 video needs its own credit.
 
+## Smoke run on Kaggle, 2026-12-27
+
+`vi-ft-r2-smoke` (150 FLEURS and 600 FOSD clips, 12 steps, then export) ran on a Tesla T4 with torch 2.11.0+cu130:
+downloads and hash checks, feature preparation, a dev pass, training with torchaudio's loss, checkpoint and export
+all worked. It waited about 1 h 50 min in Kaggle's GPU queue and then used 0.04 GPU-hours. Training ran at about
+0.45 s per batch of about 50 s of audio (over 100 times faster than real time) with 3 GB of GPU memory, so the full
+run (about 39 h of audio, 4 epochs) should need about 2 to 3 GPU-hours, most of it data preparation and dev passes.
+Four FOSD clips of the first 600 matched a held-out test sentence and were dropped.
+
 ## How it runs
 
 ```sh
