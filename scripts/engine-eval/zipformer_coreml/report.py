@@ -33,11 +33,11 @@ class Profile:
     reference: str                    # the row every build must overlap (CER interval)
     reference_name: str
     reference_size: str
-    apple: str
-    apple_name: str
+    baseline: str
+    baseline_name: str
     sets: tuple
     set_names: dict = field(default_factory=dict)
-    apple_margin: bool = True         # Hebrew: also well clear of Apple (owner, 2026-10-30)
+    baseline_margin: bool = True      # Hebrew/Estonian: also well clear of baseline (owner, 2026-10-30); others compare to reference only
     normalizer: Callable = normalize_he
     lenient: Callable = lenient_hebrew
     extra_rows: tuple = ()            # (display name, label, size) shown under the builds
@@ -51,19 +51,27 @@ HEBREW = Profile("he", "Hebrew zipformer on Core ML: compressed builds (#220)", 
                  "sherpa-onnx int8 (#217, what the owner compared)", "70.6 MB", "DictationTranscriber he-IL",
                  "Apple DictationTranscriber he-IL (#217)", ("eval-d1", "eval-whatsapp"))
 # #319. The reference is the published ONNX in fp32 through sherpa-onnx: the conversion is checked against the
-# export itself. Apple is reported, not part of the pick: by ADR 0032 a loss to Apple opens the work that beats it.
+# export itself. Baseline (Apple) is reported, not part of the pick: by ADR 0032 a loss to baseline opens the work that beats it.
 VIETNAMESE = Profile("vi", "Vietnamese gipformer on Core ML: compressed builds (#319)",
                      "docs/perf/vietnamese-coreml-design.md", "gipformer1.5-68m-vi-coreml",
                      "gipformer1.5-68m-vi-onnx-fp32", "ONNX fp32 through sherpa-onnx (reference)", "270.3 MB",
                      "DictationTranscriber vi-VN", "Apple DictationTranscriber vi-VN", ("vi_vn",),
-                     {"vi_vn": "FLEURS vi (read speech)"}, apple_margin=False,
+                     {"vi_vn": "FLEURS vi (read speech)"}, baseline_margin=False,
                      normalizer=lambda t: normalize(t, "vi"), lenient=strip_accents,
                      extra_rows=(("ONNX int8 through sherpa-onnx (the Android build)", "gipformer1.5-68m-vi-onnx-int8",
                                   "73.2 MB"),))
-PROFILES = {"he": HEBREW, "vi": VIETNAMESE}
+# #366. TalTech streaming model for Estonian, baseline is Parakeet (no Apple on-device Estonian engine exists).
+# The recommended build must overlap the Parakeet reference on all test sets and beat Parakeet by a margin.
+ESTONIAN = Profile("et", "Estonian zipformer on Core ML: compressed builds (#366)",
+                   "docs/perf/estonian-coreml-design.md", "zipformer-et-coreml",
+                   "ultra-pal6", "Parakeet Ultra (#332, baseline)", "498.0 MB",
+                   "ultra-pal6", "Parakeet Ultra (no Apple on-device Estonian)", ("et_fleurs", "et_voxpopuli", "et_common_voice"),
+                   {"et_fleurs": "FLEURS et (read)", "et_voxpopuli": "VoxPopuli et (parliament)", "et_common_voice": "Common Voice 22 et (crowd)"},
+                   baseline_margin=True, normalizer=lambda t: normalize(t, "et"), lenient=strip_accents)
+PROFILES = {"he": HEBREW, "vi": VIETNAMESE, "et": ESTONIAN}
 
 SHERPA_INT8 = HEBREW.reference
-APPLE = HEBREW.apple
+BASELINE = HEBREW.baseline
 SETS = HEBREW.sets
 
 
@@ -81,12 +89,12 @@ def _overlaps(a, b) -> bool:
     return a.cer.low <= b.cer.high and b.cer.low <= a.cer.high
 
 
-def qualifies(cell: HebrewCell, int8: HebrewCell, apple: HebrewCell | None, apple_margin: bool = True) -> bool:
+def qualifies(cell: HebrewCell, int8: HebrewCell, baseline: HebrewCell | None, baseline_margin: bool = True) -> bool:
     if not _overlaps(cell, int8):
         return False
-    if not apple_margin:
+    if not baseline_margin:
         return True
-    return apple is not None and cell.cer.high < apple.cer.low and cell.cer.value <= apple.cer.value / 2
+    return baseline is not None and cell.cer.high < baseline.cer.low and cell.cer.value <= baseline.cer.value / 2
 
 
 def choose(scores: dict, sizes: dict[str, int], profile: Profile = HEBREW) -> str | None:
@@ -97,8 +105,8 @@ def choose(scores: dict, sizes: dict[str, int], profile: Profile = HEBREW) -> st
         ok = True
         for s in p.sets:
             cells = scores.get(s, {})
-            c, i8, ap = cells.get(p.model_name(v)), cells.get(p.reference), cells.get(p.apple)
-            if c is None or i8 is None or (p.apple_margin and ap is None) or not qualifies(c, i8, ap, p.apple_margin):
+            c, i8, baseline = cells.get(p.model_name(v)), cells.get(p.reference), cells.get(p.baseline)
+            if c is None or i8 is None or (p.baseline_margin and baseline is None) or not qualifies(c, i8, baseline, p.baseline_margin):
                 ok = False
                 break
         if ok:
@@ -126,7 +134,7 @@ def build_report(scores: dict, sizes: dict, parts: dict, latency: dict, pick: st
     head = "| Build | Size on disk | " + " | ".join(f"{names.get(s, s)} CER | WER" for s in p.sets) + " |"
     L += [head, "|" + "---|" * (2 + 2 * len(p.sets))]
     rows = [(LABELS.get(v, v), p.model_name(v), _mb(sizes[v])) for v in ORDER if v in sizes]
-    rows += [(p.reference_name, p.reference, p.reference_size), *p.extra_rows, (p.apple_name, p.apple, "0 MB to Seal")]
+    rows += [(p.reference_name, p.reference, p.reference_size), *p.extra_rows, (p.baseline_name, p.baseline, "0 MB to Seal")]
     for name, label, size in rows:
         cells = []
         for s in p.sets:
@@ -161,9 +169,9 @@ def build_report(scores: dict, sizes: dict, parts: dict, latency: dict, pick: st
                      f"{r['chunk_compute_ms_median']:.0f} ms, {r['chunk_compute_ms_p95']:.0f} ms | "
                      f"{r['x_realtime']:.0f}× | {r['peak_rss_mb']:.0f} MB |")
     L += ["", "## Recommendation", ""]
-    if pick and p.apple_margin:
+    if pick and p.baseline_margin:
         L.append(f"**{LABELS.get(pick, pick)}, {_mb(sizes[pick])}**: the smallest build whose CER interval overlaps "
-                 "the int8 build's on both sets and whose CER stays under half of Apple's, with the intervals apart.")
+                 "the int8 build's on both sets and whose CER stays under half of the baseline, with the intervals apart.")
     elif pick:
         L.append(f"**{LABELS.get(pick, pick)}, {_mb(sizes[pick])}**: the smallest build whose CER interval overlaps "
                  f"the {p.reference_name} row's on every set.")
@@ -207,7 +215,8 @@ def main(argv=None):
     ap.add_argument("--latency", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--json-out", type=Path)
-    ap.add_argument("--language", choices=sorted(PROFILES), default="he")
+    ap.add_argument("--language", choices=sorted(PROFILES), default="he",
+                    help="Language profile to use (he=Hebrew, vi=Vietnamese, et=Estonian)")
     a = ap.parse_args(argv)
     print("recommended:", write(a.shards, a.results, a.builds, a.latency, a.out, a.json_out, PROFILES[a.language]))
 

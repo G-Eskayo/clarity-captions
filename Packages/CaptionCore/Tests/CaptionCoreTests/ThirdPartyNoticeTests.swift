@@ -140,4 +140,5 @@ final class ThirdPartyNoticeTests: XCTestCase {
         XCTAssertTrue(notices.contains("## Hebrew speech model (ivrit.ai zipformer)"))
         XCTAssertTrue(notices.contains("compressed to 4 bits"), "NOTICE.md notes the change")
     }
+
 }
