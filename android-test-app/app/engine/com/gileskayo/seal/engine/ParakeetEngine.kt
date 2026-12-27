@@ -1,4 +1,4 @@
-package com.gileskayo.seal.testapp
+package com.gileskayo.seal.engine
 
 import com.gileskayo.seal.core.TokenWords
 import com.gileskayo.seal.measure.CaptionWord

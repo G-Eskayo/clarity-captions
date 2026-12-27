@@ -15,7 +15,7 @@ else src="$HERE/app"; work="$TESTAPP_OUT/apk-$mode"; fi
 rm -rf "$work"; mkdir -p "$work"/{classes,dex,stage/lib/arm64-v8a}
 start=$(date +%s)
 if [ "$what" = fake-mail ]; then kts=$(find "$src/src" -name '*.kt')
-else kts=$(find "$HERE/app/src" "$HERE/app/pure" "$HERE/measure/src" "$HERE/measure/android" "$HERE/third_party/sherpa-onnx-kotlin" -name '*.kt'); fi
+else kts=$(find "$HERE/app/src" "$HERE/app/engine" "$HERE/app/pure" "$HERE/measure/src" "$HERE/measure/android" "$HERE/third_party/sherpa-onnx-kotlin" -name '*.kt'); fi
 flag=--release; [ "$mode" = debug ] && flag=--debug
 dbg=false; [ "$mode" = debug ] && dbg=true
 sed -e "s/DEBUGGABLE/$dbg/" -e "s/VERSION_CODE/$VERSION_CODE/" -e "s/VERSION_NAME/$VERSION_NAME/" "$src/AndroidManifest.xml" > "$work/AndroidManifest.xml"
