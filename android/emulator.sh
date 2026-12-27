@@ -65,6 +65,8 @@ boot)
 install)
   "$ADB" install -r "$APK" >/dev/null
   "$ADB" shell am start -W -n "$ACT" >/dev/null; sleep 2; "$ADB" shell am force-stop $PKG
+  # Right after boot the shared storage can still be mounting: wait until the app's folder can be read.
+  for _ in $(seq 1 30); do "$ADB" shell ls $EXT/packs >/dev/null 2>&1 && break; sleep 3; done
   if [ "$("$ADB" shell ls $EXT/packs/parakeet-v3-int8/ 2>/dev/null | grep -c onnx)" != 3 ]; then
     for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do
       "$ADB" push "$PARAKEET_PACK/$f" $EXT/packs/parakeet-v3-int8/ >/dev/null
