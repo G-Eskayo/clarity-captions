@@ -203,9 +203,10 @@ private fun Preview(ui: SettingsUi, modifier: Modifier) {
  *  (SystemTextSizeCategory.scale): sp alone would go through Android 14's non-linear curve, which grows a 28 sp caption
  *  by about 4 % at the largest setting where the iPhone grows it by 35 %. */
 @Composable
-fun captionTextStyle(style: CaptionStyle, text: String, alphabet: CaptionAlphabet, italic: Boolean = false): TextStyle {
+fun captionTextStyle(style: CaptionStyle, text: String, alphabet: CaptionAlphabet, italic: Boolean = false,
+                     tablet: Boolean = false): TextStyle {
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val size = with(density) { (style.size.sp.toFloat() * density.fontScale).dp.toSp() }
+    val size = with(density) { (style.size.sp(tablet).toFloat() * density.fontScale).dp.toSp() }
     return TextStyle(color = style.look.text.color(), fontSize = size, fontFamily = style.font.drawn(alphabet, text).family(),
         fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal)
 }

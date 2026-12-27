@@ -11,6 +11,10 @@
 #   emulator.sh settings <dir>             Settings and its pages (#440), the pairs tools/iphone-settings-shots.sh takes
 #   emulator.sh saved <dir>                Save on the dim and Saved conversations (#442), the pairs tools/iphone-saved-shots.sh takes
 #   emulator.sh saved-flow <dir>           #442 by real taps: Save, the list icon, open, Share sheet, hold, Delete
+#   emulator.sh facetoface <dir>           the face-to-face split (#443) on the seal-443 tablet emulator (SEAL_AVD=seal-443),
+#                                          the pairs tools/iphone-facetoface-shots.sh takes on the iPad mini simulator
+#   emulator.sh facetoface-flow <dir>      #443 by real taps: pick, pick across, pick again, turn sideways and font size
+#                                          mid-conversation, the back gesture, Face to face again, Stop
 #   emulator.sh kill                       shut the emulator down
 # Results land in $SEAL_ANDROID_ROOT/emulator/.
 set -euo pipefail
@@ -19,7 +23,7 @@ source "$HERE/env.sh"
 ADB="$ANDROID_HOME/platform-tools/adb"
 PKG=com.gileskayo.captions
 ACT=$PKG/com.gileskayo.seal.MainActivity
-AVD=seal-411
+AVD=${SEAL_AVD:-seal-411}   # seal-443: the iPad mini simulator's size (1488x2266 px at 2x, 744x1133 dp), for the split
 OUT="$SEAL_ANDROID_ROOT/emulator"; mkdir -p "$OUT"
 EXT=/sdcard/Android/data/$PKG/files
 APK="$HERE/app/build/outputs/apk/debug/app-debug.apk"
@@ -190,6 +194,84 @@ saved-flow)
   expect "Conversations you save show up here." "$dir"; "$ADB" exec-out screencap -p > "$dir/flow-8-empty.png"
   "$ADB" logcat -d -s SealSpeak:* AndroidRuntime:E | grep -E "FATAL|save failed|delete failed" | head -5 || true
   "$ADB" shell am force-stop $PKG
+  ;;
+facetoface)
+  # #443: every split state the iPhone pairs have (tools/iphone-facetoface-shots.sh, same names). --ez fast true plays
+  # the iPhone's flow at once to the step; the iPhone plays it at its own pace and is shot once it holds.
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar
+  shot() {   # shot <name> <step> <extras...>
+    local name=$1 step=$2; shift 2
+    "$ADB" shell am force-stop $PKG
+    "$ADB" shell am start -W -n "$ACT" --es demo paused --es facetoface "$step" --ez fast true "$@" >/dev/null; sleep ${WAIT:-4}
+    "$ADB" exec-out screencap -p > "$dir/$name.png"; log "$dir/$name.png"
+  }
+  "$ADB" shell settings put system font_scale 1.0
+  for t in paper harbor; do
+    shot ftf-choose-$t choose --es theme $t
+    shot ftf-both-$t both --es theme $t
+    shot ftf-paused-$t paused --es theme $t
+  done
+  shot ftf-one-paper one --es theme paper
+  shot ftf-both-said-paper both --ez saidOpen true --es theme paper
+  shot ftf-repick-paper repick --es theme paper
+  shot ftf-resumed-paper resumed --es theme paper
+  # Stop leaves the split: the both step, then Stop tapped, as the iPhone's -ClarityDemoFaceToFaceStopAfter both.
+  "$ADB" shell am force-stop $PKG
+  "$ADB" shell am start -W -n "$ACT" --es demo paused --es facetoface both --ez fast true --es theme paper >/dev/null; sleep 3
+  tap_text "Stop captions"; sleep 2
+  "$ADB" exec-out screencap -p > "$dir/ftf-left-paper.png"; log "$dir/ftf-left-paper.png"
+  # Sideways, mid-conversation.
+  "$ADB" shell settings put system accelerometer_rotation 0; "$ADB" shell settings put system user_rotation 1; sleep 2; demo_bar
+  shot ftf-both-landscape-paper both --es theme paper
+  "$ADB" shell settings put system user_rotation 0; sleep 2; demo_bar
+  # Right to left: the app in Arabic (Android's per-app language), the way the iPhone's forced right-to-left lays out.
+  "$ADB" shell cmd locale set-app-locales $PKG --user 0 --locales ar >/dev/null 2>&1 || true; sleep 1
+  shot ftf-both-rtl-paper both --es theme paper
+  "$ADB" shell cmd locale set-app-locales $PKG --user 0 --locales "" >/dev/null 2>&1 || true
+  # The iPhone's largest standard text size (xxxLarge, 1.353) as Android's font scale.
+  "$ADB" shell settings put system font_scale 1.353; sleep 2; demo_bar
+  shot ftf-both-large-paper both --es theme paper
+  shot ftf-choose-large-paper choose --es theme paper
+  "$ADB" shell settings put system font_scale 1.0
+  "$ADB" shell am force-stop $PKG
+  ;;
+facetoface-flow)
+  # #443 by real taps (only the opening of the split is a demo flag, as Android has no translation yet).
+  dir=${2:?dir}; mkdir -p "$dir"; demo_bar; fail=0
+  ck() { expect "$1" "$dir" || fail=1; }
+  "$ADB" shell settings put system font_scale 1.0
+  "$ADB" shell am force-stop $PKG; "$ADB" logcat -c
+  "$ADB" shell am start -W -n "$ACT" --es demo paused --es facetoface choose --ez fast true --es theme paper >/dev/null; sleep 4
+  log "1. both lists, Stop already there"; ck "Choose your language"; ck "Tap your language to start"
+  log "2. her half picks English (the lower English)"
+  b=$(ui_dump | tr '>' '\n' | grep -E 'content-desc="English"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | sort -k2 -n | tail -1)
+  set -- $b; "$ADB" shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); sleep 2
+  ck "Listening. Waiting for the other person to pick"; ck "Stop captions"
+  "$ADB" exec-out screencap -p > "$dir/flow-1-one.png"
+  log "3. the other half picks Español"; tap_text "Español"; sleep 2
+  ck "Listening"; "$ADB" exec-out screencap -p > "$dir/flow-2-both.png"
+  log "4. her language name: her list again, captions carry on"; tap_text "English"; sleep 1.5
+  ck "Tap a language to switch"; "$ADB" exec-out screencap -p > "$dir/flow-3-repick.png"
+  log "5. the same language again closes the list"; tap_text "English"; sleep 1.5
+  ck "Listening"
+  log "6. turned sideways mid-conversation: still the split, same lines"
+  "$ADB" shell settings put system accelerometer_rotation 0; "$ADB" shell settings put system user_rotation 1; sleep 3
+  ck "Listening"; ck "Stop captions"; "$ADB" exec-out screencap -p > "$dir/flow-4-sideways.png"
+  "$ADB" shell settings put system user_rotation 0; sleep 3
+  log "7. the biggest font size mid-conversation"; "$ADB" shell settings put system font_scale 1.353; sleep 3
+  ck "Listening"; ck "Great, thank you[^\"]*much"; "$ADB" exec-out screencap -p > "$dir/flow-5-large.png"
+  "$ADB" shell settings put system font_scale 1.0; sleep 2
+  log "8. the back gesture leaves the split, the conversation kept"; "$ADB" shell input keyevent BACK; sleep 2
+  ck "Face to face"; ck "Save conversation"; "$ADB" exec-out screencap -p > "$dir/flow-6-back.png"
+  top=$("$ADB" shell dumpsys activity activities | grep -E "topResumedActivity" | head -1)
+  echo "$top" | grep -q "$PKG" && log "  ok: still in the app" || { log "  FAIL: back left the app"; fail=1; }
+  log "9. Face to face again: both lists, fresh"; tap_text "Face to face"; sleep 2
+  ck "Tap your language to start"; "$ADB" exec-out screencap -p > "$dir/flow-7-again.png"
+  log "10. Stop before anyone has picked leaves too"
+  ck "Stop captions"; tap_text "Stop captions"; sleep 2; ck "Face to face"
+  "$ADB" logcat -d -s AndroidRuntime:E | grep -E "FATAL" | head -5 && fail=1 || true
+  "$ADB" shell am force-stop $PKG
+  log "facetoface-flow: $([ $fail = 0 ] && echo PASS || echo FAIL)"
   ;;
 live)
   dir=${2:?dir}; mkdir -p "$dir"; demo_bar

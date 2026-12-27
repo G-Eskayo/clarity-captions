@@ -89,3 +89,42 @@ object DemoSaved {
     }
 
 }
+
+/**
+ * Debug only (--es facetoface choose|one|both|repick|paused|resumed, the iPhone's -ClarityDemoFaceToFaceUntil): the
+ * iPhone's #208 flow, word for word, through the real split and its session: her half picks English, the other half
+ * Español, they talk at a ticket counter, she opens her list and keeps English, captions stop on their own, and Start
+ * carries on. Only the engines' words and the translations are stand-ins (DemoMode.faceToFaceScript), as on the
+ * simulator. Speaker 0 is the other person (Spanish), speaker 1 her (English).
+ */
+object DemoFaceToFace {
+    data class Said(val speaker: Int, val said: String, val translated: String)
+
+    val script = listOf(
+        Said(0, "Hola, buenas tardes. ¿En qué le puedo ayudar?", "Hi, good afternoon. How can I help you?"),
+        Said(1, "I need the train to the airport.", "Necesito el tren al aeropuerto."),
+        Said(0, "Sale del andén cuatro, cada veinte minutos.", "It leaves from platform four, every twenty minutes."),
+        Said(1, "Do I buy the ticket here or on the train?", "¿Compro el billete aquí o en el tren?"),
+        Said(0, "Aquí, en la máquina. Acepta tarjeta.", "Here, at the machine. It takes cards."),
+        Said(1, "Great, thank you so much", "Genial, muchas gracias"),
+    )
+    /** What she says while only her half has picked (the other person is still finding theirs). */
+    val opening = Said(0, "Hi! Could you tap your language up there?", "¡Hola! ¿Puede tocar su idioma ahí arriba?")
+    /** After Start in the paused split, the conversation carries on. */
+    val resumed = listOf(
+        Said(0, "¿Necesita algo más para el viaje?", "Do you need anything else for the trip?"),
+        Said(1, "No, that's everything. Thanks again!", "No, eso es todo. ¡Gracias de nuevo!"),
+    )
+
+    enum class Step { CHOOSE, ONE, BOTH, REPICK, PAUSED, RESUMED }
+
+    /** The stand-in translation of a line, or null (DemoMode.faceToFaceTranslation). */
+    fun translation(of: String): String? =
+        (listOf(opening) + script + resumed).firstOrNull { it.said.startsWith(of) || of.startsWith(it.said) }?.translated
+
+    /** The iPad's ready languages (the owner's example on #199), every pair downloaded. one: only English is ready. */
+    fun ready(onlyOne: Boolean): com.gileskayo.seal.model.FaceToFaceReadyLanguages {
+        val all = listOf("en-US", "fr-FR", "es-ES").map(com.gileskayo.seal.model.Lang::of)
+        return com.gileskayo.seal.model.FaceToFaceReadyLanguages(all, if (onlyOne) all.take(1) else all) { _, _ -> true }
+    }
+}

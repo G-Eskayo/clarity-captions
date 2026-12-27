@@ -50,11 +50,15 @@ enum class CaptionTextSize(val id: Int, val relative: Double) {
     /** sp for a caption at this step (phone). */
     val sp: Double get() = BASE * relative
 
+    /** On a tablet captions are a quarter bigger (CaptionTextSize.padMultiplier, the iPad's 1.25). */
+    fun sp(tablet: Boolean): Double = sp * if (tablet) TABLET_MULTIPLIER else 1.0
+
     fun larger(): CaptionTextSize = entries.getOrNull(ordinal + 1) ?: this
     fun smaller(): CaptionTextSize = entries.getOrNull(ordinal - 1) ?: this
 
     companion object {
         const val BASE = 28.0
+        const val TABLET_MULTIPLIER = 1.25
         fun of(id: Int?): CaptionTextSize = entries.firstOrNull { it.id == id } ?: MEDIUM
     }
 }

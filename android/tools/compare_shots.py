@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-SCALE = 3.0          # px per pt / dp
+SCALE = 3.0          # px per pt / dp (override: SEAL_SCALE=2 for the iPad mini / seal-443 tablet pairs)
 TOLERANCE = 24       # per channel, 0-255: antialiasing noise below this is not a difference
 MIN_BAND_PX = 6      # rows of ink shorter than this are noise or a fade, not a band
 INSETS = (62, 34, 24, 24)   # pt: iPhone top, iPhone bottom, Android top, Android bottom (override: SEAL_INSETS=62,34,24,24)
@@ -161,6 +161,8 @@ if __name__ == "__main__":
     import os
     if os.environ.get("SEAL_INSETS"):
         INSETS = tuple(int(v) for v in os.environ["SEAL_INSETS"].split(","))
+    if os.environ.get("SEAL_SCALE"):   # px per pt: 3 for the iPhone 17 pairs, 2 for the iPad mini / seal-443 pairs (#443)
+        SCALE = float(os.environ["SEAL_SCALE"])
     if len(sys.argv) != 5:
         print(__doc__); sys.exit(2)
     r = compare(*sys.argv[1:5])

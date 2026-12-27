@@ -104,6 +104,8 @@ data class CaptionsUi(
     val captionStyle: com.gileskayo.seal.model.CaptionStyle = com.gileskayo.seal.model.CaptionStyle(look),
     /** What the caption language is written in: lettering without those letters draws as Standard (#400). */
     val alphabet: com.gileskayo.seal.model.CaptionAlphabet = com.gileskayo.seal.model.CaptionAlphabet.Latin,
+    /** [ Face to face ] in the top row (#443): a screen big enough for two halves, with translation on (1.2 only). */
+    val offersFaceToFace: Boolean = false,
 )
 
 fun Rgba.color() = Color(argb())
@@ -132,13 +134,14 @@ fun CaptionsScreen(
     onSave: () -> Unit = {},
     onSavedList: () -> Unit = {},
     onHoldEmptySpace: () -> Unit = {},
+    onFaceToFace: () -> Unit = {},
 ) {
     val look = ui.look
     val t = Fluid.Timing(ui.reduceMotion)
     Box(Modifier.fillMaxSize().background(look.background.color())) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                TopRow(ui, t, onGear, onSavedList)
+                TopRow(ui, t, onGear, onSavedList, onFaceToFace)
                 Captions(ui, t, Modifier.weight(1f), onNew, onAnswerNew, onClearVeil, onSave, onHoldEmptySpace)
             }
             ControlBar(PrimaryControl.of(ui.state), look, t, Modifier.align(Alignment.BottomCenter)) { onControl(it) }
@@ -147,7 +150,7 @@ fun CaptionsScreen(
 }
 
 @Composable
-private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedList: () -> Unit) {
+private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedList: () -> Unit, onFaceToFace: () -> Unit) {
     val look = ui.look
     val headline = StatusWords.headline(ui.state, ui.lines.isNotEmpty())
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -163,6 +166,11 @@ private fun TopRow(ui: CaptionsUi, t: Fluid.Timing, onGear: () -> Unit, onSavedL
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(Icons.Outlined.Settings, "Settings", look.gear.color(), onGear)
                 Spacer(Modifier.weight(1f))
+                // #60: the split, offered on a screen big enough for two halves, in the top row (owner, 2026-10-29).
+                if (ui.offersFaceToFace) {
+                    RetroWords("Face to face", look.gear.color(), look.background.color(), 17, "Face to face", onClick = onFaceToFace)
+                    Spacer(Modifier.width(8.dp))
+                }
                 // Option A (#137): Saved conversations one tap away, opposite the gear, same colour and size.
                 SavedListButton(look.gear.color(), onSavedList)
             }
@@ -353,9 +361,12 @@ fun RetroWords(word: String, color: Color, background: Color, sizeSp: Int, label
  * sweeps into the small red circle in the bottom-right corner, and back.
  */
 @Composable
-private fun ControlBar(control: PrimaryControl, look: Look, t: Fluid.Timing, modifier: Modifier, onAction: (ControlAction) -> Unit) {
+internal fun ControlBar(control: PrimaryControl, look: Look, t: Fluid.Timing, modifier: Modifier,
+                        /** The pill's width, centred in the row; null: the whole row. The circle always sits at the row's end. */
+                        pillWidth: androidx.compose.ui.unit.Dp? = null, onAction: (ControlAction) -> Unit) {
     BoxWithConstraints(modifier.fillMaxWidth().height(72.dp)) {
-        val full = maxWidth
+        val row = maxWidth
+        val full = pillWidth?.coerceAtMost(row) ?: row
         val compact = control.compact
         val pillHeight = 69.dp      // 72 - the 3 pt resting lip
         val circle = PrimaryControl.COMPACT_DIAMETER_DP.dp
@@ -363,7 +374,7 @@ private fun ControlBar(control: PrimaryControl, look: Look, t: Fluid.Timing, mod
             else spring(dampingRatio = 0.78f, stiffness = 158f)   // SwiftUI .spring(response: 0.5, dampingFraction: 0.78)
         val w by animateDpAsState(if (compact) circle else full, sweep, label = "w")
         val h by animateDpAsState(if (compact) circle else pillHeight, sweep, label = "h")
-        val x by animateDpAsState(if (compact) full - circle else 0.dp, sweep, label = "x")
+        val x by animateDpAsState(if (compact) row - circle else (row - full) / 2, sweep, label = "x")
         val fill = if (compact) StopRed.color() else look.text.color()
         val source = remember { MutableInteractionSource() }
         val down by source.collectIsPressedAsState()

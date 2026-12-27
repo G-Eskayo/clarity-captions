@@ -246,6 +246,16 @@ class CaptionsController(
         conversation = ConversationSession()
     }
 
+    /** The face-to-face split (#443): takes out the other engine's try at the same words. */
+    fun removeLines(ids: Set<Long>) {
+        captionLines.remove(ids); lines = captionLines.lines
+    }
+
+    /** Demo mode only (the split's stand-in engines): a line growing a few words at a time, as an engine writes it. */
+    fun demoSplitWords(text: String, isFinal: Boolean, speaker: Int, lane: com.gileskayo.seal.model.FaceToFaceHalf?) {
+        captionLines.updateLast(text, isFinal, speaker, lane); lines = captionLines.lines
+    }
+
     /** For the emulator runs: run [block] on the session thread after everything queued there (the stop's save). */
     fun afterWork(block: () -> Unit) = work.execute(block)
 
