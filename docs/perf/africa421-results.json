@@ -1,0 +1,1689 @@
+{
+  "fleurs": {
+    "sw": {
+      "index": {
+        "language": "sw",
+        "config": "sw_ke",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 223,
+        "audio_hours": 1.131,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 487,
+        "excluded_digits": 81,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "sw",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.2113085070037581,
+            "wer_ci": [
+              0.19660957707095422,
+              0.22660451774829687
+            ],
+            "cer": 0.047615219721329045,
+            "cer_ci": [
+              0.04315156135144701,
+              0.05227664667576124
+            ],
+            "wer_accent_blind": 0.2113085070037581,
+            "wer_accent_blind_ci": [
+              0.19660957707095422,
+              0.22660451774829687
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 4.295213422312556,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "close"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.1979842842500854,
+            "wer_ci": [
+              0.18298555377207062,
+              0.2143335565974548
+            ],
+            "cer": 0.044640943193997855,
+            "cer_ci": [
+              0.040572335303129786,
+              0.04891480401684483
+            ],
+            "wer_accent_blind": 0.1979842842500854,
+            "wer_accent_blind_ci": [
+              0.18298555377207062,
+              0.2143335565974548
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 5.474164987613767,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "readable"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.013324222753672704,
+          "ci": [
+            -0.021873923527385458,
+            -0.004830917874396129
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.0029742765273311905,
+          "ci": [
+            -0.005185733940099482,
+            -0.0008651454525792149
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "am": {
+      "index": {
+        "language": "am",
+        "config": "am_et",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 196,
+        "audio_hours": 0.91,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 516,
+        "excluded_digits": 93,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "am",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.3581626319056487,
+            "wer_ci": [
+              0.3332633347333053,
+              0.38056759952700037
+            ],
+            "cer": 0.08992851402224948,
+            "cer_ci": [
+              0.08168461474246598,
+              0.09815797168038094
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.995225594329292,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12+am-join": {
+            "clips": 300,
+            "wer": 0.3339540657976412,
+            "wer_ci": [
+              0.30948874395118875,
+              0.3562249842005477
+            ],
+            "cer": 0.08675605938835075,
+            "cer_ci": [
+              0.07846566872762772,
+              0.09455575281088849
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.995225594329292,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.48541278708876473,
+            "wer_ci": [
+              0.45492788461538464,
+              0.5123183828174352
+            ],
+            "cer": 0.10092635675309843,
+            "cer_ci": [
+              0.09338570175072076,
+              0.10863703574845612
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.534319992381768,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05+am-join": {
+            "clips": 300,
+            "wer": 0.33643699565487273,
+            "wer_ci": [
+              0.3125,
+              0.3600171232876712
+            ],
+            "cer": 0.08316061080326552,
+            "cer_ci": [
+              0.07511875236453823,
+              0.09134149934756072
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.534319992381768,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": 0.12725015518311605,
+          "ci": [
+            0.10045861541821355,
+            0.15332629355860616
+          ],
+          "better": "v1"
+        },
+        "cer": {
+          "diff": 0.010997842730848945,
+          "ci": [
+            0.00644628099173554,
+            0.015077010606737926
+          ],
+          "better": "v1"
+        }
+      },
+      "v2_minus_v1_joined": {
+        "clips": 300,
+        "wer": {
+          "diff": 0.0024829298572315306,
+          "ci": [
+            -0.012293430068520794,
+            0.016827416375949145
+          ],
+          "better": "tie"
+        },
+        "cer": {
+          "diff": -0.0035954485850852314,
+          "ci": [
+            -0.007201253865378912,
+            -0.00037791307999160417
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "ha": {
+      "index": {
+        "language": "ha",
+        "config": "ha_ng",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 215,
+        "audio_hours": 1.522,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 621,
+        "excluded_digits": 131,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "ha",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.31913172441688015,
+            "wer_ci": [
+              0.30341488944131884,
+              0.33710292249047014
+            ],
+            "cer": 0.07544868443979788,
+            "cer_ci": [
+              0.07068592057761733,
+              0.080668710760695
+            ],
+            "wer_accent_blind": 0.31899689901577455,
+            "wer_accent_blind_ci": [
+              0.3032153032153032,
+              0.3369758576874206
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 4.591517772943886,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.3013347714709451,
+            "wer_ci": [
+              0.28538431926087515,
+              0.31790430214397275
+            ],
+            "cer": 0.07039553929255968,
+            "cer_ci": [
+              0.06581192414566372,
+              0.0755178557183503
+            ],
+            "wer_accent_blind": 0.3013347714709451,
+            "wer_accent_blind_ci": [
+              0.28538431926087515,
+              0.31790430214397275
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.451420723294634,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.01779695294593503,
+          "ci": [
+            -0.02770119469607457,
+            -0.008483563096500502
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.005053145147238203,
+          "ci": [
+            -0.007666781096235267,
+            -0.002338937520263068
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "yo": {
+      "index": {
+        "language": "yo",
+        "config": "yo_ng",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 208,
+        "audio_hours": 1.334,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 831,
+        "excluded_digits": 108,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "yo",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5884446878422782,
+            "wer_ci": [
+              0.562655601659751,
+              0.6181818181818182
+            ],
+            "cer": 0.1899430311918326,
+            "cer_ci": [
+              0.17823306175526127,
+              0.20391708446946374
+            ],
+            "wer_accent_blind": 0.33616322059427634,
+            "wer_accent_blind_ci": [
+              0.3169033315128345,
+              0.3544420941300899
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.3854694422926075,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.5610624315443593,
+            "wer_ci": [
+              0.5336968680089486,
+              0.593638567964627
+            ],
+            "cer": 0.180636245699137,
+            "cer_ci": [
+              0.16841100959870475,
+              0.19570025656905246
+            ],
+            "wer_accent_blind": 0.3126112556483637,
+            "wer_accent_blind_ci": [
+              0.29355474247115115,
+              0.3313840155945419
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 8.971410327090625,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.027382256297918905,
+          "ci": [
+            -0.04011847065158858,
+            -0.01494906733694934
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.00930678549269559,
+          "ci": [
+            -0.013650623180623461,
+            -0.0053639420805425
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "om": {
+      "index": {
+        "language": "om",
+        "config": "om_et",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 40,
+        "sentences": 35,
+        "audio_hours": 0.125,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 41,
+        "excluded_digits": 1,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "om",
+        "headline": "wer",
+        "models": {
+          "addis-scribe-oromo-streaming-sherpa-onnx": {
+            "clips": 40,
+            "wer": 0.5933884297520661,
+            "wer_ci": [
+              0.527190332326284,
+              0.6559139784946236
+            ],
+            "cer": 0.1734284440481498,
+            "cer_ci": [
+              0.1509925807098456,
+              0.1970931512882625
+            ],
+            "wer_accent_blind": 0.5933884297520661,
+            "wer_accent_blind_ci": [
+              0.527190332326284,
+              0.6559139784946236
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 4.49888561363146,
+            "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 40,
+            "wer": 0.8016528925619835,
+            "wer_ci": [
+              0.7425742574257426,
+              0.8578512396694215
+            ],
+            "cer": 0.2166740971912617,
+            "cer_ci": [
+              0.1973859105006646,
+              0.23756054601497137
+            ],
+            "wer_accent_blind": 0.8016528925619835,
+            "wer_accent_blind_ci": [
+              0.7425742574257426,
+              0.8578512396694215
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 14.32281814973884,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 40,
+            "wer": 0.771900826446281,
+            "wer_ci": [
+              0.7262969588550984,
+              0.819376026272578
+            ],
+            "cer": 0.20463664734730272,
+            "cer_ci": [
+              0.18826518826518826,
+              0.22379349046015712
+            ],
+            "wer_accent_blind": 0.771900826446281,
+            "wer_accent_blind_ci": [
+              0.7262969588550984,
+              0.819376026272578
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 13.605684587532195,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 40,
+        "wer": {
+          "diff": -0.02975206611570247,
+          "ci": [
+            -0.058252427184465994,
+            -0.0031446540880503138
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.012037449843958992,
+          "ci": [
+            -0.02008215426745777,
+            -0.004262788365095277
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "ig": {
+      "index": {
+        "language": "ig",
+        "config": "ig_ng",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 208,
+        "audio_hours": 1.356,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 969,
+        "excluded_digits": 157,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "ig",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5760199396563033,
+            "wer_ci": [
+              0.556028196402528,
+              0.595148753685339
+            ],
+            "cer": 0.16973212853552905,
+            "cer_ci": [
+              0.16114919838877478,
+              0.17860158311345647
+            ],
+            "wer_accent_blind": 0.5304998032270759,
+            "wer_accent_blind_ci": [
+              0.5098215432019515,
+              0.549485054006531
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 9.82604739916507,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.48432375705102976,
+            "wer_ci": [
+              0.46307358131957643,
+              0.5052463806614425
+            ],
+            "cer": 0.14104689087312197,
+            "cer_ci": [
+              0.13238994561541167,
+              0.14964751121555223
+            ],
+            "wer_accent_blind": 0.44077134986225897,
+            "wer_accent_blind_ci": [
+              0.4202205393915239,
+              0.4604370761115298
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 8.011940443525642,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.09169618260527351,
+          "ci": [
+            -0.10580695788647654,
+            -0.07796700372538584
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.028685237662407076,
+          "ci": [
+            -0.03282899637802153,
+            -0.02483473289262103
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "so": {
+      "index": {
+        "language": "so",
+        "config": "so_so",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 210,
+        "audio_hours": 1.1,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 1019,
+        "excluded_digits": 192,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "so",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.47161697247706424,
+            "wer_ci": [
+              0.4519882179675994,
+              0.4919699425372035
+            ],
+            "cer": 0.14594693253633273,
+            "cer_ci": [
+              0.13308894878706198,
+              0.1591723688497882
+            ],
+            "wer_accent_blind": 0.47161697247706424,
+            "wer_accent_blind_ci": [
+              0.4519882179675994,
+              0.4919699425372035
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.83566814857394,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.4555619266055046,
+            "wer_ci": [
+              0.43617021276595747,
+              0.47570986408289595
+            ],
+            "cer": 0.14026602176541716,
+            "cer_ci": [
+              0.1278921832884097,
+              0.15326362187001782
+            ],
+            "wer_accent_blind": 0.4555619266055046,
+            "wer_accent_blind_ci": [
+              0.43617021276595747,
+              0.47570986408289595
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 11.060544189946423,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.016055045871559648,
+          "ci": [
+            -0.02416828285842154,
+            -0.008440005626670466
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.005680910770915565,
+          "ci": [
+            -0.008269819628528657,
+            -0.0033307400564037692
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "zu": {
+      "index": {
+        "language": "zu",
+        "config": "zu_za",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 199,
+        "audio_hours": 1.357,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 854,
+        "excluded_digits": 162,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "zu",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.4099467867376177,
+            "wer_ci": [
+              0.38022961665693716,
+              0.4383862592370681
+            ],
+            "cer": 0.0777455641887974,
+            "cer_ci": [
+              0.07124479154807714,
+              0.08390221402214022
+            ],
+            "wer_accent_blind": 0.40974212034383956,
+            "wer_accent_blind_ci": [
+              0.38003502626970226,
+              0.4383862592370681
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.35129086759843,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "close"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.3424068767908309,
+            "wer_ci": [
+              0.3157894736842105,
+              0.3676742751388032
+            ],
+            "cer": 0.06336541806795778,
+            "cer_ci": [
+              0.05826440130138006,
+              0.06850964268677737
+            ],
+            "wer_accent_blind": 0.3424068767908309,
+            "wer_accent_blind_ci": [
+              0.3157894736842105,
+              0.3676742751388032
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.412354173953975,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "close"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.06753990994678677,
+          "ci": [
+            -0.08083769633507853,
+            -0.05387205387205385
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.014380146120839613,
+          "ci": [
+            -0.017022711940634136,
+            -0.011785256268518104
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "xh": {
+      "index": {
+        "language": "xh",
+        "config": "xh_za",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 207,
+        "audio_hours": 1.049,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 1041,
+        "excluded_digits": 206,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "xh",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5413469735720375,
+            "wer_ci": [
+              0.52173017507724,
+              0.5594294770206022
+            ],
+            "cer": 0.10693272577051151,
+            "cer_ci": [
+              0.10157561987553097,
+              0.11294681556269441
+            ],
+            "wer_accent_blind": 0.5413469735720375,
+            "wer_accent_blind_ci": [
+              0.52173017507724,
+              0.5594294770206022
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.951301926975784,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.45822676896845693,
+            "wer_ci": [
+              0.4376906318082789,
+              0.4796380090497738
+            ],
+            "cer": 0.09118449713327158,
+            "cer_ci": [
+              0.08536813546636729,
+              0.09779154322650148
+            ],
+            "wer_accent_blind": 0.45822676896845693,
+            "wer_accent_blind_ci": [
+              0.4376906318082789,
+              0.4796380090497738
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.328981289844034,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.0831202046035806,
+          "ci": [
+            -0.09813608803054119,
+            -0.06733116354759972
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.01574822863723993,
+          "ci": [
+            -0.019040798182357002,
+            -0.012519113149847091
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "wo": {
+      "index": {
+        "language": "wo",
+        "config": "wo_sn",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 300,
+        "sentences": 196,
+        "audio_hours": 1.379,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 371,
+        "excluded_digits": 33,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "wo",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.46530612244897956,
+            "wer_ci": [
+              0.44301721781907627,
+              0.48802351212343864
+            ],
+            "cer": 0.13912154680446326,
+            "cer_ci": [
+              0.13049008199604903,
+              0.1490159883288177
+            ],
+            "wer_accent_blind": 0.4295566502463054,
+            "wer_accent_blind_ci": [
+              0.4078298831150542,
+              0.45276238957927833
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.112473184186328,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.4577058409570725,
+            "wer_ci": [
+              0.4355567730447884,
+              0.4798560155060224
+            ],
+            "cer": 0.13568609636296527,
+            "cer_ci": [
+              0.12732902530963922,
+              0.1453991572713814
+            ],
+            "wer_accent_blind": 0.42322308233638284,
+            "wer_accent_blind_ci": [
+              0.4018991964937911,
+              0.4444603903559127
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 16.76637482226342,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.007600281491907057,
+          "ci": [
+            -0.016951546828648134,
+            0.0022645530837884786
+          ],
+          "better": "tie"
+        },
+        "cer": {
+          "diff": -0.0034354504414979836,
+          "ci": [
+            -0.006194881783260303,
+            -0.0007169447125327522
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "af": {
+      "index": {
+        "language": "af",
+        "config": "af_za",
+        "locales": [],
+        "n_shards": 1,
+        "clips": 202,
+        "sentences": 176,
+        "audio_hours": 0.551,
+        "shards": [
+          "shard-001"
+        ],
+        "target_hours": 1.0,
+        "apple_engine": "apple-dictation",
+        "clips_in_split": 264,
+        "excluded_digits": 62,
+        "max_clips": 300,
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)"
+      },
+      "result": {
+        "language": "af",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 202,
+            "wer": 0.269634703196347,
+            "wer_ci": [
+              0.2434086629001883,
+              0.29610276507729155
+            ],
+            "cer": 0.08999451968997103,
+            "cer_ci": [
+              0.07689909186576763,
+              0.10490447994637471
+            ],
+            "wer_accent_blind": 0.2678082191780822,
+            "wer_accent_blind_ci": [
+              0.24114149821640904,
+              0.2945664739884393
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 14.204340966575208,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 202,
+            "wer": 0.26757990867579906,
+            "wer_ci": [
+              0.24319204357092114,
+              0.29397818871503084
+            ],
+            "cer": 0.0888201675409066,
+            "cer_ci": [
+              0.07547518674654241,
+              0.10411031960687211
+            ],
+            "wer_accent_blind": 0.2646118721461187,
+            "wer_accent_blind_ci": [
+              0.23997355663287792,
+              0.2905239687848383
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 11.110427085618605,
+            "version": "sherpa-onnx 1.13.8, 6 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 202,
+        "wer": {
+          "diff": -0.0020547945205479645,
+          "ci": [
+            -0.011026102610261046,
+            0.007655933348344968
+          ],
+          "better": "tie"
+        },
+        "cer": {
+          "diff": -0.001174352149064431,
+          "ci": [
+            -0.003820001528000619,
+            0.0016250495441934298
+          ],
+          "better": "tie"
+        }
+      }
+    }
+  },
+  "heldout": {
+    "am": {
+      "index": {
+        "language": "am",
+        "set": "waxal",
+        "clips": 300,
+        "groups": 23,
+        "audio_hours": 1.429,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "rows_in_split": 3420,
+        "with_transcript": 3420,
+        "excluded_digits": 64,
+        "max_clips": 300,
+        "source": "google/WaxalNLP v2.0 735f3682, test split",
+        "excluded_truncated": 0
+      },
+      "result": {
+        "language": "am",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5536681437715412,
+            "wer_ci": [
+              0.5064260322668854,
+              0.6054521471493478
+            ],
+            "cer": 0.19848302985417676,
+            "cer_ci": [
+              0.16852852173421193,
+              0.2321592286990211
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 12.837556073484429,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12+am-join": {
+            "clips": 300,
+            "wer": 0.5520679468242246,
+            "wer_ci": [
+              0.5051955154498222,
+              0.604340305079415
+            ],
+            "cer": 0.19827872411063155,
+            "cer_ci": [
+              0.16840680587780354,
+              0.23202972709551656
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 12.837556073484429,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.49766125061546035,
+            "wer_ci": [
+              0.44878345498783456,
+              0.5487603305785124
+            ],
+            "cer": 0.1762647802436346,
+            "cer_ci": [
+              0.14954292829592736,
+              0.20705689277899345
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 12.209378184169752,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05+am-join": {
+            "clips": 300,
+            "wer": 0.49766125061546035,
+            "wer_ci": [
+              0.44912280701754387,
+              0.5485060394151303
+            ],
+            "cer": 0.1762647802436346,
+            "cer_ci": [
+              0.14951255808303215,
+              0.2070178180681463
+            ],
+            "wer_accent_blind": null,
+            "wer_accent_blind_ci": null,
+            "engine": "sherpa-onnx",
+            "x_realtime": 12.209378184169752,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.05600689315608082,
+          "ci": [
+            -0.06654262887162082,
+            -0.04654696132596681
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.022218249610542168,
+          "ci": [
+            -0.027897548104768632,
+            -0.017339596242254646
+          ],
+          "better": "v2"
+        }
+      },
+      "v2_minus_v1_joined": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.054406696208764205,
+          "ci": [
+            -0.0655916321638702,
+            -0.04383178757464112
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.022013943866996954,
+          "ci": [
+            -0.027699681983684388,
+            -0.017179459691252147
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "ha": {
+      "index": {
+        "language": "ha",
+        "set": "bibletts",
+        "clips": 300,
+        "groups": 14,
+        "audio_hours": 0.722,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "clips_in_split": 388,
+        "excluded_digits": 0,
+        "max_clips": 300,
+        "source": "OpenSLR 129 hausa.tgz, test + dev splits"
+      },
+      "result": {
+        "language": "ha",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.10379408323583486,
+            "wer_ci": [
+              0.08620689655172414,
+              0.12504938759383644
+            ],
+            "cer": 0.0254288726320161,
+            "cer_ci": [
+              0.020701835659273842,
+              0.031332288923702545
+            ],
+            "wer_accent_blind": 0.10195554069864617,
+            "wer_accent_blind_ci": [
+              0.0845819236346061,
+              0.12273603082851638
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 15.76630319981937,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "readable"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.12284806953033595,
+            "wer_ci": [
+              0.10549600136123873,
+              0.1437125748502994
+            ],
+            "cer": 0.028751237900520716,
+            "cer_ci": [
+              0.024484809857658805,
+              0.03458360254361206
+            ],
+            "wer_accent_blind": 0.12067524653184021,
+            "wer_accent_blind_ci": [
+              0.10378990407296745,
+              0.14103403141361257
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 15.440587176120127,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "readable"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": 0.019053986294501085,
+          "ci": [
+            0.00856358054613024,
+            0.029574541681079203
+          ],
+          "better": "v1"
+        },
+        "cer": {
+          "diff": 0.003322365268504615,
+          "ci": [
+            0.0015402736250792817,
+            0.005142224825880361
+          ],
+          "better": "v1"
+        }
+      }
+    },
+    "yo": {
+      "index": {
+        "language": "yo",
+        "set": "bibletts",
+        "clips": 90,
+        "groups": 13,
+        "audio_hours": 0.329,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "clips_in_split": 103,
+        "excluded_digits": 13,
+        "max_clips": 300,
+        "source": "OpenSLR 129 yoruba.tgz, test + dev splits"
+      },
+      "result": {
+        "language": "yo",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 90,
+            "wer": 0.1518634622082898,
+            "wer_ci": [
+              0.13819875776397517,
+              0.16576819407008087
+            ],
+            "cer": 0.041818322620614884,
+            "cer_ci": [
+              0.035798937474458524,
+              0.04922766957689725
+            ],
+            "wer_accent_blind": 0.10101010101010101,
+            "wer_accent_blind_ci": [
+              0.08848377056469542,
+              0.11481621826449413
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 14.589958097188912,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "readable"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 90,
+            "wer": 0.17798676419366075,
+            "wer_ci": [
+              0.15809140557631504,
+              0.19976171564733916
+            ],
+            "cer": 0.049717339115619916,
+            "cer_ci": [
+              0.042488506599436454,
+              0.05723466211467015
+            ],
+            "wer_accent_blind": 0.11772901428073843,
+            "wer_accent_blind_ci": [
+              0.10548823948681398,
+              0.13025641025641024
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 14.740785330156058,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "readable"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 90,
+        "wer": {
+          "diff": 0.02612330198537094,
+          "ci": [
+            0.011423908608731104,
+            0.04539975893933304
+          ],
+          "better": "v1"
+        },
+        "cer": {
+          "diff": 0.007899016495005032,
+          "ci": [
+            0.0030068405622791852,
+            0.012889955433664724
+          ],
+          "better": "v1"
+        }
+      }
+    },
+    "om": {
+      "index": {
+        "language": "om",
+        "set": "waxal",
+        "clips": 300,
+        "groups": 23,
+        "audio_hours": 1.472,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "rows_in_split": 3782,
+        "with_transcript": 3782,
+        "excluded_digits": 40,
+        "max_clips": 300,
+        "source": "google/WaxalNLP v2.0 735f3682, test split",
+        "excluded_truncated": 0
+      },
+      "result": {
+        "language": "om",
+        "headline": "wer",
+        "models": {
+          "addis-scribe-oromo-streaming-sherpa-onnx": {
+            "clips": 300,
+            "wer": 0.2165525824517735,
+            "wer_ci": [
+              0.1945884793061186,
+              0.24206437291897892
+            ],
+            "cer": 0.058212448708316475,
+            "cer_ci": [
+              0.04756063139153657,
+              0.0724525527675134
+            ],
+            "wer_accent_blind": 0.2165525824517735,
+            "wer_accent_blind_ci": [
+              0.1945884793061186,
+              0.24206437291897892
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 7.990469354147944,
+            "version": "sherpa-onnx 1.13.8 streaming, 4 threads",
+            "readable": "close"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5708359261563991,
+            "wer_ci": [
+              0.5317874095401136,
+              0.6115485564304461
+            ],
+            "cer": 0.13717274461076115,
+            "cer_ci": [
+              0.12140596368482426,
+              0.15770161091274085
+            ],
+            "wer_accent_blind": 0.5708359261563991,
+            "wer_accent_blind_ci": [
+              0.5317874095401136,
+              0.6115485564304461
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 8.497729976134634,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.4127774320680357,
+            "wer_ci": [
+              0.3876392684464999,
+              0.4419115945383013
+            ],
+            "cer": 0.09297520661157024,
+            "cer_ci": [
+              0.08301539955604884,
+              0.10718092192912337
+            ],
+            "wer_accent_blind": 0.4127774320680357,
+            "wer_accent_blind_ci": [
+              0.3876392684464999,
+              0.4419115945383013
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 13.654389839824791,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.15805849408836342,
+          "ci": [
+            -0.1856899488926746,
+            -0.1315417256011316
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.044197537999190906,
+          "ci": [
+            -0.05521372578021003,
+            -0.03407081200735526
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "lg": {
+      "index": {
+        "language": "lg",
+        "set": "waxal",
+        "clips": 300,
+        "groups": 169,
+        "audio_hours": 1.956,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "rows_in_split": 638,
+        "with_transcript": 638,
+        "excluded_digits": 3,
+        "max_clips": 300,
+        "source": "google/WaxalNLP v2.0 735f3682, test split",
+        "excluded_truncated": 0
+      },
+      "result": {
+        "language": "lg",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 300,
+            "wer": 0.5397033158813264,
+            "wer_ci": [
+              0.5183971241277225,
+              0.5628223417096455
+            ],
+            "cer": 0.10754745736880429,
+            "cer_ci": [
+              0.09788779633841069,
+              0.11871435977190253
+            ],
+            "wer_accent_blind": 0.5397033158813264,
+            "wer_accent_blind_ci": [
+              0.5183971241277225,
+              0.5628223417096455
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 10.77778236857689,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 300,
+            "wer": 0.4881108202443281,
+            "wer_ci": [
+              0.4654289372599232,
+              0.5104048857724497
+            ],
+            "cer": 0.09804751663759674,
+            "cer_ci": [
+              0.08707583600361515,
+              0.11257962075738386
+            ],
+            "wer_accent_blind": 0.4881108202443281,
+            "wer_accent_blind_ci": [
+              0.4654289372599232,
+              0.5104048857724497
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 12.103279054473113,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 300,
+        "wer": {
+          "diff": -0.05159249563699825,
+          "ci": [
+            -0.06252852578731166,
+            -0.03960852043753593
+          ],
+          "better": "v2"
+        },
+        "cer": {
+          "diff": -0.009499940731207551,
+          "ci": [
+            -0.014996939400122422,
+            -0.002926845492491656
+          ],
+          "better": "v2"
+        }
+      }
+    },
+    "ln": {
+      "index": {
+        "language": "ln",
+        "set": "waxal",
+        "clips": 300,
+        "groups": 59,
+        "audio_hours": 1.519,
+        "shards": [
+          "shard-001"
+        ],
+        "selection": "references with no digit, then the first max_clips by sha1(clip_id)",
+        "rows_in_split": 1866,
+        "with_transcript": 1866,
+        "excluded_digits": 17,
+        "max_clips": 300,
+        "source": "google/WaxalNLP v2.0 735f3682, test split",
+        "excluded_truncated": 20
+      },
+      "result": {
+        "language": "ln",
+        "headline": "wer",
+        "models": {
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12": {
+            "clips": 280,
+            "wer": 0.47195674044265595,
+            "wer_ci": [
+              0.41328007988017973,
+              0.5499604117181315
+            ],
+            "cer": 0.1790159493730005,
+            "cer_ci": [
+              0.14000679644642944,
+              0.2247200782693771
+            ],
+            "wer_accent_blind": 0.47007042253521125,
+            "wer_accent_blind_ci": [
+              0.4116683054736152,
+              0.5480290308808881
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 13.811718115538685,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          },
+          "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+            "clips": 280,
+            "wer": 0.45774647887323944,
+            "wer_ci": [
+              0.3889720271670312,
+              0.5390433360588717
+            ],
+            "cer": 0.1789925974359573,
+            "cer_ci": [
+              0.1389098071018942,
+              0.22711500851681282
+            ],
+            "wer_accent_blind": 0.45548289738430586,
+            "wer_accent_blind_ci": [
+              0.3872453090825371,
+              0.5369289881884161
+            ],
+            "engine": "sherpa-onnx",
+            "x_realtime": 15.23195513186054,
+            "version": "sherpa-onnx 1.13.8, 4 threads",
+            "readable": "falls short"
+          }
+        },
+        "apple": null,
+        "vs_apple": {}
+      },
+      "v2_minus_v1": {
+        "clips": 280,
+        "wer": {
+          "diff": -0.014210261569416516,
+          "ci": [
+            -0.031363526277549014,
+            0.007352941176470562
+          ],
+          "better": "tie"
+        },
+        "cer": {
+          "diff": -2.3351937043197823e-05,
+          "ci": [
+            -0.008142960369073415,
+            0.012225893661760301
+          ],
+          "better": "tie"
+        }
+      }
+    }
+  }
+}
