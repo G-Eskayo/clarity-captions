@@ -36,6 +36,16 @@ class LineLabeler(private val segments: SpeakerSegments, private val smoother: S
         return SpeakerAligner.speaker(start, end, long.ifEmpty { covering })
     }
 
+    /** The share of start..end in which the diarizer hears [slot] (0 to 1). */
+    fun coverage(slot: Int, start: Double, end: Double): Double {
+        if (end <= start) return 0.0
+        val spans = segments.segments().filter { it.speaker == slot && it.end > start && it.start < end }
+            .map { maxOf(start, it.start) to minOf(end, it.end) }.sortedBy { it.first }
+        var heard = 0.0; var reach = start
+        for ((a, b) in spans) { val from = maxOf(a, reach); if (b > from) { heard += b - from; reach = b } }
+        return heard / (end - start)
+    }
+
     /** The raw slot shown as [speaker], if any. */
     fun slotOf(speaker: Int): Int? = numbering.entries.firstOrNull { it.value == speaker }?.key
 
@@ -292,6 +302,9 @@ class CaptionLines(private val pauseSeconds: Double = DEFAULT_PAUSE_SECONDS) {
         val breath = o.words[i].start - o.words[i - 1].end
         if (known < TURN_SECONDS && !(breath >= BREATH_SECONDS && known >= SHORT_TURN_SECONDS)) return
         val moved = o.words.subList(i, o.words.size)
+        // The line's own speaker still heard over those words is overlap (someone joining in), not a turn: the iPhone
+        // labels such a result by its majority and keeps it whole.
+        if (l.coverage(lineSlot, moved.first().start, moved.maxOf { it.end }) >= OVERLAP_SHARE) return
         val label = l.label(moved.first().start, moved.maxOf { it.end }, isFinal = false) ?: return
         if (label == o.speaker) return
         val kept = Open(o.id, ArrayList(o.words.subList(0, i)), o.speaker)
@@ -357,5 +370,7 @@ class CaptionLines(private val pauseSeconds: Double = DEFAULT_PAUSE_SECONDS) {
         /** After a breath this long, 4 model frames of another slot are a turn (a short reply). */
         const val BREATH_SECONDS = 0.3
         const val SHORT_TURN_SECONDS = 0.32
+        /** The line's own speaker heard over this share of the words at its end: overlap, not someone else's turn. */
+        const val OVERLAP_SHARE = 0.25
     }
 }

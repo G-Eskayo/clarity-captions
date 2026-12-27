@@ -137,6 +137,20 @@ class LiveLabelLinesTest {
         assertEquals(0, shownLabels.last())
     }
 
+    /**
+     * Someone joins in over the end of a sentence while its speaker is still heard (the golden AMI minute at 22 s, "It
+     * doesn't look quite like what I want it to be."): the iPhone keeps that result whole under its speaker, and so does
+     * this; the line is not cut in two.
+     */
+    @Test fun anotherVoiceOverTheEndOfASentenceIsOverlapNotATurn() {
+        val c = lines()
+        segs += SpeakerSegment(0, 0.0, 2.1); segs += SpeakerSegment(1, 1.9, 3.6); segs += SpeakerSegment(0, 2.6, 3.3)
+        c.settle("It doesn't look quite like what I", 0.0, 2.0)
+        c.settle("want it to be.", 2.4, 3.5)
+        c.breakLine()
+        assertEquals(listOf("S1: It doesn't look quite like what I want it to be."), c.shown)
+    }
+
     /** A one-word reply after a breath is its own line, as a new result is on the iPhone. */
     @Test fun aShortReplyAfterABreathIsItsOwnLine() {
         val c = lines()
