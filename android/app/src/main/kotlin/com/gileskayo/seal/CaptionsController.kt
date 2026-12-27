@@ -26,6 +26,10 @@ import com.gileskayo.seal.model.CaptionState
 import com.gileskayo.seal.model.DelayWindows
 import com.gileskayo.seal.model.IdleStopClock
 import com.gileskayo.seal.model.IdleStopSetting
+import com.gileskayo.seal.model.AudioLevel
+import com.gileskayo.seal.model.LineLabeler
+import com.gileskayo.seal.model.ListeningActivity
+import com.gileskayo.seal.model.ListeningActivityTracker
 import java.io.File
 import java.time.Instant
 import java.util.concurrent.Executors
@@ -52,6 +56,10 @@ class CaptionsController(
     /** Hint counts kept across launches (the iPhone's UserDefaults): "pauseVeilHintCount". */
     private val hintCount: (String) -> Int = { 0 },
     private val setHintCount: (String, Int) -> Unit = { _, _ -> },
+    /** The speaker engine for a new conversation, or null: no speaker labels (#438). Called off the main thread. */
+    private val speakerEngine: () -> com.gileskayo.seal.labels.SpeakerEngine? = { null },
+    /** The sound classifier for a new conversation, or null: no sound labels (#438). Called off the main thread. */
+    private val soundClassifier: () -> com.gileskayo.seal.labels.SoundClassifier? = { null },
 ) {
     private val main = Handler(Looper.getMainLooper())
     private val work = Executors.newSingleThreadExecutor { r -> Thread(r, "seal-session") }
@@ -75,7 +83,38 @@ class CaptionsController(
 
     val saveButton: ConversationSession.SaveButton get() = conversation.saveButton(lines)
 
-    private class Session(val meter: ConversationMeter, val captioner: LiveCaptioner, val source: AudioSource, val startedAt: Long)
+    private class Session(val meter: ConversationMeter, val captioner: LiveCaptioner, val source: AudioSource, val startedAt: Long,
+                          val speakers: com.gileskayo.seal.labels.SpeakerEngine?, val sounds: com.gileskayo.seal.labels.SoundLabels?,
+                          val soundWork: java.util.concurrent.ExecutorService?)
+
+    /** What the room is doing while listening (#438): the Listening light and "No one is talking right now". */
+    var activity by mutableStateOf<ListeningActivity?>(null)
+        private set
+    /** The room's level in dBFS for the Listening light, several times a second while listening. */
+    var roomLevelDbfs by mutableStateOf<Double?>(null)
+        private set
+    /** Speaker labels run in this conversation: lines without one say "Speaker" / "Speaker unknown" (#387). */
+    var labelsSpeakers by mutableStateOf(false)
+        private set
+    private var tracker = ListeningActivityTracker()
+    @Volatile private var latestLevel: Double? = null
+    /** The room level, waiting sounds and the line being spoken's speaker, a few times a second (the iPhone's
+     *  onAudioLevel), and the activity once a second (its activity loop). */
+    private val labelTick = object : Runnable {
+        override fun run() {
+            if (session == null) return
+            roomLevelDbfs = latestLevel
+            val now = SystemClock.elapsedRealtime()
+            if (captionLines.hasWaitingSounds) captionLines.settleSounds(now)
+            captionLines.refreshSpeakers()
+            if (captionLines.lines != lines) lines = captionLines.lines
+            main.postDelayed(this, LABEL_TICK_MS)
+        }
+    }
+    private fun updateActivity() {
+        val a = tracker.activity(SystemClock.elapsedRealtime(), latestLevel)
+        if (a != activity) { activity = a; Log.i(TAG, "ACTIVITY ${a.name}") }
+    }
     private var session: Session? = null
     private var engine: ParakeetEngine? = null
     private var firstCaptionLogged = false
@@ -91,6 +130,7 @@ class CaptionsController(
             if (session == null) return
             val now = SystemClock.elapsedRealtime()
             idleClock.change(idleStop(), now)
+            updateActivity()
             val minutes = idleClock.setting.minutes
             if (minutes != null && idleClock.shouldStop(now)) {
                 Log.i(TAG, "IDLE_STOP minutes=$minutes")
@@ -126,11 +166,32 @@ class CaptionsController(
                 delayWindows = DelayWindows()
                 val captioner = LiveCaptioner(engine, meter, { DeviceProbes.thermalStatus(ctx) }) { f, v -> main.post { show(f, v, startedAt) } }
                 val source: AudioSource = if (fx != null) FixtureSource(fx.file, fx.seconds, fx.speed) else MicSource()
-                val s = Session(meter, captioner, source, startedAt)
+                val speakers = try { speakerEngine() } catch (t: Throwable) { Log.e(TAG, "speaker engine failed", t); null }
+                val sounds = try { soundClassifier()?.let { com.gileskayo.seal.labels.SoundLabels(it) } } catch (t: Throwable) { Log.e(TAG, "sound engine failed", t); null }
+                // The classifier runs on its own thread, never the audio thread (the iPhone's SoundLabeler queue).
+                val soundWork = sounds?.let { Executors.newSingleThreadExecutor { r -> Thread(r, "seal-sounds") } }
+                val s = Session(meter, captioner, source, startedAt, speakers, sounds, soundWork)
                 captioner.start()
-                source.start(onChunk = captioner::feed, onEnd = { main.post { if (session === s) stop(EndedBy.STOPPED) } })
+                source.start(onChunk = { chunk ->
+                    captioner.feed(chunk)
+                    latestLevel = AudioLevel.rmsDbfs(chunk)
+                    speakers?.feed(chunk)
+                    if (sounds != null) soundWork?.execute {
+                        val heard = sounds.feed(chunk)
+                        if (heard.isNotEmpty()) main.post {
+                            if (session !== s) return@post
+                            for (k in heard) { Log.i(TAG, "SOUND ${k.savedName}"); captionLines.hearSound(k, SystemClock.elapsedRealtime()) }
+                            lines = captionLines.lines
+                        }
+                    }
+                }, onEnd = { main.post { if (session === s) stop(EndedBy.STOPPED) } })
                 main.post {
                     session = s; state = CaptionState.Listening
+                    labelsSpeakers = speakers != null
+                    captionLines.labeler = speakers?.let { LineLabeler(it) }
+                    tracker = ListeningActivityTracker(); latestLevel = null; roomLevelDbfs = null
+                    updateActivity()
+                    main.removeCallbacks(labelTick); main.postDelayed(labelTick, LABEL_TICK_MS)
                     quietMinutes = null
                     idleClock = IdleStopClock(idleStop()).also { it.begin(SystemClock.elapsedRealtime()) }
                     main.removeCallbacks(idleTick); main.postDelayed(idleTick, 1_000)
@@ -150,8 +211,9 @@ class CaptionsController(
     }
 
     private fun show(final: List<CaptionWord>, volatile: List<CaptionWord>, startedAt: Long) {
-        if ((final + volatile).any { it.text.isNotBlank() }) idleClock.recordSpeech(SystemClock.elapsedRealtime())
-        captionLines.apply(final, volatile)
+        val nowMs = SystemClock.elapsedRealtime()
+        if ((final + volatile).any { it.text.isNotBlank() }) { idleClock.recordSpeech(nowMs); tracker.recordSpeech(nowMs) }
+        captionLines.apply(final, volatile, nowMs)
         lines = captionLines.lines
         val now = (SystemClock.elapsedRealtime() - startedAt) / 1000.0
         for (w in delayWindows.shown(final + volatile, now)) logWindow(w)
@@ -169,13 +231,23 @@ class CaptionsController(
         val s = session ?: return
         session = null
         main.removeCallbacks(idleTick); idleClock.end()
+        main.removeCallbacks(labelTick)
+        activity = null; roomLevelDbfs = null
         work.execute {
             s.source.stop()
             s.captioner.stop()
+            s.soundWork?.shutdown()
+            try { s.speakers?.close() } catch (t: Throwable) { Log.w(TAG, "speaker engine close", t) }
+            s.soundWork?.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS)
+            try { s.sounds?.close() } catch (t: Throwable) { Log.w(TAG, "sound engine close", t) }
             main.post { delayWindows.finish()?.let(::logWindow) }
             val rec = s.meter.stop(endedBy)
             Log.i(TAG, "CONVERSATION_DONE seconds=${rec?.number("conversation_seconds")}")
             main.post {
+                // The last words are in: the line being spoken gets its final speaker, and waiting sounds show.
+                if (captionLines.labeler != null) captionLines.breakLine() else captionLines.releaseSounds()
+                captionLines.labeler = null
+                lines = captionLines.lines
                 state = quietMinutes?.let { CaptionState.PausedQuiet(it) } ?: CaptionState.Idle
                 veilShown = !captionLines.isEmpty
                 onStopped()
@@ -246,6 +318,16 @@ class CaptionsController(
         conversation = ConversationSession()
     }
 
+    /** Demo mode only: the room as the iPhone's -ClarityDemoShow listening / canthear draws it. */
+    fun demoRoom(activity: ListeningActivity?, levelDbfs: Double?) { this.activity = activity; roomLevelDbfs = levelDbfs }
+
+    /** Demo mode only (-ClarityDemoSounds): the calls the live engines make, in their order and at their times. */
+    fun demoLines(build: CaptionLines.() -> Unit) {
+        captionLines.clear(); captionLines.build(); lines = captionLines.lines
+        state = CaptionState.Listening; veilShown = false; labelsSpeakers = captionLines.labeler != null
+        conversation = ConversationSession()
+    }
+
     /** The face-to-face split (#443): takes out the other engine's try at the same words. */
     fun removeLines(ids: Set<Long>) {
         captionLines.remove(ids); lines = captionLines.lines
@@ -264,5 +346,7 @@ class CaptionsController(
         /** FluidTiming.saveCheckHold. */
         const val SAVE_CHECK_HOLD_MS = 700L
         const val HINT_KEY = "pauseVeilHintCount"
+        /** How often the room level, waiting sounds and the spoken line's speaker are looked at. */
+        const val LABEL_TICK_MS = 200L
     }
 }

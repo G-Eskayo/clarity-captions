@@ -100,7 +100,7 @@ Debug extras for Settings: `--es settings main|language|credits|license|test`, `
 
 ## Not here yet
 
-- Speaker and sound labels (plan step 4, second half).
+- The speaker and sound models themselves (#438 waits on the owner's OK to download them; see below).
 - Saved conversations, first run and the tour (plan step 6, their own tickets).
 
 ## Saved conversations (#442)
@@ -151,3 +151,42 @@ SEAL_SCALE=2 SEAL_INSETS=24,20,24,24 python3 tools/compare_shots.py <ipad.png> <
 Debug builds take `--es facetoface choose|one|both|repick|paused|resumed` (the iPhone's
 `-ClarityDemoFaceToFaceUntil`: the iPhone's own flow and stand-in words, held at that step), `--ez fast true` (no
 waits) and `--ez saidOpen true` (`-ClarityDemoSaidOpen`), with `--es demo paused`.
+
+## Live labels (#438)
+
+The iPhone's live labels on the captions screen: the pulsing **Listening light** beside the status (red, following the
+room's level in colour only, easing over 0.6 s; steady under Reduce Motion), **"No one is talking right now"** after
+10 s without words, **"I can't hear anything" / "Is something covering the microphone?"** with a flat amber dot when
+the room is at the -60 dBFS floor, **speaker labels** ("Speaker 1" in the look's colours, quiet "Speaker" while a line
+is still being heard, "Speaker unknown" for a finished line nobody was found for) and **sound labels** ("[Music]",
+"[Doorbell]", which never cut a sentence). Same words, colours, thresholds and timing as the iPhone; the rules are
+pure Kotlin, JVM-tested against the iPhone's own cases:
+
+| Rules | Kotlin | Ported from (CaptionCore) |
+|---|---|---|
+| Activity, the dot, the light, room level | `model/ListeningActivity.kt` | `ListeningActivity*.swift`, `StatusDot.swift`, `ListeningLight.swift`, `AudioLevel.swift` |
+| Speaker labels: smoother, aligner, label row, palette | `model/SpeakerLabels.kt` | `SpeakerLabelSmoother.swift`, `SpeakerAligner.swift`, `SpeakerLabelState.swift`, `SpeakerPalette` |
+| Sounds: names, start/stop rules | `model/SoundLabels.kt` | `SoundLabel.swift` (`SoundLabelDetector`) |
+| Lines: turns, labels, waiting sounds | `model/CaptionLines.kt` | `CaptionStream.swift` |
+| The engines' seams, the debug speaker replay | `labels/LiveLabels.kt` | `LiveDiarizer.swift`, `SoundLabeler.swift` |
+
+Android hears words one at a time rather than as the iPhone's growing results, so a line also ends where the
+speaker engine puts the last second of it (or the words after a breath) in someone else's slot; that run is then
+labelled on its own, as the iPhone labels each result.
+
+**The engines are not in this build.** Speaker labels need Sortformer as ONNX (#160) and sound labels need YAMNet
+(#161); neither model is on the build machine and neither is downloaded without the owner's OK. Until then
+`LabelEngines` finds none, and the captions show no label rows, as the iPhone does before its speaker model has
+downloaded (#387). The Listening light and the "no one is talking" lines need no model and run on every phone.
+
+```sh
+./emulator.sh labels <dir>        # static, listening, no one talking, can't hear, the sounds demo; Paper and Harbor
+tools/iphone-labels-shots.sh <CaptionSpike.app> <dir>   # the iPhone side, same names
+./emulator.sh labels-live <dir>   # the golden AMI minute as the microphone, live labels from the iPhone engine's segments
+EXTRA="--es speakers speakers-ami-overlap.json" ./emulator.sh conversation 1800 ami-meeting.pcm   # 30 min, labels on
+```
+
+Debug builds take `--es show listening|noonetalking|canthear` (the iPhone's `-ClarityDemoShow`), `--es demo sounds`
+(`-ClarityDemoSounds`), and `--es speakers <golden speakers file in fixtures>` with a fixture: a scripted speaker
+engine that replays the iPhone engine's recorded segments as the audio arrives, so the whole Android label path runs
+on real captions before the Android model exists.

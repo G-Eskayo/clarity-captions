@@ -23,6 +23,40 @@ object Demo {
         Line(1, "Good to know. So what should we try first"),
     )
 
+    /**
+     * `-ClarityDemoSounds` (#394, #438): the calls the live engines make, in their order and at their times, through the
+     * real line, label and sound paths. The doorbell rings while "Did you want more coffee" is still being said. The
+     * speaker engine is a stand-in that knows who said what (slot 0 and slot 1), as the iPhone's demo passes speakers.
+     */
+    fun sounds(lines: CaptionLines) {
+        val said = listOf(
+            Triple(0, "Oh, I love this one.", 1.0 to 2.5), Triple(1, "We danced to it at your wedding.", 3.0 to 5.0),
+            Triple(0, "Did you want more coffee, or are you all right for now?", 6.0 to 10.0),
+            Triple(1, "I'm fine. Who's at the door?", 10.5 to 12.0), Triple(0, "I'll go and see", 16.0 to 17.0),
+        )
+        val segments = said.map { (who, _, r) -> com.gileskayo.seal.model.SpeakerSegment(who, r.first, r.second) }
+        lines.labeler = com.gileskayo.seal.model.LineLabeler({ segments })
+        fun ms(s: Double) = (s * 1000).toLong()
+        fun words(text: String, from: Double, to: Double): List<com.gileskayo.seal.measure.CaptionWord> {
+            val w = text.split(' ')
+            val step = (to - from) / w.size
+            return w.mapIndexed { i, t -> com.gileskayo.seal.measure.CaptionWord(t, from + i * step, from + (i + 1) * step) }
+        }
+        fun say(i: Int, isFinal: Boolean, text: String = said[i].second, to: Double = said[i].third.second) {
+            val ws = words(text, said[i].third.first, to)
+            if (isFinal) lines.apply(ws, emptyList(), ms(to)) else lines.apply(emptyList(), ws, ms(to))
+        }
+        lines.hearSound(com.gileskayo.seal.model.SoundLabelKind.MUSIC, ms(0.0))
+        say(0, true)
+        say(1, true)
+        say(2, false, "Did you want more coffee,", 8.0)
+        lines.hearSound(com.gileskayo.seal.model.SoundLabelKind.DOORBELL, ms(8.2))
+        say(2, true)
+        say(3, true)
+        lines.hearSound(com.gileskayo.seal.model.SoundLabelKind.MUSIC_STOPS, ms(15.0))
+        say(4, false)
+    }
+
     /** Every line final but the last, as `-ClarityDemoStatic` plays it. */
     fun static(lines: CaptionLines) {
         script.forEachIndexed { i, step ->
