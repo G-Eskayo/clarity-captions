@@ -1,6 +1,55 @@
 # Malay fine-tune on Kaggle's free GPU, and the CTC training path (#453)
 
-**Status: running.** Results go here when the Kaggle run has finished and been scored on the Mini.
+**Status: done for Malay. The fine-tune makes clearly fewer mistakes than stock Scicom, and fewer spelling mistakes
+than Apple, but on whole words it is still only level with Apple.** It took about 40 minutes of Kaggle's free T4.
+
+## Result
+
+FLEURS ms_my test, the same 622 clips the #427 screen used, scored on the shipped path (sherpa-onnx, the int8
+build) through the same normaliser. 95% intervals from 1,000 bootstrap resamples of sentences; differences are
+paired on the same clips, in points, and below 0 means the fine-tune is ahead.
+
+| Model | Word errors (WER) | Letter errors (CER) |
+|---|---|---|
+| **Scicom fine-tuned on FLEURS (this ticket)** | **13.1%** (11.8–14.3) | **3.8%** (3.4–4.2) |
+| Scicom as published | 14.1% (12.8–15.5) | 4.2% (3.7–4.7) |
+| Apple ms-MY dictation | 13.7% (12.5–15.1) | 5.5% (4.9–6.2) |
+
+| Paired difference | Words | Letters |
+|---|---|---|
+| fine-tune minus Scicom | **−1.1** (−1.5 to −0.7): better | **−0.4** (−0.6 to −0.2): better |
+| fine-tune minus Apple | −0.7 (−1.6 to +0.3): **level** | **−1.7** (−2.1 to −1.3): better |
+
+So ADR 0032's bar (beat Apple on the shipped path) is met on letters but not on words: the word interval still
+crosses zero. The fine-tune is a strict improvement on what #427 would ship, and costs nothing in size (same graph,
+42 MB). Full tables: [`malay-finetune-results.md`](malay-finetune-results.md), numbers in `malay-finetune.json`.
+
+Checks that the result is the training and not the packaging:
+
+- **The int8 round trip is lossless.** Stock Scicom dequantized by `dequant.py` and requantized by `--requantize`
+  scores exactly what the published int8 scores, clip for clip (paired difference 0.0, interval 0.0 to 0.0).
+- **The epoch was chosen on dev, never test.** Dev WER by epoch (stock = epoch 0): 15.6, 15.0, 15.0, 14.5, 14.9,
+  14.7, **14.2** (epoch 6, kept), 14.3, 14.3.
+
+### Runs
+
+| Kaggle job | What | T4 time |
+|---|---|---|
+| `ms-ft-smoke` | 120 clips, one epoch: CUDA, dequantize, train, export on Kaggle | about 2 min |
+| `ms-ft` | 2,636 train clips (9.4 h), 8 epochs, learning rate 3e-5 | about 35 min |
+| `ms-ft-hi` | the same with learning rate 1e-4, 10 epochs, to see if a stronger push helps | about 45 min |
+
+The stronger push did not help: its best dev WER was 14.4% (epoch 10) against 14.2%, and it got worse before it got
+better, so `ms-ft` is the one scored (chosen on dev; `ms-ft-hi` was never scored on test).
+
+### What might close the word gap
+
+Dev stopped improving after about six epochs at either learning rate, so more passes over the same 9 hours are
+unlikely to close it. Two options, neither started:
+
+1. More Malay speech with human transcripts. The open sets the screen found are under share-alike or gated terms,
+   which waits on the owner, the same as the African data question.
+2. Ship it as it is: it beats stock Scicom on both measures, beats Apple on letters, and ties on words.
 
 ## Why
 
@@ -21,7 +70,8 @@ models, so this ticket adds a CTC path to `scripts/engine-eval/vi_finetune` firs
 | `vi_finetune/onnx_torch.py` | New ops for the interpreter: `Pad` (constant, reflect, edge), `LogSoftmax`, `Slice` with negative steps (Scicom), `Erf` and `Mod` (Omnilingual). Each is checked against onnxruntime. Every op in both models is now covered. |
 | `vi_finetune/ctc.py` | The CTC model (`CtcModel`), its loss (torch's `ctc_loss`, per utterance, averaged), greedy decoding, the tokenizer, FLEURS preparation and the held-out sentence hashes. |
 | `vi_finetune/ms_report.py`, `ms-ft-score.sh` | Scores a fine-tune exactly as #427 scored Scicom, paired against Apple and against stock Scicom. |
-| `gpu_pool/jobs/ms-ft`, `ms-ft-smoke` | The Kaggle job (through `gpu_pool bundle`, #319). |
+| `gpu_pool/jobs/ms-ft`, `ms-ft-smoke`, `ms-ft-hi` | The Kaggle jobs (through `gpu_pool bundle`, #319). |
+| `gpu_pool/kaggle.py` | An output pull gets an hour, and a CLI timeout is a Kaggle error on that job's row instead of stopping the sweep. The Luganda smoke's 6 GB output had stopped every sweep. |
 
 ### Checks on the real model, before any training
 
