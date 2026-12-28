@@ -6,8 +6,9 @@ order, and autograd gives the gradients. After training, `write_onnx` puts the n
 same graph, so the existing translator and scorers (`zipformer_coreml`) take the fine-tune unchanged. No upstream
 model code runs.
 
-Only the ops the VietASR (zipformer2, opset 13) encoder, decoder and joiner use are implemented; anything else
-raises. Shape arithmetic (Shape, Gather on shapes, Range...) stays on the CPU so it never waits on the GPU; float
+Only the ops the VietASR (zipformer2, opset 13) encoder, decoder and joiner use are implemented, plus what the CTC
+bases add (#453: Pad and LogSoftmax for Scicom's zipformer2 CTC, Erf and Mod for Omnilingual); anything else
+raises. Dynamic-int8 graphs are first turned back into fp32 by `vi_finetune.dequant`. Shape arithmetic (Shape, Gather on shapes, Range...) stays on the CPU so it never waits on the GPU; float
 data runs on the module's device. Time per call is O(nodes) Python dispatch plus the tensor work.
 """
 from __future__ import annotations
@@ -281,14 +282,24 @@ def _slice(a, at):
     axes = _ints(a[3]) if len(a) > 3 and a[3] is not None else list(range(len(starts)))
     steps = _ints(a[4]) if len(a) > 4 and a[4] is not None else [1] * len(starts)
     index = [slice(None)] * x.dim()
+    flips = []
     for s, e, ax, st in zip(starts, ends, axes, steps):
-        if st <= 0:
-            raise NotImplementedError("Slice with a non-positive step")
-        n = x.shape[_norm_axis(ax, x.dim())]
-        s = max(0, min(n, s + n if s < 0 else s))
-        e = max(0, min(n, e + n if e < 0 else e))
-        index[_norm_axis(ax, x.dim())] = slice(s, e, st)
-    return x[tuple(index)]
+        ax = _norm_axis(ax, x.dim())
+        n = x.shape[ax]
+        if st == 0:
+            raise ValueError("Slice step 0")
+        if st > 0:
+            s = max(0, min(n, s + n if s < 0 else s))
+            e = max(0, min(n, e + n if e < 0 else e))
+            index[ax] = slice(s, e, st)
+        else:  # ONNX's negative steps (a reversal, #453 Scicom): start in [0, n-1], end in [-1, n-1]
+            s = max(-1, min(n - 1, s + n if s < 0 else s))
+            e = max(-1, min(n - 1, e + n if e < 0 else e))
+            flips.append((ax, torch.arange(s, e, st, dtype=torch.long) if s > e else torch.zeros(0, dtype=torch.long)))
+    out = x[tuple(index)]
+    for ax, idx in flips:
+        out = torch.index_select(out, ax, idx.to(out.device))
+    return out
 
 
 def _shape(a, at):
@@ -373,6 +384,44 @@ def _scatter_nd(a, at):
     return data.index_put(tuple(idx.t()), upd)
 
 
+def _pad(a, at):
+    """ONNX pads are [begin of every axis..., end of every axis...]; F.pad wants (begin, end) from the last axis."""
+    x = a[0]
+    pads = _ints(a[1])
+    nd = x.dim()
+    fpad = []
+    for i in reversed(range(nd)):
+        fpad += [pads[i], pads[i + nd]]
+    while len(fpad) > 2 and fpad[-2:] == [0, 0]:  # leading axes left alone: reflect/replicate need it
+        fpad = fpad[:-2]
+    mode = at.get("mode", b"constant")
+    mode = mode.decode() if isinstance(mode, bytes) else mode
+    if mode == "constant":
+        v = a[2].reshape(-1)[0].item() if len(a) > 2 and a[2] is not None else 0.0
+        return F.pad(x, fpad, mode="constant", value=v)
+    if mode not in ("reflect", "edge"):
+        raise NotImplementedError(f"Pad mode {mode}")
+    if any(p < 0 for p in fpad):
+        raise NotImplementedError("Pad with negative pads outside constant mode")
+    # torch's reflect/replicate pad the last k (1-3) axes of a (k+1)-D tensor: fold the leading axes into one
+    k = len(fpad) // 2
+    if k > 3:
+        raise NotImplementedError("Pad reflect/edge on more than 3 axes")
+    lead = tuple(x.shape[:nd - k])
+    y = x.reshape((-1,) + tuple(x.shape[nd - k:]))
+    out = F.pad(y, fpad, mode="reflect" if mode == "reflect" else "replicate")
+    return out.reshape(lead + tuple(out.shape[1:]))
+
+
+def _mod(a, at):
+    x, y = _same(a[0], a[1])
+    if at.get("fmod", 0):
+        return torch.fmod(x, y)
+    if x.is_floating_point() or y.is_floating_point():
+        raise NotImplementedError("Mod with fmod=0 on floats")
+    return torch.remainder(x, y)
+
+
 def _softmax(a, at):
     return torch.softmax(a[0], dim=at.get("axis", -1))
 
@@ -412,6 +461,8 @@ _OPS = {
     "Reshape": _reshape, "Transpose": _transpose, "Gather": _gather, "GatherElements": _gather_elements,
     "Slice": _slice, "Shape": _shape, "ConstantOfShape": _constant_of_shape, "Range": _range, "Expand": _expand,
     "Tile": _tile, "Where": _where, "Max": _max, "Gemm": _gemm, "Conv": _conv, "Softmax": _softmax, "ScatterND": _scatter_nd,
+    "LogSoftmax": lambda a, at: torch.log_softmax(a[0], dim=at.get("axis", -1)), "Erf": lambda a, at: torch.erf(a[0]),
+    "Pad": _pad, "Mod": _mod,
     "ReduceMean": _reduce(lambda x, ax, k: x.mean(dim=ax, keepdim=k)),
     "ReduceSum": _reduce(lambda x, ax, k: x.sum(dim=ax, keepdim=k)),
     "ReduceMax": _reduce(_rmax), "If": None,

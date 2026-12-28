@@ -1,0 +1,12 @@
+{
+  "name": "vi-ft-r2-smoke",
+  "script": "kernel.py",
+  "accelerator": "NvidiaTeslaT4",
+  "needs_gpu": true,
+  "internet": true,
+  "checkpoint_interval_min": 5,
+  "max_run_hours": 1,
+  "slice_gpu_hours": 1,
+  "max_resumes": 0,
+  "datasets": []
+}

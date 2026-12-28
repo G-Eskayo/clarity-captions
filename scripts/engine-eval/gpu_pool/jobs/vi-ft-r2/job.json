@@ -1,0 +1,12 @@
+{
+  "name": "vi-ft-r2",
+  "script": "kernel.py",
+  "accelerator": "NvidiaTeslaT4",
+  "needs_gpu": true,
+  "internet": true,
+  "checkpoint_interval_min": 20,
+  "max_run_hours": 8.5,
+  "slice_gpu_hours": 8.5,
+  "max_resumes": 6,
+  "datasets": []
+}

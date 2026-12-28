@@ -1,6 +1,7 @@
 """#323: wave 4 screen (Asia + Africa). Normalizer, clip choice, scoring and the verdict, tried hard."""
 import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -123,7 +124,7 @@ def test_score_empty_hypothesis_is_all_deletions():
 
 def test_languages_table_is_consistent():
     for code, lang in wave4.LANGUAGES.items():
-        assert lang.config.startswith(code if code != "yo" else "yo")
+        assert lang.config.startswith({"tl": "fil"}.get(code, code))   # FLEURS calls Tagalog/Filipino fil_ph
         for loc in lang.locales:
             assert loc.split("-")[0] == code
     assert wave4.LANGUAGES["sw"].locales == ()   # Apple has no Swahili on device (macOS 26.7.3 probe)
@@ -153,3 +154,30 @@ def test_accent_blind_only_for_latin_scripts():
     res = score_language("hi", [_m("a", "हिन्दी")], [_r("a", "sherpa-onnx", "omni", "हिन्दी")])
     assert res["models"]["omni"]["wer_accent_blind"] is None
     assert wave4.strip_marks("ọ́") == "o"
+
+
+def test_427_languages_malay_on_apple_tagalog_not():
+    assert wave4.LANGUAGES["ms"].locales == ("ms-MY",)   # DictationTranscriber ms-MY (macOS 26.7.3 probe)
+    assert wave4.LANGUAGES["tl"].locales == () and wave4.LANGUAGES["tl"].config == "fil_ph"
+    assert {"ms", "tl"} <= wave4.LATIN
+    assert normalize_wave4("Makipag-away, ako!", "tl") == "makipag away ako"
+
+
+def test_unknown_kind_is_refused(tmp_path):
+    import pytest
+    with pytest.raises(ValueError):
+        wave4.make_transcriber(tmp_path, "whisper", 1)
+
+
+def test_africa_languages_have_no_apple_locale_on_device():
+    """#421: every African language in the table is checked against the macOS 26.7.3 locale probe, not assumed."""
+    probe = Path(__file__).resolve().parents[3] / "docs/research/apple-speech-locales-macos-26.7.3.json"
+    data = json.loads(probe.read_text(encoding="utf-8"))
+    on_device = {str(loc).replace("_", "-").split("-")[0].lower()
+                 for key, locs in data.items() if key.endswith("Locales") for loc in locs}
+    africa = {code for code, lang in wave4.LANGUAGES.items() if lang.region == "Africa"}
+    assert {"sw", "ha", "am", "yo", "om", "ig", "so", "zu", "xh", "wo", "af"} <= africa
+    for code in africa:
+        assert wave4.LANGUAGES[code].locales == ()
+        assert code not in on_device, f"{code}: Apple lists it; the screen must compare against Apple"
+        assert code in wave4.LATIN or code == "am"   # Amharic is Ethiopic; the rest are Latin-script

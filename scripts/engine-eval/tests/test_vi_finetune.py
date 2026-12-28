@@ -151,10 +151,10 @@ def test_exp_add_log_not_rewritten_when_exp_is_reused(tmp_path):
 
 
 def test_unknown_op_is_refused(tmp_path):
-    p = _save(tmp_path, [helper.make_node("Erf", ["x"], ["y"])],
+    p = _save(tmp_path, [helper.make_node("Hardmax", ["x"], ["y"])],  # (Erf was the example until #453 added it)
               [helper.make_tensor_value_info("x", TensorProto.FLOAT, [3])],
               [helper.make_tensor_value_info("y", TensorProto.FLOAT, None)])
-    with pytest.raises(NotImplementedError, match="Erf"):
+    with pytest.raises(NotImplementedError, match="Hardmax"):
         OnnxModule(p)
 
 

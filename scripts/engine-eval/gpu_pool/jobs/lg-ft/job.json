@@ -1,0 +1,12 @@
+{
+  "name": "lg-ft",
+  "script": "kernel.py",
+  "accelerator": "NvidiaTeslaT4",
+  "needs_gpu": true,
+  "internet": true,
+  "checkpoint_interval_min": 20,
+  "max_run_hours": 4,
+  "slice_gpu_hours": 4,
+  "max_resumes": 0,
+  "datasets": []
+}

@@ -340,3 +340,36 @@ def test_unblock_runs_from_a_moved_checkout(tmp_path, job_dir, monkeypatch):
     monkeypatch.setattr(P, "HERE", moved)
     pool.unblock("t")
     assert len(fk.pushed) == 2 and "print('hi')" in fk.pushed[-1]["code"]
+
+
+def test_a_cli_timeout_is_a_kaggle_error_so_one_slow_pull_cannot_stop_the_sweep(tmp_path, job_dir):
+    """#453: a 300M-parameter run's output (~6 GB of checkpoint) outlasted the CLI's 600 s; the TimeoutExpired was
+    not a KaggleError, so it escaped `sweep` and no other job was checked or written to status.json."""
+    def run(args, env, timeout=600):
+        raise subprocess.TimeoutExpired(args, timeout)
+    k = Kaggle(run=run, token=lambda: FAKE_TOKEN)
+    with pytest.raises(KaggleError, match="timed out"):
+        k.output("a/b", tmp_path / "o")
+
+    class SlowPull(FakeKaggle):
+        def output(self, slug, dest):
+            raise KaggleError("kaggle kernels output: timed out")
+    fk = SlowPull()
+    pool = _pool(tmp_path, fk)
+    pool.submit(job_dir)
+    fk.statuses = ["COMPLETE"]
+    rows = pool.sweep()["jobs"]
+    assert rows[0]["severity"] == "unknown" and "timed out" in rows[0]["detail"]
+    assert json.loads((tmp_path / "root/status.json").read_text())["jobs"]
+
+
+def test_output_pulls_get_a_longer_timeout_than_other_calls():
+    seen = {}
+
+    def run(args, env, timeout=600):
+        seen[args[6] if len(args) > 6 else args[-1]] = timeout
+        return subprocess.CompletedProcess(args, 0, 'tester/x has status "KernelWorkerStatus.RUNNING"\n', "")
+    k = Kaggle(run=run, token=lambda: FAKE_TOKEN)
+    k.status("tester/x")
+    k.output("tester/x", Path("/tmp/never-written-by-this-test"))
+    assert seen["status"] == 600 and seen["output"] >= 3600
