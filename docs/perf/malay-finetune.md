@@ -1,4 +1,4 @@
-# Malay fine-tune on Kaggle's free GPU, and the CTC training path (#453)
+# Malay and Luganda fine-tunes on Kaggle's free GPU, and the CTC training path (#453)
 
 **Status: done for Malay. The fine-tune makes clearly fewer mistakes than stock Scicom, and fewer spelling mistakes
 than Apple, but on whole words it is still only level with Apple.** It took about 40 minutes of Kaggle's free T4.
@@ -97,6 +97,32 @@ models, so this ticket adds a CTC path to `scripts/engine-eval/vi_finetune` firs
 - Clips with a letter Scicom's vocabulary can't spell (ł, ö, ñ, ç: 25 of 2,667 train, 4 of 324 dev) are left out.
   Curly quotes become straight ones; other punctuation it lacks, such as brackets, is dropped from the target.
 
+## Luganda: the same path on Omnilingual (CC BY data only)
+
+**Result: not worth shipping.** A Luganda-only fine-tune of Omnilingual CTC 300M v2 on FLEURS lg train (CC BY 4.0;
+nothing share-alike) helps on FLEURS-style read speech, does nothing on everyday Luganda speech, and costs Swahili
+4 points, because the one shared model serves every language. Apple has no Luganda on device (#421), so the bar is
+stock Omnilingual. The CTC path itself works on it: waveform model, int8 undone and redone, trained on a T4.
+
+Scored on the shipped path (sherpa-onnx, int8 with unsigned weights, as sherpa-onnx builds it), paired on the same
+clips, in points; below 0 means the fine-tune is ahead.
+
+| Test set | Stock v2, WER / CER | Fine-tune, WER / CER | Difference, WER | Difference, CER |
+|---|---|---|---|---|
+| WAXAL Luganda, everyday speech (held out, 300 clips, intervals by speaker) | 48.8% / 9.8% | 48.6% / 9.4% | −0.2 (−1.6 to +1.1): level | −0.4 (−1.7 to +0.4): level |
+| FLEURS lg test, read speech (300 clips) | 50.3% / 9.3% | 48.4% / 8.8% | **−1.9** (−3.2 to −0.5): better | **−0.5** (−0.7 to −0.3): better |
+| FLEURS sw test, Swahili (300 clips) | 19.8% / 4.5% | 24.1% / 5.5% | **+4.3** (+3.3 to +5.3): worse | **+1.0** (+0.7 to +1.3): worse |
+
+- Dev chose epoch 2 of 4 by letter errors (7.49% stock → 7.12%; word errors 50.1% → 47.6%). Learning rate 1e-5,
+  2,072 train clips of at most 25 s (10.9 h before that cap), each clip run alone because the export has no padding mask.
+- No FLEURS lg train or dev sentence matched one of the 339 FLEURS lg test or 638 WAXAL lug test sentences
+  (`vi_finetune/heldout-lg.json`).
+- To ship a Luganda gain it would have to be its own ~350 MB pack, and on everyday speech there is no gain to ship.
+  The data that might give one (WAXAL `lug_asr` train, Makerere) is CC BY-SA, which waits on the owner.
+- Kaggle: `lg-ft-smoke` (57 clips, one epoch, about 3 min) and `lg-ft` (4 epochs, about 2.5 h).
+  Tables: [`luganda-finetune-waxal-lg.md`](luganda-finetune-waxal-lg.md),
+  [`luganda-finetune-fleurs-lg.md`](luganda-finetune-fleurs-lg.md), [`luganda-finetune-fleurs-sw.md`](luganda-finetune-fleurs-sw.md).
+
 ## Licences
 
 | What | Licence | Use |
@@ -104,6 +130,9 @@ models, so this ticket adds a CTC path to `scripts/engine-eval/vi_finetune` firs
 | Scicom `Tiny-Malaysian-STT-CTC` at `c190b4a` (`model.int8.onnx`, v6) | Apache-2.0 | base weights |
 | FLEURS ms_my train and dev (`google/fleurs` at `70bb2e8`) | CC BY 4.0 | training, epoch choice |
 | FLEURS ms_my test | CC BY 4.0 | scoring only |
+| Omnilingual CTC 300M v2, sherpa-onnx fp32 export @ `18ae6735` | Apache-2.0 | Luganda base |
+| FLEURS lg_ug train and dev; lg and sw test | CC BY 4.0 | Luganda training, epoch choice; scoring |
+| WAXAL Luganda (`lug_asr`) test | CC BY-SA 4.0 | scoring only, never trained on |
 
 Shipping the fine-tune needs Scicom's Apache-2.0 notice with a note that the weights were changed, and the FLEURS
 credit.

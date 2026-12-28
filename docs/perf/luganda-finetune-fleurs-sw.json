@@ -1,0 +1,66 @@
+{
+  "language": "sw",
+  "headline": "wer",
+  "models": {
+    "omnilingual-v2-lg-ft": {
+      "clips": 300,
+      "wer": 0.2406901264092928,
+      "wer_ci": [
+        0.22629864563689353,
+        0.25695075413410867
+      ],
+      "cer": 0.05476956055734191,
+      "cer_ci": [
+        0.05025853154084799,
+        0.059493364201685196
+      ],
+      "wer_accent_blind": 0.2406901264092928,
+      "wer_accent_blind_ci": [
+        0.22629864563689353,
+        0.25695075413410867
+      ],
+      "engine": "sherpa-onnx",
+      "x_realtime": 15.190153862679841,
+      "version": "sherpa-onnx 1.13.8, 4 threads"
+    },
+    "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05": {
+      "clips": 300,
+      "wer": 0.1979842842500854,
+      "wer_ci": [
+        0.18298555377207062,
+        0.2143335565974548
+      ],
+      "cer": 0.044640943193997855,
+      "cer_ci": [
+        0.040572335303129786,
+        0.04891480401684483
+      ],
+      "wer_accent_blind": 0.1979842842500854,
+      "wer_accent_blind_ci": [
+        0.18298555377207062,
+        0.2143335565974548
+      ],
+      "engine": "sherpa-onnx",
+      "x_realtime": 5.474164987613767,
+      "version": "sherpa-onnx 1.13.8, 4 threads"
+    }
+  },
+  "apple": null,
+  "vs_apple": {},
+  "base": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-v2-int8-2026-02-05",
+  "vs_base": {
+    "omnilingual-v2-lg-ft": {
+      "clips": 300,
+      "wer": [
+        0.04270584215920739,
+        0.03272186415468517,
+        0.05273368606701939
+      ],
+      "cer": [
+        0.010128617363344056,
+        0.007380830343413636,
+        0.012916530988820146
+      ]
+    }
+  }
+}
